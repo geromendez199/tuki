@@ -73,6 +73,29 @@ export const LOCALES: Local[] = [
     fuente: 'Carta de prueba ficticia',
     verificadoEl: '2026-11-20',
   },
+  {
+    id: 'loc-libreria-roca',
+    nombre: 'Librería Demo Roca',
+    rubro: 'Libros, regalos e infancias',
+    barrio: 'Centro',
+    referencia: 'Sobre Paseo Roca (ficticia)',
+    horario: [
+      { dias: [1, 2, 3, 4, 5], desde: '09:00', hasta: '13:00' },
+      { dias: [1, 2, 3, 4, 5], desde: '17:00', hasta: '21:00' },
+      { dias: [6], desde: '09:00', hasta: '13:00' },
+    ],
+    barriosEnvio: ['Centro', 'Norte'],
+    envio: pesos(1500),
+    demora: { min: 60, max: 90 },
+    puntoRetiro: 'Mostrador · Paseo Roca (ficticio)',
+    menu: [
+      { id: 'lib-cuad-a4', nombre: 'Cuaderno A4 rayado', descripcion: '80 hojas · tapa dura', precio: pesos(1500), vegetariano: false, porciones: 1, disponible: true },
+      { id: 'lib-lapi-gel', nombre: 'Lapicera gel negra', descripcion: 'Trazo 0,5 mm', precio: pesos(800), vegetariano: false, porciones: 1, disponible: true },
+      { id: 'lib-regalo-papel', nombre: 'Papel de regalo (pliego)', descripcion: 'Diseño de temporada', precio: pesos(400), vegetariano: false, porciones: 1, disponible: false },
+    ],
+    fuente: 'Catálogo de prueba ficticio',
+    verificadoEl: '2026-11-24',
+  },
 ];
 
 export const PROPUESTAS: PropuestaBase[] = [

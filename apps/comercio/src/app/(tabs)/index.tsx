@@ -5,6 +5,7 @@ import { InsigniaPedido, LineasPedido } from '@tuki/core/src/ui/pedidos';
 import { Icon } from '@tuki/core/src/ui/Icon';
 import { font, space, color } from '@tuki/core/src/ui/theme';
 import { useOps } from '@tuki/core/src/state/OpsProvider';
+import { useRouter } from 'expo-router';
 import { ETIQUETA_ESTADO, siguientePaso } from '@tuki/core/src/domain/operaciones';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { SelectorLocal, useLocal } from '../../comercio/contexto';
@@ -13,6 +14,7 @@ import { SelectorLocal, useLocal } from '../../comercio/contexto';
 export default function Cola() {
   const { state, dispatch } = useOps();
   const { localId } = useLocal();
+  const router = useRouter();
   const pedidos = state.pedidos.filter((p) => p.localId === localId);
   const enCurso = pedidos.filter((p) => siguientePaso(p) !== null);
   const cerrados = pedidos.filter((p) => siguientePaso(p) === null);
@@ -66,6 +68,12 @@ export default function Cola() {
             <InsigniaPedido estado={p.estado} />
           </Tarjeta>
         ))}
+
+        <Tarjeta>
+          <Text style={font.h3}>¿Tu comercio todavía no está en Tuki?</Text>
+          <Text style={font.chico}>Pedí el alta. Verificamos la titularidad antes de habilitar ventas.</Text>
+          <Boton texto="Dar de alta mi comercio" icono="tienda" variante="secundario" ancho onPress={() => router.push('/alta')} />
+        </Tarjeta>
 
         <Aviso texto="Pagos y envíos simulados. Los estados se guardan en este dispositivo." />
       </ScrollView>
