@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Tuki Comercio",
+    "slug": "tuki-comercio",
+    "scheme": "tuki-comercio",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F8FAF7",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ar.rafaela.tuki.comercio"
+    },
+    "android": {
+      "package": "ar.rafaela.tuki.comercio",
+      "adaptiveIcon": {
+        "backgroundColor": "#103E35",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": ["expo-router"]
+  }
+}

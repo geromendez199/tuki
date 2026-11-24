@@ -1,30 +1,35 @@
 # Tuki
 
-App para vecinos, comercios y prestadores de Rafaela, Santa Fe. Expo + React Native + TypeScript + Expo Router, con salida web para revisión en Chrome.
+Monorepo de Tuki para Rafaela, Santa Fe. Todos los comercios, precios y personas son ficticios; las referencias geográficas son reales (Paseo Roca, Paseo Yrigoyen, Comercial Oeste).
 
-Todos los comercios, precios y personas son ficticios. Las referencias geográficas son reales (Paseo Roca, Paseo Yrigoyen, Comercial Oeste).
+## Estructura
 
-## Correr la revisión en Chrome
+- `apps/vecino`: app para vecinos (Expo, Expo Router). Incluye la herramienta Revisión, solo web.
+- `apps/comercio`: Tuki Comercio, cola de pedidos del local y reclamos (Expo, Expo Router).
+- `packages/core`: dominio compartido (totales, cena, pedidos, reclamos, reloj de Rafaela), estado persistido, componentes e íconos Lucide.
+- `supabase/migrations`: modelo base de operaciones en Postgres (RLS activado, sin políticas todavía).
+
+## Android primero
 
 ```bash
 npm install
-npm run revision
+npm run vecino:android     # app de vecinos en un emulador o dispositivo Android
+npm run comercio:android   # Tuki Comercio
 ```
 
-Abrí **http://localhost:8081** en Google Chrome. En pantalla ancha se muestra un teléfono centrado y la herramienta **Revisión** a la derecha. En pantalla angosta, Revisión se abre con el botón flotante.
+Requiere Android Studio con un emulador o un teléfono con depuración USB. Para iPhone: `npm run vecino -- --ios`.
+
+## Revisión en Chrome (vecino)
+
+```bash
+npm run vecino:revision
+```
+
+Abrí http://localhost:8081. En pantalla ancha se centra un teléfono y Revisión queda a la derecha.
 
 ## Otros comandos
 
 ```bash
-npm test          # reglas de cena, pedidos, reintegros, reloj y búsqueda
-npm run typecheck # TypeScript
-npx expo start    # Android e iPhone con Expo Go o build de desarrollo
+npm test          # pruebas de dominio (packages/core)
+npm run typecheck # TypeScript en los tres paquetes
 ```
-
-## Estructura
-
-- `src/app/`: rutas (Inicio, Actividad, Ayuda, cena, propuesta, pedido, reclamo).
-- `src/domain/`: reglas puras en centavos enteros: totales, cena, pedidos, casos, reloj de Rafaela y búsqueda.
-- `src/state/`: estado persistido localmente (`tuki.ops.v1`).
-- `src/revision/`: herramienta de revisión (solo web). Notas en `tuki.revision.notas.v1`.
-- `src/ui/`: tokens de color y espaciado, familia de íconos SVG propia y componentes compartidos.
