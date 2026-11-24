@@ -47,8 +47,16 @@
 - **iOS:** `expo prebuild` genera el proyecto Xcode sin advertencias (iPhone + iPad, tema automático, cifrado exento, manifiesto de privacidad). **No se compiló**: requiere macOS/Xcode o EAS y una cuenta de Apple.
 - **Web:** probado en Chrome con datos reales: anchos, modo oscuro, flujo hasta el bloqueo de sesión, accesibilidad. Desplegado en Vercel desde la rama.
 
+## Hecho en esta etapa (backoffice, privacidad, CI)
+- **Backoffice en Tuki Comercio (pestaña Atención):** Atención gestiona altas (documentación, verificación, rechazo con motivo) y precios/disponibilidad de todos los locales; el personal edita solo su local. Todo queda en `auditoria_admin`.
+- **Borrado de datos a pedido** (vecino, pestaña Ayuda): quita dirección y textos personales, borra la cuenta y conserva pedidos sin datos personales. Bloqueado para personal y Atención (primero hay que desvincularlos).
+- **CI** (`.github/workflows/ci.yml`): tipos, pruebas de dominio, `expo-doctor` y bundle web de ambas apps en cada push.
+- **Pruebas SQL del backoffice** (`supabase/tests/backoffice.sql`): 16/16 pasan.
+- **Verificado con datos reales:** sesión anónima activada, EAS vinculado a los dos proyectos (`c5d3a573…` y `a86c8685…`).
+- **No verificado todavía:** la pantalla de Atención y el borrado de datos en navegador o teléfono. Con sesión anónima no hay cuenta de personal que las muestre; hace falta probarlas con un código de invitación real.
+
 ## Pendiente, por prioridad
-1. Activar sesiones anónimas y probar el circuito completo real: pedido del vecino → cola del comercio en tiempo real → entrega → reclamo → Atención → reintegro.
+1. Probar el circuito completo real (ya activadas las sesiones anónimas): pedido del vecino → cola del comercio en tiempo real → entrega → reclamo → Atención → reintegro.
 2. Probar en un Android de gama baja y en un iPhone (navegación, teclado, márgenes, TalkBack/VoiceOver, texto grande).
 3. Performance móvil web: pasar a renderizado estático (`web.output: "static"`) con `generateStaticParams` para las fichas, y medir de nuevo. Objetivo 95.
 4. Notificaciones push para cambios de estado del pedido (expo-notifications + tokens en Supabase).

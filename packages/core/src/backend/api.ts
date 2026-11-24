@@ -383,3 +383,84 @@ export async function misSolicitudesAlta(userId: string): Promise<SolicitudAlta[
   );
   return filas.map(mapSolicitud);
 }
+
+// ---------------------------------------------------------------- backoffice (solo Atención y personal del local)
+export interface AltaAdmin {
+  id: string;
+  numero: number;
+  codigo: string;
+  nombreComercial: string;
+  rubro: string;
+  barrio: string;
+  direccion: string;
+  referencia: string;
+  horarioTexto: string;
+  responsableNombre: string;
+  metodo: MetodoTitularidad;
+  estado: EstadoAlta;
+  motivoRechazo: string | null;
+  creadaEn: string;
+}
+
+export interface ProductoAdmin {
+  localId: string;
+  localNombre: string;
+  itemId: string;
+  nombre: string;
+  precio: number;
+  disponible: boolean;
+}
+
+export async function listarAltas(estado: EstadoAlta | null = 'pendiente'): Promise<AltaAdmin[]> {
+  const filas = await ejecutar<
+    {
+      id: string; numero: number; nombre_comercial: string; rubro: string; barrio: string; direccion: string;
+      referencia: string; horario_texto: string; responsable_nombre: string; metodo_titularidad: MetodoTitularidad;
+      estado: EstadoAlta; motivo_rechazo: string | null; created_at: string;
+    }[]
+  >(supabase.rpc('listar_altas', { p_estado: estado }));
+  return filas.map((f) => ({
+    id: f.id,
+    numero: f.numero,
+    codigo: codigoAlta(f.numero),
+    nombreComercial: f.nombre_comercial,
+    rubro: f.rubro,
+    barrio: f.barrio,
+    direccion: f.direccion,
+    referencia: f.referencia,
+    horarioTexto: f.horario_texto,
+    responsableNombre: f.responsable_nombre,
+    metodo: f.metodo_titularidad,
+    estado: f.estado,
+    motivoRechazo: f.motivo_rechazo,
+    creadaEn: f.created_at,
+  }));
+}
+
+export async function resolverAlta(id: string, estado: 'documentos_recibidos' | 'verificada' | 'rechazada', motivo?: string): Promise<void> {
+  await ejecutar(supabase.rpc('resolver_alta', { p_id: id, p_estado: estado, p_motivo: motivo ?? null }));
+}
+
+export async function catalogoEditable(): Promise<ProductoAdmin[]> {
+  const filas = await ejecutar<
+    { local_id: string; local_nombre: string; item_id: string; nombre: string; precio_centavos: number; disponible: boolean }[]
+  >(supabase.rpc('catalogo_editable'));
+  return filas.map((f) => ({
+    localId: f.local_id,
+    localNombre: f.local_nombre,
+    itemId: f.item_id,
+    nombre: f.nombre,
+    precio: f.precio_centavos,
+    disponible: f.disponible,
+  }));
+}
+
+export async function actualizarProducto(itemId: string, precio: number, disponible: boolean): Promise<void> {
+  await ejecutar(supabase.rpc('actualizar_producto', { p_item_id: itemId, p_precio_centavos: precio, p_disponible: disponible }));
+}
+
+// ---------------------------------------------------------------- privacidad
+export async function borrarMisDatos(): Promise<{ pedidosAnonimizados: number; casosAnonimizados: number }> {
+  const r = await ejecutar<{ pedidos_anonimizados: number; casos_anonimizados: number }>(supabase.rpc('borrar_mis_datos'));
+  return { pedidosAnonimizados: r.pedidos_anonimizados, casosAnonimizados: r.casos_anonimizados };
+}

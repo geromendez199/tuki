@@ -14,7 +14,7 @@ import { aErrorTuki } from './errores';
 import { SesionProvider, useSesion } from './sesion';
 import * as api from './api';
 import type { Carrito, EstadoPedido, TipoSolucion } from '../domain/types';
-import type { FormularioAlta } from '../domain/alta';
+import type { EstadoAlta, FormularioAlta } from '../domain/alta';
 
 export const clienteConsultas = new QueryClient({
   defaultOptions: {
@@ -230,4 +230,47 @@ export function useSolicitarAlta() {
     mutationFn: (f: FormularioAlta) => api.solicitarAlta(f),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['altas'] }),
   });
+}
+
+// ---------------------------------------------------------------- backoffice
+export function useAltasAdmin(activo: boolean, estado: EstadoAlta | null) {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  useTiempoReal(activo && userId ? 'altas-admin' : null, [{ tabla: 'solicitudes_alta' }], () =>
+    qc.invalidateQueries({ queryKey: ['altas-admin'] }),
+  );
+  return useQuery({
+    queryKey: ['altas-admin', estado],
+    queryFn: () => api.listarAltas(estado),
+    enabled: activo && !!userId,
+  });
+}
+
+export function useResolverAlta() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; estado: 'documentos_recibidos' | 'verificada' | 'rechazada'; motivo?: string }) =>
+      api.resolverAlta(v.id, v.estado, v.motivo),
+    onSettled: () => qc.invalidateQueries({ queryKey: ['altas-admin'] }),
+  });
+}
+
+export function useCatalogoEditable(activo: boolean) {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['catalogo-editable', userId], queryFn: api.catalogoEditable, enabled: activo && !!userId });
+}
+
+export function useActualizarProducto() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { itemId: string; precio: number; disponible: boolean }) => api.actualizarProducto(v.itemId, v.precio, v.disponible),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['catalogo-editable'] });
+      qc.invalidateQueries({ queryKey: ['catalogo'] });
+    },
+  });
+}
+
+export function useBorrarMisDatos() {
+  return useMutation({ mutationFn: () => api.borrarMisDatos() });
 }

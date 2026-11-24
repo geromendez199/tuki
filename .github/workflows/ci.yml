@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main, claude/**]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dominio:
+    name: Tipos y pruebas de dominio
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck (core, vecino, comercio)
+        run: npm run typecheck
+      - name: Pruebas de dominio
+        run: npm test
+
+  apps:
+    name: Doctor y bundle web
+    runs-on: ubuntu-latest
+    needs: dominio
+    strategy:
+      matrix:
+        app: [vecino, comercio]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: expo-doctor
+        working-directory: apps/${{ matrix.app }}
+        run: npx expo-doctor
+      - name: Bundle web
+        working-directory: apps/${{ matrix.app }}
+        run: npx expo export --platform web --output-dir dist --non-interactive

@@ -1,6 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, Encabezado, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
+import { Boton } from '@tuki/core/src/ui/Boton';
+import { Aviso } from '@tuki/core/src/ui/Estados';
+import { Texto } from '@tuki/core/src/ui/Texto';
+import { clienteConsultas, useBorrarMisDatos } from '@tuki/core/src/backend/consultas';
+import { supabase } from '@tuki/core/src/backend/cliente';
+import { mensajeDeError } from '@tuki/core/src/backend/errores';
+import { useCarrito } from '@tuki/core/src/state/carrito';
+import { espacio } from '@tuki/core/src/ui/tokens';
 import { EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
 import { BloqueoSesion } from '@tuki/core/src/ui/ConSesion';
 import { InsigniaCaso } from '@tuki/core/src/ui/pedidos';
@@ -9,6 +18,39 @@ import { useMisCasos } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { ATENCION_HORARIO } from '@tuki/core/src/domain/catalog';
 import { estaAbierto, formatRelativo, proximaApertura } from '@tuki/core/src/domain/clock';
+
+function BorrarDatos() {
+  const [paso, setPaso] = useState<'inicio' | 'confirmar' | 'hecho'>('inicio');
+  const borrar = useBorrarMisDatos();
+  const { vaciar } = useCarrito();
+  const { reintentar } = useSesion();
+  const confirmar = async () => {
+    try {
+      await borrar.mutateAsync();
+    } catch {
+      return;
+    }
+    // Sesión, caché y pedido en borrador se limpian; la app vuelve a abrir con una sesión nueva.
+    await supabase.auth.signOut().catch(() => undefined);
+    clienteConsultas.clear();
+    vaciar();
+    setPaso('hecho');
+    reintentar();
+  };
+  if (paso === 'hecho') return <Aviso tono='ok' titulo='Listo' texto='Borramos tus datos personales. Los pedidos quedan sin dirección y sin tu nombre, por obligaciones comerciales.' />;
+  if (paso === 'inicio') {
+    return <Boton texto='Borrar mis datos' variante='secundario' icono='reclamo' ancho onPress={() => setPaso('confirmar')} ayuda='Quita tu dirección y tus textos de los pedidos y reclamos, y borra tu cuenta' />;
+  }
+  return (
+    <View style={{ gap: espacio[3] }}>
+      <Texto variante='enfasis'>¿Borramos tus datos?</Texto>
+      <Texto variante='nota' tono='secundario'>Se quitan tu dirección y las explicaciones de tus reclamos, y se borra tu cuenta. Esto no se puede deshacer. Si tenés un pedido en camino, esperá a que llegue antes de borrar.</Texto>
+      {borrar.isError ? <Aviso tono='error' texto={mensajeDeError(borrar.error)} /> : null}
+      <Boton texto='Sí, borrar mis datos' variante='peligro' ancho cargando={borrar.isPending} onPress={confirmar} />
+      <Boton texto='Cancelar' variante='fantasma' ancho onPress={() => setPaso('inicio')} />
+    </View>
+  );
+}
 
 export default function Ayuda() {
   const router = useRouter();
@@ -79,6 +121,9 @@ export default function Ayuda() {
           </Grupo>
         </Seccion>
       ) : null}
+      <Seccion titulo="Tus datos">
+        <BorrarDatos />
+      </Seccion>
     </Pantalla>
   );
 }
