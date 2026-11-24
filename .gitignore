@@ -42,3 +42,7 @@ yarn-error.*
 
 # Estado local de Claude Code
 .claude/scheduled_tasks.lock
+
+# Proyectos nativos generados por Expo (Continuous Native Generation)
+apps/*/android/
+apps/*/ios/
