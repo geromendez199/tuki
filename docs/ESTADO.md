@@ -43,8 +43,8 @@
 | Bundle web común | 2,75 MB → 528 KB (131 KB gzip) al importar los íconos uno por uno |
 
 ### Estado por plataforma
-- **Android:** el bundle compila y `expo-doctor` pasa. **No se probó en emulador ni dispositivo** (no hay Android disponible en este entorno). Pendiente: build de desarrollo con `npx expo run:android` o EAS.
-- **iOS:** mismo código y configuración (bundle id, splash, íconos). **No se probó**: requiere macOS/Xcode o EAS y una cuenta de Apple.
+- **Android:** **APK release compilado localmente con Gradle** (BUILD SUCCESSFUL, 995 tareas): `ar.rafaela.tuki` 1.0.0, minSdk 24 (Android 7), targetSdk 36, ABIs arm64-v8a, armeabi-v7a, x86 y x86_64, 100 MB universal (el AAB de Play entrega solo el ABI del teléfono). Firmado con clave de depuración: la firma de producción la hace EAS / Play App Signing. Permisos efectivos: `INTERNET` y `VIBRATE` (se bloquearon los biométricos que agregaba SecureStore). **No se instaló en un dispositivo ni emulador** (sin hardware en este entorno).
+- **iOS:** `expo prebuild` genera el proyecto Xcode sin advertencias (iPhone + iPad, tema automático, cifrado exento, manifiesto de privacidad). **No se compiló**: requiere macOS/Xcode o EAS y una cuenta de Apple.
 - **Web:** probado en Chrome con datos reales: anchos, modo oscuro, flujo hasta el bloqueo de sesión, accesibilidad. Desplegado en Vercel desde la rama.
 
 ## Pendiente, por prioridad

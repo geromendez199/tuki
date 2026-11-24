@@ -10,7 +10,7 @@
 | Tema | claro/oscuro según el sistema (`userInterfaceStyle: automatic` + `expo-system-ui`) | igual |
 | iPad | soportado (`supportsTablet`), layout con columna de lectura y riel lateral | igual |
 | Android | "atrás" predictivo habilitado (Android 14+), edge-to-edge del SDK | igual |
-| Permisos Android | solo `INTERNET` y `VIBRATE`; se eliminan explícitamente audio, almacenamiento y superposición | igual |
+| Permisos Android | solo `INTERNET` y `VIBRATE`; se eliminan explícitamente audio, almacenamiento, superposición y biométricos | igual |
 | Backups Android | SecureStore excluido del backup (las claves no sobreviven a una restauración; la app lo maneja) | igual |
 | iOS cifrado | `ITSAppUsesNonExemptEncryption = false` (solo HTTPS y cifrado de la sesión local: exento) | igual |
 | iOS privacidad | `PrivacyInfo.xcprivacy` con `UserDefaults` (CA92.1) | igual |
