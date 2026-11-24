@@ -21,7 +21,7 @@ Estas directivas aplican a toda modificación de TukiApp. Resumen fiel de la dir
 - Comandos: `npm test` (dominio), `npm run typecheck`, `npx expo-doctor` en cada app, `npx expo export --platform android|web` para verificar bundles.
 
 ## Diseño
-- Design system en `packages/core/src/ui/` (tokens en `theme.ts`). Colores de marca del logo: azul marino `#002D69` y amarillo `#FFE374`. Grilla de 4/8 px, máximo 4 tamaños tipográficos por pantalla, estados completos (default, pressed, focus, disabled, loading, error, success).
+- Design system en `packages/core/src/ui/` (tokens en `tokens.ts`, tema claro/oscuro en `tema.tsx`). Colores de marca del logo: azul marino `#002D69` y amarillo `#FFE374`. Grilla de 4/8 px, máximo 4 tamaños tipográficos por pantalla, estados completos (default, pressed, focus, disabled, loading, error, success).
 - Iconos Lucide, centralizados en `Icon.tsx`. Sin emojis como iconografía.
 - Diseñar también vacío, sin resultados, carga, error, sin conexión, sesión vencida, permisos negados y reintentos.
 
@@ -31,6 +31,7 @@ Estas directivas aplican a toda modificación de TukiApp. Resumen fiel de la dir
 - No modificar tests para ocultar problemas. Reportar resultados reales, incluidos fallos y bloqueos.
 
 ## Autonomía y documentación
+- **Git:** trabajar en la rama asignada y, al terminar cada cambio verificado, mergear a `main` y pushear siempre (lo pidió el dueño: Vercel despliega `main` en producción).
 - Decidir de forma autónoma lo técnico y reversible; pedir autorización para pérdida de datos, costos, publicación en producción, credenciales o cambios sensibles.
 - Mantener al día `docs/ESTADO.md` (estado por plataforma, pendientes, resultados de pruebas, bloqueos), `docs/ARQUITECTURA.md` y `docs/DISENO.md`.
 - Skills del proyecto en `.claude/skills/`: `mobile-app-ui-design`, `react-native-architecture`, `app-store-screenshots`, `algorithmic-art` (portadas "Cuadras") y `motor-de-contenido-ecommerce` (plan en `docs/CONTENIDO.md`). Cuando una skill contradice estas directivas (por ejemplo, glassmorphism o emojis), mandan estas directivas.
