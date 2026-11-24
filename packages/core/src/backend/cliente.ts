@@ -1,4 +1,4 @@
-import { createClient, processLock } from '@supabase/supabase-js';
+import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 import { SUPABASE_CLAVE_PUBLICABLE, SUPABASE_URL } from './config';
 import { almacenSesion } from './almacenSesion';
@@ -9,7 +9,6 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_CLAVE_PUBLICABLE, {
     autoRefreshToken: true,
     persistSession: true,
     detectSessionInUrl: false,
-    lock: processLock,
   },
 });
 

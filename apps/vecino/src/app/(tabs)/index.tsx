@@ -86,7 +86,7 @@ export default function Inicio() {
         </Seccion>
       ) : null}
 
-      {!buscando && locales ? (
+      {!buscando ? (
         <>
           <Pressable
             onPress={() => router.push('/cena')}
@@ -107,24 +107,26 @@ export default function Inicio() {
             </View>
           </Pressable>
 
-          <Seccion titulo="Lugares en Rafaela">
-            <Grupo>
-              {locales.map((l) => (
-                <Fila
-                  key={l.id}
-                  icono={l.rubro === RUBRO_GASTRONOMIA ? 'comida' : 'tienda'}
-                  titulo={l.nombre}
-                  detalle={`${l.rubro} · ${textoHorario(l.horario, ahora)}`}
-                  onPress={() => router.push(`/local/${l.id}`)}
-                />
-              ))}
-            </Grupo>
-            {locales.every((l) => l.ficticio) ? (
-              <Texto variante="nota" tono="terciario">
-                Estos comercios son de prueba mientras sumamos los primeros locales de la ciudad.
-              </Texto>
-            ) : null}
-          </Seccion>
+          {locales ? (
+            <Seccion titulo="Lugares en Rafaela">
+              <Grupo>
+                {locales.map((l) => (
+                  <Fila
+                    key={l.id}
+                    icono={l.rubro === RUBRO_GASTRONOMIA ? 'comida' : 'tienda'}
+                    titulo={l.nombre}
+                    detalle={`${l.rubro} · ${textoHorario(l.horario, ahora)}`}
+                    onPress={() => router.push(`/local/${l.id}`)}
+                  />
+                ))}
+              </Grupo>
+              {locales.every((l) => l.ficticio) ? (
+                <Texto variante="nota" tono="terciario">
+                  Estos comercios son de prueba mientras sumamos los primeros locales de la ciudad.
+                </Texto>
+              ) : null}
+            </Seccion>
+          ) : null}
         </>
       ) : null}
     </Pantalla>

@@ -6,7 +6,7 @@
 
 | Bloqueo | Efecto | Qué hacer |
 |---|---|---|
-| **Sesiones anónimas desactivadas en Supabase** (`anonymous_provider_disabled`) | Nadie puede iniciar sesión: no se puede pedir, ver Actividad/Ayuda ni vincular un local. El catálogo sí funciona (es público). La app muestra el motivo y un botón Reintentar. | Supabase → Authentication → Sign In / Providers → activar **Allow anonymous sign-ins**. No requiere cambios de código. |
+| ~~Sesiones anónimas desactivadas en Supabase~~ | **Resuelto 24/11:** activado por el dueño y verificado con una llamada real a `auth/v1/signup`. | — |
 | Email sin SMTP propio | El servicio de email por defecto de Supabase solo envía a miembros del equipo: no sirve para cuentas reales de vecinos o comercios. | Configurar SMTP (Resend, SES, etc.) antes de sumar login con email. |
 | Sin proveedor de pagos | El único medio es **efectivo al recibir o retirar**, que es real. No hay tarjeta ni Mercado Pago. | Elegir proveedor y definir quién cobra (ver decisiones del piloto). |
 | Sin cuentas de Apple Developer / Google Play | No hay builds firmadas ni distribución. | Crear cuentas, configurar EAS (`eas build`) con las credenciales del dueño. |
@@ -58,7 +58,7 @@
 ## Pendiente, por prioridad
 1. Probar el circuito completo real (ya activadas las sesiones anónimas): pedido del vecino → cola del comercio en tiempo real → entrega → reclamo → Atención → reintegro.
 2. Probar en un Android de gama baja y en un iPhone (navegación, teclado, márgenes, TalkBack/VoiceOver, texto grande).
-3. Performance móvil web: pasar a renderizado estático (`web.output: "static"`) con `generateStaticParams` para las fichas, y medir de nuevo. Objetivo 95.
+3. Performance móvil web: **parcial.** Renderizado estático hecho (`web.output: "static"`, `+html.tsx`, fichas de locales pre-renderizadas en build, pedido/caso/ayuda en el navegador). Mediana de 3 corridas Lighthouse móvil (simulado, build con compresión): Performance 59 → 79, LCP 4,5 s → 1,6 s, FCP 2,1 s → 0,8 s. Una corrida de 3 quedó en LCP 4,4 s por latencia de Supabase. Pendiente: TBT ~750 ms por evaluación del entry (1,1 MB sin comprimir, sobre todo `expo-router` y `react-native-web`), para llegar a 95.
 4. Notificaciones push para cambios de estado del pedido (expo-notifications + tokens en Supabase).
 5. Login con email cuando haya SMTP; vincular la sesión anónima a la cuenta.
 6. Capturas para tiendas con la skill `app-store-screenshots`: requiere comercios reales, pantallas reales y aprobación del guion antes de diseñar.
@@ -77,7 +77,7 @@
 | Frontend | 85 | Tipado estricto, capas separadas, React Query, frontera de errores | Tests de componentes y e2e automatizados en CI |
 | Backend | 85 | RPC con validación, idempotencia, concurrencia, 28 pruebas | Logs estructurados del servidor, rate limit global, backups definidos |
 | Seguridad | 82 | RLS, helpers privados, códigos con hash, sesión cifrada | Auth real con email, revisión externa, MFA para Atención |
-| Rendimiento | 55 | Bundle −80% medido; escritorio 87 | Renderizado estático web; medición nativa en gama baja |
+| Rendimiento | 65 | Bundle −80% medido; LCP móvil 4,5 s → 1,6 s (mediana); render estático | Reducir JS del entry (TBT ~750 ms); medición nativa en gama baja |
 | Accesibilidad | 88 | Lighthouse 100 en tres pantallas, roles y estados correctos, 48 px | Pruebas con lectores de pantalla reales |
 | Funcionalidad | 70 | Todo conectado al servidor, sin simulaciones | Bloqueado por la sesión anónima; pagos con tarjeta |
 | Mantenibilidad | 85 | Monorepo, dominio puro probado, design system centralizado, docs | CI con typecheck, tests y doctor en cada push |

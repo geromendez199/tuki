@@ -20,6 +20,11 @@ import { pedidoCerrado } from '@tuki/core/src/domain/estados';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import type { TipoSolucion } from '@tuki/core/src/domain/types';
 
+// Datos privados de cada persona: no se pre-renderizan. Se resuelven en el navegador.
+export function generateStaticParams() {
+  return [];
+}
+
 export default function Reclamar() {
   const { pedidoId } = useLocalSearchParams<{ pedidoId: string }>();
   const router = useRouter();
