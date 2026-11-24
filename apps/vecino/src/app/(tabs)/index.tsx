@@ -13,7 +13,7 @@ import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { useCatalogo } from '@tuki/core/src/backend/consultas';
 import { buscarOfertas } from '@tuki/core/src/domain/buscarOfertas';
 import { textoHorario } from '@tuki/core/src/domain/clock';
-import { esGastronomia } from '@tuki/core/src/domain/rubros';
+import { CATEGORIAS, categoriaDeRubro, esGastronomia } from '@tuki/core/src/domain/rubros';
 import { formatPesos } from '@tuki/core/src/domain/money';
 
 const SUGERENCIAS = ['Pizza', 'Tarta', 'Ñoquis', 'Cuaderno'];
@@ -24,6 +24,11 @@ export default function Inicio() {
   const ahora = useAhora();
   const { data: locales, isLoading, error, refetch, isRefetching } = useCatalogo();
   const [consulta, setConsulta] = useState('');
+  const [categoriaId, setCategoriaId] = useState<string | null>(null);
+  const categoriaElegida = CATEGORIAS.find((c) => c.id === categoriaId) ?? null;
+  const localesFiltrados = categoriaElegida
+    ? (locales ?? []).filter((l) => categoriaDeRubro(l.rubro)?.id === categoriaElegida.id)
+    : (locales ?? []);
   const buscando = consulta.trim().length > 0;
   const resultados = buscando ? buscarOfertas(consulta, locales ?? []) : [];
 
@@ -108,9 +113,16 @@ export default function Inicio() {
           </Pressable>
 
           {locales ? (
-            <Seccion titulo="Lugares en Rafaela">
+            <>
+            <GrupoChips etiqueta="Rubros">
+              <Chip texto="Todos" seleccionado={!categoriaElegida} onPress={() => setCategoriaId(null)} />
+              {CATEGORIAS.map((c) => (
+                <Chip key={c.id} texto={c.nombre} seleccionado={categoriaElegida?.id === c.id} onPress={() => setCategoriaId(c.id)} />
+              ))}
+            </GrupoChips>
+            <Seccion titulo={categoriaElegida ? categoriaElegida.nombre : 'Lugares en Rafaela'}>
               <Grupo>
-                {locales.map((l) => (
+                {localesFiltrados.map((l) => (
                   <Fila
                     key={l.id}
                     icono={esGastronomia(l.rubro) ? 'comida' : 'tienda'}
@@ -120,12 +132,16 @@ export default function Inicio() {
                   />
                 ))}
               </Grupo>
-              {locales.every((l) => l.ficticio) ? (
+              {localesFiltrados.length === 0 ? (
+              <EstadoVacio icono="buscar" titulo={`Todavía no hay comercios de ${categoriaElegida?.nombre ?? 'este rubro'}`} texto="Estamos sumando los primeros locales de la ciudad. Mientras tanto, mirá los otros rubros." />
+            ) : null}
+            {localesFiltrados.length > 0 && locales.every((l) => l.ficticio) ? (
                 <Texto variante="nota" tono="terciario">
                   Estos comercios son de prueba mientras sumamos los primeros locales de la ciudad.
                 </Texto>
               ) : null}
             </Seccion>
+            </>
           ) : null}
         </>
       ) : null}
