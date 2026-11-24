@@ -1,0 +1,38 @@
+{
+  "expo": {
+    "name": "Tuki",
+    "slug": "tuki",
+    "scheme": "tuki",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F8FAF7",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "ar.rafaela.tuki"
+    },
+    "android": {
+      "package": "ar.rafaela.tuki",
+      "adaptiveIcon": {
+        "backgroundColor": "#103E35",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar"
+    ],
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
