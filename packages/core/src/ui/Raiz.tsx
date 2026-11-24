@@ -1,5 +1,6 @@
 // Raíz común de las apps: tema, datos (caché + sesión), fuentes con splash y frontera de errores.
 import React, { useEffect } from 'react';
+import { Platform } from 'react-native';
 import * as SplashScreen from 'expo-splash-screen';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -20,7 +21,7 @@ export function RaizTuki({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (listas) SplashScreen.hideAsync().catch(() => undefined);
   }, [listas]);
-  if (!listas) return null;
+  if (!listas && Platform.OS !== 'web') return null;
   return (
     <SafeAreaProvider>
       <TemaProvider>

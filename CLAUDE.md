@@ -33,4 +33,4 @@ Estas directivas aplican a toda modificación de TukiApp. Resumen fiel de la dir
 ## Autonomía y documentación
 - Decidir de forma autónoma lo técnico y reversible; pedir autorización para pérdida de datos, costos, publicación en producción, credenciales o cambios sensibles.
 - Mantener al día `docs/ESTADO.md` (estado por plataforma, pendientes, resultados de pruebas, bloqueos), `docs/ARQUITECTURA.md` y `docs/DISENO.md`.
-- Skills del proyecto en `.claude/skills/`: `mobile-app-ui-design`, `react-native-architecture`, `app-store-screenshots`. Cuando una skill contradice estas directivas (por ejemplo, glassmorphism o emojis), mandan estas directivas.
+- Skills del proyecto en `.claude/skills/`: `mobile-app-ui-design`, `react-native-architecture`, `app-store-screenshots`, `algorithmic-art` (portadas "Cuadras") y `motor-de-contenido-ecommerce` (plan en `docs/CONTENIDO.md`). Cuando una skill contradice estas directivas (por ejemplo, glassmorphism o emojis), mandan estas directivas.

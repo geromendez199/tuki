@@ -182,7 +182,8 @@ function Opcion({ seleccionada, onPress, titulo, texto }: { seleccionada: boolea
       onFocus={() => setFoco(true)}
       onBlur={() => setFoco(false)}
       accessibilityRole="radio"
-      accessibilityState={{ selected: seleccionada }}
+      accessibilityState={{ checked: seleccionada }}
+      aria-checked={seleccionada}
       accessibilityLabel={`${titulo}. ${texto}`}
       style={({ pressed }) => [
         {

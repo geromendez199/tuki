@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<!--
+    THIS IS A TEMPLATE THAT SHOULD BE USED EVERY TIME AND MODIFIED.
+    WHAT TO KEEP:
+    ✓ Overall structure (header, sidebar, main content)
+    ✓ Anthropic branding (colors, fonts, layout)
+    ✓ Seed navigation section (always include this)
+    ✓ Self-contained artifact (everything inline)
+
+    WHAT TO CREATIVELY EDIT:
+    ✗ The p5.js algorithm (implement YOUR vision)
+    ✗ The parameters (define what YOUR art needs)
+    ✗ The UI controls (match YOUR parameters)
+
+    Let your philosophy guide the implementation.
+    The world is your oyster - be creative!
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuadras · portadas de Tuki</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.7.0/p5.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Lora:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Anthropic Brand Colors */
+        :root {
+            --anthropic-dark: #141413;
+            --anthropic-light: #faf9f5;
+            --anthropic-mid-gray: #b0aea5;
+            --anthropic-light-gray: #e8e6dc;
+            --anthropic-orange: #d97757;
+            --anthropic-blue: #6a9bcc;
+            --anthropic-green: #788c5d;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--anthropic-light) 0%, #f5f3ee 100%);
+            min-height: 100vh;
+            color: var(--anthropic-dark);
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 320px;
+            flex-shrink: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(20, 20, 19, 0.1);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar h1 {
+            font-family: 'Lora', serif;
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .sidebar .subtitle {
+            color: var(--anthropic-mid-gray);
+            font-size: 14px;
+            margin-bottom: 32px;
+            line-height: 1.4;
+        }
+
+        /* Control Sections */
+        .control-section {
+            margin-bottom: 32px;
+        }
+
+        .control-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--anthropic-dark);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-section h3::before {
+            content: '•';
+            color: var(--anthropic-orange);
+            font-weight: bold;
+        }
+
+        /* Seed Controls */
+        .seed-input {
+            width: 100%;
+            background: var(--anthropic-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            margin-bottom: 12px;
+            border: 1px solid var(--anthropic-light-gray);
+            text-align: center;
+        }
+
+        .seed-input:focus {
+            outline: none;
+            border-color: var(--anthropic-orange);
+            box-shadow: 0 0 0 2px rgba(217, 119, 87, 0.1);
+            background: white;
+        }
+
+        .seed-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .regen-button {
+            margin-bottom: 0;
+        }
+
+        /* Parameter Controls */
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--anthropic-dark);
+            margin-bottom: 8px;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .slider-container input[type="range"] {
+            flex: 1;
+            height: 4px;
+            background: var(--anthropic-light-gray);
+            border-radius: 2px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slider-container input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: #c86641;
+        }
+
+        .slider-container input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            background: var(--anthropic-orange);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .value-display {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* Color Pickers */
+        .color-group {
+            margin-bottom: 16px;
+        }
+
+        .color-group label {
+            display: block;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+            margin-bottom: 4px;
+        }
+
+        .color-picker-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .color-picker-container input[type="color"] {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: none;
+            padding: 0;
+        }
+
+        .color-value {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Buttons */
+        .button {
+            background: var(--anthropic-orange);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .button:hover {
+            background: #c86641;
+            transform: translateY(-1px);
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button.secondary {
+            background: var(--anthropic-blue);
+        }
+
+        .button.secondary:hover {
+            background: #5a8bb8;
+        }
+
+        .button.tertiary {
+            background: var(--anthropic-green);
+        }
+
+        .button.tertiary:hover {
+            background: #6b7b52;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .button-row .button {
+            flex: 1;
+        }
+
+        /* Canvas Area */
+        .canvas-area {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        #canvas-container {
+            width: 100%;
+            max-width: 1000px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(20, 20, 19, 0.1);
+            background: white;
+        }
+
+        #canvas-container canvas {
+            display: block;
+            width: 100% !important;
+            height: auto !important;
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--anthropic-mid-gray);
+        }
+
+        /* Responsive - Stack on mobile */
+        @media (max-width: 600px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+
+            .canvas-area {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h1>Cuadras</h1>
+            <div class="subtitle">Portadas generativas para locales sin foto. Un damero de Rafaela con bulevares, una plaza y vidrieras encendidas; el local brilla más.</div>
+
+            <div class="control-section">
+                <h3>Seed</h3>
+                <input type="number" id="seed-input" class="seed-input" value="12345" onchange="updateSeed()">
+                <div class="seed-controls">
+                    <button class="button secondary" onclick="previousSeed()">← Prev</button>
+                    <button class="button secondary" onclick="nextSeed()">Next →</button>
+                </div>
+                <button class="button tertiary regen-button" onclick="randomSeedAndUpdate()">↻ Random</button>
+                <div class="control-group" style="margin-top:16px">
+                    <label>Semilla desde el id de un local</label>
+                    <input type="text" id="local-id" class="seed-input" value="loc-roca" onchange="seedFromLocal()">
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Parameters</h3>
+                <div class="control-group">
+                    <label>Manzana (px)</label>
+                    <div class="slider-container">
+                        <input type="range" id="manzana" min="30" max="160" step="1" value="92" oninput="updateParam('manzana', this.value)">
+                        <span class="value-display" id="manzana-value">92</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Calle (px)</label>
+                    <div class="slider-container">
+                        <input type="range" id="calle" min="3" max="28" step="1" value="12" oninput="updateParam('calle', this.value)">
+                        <span class="value-display" id="calle-value">12</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Bulevar cada N calles</label>
+                    <div class="slider-container">
+                        <input type="range" id="cadaBulevar" min="2" max="8" step="1" value="4" oninput="updateParam('cadaBulevar', this.value)">
+                        <span class="value-display" id="cadaBulevar-value">4</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Vidrieras encendidas</label>
+                    <div class="slider-container">
+                        <input type="range" id="luces" min="0" max="0.3" step="0.005" value="0.06" oninput="updateParam('luces', this.value)">
+                        <span class="value-display" id="luces-value">0.06</span>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <label>Giro del damero (°)</label>
+                    <div class="slider-container">
+                        <input type="range" id="giro" min="-12" max="12" step="0.5" value="-2" oninput="updateParam('giro', this.value)">
+                        <span class="value-display" id="giro-value">-2</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Colors</h3>
+                <div class="color-group">
+                    <label>Calles</label>
+                    <div class="color-picker-container">
+                        <input type="color" id="color1" value="#00214D" onchange="updateColor('color1', this.value)">
+                        <span class="color-value" id="color1-value">#00214D</span>
+                    </div>
+                </div>
+                <div class="color-group">
+                    <label>Vidrieras</label>
+                    <div class="color-picker-container">
+                        <input type="color" id="color2" value="#FFE374" onchange="updateColor('color2', this.value)">
+                        <span class="color-value" id="color2-value">#FFE374</span>
+                    </div>
+                </div>
+                <div class="color-group">
+                    <label>Árboles</label>
+                    <div class="color-picker-container">
+                        <input type="color" id="color3" value="#2F6B5A" onchange="updateColor('color3', this.value)">
+                        <span class="color-value" id="color3-value">#2F6B5A</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-section">
+                <h3>Actions</h3>
+                <div class="button-row">
+                    <button class="button" onclick="resetParameters()">Reset</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-area">
+            <div id="canvas-container">
+                <div class="loading">Dibujando cuadras…</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+"use strict";
+var Cuadras = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // src/arte/cuadras.ts
+  var cuadras_exports = {};
+  __export(cuadras_exports, {
+    PALETA_TUKI: () => PALETA_TUKI,
+    generarCuadras: () => generarCuadras,
+    mulberry32: () => mulberry32,
+    parametrosPara: () => parametrosPara,
+    semillaDeTexto: () => semillaDeTexto
+  });
+  var PALETA_TUKI = {
+    fondo: "#00214D",
+    manzanas: ["#002D69", "#0A3A7A", "#13478C", "#1E5499"],
+    luz: "#FFE374",
+    luzFuerte: "#FFF1B8",
+    arboles: "#2F6B5A"
+  };
+  function semillaDeTexto(texto) {
+    let h = 2166136261;
+    for (let i = 0; i < texto.length; i++) {
+      h ^= texto.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0 || 1;
+  }
+  function mulberry32(semilla) {
+    let a = semilla >>> 0;
+    return () => {
+      a = a + 1831565813 >>> 0;
+      let t = a;
+      t = Math.imul(t ^ t >>> 15, t | 1);
+      t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function ruido2D(semilla) {
+    const h = (x, y) => {
+      let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(semilla, 982451653);
+      n = Math.imul(n ^ n >>> 13, 1274126177);
+      return ((n ^ n >>> 16) >>> 0) / 4294967296;
+    };
+    const suave = (t) => t * t * (3 - 2 * t);
+    return (x, y) => {
+      const x0 = Math.floor(x);
+      const y0 = Math.floor(y);
+      const fx = suave(x - x0);
+      const fy = suave(y - y0);
+      const a = h(x0, y0) + (h(x0 + 1, y0) - h(x0, y0)) * fx;
+      const b = h(x0, y0 + 1) + (h(x0 + 1, y0 + 1) - h(x0, y0 + 1)) * fx;
+      return a + (b - a) * fy;
+    };
+  }
+  function parametrosPara(id, ancho, alto) {
+    const semilla = semillaDeTexto(id);
+    const azar = mulberry32(semilla);
+    const escala = Math.max(0.6, Math.min(2.2, Math.sqrt(ancho * alto / (390 * 160))));
+    return {
+      semilla,
+      ancho,
+      alto,
+      manzana: Math.round((34 + azar() * 14) * escala),
+      calle: Math.max(3, Math.round((5 + azar() * 2) * escala)),
+      cadaBulevar: 3 + Math.floor(azar() * 3),
+      luces: 0.045 + azar() * 0.035,
+      giro: (azar() - 0.5) * 10
+    };
+  }
+  function generarCuadras(p, paleta = PALETA_TUKI) {
+    const azar = mulberry32(p.semilla);
+    const barrio = ruido2D(p.semilla);
+    const rects = [];
+    const puntos = [];
+    const seno = Math.abs(Math.sin(p.giro * Math.PI / 180));
+    const margen = seno * Math.max(p.ancho, p.alto) * 0.6 + p.manzana + p.calle * 3;
+    const x0 = -margen;
+    const y0 = -margen;
+    const x1 = p.ancho + margen;
+    const y1 = p.alto + margen;
+    const cortes = (inicio, fin, desfase) => {
+      const xs = [];
+      let pos = inicio;
+      let i = desfase;
+      while (pos < fin) {
+        const bulevar = i % p.cadaBulevar === 0;
+        const ancho = bulevar ? p.calle * 2.4 : p.calle;
+        xs.push({ pos, ancho, bulevar });
+        pos += ancho + p.manzana;
+        i++;
+      }
+      return xs;
+    };
+    const columnas = cortes(x0, x1, Math.floor(azar() * p.cadaBulevar));
+    const filas = cortes(y0, y1, Math.floor(azar() * p.cadaBulevar));
+    const objetivo = { x: p.ancho * 0.36, y: p.alto * 0.5 };
+    let plaza = { c: 0, f: 0, d: Infinity };
+    const objetivoLocal = { x: p.ancho * 0.7, y: p.alto * 0.48 };
+    const manzanas = [];
+    for (let f = 0; f < filas.length; f++) {
+      for (let c = 0; c < columnas.length; c++) {
+        const x = columnas[c].pos + columnas[c].ancho;
+        const y = filas[f].pos + filas[f].ancho;
+        manzanas.push({ x, y, c, f });
+        const d = Math.hypot(x + p.manzana / 2 - objetivo.x, y + p.manzana / 2 - objetivo.y);
+        if (d < plaza.d) plaza = { c, f, d };
+      }
+    }
+    const paso = Math.max(10, p.calle * 2.8);
+    for (const col of columnas.filter((k) => k.bulevar)) {
+      const cx = col.pos + col.ancho / 2;
+      for (let y = y0; y < y1; y += paso) puntos.push({ x: cx, y, r: p.calle * 0.32, color: paleta.arboles });
+    }
+    for (const fil of filas.filter((k) => k.bulevar)) {
+      const cy = fil.pos + fil.ancho / 2;
+      for (let x = x0; x < x1; x += paso) puntos.push({ x, y: cy, r: p.calle * 0.32, color: paleta.arboles });
+    }
+    let local = null;
+    let mejorLocal = Infinity;
+    for (const m of manzanas) {
+      if (m.c === plaza.c && m.f === plaza.f) {
+        rects.push({ x: m.x, y: m.y, w: p.manzana, h: p.manzana, color: paleta.arboles, r: 2 });
+        const cx = m.x + p.manzana / 2;
+        const cy = m.y + p.manzana / 2;
+        const s = Math.max(1.5, p.calle * 0.35);
+        rects.push({ x: cx - s / 2, y: m.y, w: s, h: p.manzana, color: paleta.manzanas[0] });
+        rects.push({ x: m.x, y: cy - s / 2, w: p.manzana, h: s, color: paleta.manzanas[0] });
+        puntos.push({ x: cx, y: cy, r: p.manzana * 0.14, color: paleta.manzanas[1] });
+        continue;
+      }
+      const caracter = barrio(m.c * 0.55, m.f * 0.55);
+      const partes = 2 + Math.floor(caracter * 2 + azar() * 0.9);
+      const horizontal = azar() < 0.5;
+      const gap = Math.max(1, p.calle * 0.22);
+      const cortesParcela = [0];
+      for (let i = 1; i < partes; i++) {
+        const base = i / partes;
+        const desvio = (azar() - 0.5) * (0.55 / partes);
+        const previo = cortesParcela[cortesParcela.length - 1];
+        cortesParcela.push(Math.min(1 - 0.1, Math.max(previo + 0.1, base + desvio)));
+      }
+      cortesParcela.push(1);
+      for (let i = 0; i < cortesParcela.length - 1; i++) {
+        const a = cortesParcela[i];
+        const b = cortesParcela[i + 1];
+        const tono = paleta.manzanas[Math.min(paleta.manzanas.length - 1, Math.floor((caracter * 0.7 + azar() * 0.3) * paleta.manzanas.length))];
+        const r = horizontal ? { x: m.x, y: m.y + a * p.manzana + (i ? gap / 2 : 0), w: p.manzana, h: (b - a) * p.manzana - (i ? gap / 2 : 0) - gap / 2, color: tono, r: 1 } : { x: m.x + a * p.manzana + (i ? gap / 2 : 0), y: m.y, w: (b - a) * p.manzana - (i ? gap / 2 : 0) - gap / 2, h: p.manzana, color: tono, r: 1 };
+        if (r.w <= 1 || r.h <= 1) continue;
+        rects.push(r);
+        if (azar() < p.luces * (0.6 + caracter)) {
+          const ancho = horizontal ? Math.min(r.w * 0.28, p.manzana * 0.22) : Math.max(2, r.w * 0.6);
+          const alto = horizontal ? Math.max(2, r.h * 0.5) : Math.min(r.h * 0.28, p.manzana * 0.22);
+          const borde = azar() < 0.5;
+          rects.push({
+            x: horizontal ? borde ? r.x : r.x + r.w - ancho : r.x + (r.w - ancho) / 2,
+            y: horizontal ? r.y + (r.h - alto) / 2 : borde ? r.y : r.y + r.h - alto,
+            w: ancho,
+            h: alto,
+            color: paleta.luz,
+            r: 1
+          });
+        }
+        const d = Math.hypot(r.x + r.w / 2 - objetivoLocal.x, r.y + r.h / 2 - objetivoLocal.y);
+        if (d < mejorLocal && r.w > p.manzana * 0.3 && r.h > p.manzana * 0.3) {
+          mejorLocal = d;
+          local = r;
+        }
+      }
+    }
+    if (local) {
+      const l = local;
+      const halo = Math.max(3, p.calle * 0.9);
+      rects.push({ x: l.x - halo, y: l.y - halo, w: l.w + halo * 2, h: l.h + halo * 2, color: paleta.luz, r: 3 });
+      rects.push({ x: l.x, y: l.y, w: l.w, h: l.h, color: paleta.luzFuerte, r: 2 });
+    }
+    return {
+      ancho: p.ancho,
+      alto: p.alto,
+      fondo: paleta.fondo,
+      giro: p.giro,
+      centro: { x: p.ancho / 2, y: p.alto / 2 },
+      rects,
+      puntos
+    };
+  }
+  return __toCommonJS(cuadras_exports);
+})();
+
+    </script>
+    <script>
+        // Parámetros del algoritmo (los mismos que usa la app; ver packages/core/src/arte/cuadras.ts)
+        let params = { seed: 12345, manzana: 92, calle: 12, cadaBulevar: 4, luces: 0.06, giro: -2,
+                       colorPalette: ["#00214D", "#FFE374", "#2F6B5A"] };
+        let defaultParams = JSON.parse(JSON.stringify(params));
+        const W = 1200, H = 520;
+
+        function setup() {
+            const canvas = createCanvas(W, H);
+            canvas.parent("canvas-container");
+            noLoop();
+            document.querySelector(".loading").style.display = "none";
+            initializeSystem();
+        }
+
+        function initializeSystem() { redraw(); }
+
+        function draw() {
+            const paleta = Object.assign({}, Cuadras.PALETA_TUKI, {
+                fondo: params.colorPalette[0], luz: params.colorPalette[1], arboles: params.colorPalette[2],
+            });
+            const d = Cuadras.generarCuadras({
+                semilla: params.seed, ancho: W, alto: H, manzana: Number(params.manzana), calle: Number(params.calle),
+                cadaBulevar: Number(params.cadaBulevar), luces: Number(params.luces), giro: Number(params.giro),
+            }, paleta);
+            background(d.fondo);
+            push();
+            translate(d.centro.x, d.centro.y); rotate(radians(d.giro)); translate(-d.centro.x, -d.centro.y);
+            noStroke();
+            for (const p of d.puntos) { fill(p.color); circle(p.x, p.y, p.r * 2); }
+            for (const r of d.rects) { fill(r.color); rect(r.x, r.y, r.w, r.h, r.r || 0); }
+            pop();
+        }
+
+        function updateParam(paramName, value) {
+            params[paramName] = Number(value);
+            document.getElementById(paramName + "-value").textContent = value;
+            initializeSystem();
+        }
+
+        function updateColor(colorId, value) {
+            const i = { color1: 0, color2: 1, color3: 2 }[colorId];
+            params.colorPalette[i] = value;
+            document.getElementById(colorId + "-value").textContent = value;
+            initializeSystem();
+        }
+
+        function seedFromLocal() {
+            params.seed = Cuadras.semillaDeTexto(document.getElementById("local-id").value || "tuki");
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        function updateSeedDisplay() { document.getElementById("seed-input").value = params.seed; }
+
+        function updateSeed() {
+            const n = parseInt(document.getElementById("seed-input").value);
+            if (n && n > 0) { params.seed = n; initializeSystem(); } else { updateSeedDisplay(); }
+        }
+        function previousSeed() { params.seed = Math.max(1, params.seed - 1); updateSeedDisplay(); initializeSystem(); }
+        function nextSeed() { params.seed = params.seed + 1; updateSeedDisplay(); initializeSystem(); }
+        function randomSeedAndUpdate() { params.seed = Math.floor(Math.random() * 999999) + 1; updateSeedDisplay(); initializeSystem(); }
+
+        function resetParameters() {
+            params = JSON.parse(JSON.stringify(defaultParams));
+            for (const k of ["manzana", "calle", "cadaBulevar", "luces", "giro"]) {
+                document.getElementById(k).value = params[k];
+                document.getElementById(k + "-value").textContent = params[k];
+            }
+            ["color1", "color2", "color3"].forEach((id, i) => {
+                document.getElementById(id).value = params.colorPalette[i];
+                document.getElementById(id + "-value").textContent = params.colorPalette[i];
+            });
+            updateSeedDisplay();
+            initializeSystem();
+        }
+
+        window.addEventListener("load", function () { updateSeedDisplay(); });
+    </script>
+</body>
+</html>

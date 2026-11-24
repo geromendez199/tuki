@@ -1,0 +1,76 @@
+# Estado de TukiApp
+
+Última actualización: 24/11/2026. Rama de trabajo: `claude/dreamy-fermi-mlfaj3`.
+
+## Bloqueos externos (necesitan una acción fuera del código)
+
+| Bloqueo | Efecto | Qué hacer |
+|---|---|---|
+| **Sesiones anónimas desactivadas en Supabase** (`anonymous_provider_disabled`) | Nadie puede iniciar sesión: no se puede pedir, ver Actividad/Ayuda ni vincular un local. El catálogo sí funciona (es público). La app muestra el motivo y un botón Reintentar. | Supabase → Authentication → Sign In / Providers → activar **Allow anonymous sign-ins**. No requiere cambios de código. |
+| Email sin SMTP propio | El servicio de email por defecto de Supabase solo envía a miembros del equipo: no sirve para cuentas reales de vecinos o comercios. | Configurar SMTP (Resend, SES, etc.) antes de sumar login con email. |
+| Sin proveedor de pagos | El único medio es **efectivo al recibir o retirar**, que es real. No hay tarjeta ni Mercado Pago. | Elegir proveedor y definir quién cobra (ver decisiones del piloto). |
+| Sin cuentas de Apple Developer / Google Play | No hay builds firmadas ni distribución. | Crear cuentas, configurar EAS (`eas build`) con las credenciales del dueño. |
+| Proxy del entorno de desarrollo sin WebSocket | El tiempo real de Supabase no se pudo probar desde el contenedor (en dispositivos y en Vercel funciona por WebSocket normal). | Probar en un dispositivo o navegador fuera del contenedor. |
+| Vercel con protección SSO | Los deploys de rama piden iniciar sesión en Vercel con el equipo `tuki18`. | Decidir si la revisión se comparte con personas fuera del equipo. |
+
+## Qué está hecho y verificado
+
+### Backend (Supabase, proyecto `Tuki`)
+- Tablas: locales, menú, pedidos, líneas, eventos, reclamos, ítems, eventos de reclamo, operadores, miembros de local, invitaciones (solo hash), intentos de canje, solicitudes de alta.
+- RLS: el catálogo es público; cada vecino ve solo lo suyo; el personal ve solo su local; Atención ve los reclamos. Funciones auxiliares de permisos en esquema `privado` (no expuesto por la API).
+- Escrituras solo por funciones `security definer`: `crear_pedido` (precios y totales del servidor, horario, cobertura, disponibilidad, idempotencia por intento, límite de 10 pedidos por hora), `avanzar_pedido` (máquina de estados con control de doble toque), `abrir_caso`, `tomar_caso`, `aplicar_solucion` (una sola vez, nunca más de lo cobrado), `confirmar_reposicion`, `registrar_reintegro`, `reabrir_caso`, `canjear_invitacion` (límite de 10 intentos por hora), `solicitar_alta` (máximo 3 pendientes), `mis_roles`.
+- **28 pruebas SQL** con usuarios impersonados, todas pasan (`supabase/tests/operaciones.sql`): totales $28.000 / $26.000 retiro / $31.000, idempotencia, aislamiento entre vecinos, personal sin acceso a otro local, doble toque, reclamo antes de la entrega, cantidad mayor a la comprada, reintegro único, reapertura, anónimo sin acceso.
+- Asesor de seguridad de Supabase: quedan solo avisos esperados (RLS sin políticas en tablas internas a propósito; las 11 RPC públicas son intencionales y validan rol internamente).
+
+### Apps (Expo SDK 58, monorepo)
+- `apps/vecino`: inicio con catálogo real y búsqueda, ficha de local con portada generativa, ¿Qué pedimos? (propuestas armadas desde el menú real), carrito con dirección y propina, pedido con progreso e historial, reclamo, caso con reapertura, Actividad y Ayuda.
+- `apps/comercio`: vincular con código, cola del local en tiempo real con la acción de cada estado, reclamos del local, Atención (solo operadores), cuenta y alta de comercios contra el servidor.
+- Sesión cifrada en Android/iOS (clave AES-256 en SecureStore, sesión cifrada en AsyncStorage); localStorage en web.
+- Carrito persistente con identificador de intento estable: reintentar tras un corte no duplica el pedido.
+
+### Pruebas y mediciones (reales)
+| Verificación | Resultado |
+|---|---|
+| TypeScript (core, vecino, comercio) | sin errores |
+| Pruebas de dominio (`npm test`) | 18/18 |
+| Pruebas SQL del backend | 28/28 |
+| `expo-doctor` vecino y comercio | 20/20 |
+| Bundle Android (Hermes) vecino / comercio | se genera; vecino 3,7 MB |
+| Desborde horizontal en Inicio a 320–2560 px (18 anchos) | 0 px en todos |
+| Lighthouse móvil (Inicio, build local) | Performance 39 · Accesibilidad 100 · Buenas prácticas 96 · LCP 11,7 s · CLS 0,01 |
+| Lighthouse escritorio (Inicio) | Performance 87 · Accesibilidad 100 · LCP 2,1 s |
+| Lighthouse accesibilidad en `/local/loc-roca` y `/cena` | 100 y 100 |
+| Bundle web común | 2,75 MB → 528 KB (131 KB gzip) al importar los íconos uno por uno |
+
+### Estado por plataforma
+- **Android:** el bundle compila y `expo-doctor` pasa. **No se probó en emulador ni dispositivo** (no hay Android disponible en este entorno). Pendiente: build de desarrollo con `npx expo run:android` o EAS.
+- **iOS:** mismo código y configuración (bundle id, splash, íconos). **No se probó**: requiere macOS/Xcode o EAS y una cuenta de Apple.
+- **Web:** probado en Chrome con datos reales: anchos, modo oscuro, flujo hasta el bloqueo de sesión, accesibilidad. Desplegado en Vercel desde la rama.
+
+## Pendiente, por prioridad
+1. Activar sesiones anónimas y probar el circuito completo real: pedido del vecino → cola del comercio en tiempo real → entrega → reclamo → Atención → reintegro.
+2. Probar en un Android de gama baja y en un iPhone (navegación, teclado, márgenes, TalkBack/VoiceOver, texto grande).
+3. Performance móvil web: pasar a renderizado estático (`web.output: "static"`) con `generateStaticParams` para las fichas, y medir de nuevo. Objetivo 95.
+4. Notificaciones push para cambios de estado del pedido (expo-notifications + tokens en Supabase).
+5. Login con email cuando haya SMTP; vincular la sesión anónima a la cuenta.
+6. Capturas para tiendas con la skill `app-store-screenshots`: requiere comercios reales, pantallas reales y aprobación del guion antes de diseñar.
+7. Backoffice de catálogo y de solicitudes de alta (hoy se gestionan por SQL).
+
+## Puntaje de calidad (honesto, con evidencia)
+| Categoría | Hoy | Evidencia | Qué falta para 98 |
+|---|---|---|---|
+| Identidad visual | 85 | Paleta del logo, Figtree, marcador amarillo, portadas generativas "Cuadras", sin plantilla genérica | Fotografía real de comercios, ilustración de estados vacíos propia, revisión con un diseñador |
+| Originalidad | 85 | Portadas por local, propuestas de cena con presupuesto, lenguaje local | Más rasgos propios en microinteracciones |
+| UX | 82 | Resultados de cena arriba, estados vacíos/carga/error/bloqueo, reintentos, idempotencia | Probar con vecinos reales; onboarding de primera visita |
+| UI | 84 | Auditoría con capturas en claro/oscuro y 18 anchos; defectos corregidos | Pulido de movimiento y transiciones |
+| Experiencia Android | 55 | Compila y pasa doctor | Probar en dispositivo real, predictive back, TalkBack |
+| Experiencia iOS | 50 | Misma base y configuración | Probar en iPhone, VoiceOver, Dynamic Type |
+| Responsive web | 90 | 0 px de desborde en 18 anchos, riel lateral en escritorio | Probar teclado abierto y plegables en dispositivos |
+| Frontend | 85 | Tipado estricto, capas separadas, React Query, frontera de errores | Tests de componentes y e2e automatizados en CI |
+| Backend | 85 | RPC con validación, idempotencia, concurrencia, 28 pruebas | Logs estructurados del servidor, rate limit global, backups definidos |
+| Seguridad | 82 | RLS, helpers privados, códigos con hash, sesión cifrada | Auth real con email, revisión externa, MFA para Atención |
+| Rendimiento | 55 | Bundle −80% medido; escritorio 87 | Renderizado estático web; medición nativa en gama baja |
+| Accesibilidad | 88 | Lighthouse 100 en tres pantallas, roles y estados correctos, 48 px | Pruebas con lectores de pantalla reales |
+| Funcionalidad | 70 | Todo conectado al servidor, sin simulaciones | Bloqueado por la sesión anónima; pagos con tarjeta |
+| Mantenibilidad | 85 | Monorepo, dominio puro probado, design system centralizado, docs | CI con typecheck, tests y doctor en cada push |
+| Preparación para producción | 50 | Backend listo, apps compilan | Builds firmadas, tiendas, monitoreo, política de privacidad |

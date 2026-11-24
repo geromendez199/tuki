@@ -25,6 +25,7 @@ export default function Cena() {
   const { data: locales, isLoading, error, refetch } = useCatalogo();
   const { criterios: c, setCriterios, carrito, elegir } = useCarrito();
   const [pendiente, setPendiente] = useState<Evaluacion | null>(null);
+  const [editando, setEditando] = useState(false);
   const set = (patch: Partial<CriteriosCena>) => setCriterios({ ...c, ...patch });
 
   const { coincidencias, fueraDeLimite } = locales ? resolverCena(c, locales) : { coincidencias: [], fueraDeLimite: [] };
@@ -47,63 +48,82 @@ export default function Cena() {
 
   return (
     <Pantalla barra={<BarraSuperior titulo="¿Qué pedimos?" onVolver={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
-      <Seccion titulo="¿Cuántos son?">
-        <Contador etiqueta="Personas" valor={c.personas} min={1} max={12} onCambio={(n) => set({ personas: n })} formato={(n) => `${n} ${n === 1 ? 'persona' : 'personas'}`} />
-      </Seccion>
-
-      <Seccion titulo="¿Cuánto quieren gastar entre todos?">
-        <Contador
-          etiqueta="Presupuesto total"
-          valor={c.presupuesto}
-          min={pesos(5000)}
-          max={pesos(300000)}
-          paso={pesos(1000)}
-          formato={formatPesos}
-          onCambio={(n) => set({ presupuesto: n })}
-        />
-        <Texto variante="nota" tono="terciario">
-          Incluye el envío.
+      <View style={{ paddingTop: espacio[5], gap: espacio[3] }}>
+        <Texto variante="cuerpo" tono="secundario" accessibilityLiveRegion="polite">
+          Para <Texto variante="enfasis">{c.personas} {c.personas === 1 ? "persona" : "personas"}</Texto>, hasta{" "}
+          <Texto variante="enfasis">{formatPesos(c.presupuesto)}</Texto> entre todos{c.vegetariano ? ", con opción vegetariana" : ""},{" "}
+          {c.entrega === "envio" ? `envío a ${c.barrio}` : "para retirar"} y hasta {c.esperaMax} minutos.
         </Texto>
-      </Seccion>
-
-      <Seccion titulo="¿Alguien come vegetariano?">
-        <Segmentado
-          etiqueta="Opción vegetariana"
-          valor={c.vegetariano ? 'si' : 'no'}
-          onCambio={(v) => set({ vegetariano: v === 'si' })}
-          opciones={[
-            { valor: 'si', texto: 'Sí' },
-            { valor: 'no', texto: 'No hace falta' },
-          ]}
+        <Boton
+          texto={editando ? "Listo, ver opciones" : "Cambiar estos datos"}
+          variante="secundario"
+          icono={editando ? "check" : "nota"}
+          onPress={() => setEditando((x) => !x)}
         />
-      </Seccion>
+      </View>
 
-      <Seccion titulo="¿Cómo lo reciben?">
-        <Segmentado
-          etiqueta="Entrega"
-          valor={c.entrega}
-          onCambio={(v) => set({ entrega: v })}
-          opciones={[
-            { valor: 'envio', texto: 'Envío', icono: 'reparto' },
-            { valor: 'retiro', texto: 'Retiro', icono: 'retiro' },
-          ]}
-        />
-        {c.entrega === 'envio' ? (
-          <GrupoChips etiqueta="Barrio">
-            {ZONAS.map((z) => (
-              <Chip key={z} texto={z} seleccionado={c.barrio === z} onPress={() => set({ barrio: z })} />
+      {editando ? (
+        <>
+        <Seccion titulo="¿Cuántos son?">
+          <Contador etiqueta="Personas" valor={c.personas} min={1} max={12} onCambio={(n) => set({ personas: n })} formato={(n) => `${n} ${n === 1 ? 'persona' : 'personas'}`} />
+        </Seccion>
+
+        <Seccion titulo="¿Cuánto quieren gastar entre todos?">
+          <Contador
+            etiqueta="Presupuesto total"
+            valor={c.presupuesto}
+            min={pesos(5000)}
+            max={pesos(300000)}
+            paso={pesos(1000)}
+            formato={formatPesos}
+            onCambio={(n) => set({ presupuesto: n })}
+          />
+          <Texto variante="nota" tono="terciario">
+            Incluye el envío.
+          </Texto>
+        </Seccion>
+
+        <Seccion titulo="¿Alguien come vegetariano?">
+          <Segmentado
+            etiqueta="Opción vegetariana"
+            valor={c.vegetariano ? 'si' : 'no'}
+            onCambio={(v) => set({ vegetariano: v === 'si' })}
+            opciones={[
+              { valor: 'si', texto: 'Sí' },
+              { valor: 'no', texto: 'No hace falta' },
+            ]}
+          />
+        </Seccion>
+
+        <Seccion titulo="¿Cómo lo reciben?">
+          <Segmentado
+            etiqueta="Entrega"
+            valor={c.entrega}
+            onCambio={(v) => set({ entrega: v })}
+            opciones={[
+              { valor: 'envio', texto: 'Envío', icono: 'reparto' },
+              { valor: 'retiro', texto: 'Retiro', icono: 'retiro' },
+            ]}
+          />
+          {c.entrega === 'envio' ? (
+            <GrupoChips etiqueta="Barrio">
+              {ZONAS.map((z) => (
+                <Chip key={z} texto={z} seleccionado={c.barrio === z} onPress={() => set({ barrio: z })} />
+              ))}
+            </GrupoChips>
+          ) : null}
+        </Seccion>
+
+        <Seccion titulo="¿Cuánto pueden esperar?">
+          <GrupoChips etiqueta="Espera máxima">
+            {ESPERAS.map((m) => (
+              <Chip key={m} texto={`Hasta ${m} min`} seleccionado={c.esperaMax === m} onPress={() => set({ esperaMax: m })} />
             ))}
           </GrupoChips>
-        ) : null}
-      </Seccion>
+        </Seccion>
 
-      <Seccion titulo="¿Cuánto pueden esperar?">
-        <GrupoChips etiqueta="Espera máxima">
-          {ESPERAS.map((m) => (
-            <Chip key={m} texto={`Hasta ${m} min`} seleccionado={c.esperaMax === m} onPress={() => set({ esperaMax: m })} />
-          ))}
-        </GrupoChips>
-      </Seccion>
+        </>
+      ) : null}
 
       {isLoading ? <EstadoCarga etiqueta="Buscando opciones" /> : null}
       {error && !locales ? <EstadoError error={error} onReintentar={() => refetch()} /> : null}
@@ -186,21 +206,14 @@ function Propuesta({
           </Texto>
         ))}
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: espacio[3] }}>
-        <View style={{ gap: espacio[1] }}>
-          <Precio valor={e.total} grande resaltar={destacada} />
-          <Texto variante="nota" tono="secundario">
-            {e.envio > 0 ? `Comida ${formatPesos(e.comida)} + envío ${formatPesos(e.envio)}` : 'Retiro sin costo de envío'}
-          </Texto>
-        </View>
-        <View style={{ alignItems: 'flex-end', gap: espacio[1] }}>
-          <Texto variante="enfasis" tabular>
-            {e.demora.min}–{e.demora.max} min
-          </Texto>
-          <Texto variante="nota" tono="secundario">
-            {e.porciones} porciones{e.tieneVegetariano ? ' · con vegetariana' : ''}
-          </Texto>
-        </View>
+      <View style={{ gap: espacio[1] }}>
+        <Precio valor={e.total} grande resaltar={destacada} />
+        <Texto variante="nota" tono="secundario">
+          {e.envio > 0 ? `Comida ${formatPesos(e.comida)} + envío ${formatPesos(e.envio)}` : 'Retiro, sin costo de envío'}
+        </Texto>
+        <Texto variante="etiqueta" tabular>
+          {e.demora.min} a {e.demora.max} min · {e.porciones} porciones{e.tieneVegetariano ? ' · con vegetariana' : ''}
+        </Texto>
       </View>
       {pidiendoReemplazo ? (
         <Aviso

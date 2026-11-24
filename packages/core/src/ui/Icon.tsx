@@ -1,36 +1,35 @@
 import React from 'react';
-import {
-  Banknote,
-  Bike,
-  Check,
-  ChefHat,
-  ChevronLeft,
-  ChevronRight,
-  CircleCheck,
-  CircleQuestionMark,
-  Clock,
-  Copy,
-  House,
-  Info,
-  KeyRound,
-  MapPin,
-  Minus,
-  PackageCheck,
-  Pencil,
-  Pizza,
-  Plus,
-  Receipt,
-  RotateCcw,
-  Search,
-  Store,
-  TriangleAlert,
-  Undo2,
-  UserRound,
-  WifiOff,
-  Wrench,
-  X,
-  type LucideIcon,
-} from 'lucide-react-native';
+// Importación por ícono: Metro no descarta código sin usar, y el índice de Lucide suma ~1.500 íconos al bundle.
+import Banknote from 'lucide-react-native/icons/banknote';
+import Bike from 'lucide-react-native/icons/bike';
+import Check from 'lucide-react-native/icons/check';
+import ChefHat from 'lucide-react-native/icons/chef-hat';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import CircleQuestionMark from 'lucide-react-native/icons/circle-question-mark';
+import Clock from 'lucide-react-native/icons/clock';
+import Copy from 'lucide-react-native/icons/copy';
+import House from 'lucide-react-native/icons/house';
+import Info from 'lucide-react-native/icons/info';
+import KeyRound from 'lucide-react-native/icons/key-round';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import Minus from 'lucide-react-native/icons/minus';
+import PackageCheck from 'lucide-react-native/icons/package-check';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Pizza from 'lucide-react-native/icons/pizza';
+import Plus from 'lucide-react-native/icons/plus';
+import Receipt from 'lucide-react-native/icons/receipt';
+import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
+import Search from 'lucide-react-native/icons/search';
+import Store from 'lucide-react-native/icons/store';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import Undo2 from 'lucide-react-native/icons/undo-2';
+import UserRound from 'lucide-react-native/icons/user-round';
+import WifiOff from 'lucide-react-native/icons/wifi-off';
+import Wrench from 'lucide-react-native/icons/wrench';
+import X from 'lucide-react-native/icons/x';
+import type { LucideIcon } from 'lucide-react-native';
 import { useTema } from './tema';
 
 // Íconos Lucide con nombres semánticos de Tuki. Un solo lugar para cambiar la familia o el trazo.

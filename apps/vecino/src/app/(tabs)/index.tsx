@@ -50,9 +50,9 @@ export default function Inicio() {
           testID="buscar"
         />
         {!buscando ? (
-          <GrupoChips etiqueta="Búsquedas sugeridas">
+          <GrupoChips etiqueta="Búsquedas sugeridas" acciones>
             {SUGERENCIAS.map((s) => (
-              <Chip key={s} texto={s} seleccionado={false} onPress={() => setConsulta(s)} />
+              <Chip key={s} texto={s} seleccionado={false} accion onPress={() => setConsulta(s)} />
             ))}
           </GrupoChips>
         ) : null}
@@ -91,7 +91,7 @@ export default function Inicio() {
           <Pressable
             onPress={() => router.push('/cena')}
             accessibilityRole="button"
-            accessibilityLabel="¿Qué pedimos? Armar una cena para varios con presupuesto"
+            accessibilityHint="Abre el armado de una cena para varios"
             style={({ pressed }) => [s.cena, { backgroundColor: c.acento }, pressed && { opacity: 0.92 }]}
           >
             <View style={{ flex: 1, gap: espacio[1] }}>

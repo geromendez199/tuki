@@ -4,9 +4,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
 import { Contador } from '@tuki/core/src/ui/Controles';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
-import { Boton } from '@tuki/core/src/ui/Boton';
+import { Boton, BotonIcono } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
+import { PortadaLocal } from '@tuki/core/src/ui/PortadaLocal';
 import { espacio } from '@tuki/core/src/ui/tokens';
 import { useCatalogo } from '@tuki/core/src/backend/consultas';
 import { useCarrito } from '@tuki/core/src/state/carrito';
@@ -84,14 +85,17 @@ export default function FichaLocal() {
         ) : undefined
       }
     >
-      <View style={{ paddingTop: espacio[5], gap: espacio[3] }}>
+      <View style={{ paddingTop: espacio[4], gap: espacio[3] }}>
+        <PortadaLocal id={local.id} alto={140} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
-          <Insignia texto={abierto ? 'Abierto ahora' : 'Cerrado ahora'} tono={abierto ? 'ok' : 'neutro'} />
+          <Insignia texto={abierto ? textoHorario(local.horario, ahora) : 'Cerrado ahora'} tono={abierto ? 'ok' : 'neutro'} />
           {local.ficticio ? <Insignia texto="Comercio de prueba" tono="alerta" /> : null}
         </View>
-        <Texto variante="cuerpo" tono="secundario">
-          {textoHorario(local.horario, ahora)}
-        </Texto>
+        {!abierto ? (
+          <Texto variante="cuerpo" tono="secundario">
+            {textoHorario(local.horario, ahora)}
+          </Texto>
+        ) : null}
       </View>
 
       {pendiente && otroLocal ? (
@@ -134,7 +138,7 @@ export default function FichaLocal() {
                       cant > 0 ? (
                         <Contador etiqueta={m.nombre} valor={cant} min={0} max={20} onCambio={(n) => fijar(m.id, n)} />
                       ) : (
-                        <Boton texto="Agregar" icono="mas" variante="secundario" onPress={() => fijar(m.id, 1)} />
+                        <BotonIcono icono="mas" etiqueta={`Agregar ${m.nombre}`} onPress={() => fijar(m.id, 1)} />
                       )
                     ) : null}
                   </View>

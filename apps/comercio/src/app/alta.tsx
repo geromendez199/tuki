@@ -163,7 +163,8 @@ function OpcionMetodo({ titulo, detalle, seleccionada, onPress }: { titulo: stri
       onFocus={() => setFoco(true)}
       onBlur={() => setFoco(false)}
       accessibilityRole="radio"
-      accessibilityState={{ selected: seleccionada }}
+      accessibilityState={{ checked: seleccionada }}
+      aria-checked={seleccionada}
       accessibilityLabel={`${titulo}. ${detalle}`}
       style={({ pressed }) => [
         {

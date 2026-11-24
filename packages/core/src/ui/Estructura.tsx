@@ -234,7 +234,7 @@ export function Fila({
       onFocus={() => setFoco(true)}
       onBlur={() => setFoco(false)}
       accessibilityRole="button"
-      accessibilityLabel={etiquetaAccesible ?? [titulo, detalle, valor].filter(Boolean).join(', ')}
+      accessibilityLabel={etiquetaAccesible}
       style={({ pressed }) => [
         s.fila,
         pressed && { backgroundColor: c.superficieHundida },

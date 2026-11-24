@@ -100,3 +100,49 @@ const s = StyleSheet.create({
   ancho: { alignSelf: 'stretch' },
   contenido: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: espacio[2] },
 });
+
+// Botón de solo ícono (48 × 48). La etiqueta accesible es obligatoria porque no hay texto visible.
+export function BotonIcono({
+  icono,
+  etiqueta,
+  onPress,
+  variante = 'secundario',
+}: {
+  icono: IconName;
+  etiqueta: string;
+  onPress: () => void;
+  variante?: 'primario' | 'secundario';
+}) {
+  const { c } = useTema();
+  const [foco, setFoco] = useState(false);
+  const primario = variante === 'primario';
+  return (
+    <Pressable
+      onPress={() => {
+        tactil.toque();
+        onPress();
+      }}
+      onFocus={() => setFoco(true)}
+      onBlur={() => setFoco(false)}
+      accessibilityRole="button"
+      accessibilityLabel={etiqueta}
+      hitSlop={4}
+      style={({ pressed }) => [
+        {
+          width: TOQUE_MIN,
+          height: TOQUE_MIN,
+          borderRadius: radio.md,
+          borderWidth: 1,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: primario ? c.marca : c.superficie,
+          borderColor: primario ? c.marca : c.lineaFuerte,
+        },
+        pressed && { opacity: 0.86, transform: [{ scale: 0.97 }] },
+        foco && ({ outlineColor: c.foco, outlineWidth: 2, outlineOffset: 2, outlineStyle: 'solid' } as ViewStyle),
+      ]}
+    >
+      <Icon name={icono} size={22} color={primario ? c.sobreMarca : c.texto} />
+    </Pressable>
+  );
+}

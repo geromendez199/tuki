@@ -16,12 +16,14 @@ export function Chip({
   onPress,
   icono,
   multiple,
+  accion,
 }: {
   texto: string;
   seleccionado: boolean;
   onPress: () => void;
   icono?: IconName;
   multiple?: boolean;
+  accion?: boolean; // chip que ejecuta algo (sugerencia), no una opción seleccionable
 }) {
   const { c } = useTema();
   const [foco, setFoco] = useState(false);
@@ -33,8 +35,9 @@ export function Chip({
       }}
       onFocus={() => setFoco(true)}
       onBlur={() => setFoco(false)}
-      accessibilityRole={multiple ? 'checkbox' : 'radio'}
-      accessibilityState={multiple ? { checked: seleccionado } : { selected: seleccionado }}
+      accessibilityRole={accion ? 'button' : multiple ? 'checkbox' : 'radio'}
+      accessibilityState={accion ? undefined : { checked: seleccionado }}
+      aria-checked={accion ? undefined : seleccionado}
       accessibilityLabel={texto}
       style={({ pressed }) => [
         s.chip,
@@ -53,9 +56,9 @@ export function Chip({
   );
 }
 
-export function GrupoChips({ children, etiqueta }: { children: React.ReactNode; etiqueta?: string }) {
+export function GrupoChips({ children, etiqueta, acciones }: { children: React.ReactNode; etiqueta?: string; acciones?: boolean }) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={etiqueta} style={s.grupo}>
+    <View accessibilityRole={acciones ? undefined : 'radiogroup'} accessibilityLabel={etiqueta} style={s.grupo}>
       {children}
     </View>
   );
@@ -86,7 +89,8 @@ export function Segmentado<T extends string>({
               onCambio(o.valor);
             }}
             accessibilityRole="radio"
-            accessibilityState={{ selected: sel }}
+            accessibilityState={{ checked: sel }}
+            aria-checked={sel}
             accessibilityLabel={o.texto}
             style={({ pressed }) => [
               s.segmento,
@@ -158,7 +162,7 @@ export function Contador({
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={etiqueta}
-      accessibilityValue={{ text: texto }}
+      accessibilityValue={{ min, max, now: valor, text: texto }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => cambiar(valor + (e.nativeEvent.actionName === 'increment' ? paso : -paso))}
     >
