@@ -2,15 +2,16 @@
 export const MARCA = 'Tuki';
 
 export const color = {
-  brand: '#103E35',
-  brandSoft: '#E6EFEC',
+  // Colores del logo: azul marino #002D69 y amarillo #FFE374.
+  brand: '#002D69',
+  brandSoft: '#E6EDF7',
   bg: '#F8FAF7',
-  ink: '#172823',
+  ink: '#0B1B33',
   muted: '#55675F',
   line: '#D9E3DD',
   card: '#FFFFFF',
-  accent: '#FFAE78',
-  accentInk: '#3D1F06',
+  accent: '#FFE374',
+  accentInk: '#002D69',
   ok: '#1B6B50',
   okBg: '#E2F2EB',
   warn: '#7A4300',
