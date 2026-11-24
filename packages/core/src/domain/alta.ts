@@ -15,12 +15,14 @@ export interface FormularioAlta {
   metodo: MetodoTitularidad;
 }
 
-export interface SolicitudAlta extends FormularioAlta {
+export interface SolicitudAlta {
+  id: string;
   numero: number;
   codigo: string;
+  nombreComercial: string;
+  metodo: MetodoTitularidad;
   estado: EstadoAlta;
   creadaEn: string;
-  pasos: { texto: string; hecho: boolean }[];
 }
 
 export const METODOS_TITULARIDAD: { id: MetodoTitularidad; titulo: string; detalle: string }[] = [
@@ -80,23 +82,18 @@ export function validarAlta(f: FormularioAlta): Partial<Record<keyof FormularioA
   return errores;
 }
 
-export function crearSolicitud(f: FormularioAlta, numero: number, ahora: Date): SolicitudAlta {
-  return {
-    ...f,
-    nombreComercial: f.nombreComercial.trim(),
-    direccion: f.direccion.trim(),
-    referencia: f.referencia.trim(),
-    horarioTexto: f.horarioTexto.trim(),
-    responsableNombre: f.responsableNombre.trim(),
-    numero,
-    codigo: `ALT-${String(numero).padStart(4, '0')}`,
-    estado: 'pendiente',
-    creadaEn: ahora.toISOString(),
-    pasos: [
-      { texto: 'Solicitud recibida', hecho: true },
-      { texto: 'Documentación recibida', hecho: false },
-      { texto: 'Titularidad verificada', hecho: false },
-      { texto: 'Comercio habilitado para vender', hecho: false },
-    ],
-  };
+export function codigoAlta(numero: number): string {
+  return `ALT-${String(numero).padStart(4, "0")}`;
+}
+
+// Pasos visibles de una solicitud según su estado en el servidor.
+export function pasosAlta(estado: EstadoAlta): { texto: string; hecho: boolean }[] {
+  const orden: EstadoAlta[] = ["pendiente", "documentos_recibidos", "verificada"];
+  const i = estado === "rechazada" ? 0 : orden.indexOf(estado);
+  return [
+    { texto: "Solicitud recibida", hecho: true },
+    { texto: "Documentación recibida", hecho: i >= 1 },
+    { texto: "Titularidad verificada", hecho: i >= 2 },
+    { texto: "Comercio habilitado para vender", hecho: false },
+  ];
 }

@@ -1,0 +1,385 @@
+// API tipada de Tuki sobre Supabase. Toda escritura pasa por funciones del servidor (RPC);
+// las lecturas respetan la RLS (cada persona ve solo lo suyo o lo de su local).
+import { supabase } from './cliente';
+import { aErrorTuki } from './errores';
+import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
+import type {
+  Carrito,
+  Caso,
+  EstadoCaso,
+  EstadoPedido,
+  Evento,
+  Franja,
+  Local,
+  Pedido,
+  Roles,
+  TipoSolucion,
+} from '../domain/types';
+
+// ---------------------------------------------------------------- filas de la base
+interface FilaMenu {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  precio_centavos: number;
+  vegetariano: boolean;
+  porciones: number;
+  disponible: boolean;
+}
+interface FilaLocal {
+  id: string;
+  nombre: string;
+  rubro: string;
+  barrio: string;
+  referencia: string;
+  ficticio: boolean;
+  barrios_envio: string[];
+  envio_centavos: number;
+  demora_min_min: number;
+  demora_max_min: number;
+  punto_retiro: string;
+  horario: Franja[];
+  fuente: string;
+  verificado_el: string;
+  menu_items?: FilaMenu[];
+}
+interface FilaEvento {
+  ocurrido_en: string;
+  autor: string;
+  texto: string;
+}
+interface FilaPedido {
+  id: string;
+  local_id: string;
+  entrega: 'envio' | 'retiro';
+  barrio: string;
+  punto_retiro: string;
+  direccion: string | null;
+  direccion_referencia: string | null;
+  comida_centavos: number;
+  envio_centavos: number;
+  propina_centavos: number;
+  total_centavos: number;
+  demora_min_min: number;
+  demora_max_min: number;
+  ventana_desde: string;
+  ventana_hasta: string;
+  estado: EstadoPedido;
+  pago_id: string;
+  pago_estado: 'pendiente' | 'cobrado';
+  creado_en: string;
+  actualizado_en: string;
+  locales?: { nombre: string } | null;
+  pedido_lineas?: { item_id: string; nombre: string; cantidad: number; precio_centavos: number; subtotal_centavos: number }[];
+  pedido_eventos?: FilaEvento[];
+}
+interface FilaCaso {
+  id: string;
+  pedido_id: string;
+  estado: EstadoCaso;
+  solicitud: TipoSolucion;
+  explicacion: string;
+  operador_nombre: string | null;
+  operador_rol: string | null;
+  proxima_actualizacion: string | null;
+  solucion_tipo: TipoSolucion | null;
+  solucion_monto_centavos: number | null;
+  solucion_pago_id: string | null;
+  solucion_aplicada_en: string | null;
+  solucion_acreditada_en: string | null;
+  solucion_devuelto_por: string | null;
+  creado_en: string;
+  caso_items?: { item_id: string; nombre: string; cantidad: number; subtotal_centavos: number }[];
+  caso_eventos?: FilaEvento[];
+}
+interface FilaSolicitud {
+  id: string;
+  numero: number;
+  nombre_comercial: string;
+  metodo_titularidad: MetodoTitularidad;
+  estado: EstadoAlta;
+  created_at: string;
+}
+
+// ---------------------------------------------------------------- mapeos
+const hhmm = (t: string | null) => (t ? t.slice(0, 5) : '');
+const eventos = (xs: FilaEvento[] = []): Evento[] =>
+  [...xs].sort((a, b) => a.ocurrido_en.localeCompare(b.ocurrido_en)).map((e) => ({ at: e.ocurrido_en, autor: e.autor, texto: e.texto }));
+
+export function mapLocal(f: FilaLocal): Local {
+  return {
+    id: f.id,
+    nombre: f.nombre,
+    rubro: f.rubro,
+    barrio: f.barrio,
+    referencia: f.referencia,
+    ficticio: f.ficticio,
+    horario: Array.isArray(f.horario) ? f.horario : [],
+    barriosEnvio: f.barrios_envio ?? [],
+    envio: f.envio_centavos,
+    demora: { min: f.demora_min_min, max: f.demora_max_min },
+    puntoRetiro: f.punto_retiro,
+    fuente: f.fuente,
+    verificadoEl: f.verificado_el,
+    menu: (f.menu_items ?? [])
+      .map((m) => ({
+        id: m.id,
+        nombre: m.nombre,
+        descripcion: m.descripcion,
+        precio: m.precio_centavos,
+        vegetariano: m.vegetariano,
+        porciones: m.porciones,
+        disponible: m.disponible,
+      }))
+      .sort((a, b) => a.precio - b.precio),
+  };
+}
+
+export function mapPedido(f: FilaPedido): Pedido {
+  return {
+    id: f.id,
+    localId: f.local_id,
+    localNombre: f.locales?.nombre ?? '',
+    creadoEn: f.creado_en,
+    actualizadoEn: f.actualizado_en,
+    entrega: f.entrega,
+    barrio: f.barrio,
+    puntoRetiro: f.punto_retiro,
+    direccion: f.direccion,
+    referencia: f.direccion_referencia,
+    lineas: (f.pedido_lineas ?? []).map((l) => ({
+      itemId: l.item_id,
+      nombre: l.nombre,
+      cantidad: l.cantidad,
+      precio: l.precio_centavos,
+      subtotal: l.subtotal_centavos,
+    })),
+    comida: f.comida_centavos,
+    envio: f.envio_centavos,
+    propina: f.propina_centavos,
+    total: f.total_centavos,
+    demora: { min: f.demora_min_min, max: f.demora_max_min },
+    ventana: { desde: hhmm(f.ventana_desde), hasta: hhmm(f.ventana_hasta) },
+    pago: { id: f.pago_id, estado: f.pago_estado, medio: 'efectivo' },
+    estado: f.estado,
+    eventos: eventos(f.pedido_eventos),
+  };
+}
+
+export function mapCaso(f: FilaCaso): Caso {
+  return {
+    id: f.id,
+    pedidoId: f.pedido_id,
+    creadoEn: f.creado_en,
+    estado: f.estado,
+    items: (f.caso_items ?? []).map((i) => ({ itemId: i.item_id, nombre: i.nombre, cantidad: i.cantidad, subtotal: i.subtotal_centavos })),
+    explicacion: f.explicacion,
+    solicitud: f.solicitud,
+    solucion:
+      f.solucion_tipo && f.solucion_aplicada_en
+        ? {
+            tipo: f.solucion_tipo,
+            monto: f.solucion_monto_centavos ?? 0,
+            aplicadaEn: f.solucion_aplicada_en,
+            pagoId: f.solucion_pago_id ?? '',
+            acreditadoEn: f.solucion_acreditada_en,
+            devueltoPor: f.solucion_devuelto_por,
+          }
+        : null,
+    operador: f.operador_nombre ? { nombre: f.operador_nombre, rol: f.operador_rol ?? 'Atención Tuki' } : null,
+    proximaActualizacion: f.proxima_actualizacion ? hhmm(f.proxima_actualizacion) : null,
+    eventos: eventos(f.caso_eventos),
+  };
+}
+
+function mapSolicitud(f: FilaSolicitud): SolicitudAlta {
+  return {
+    id: f.id,
+    numero: f.numero,
+    codigo: codigoAlta(f.numero),
+    nombreComercial: f.nombre_comercial,
+    metodo: f.metodo_titularidad,
+    estado: f.estado,
+    creadaEn: f.created_at,
+  };
+}
+
+async function ejecutar<T>(p: PromiseLike<{ data: T | null; error: unknown }>): Promise<T> {
+  let res: { data: T | null; error: unknown };
+  try {
+    res = await p;
+  } catch (e) {
+    throw aErrorTuki(e);
+  }
+  if (res.error) throw aErrorTuki(res.error);
+  return res.data as T;
+}
+
+const SELECT_PEDIDO = '*, locales(nombre), pedido_lineas(*), pedido_eventos(ocurrido_en, autor, texto)';
+const SELECT_CASO = '*, caso_items(*), caso_eventos(ocurrido_en, autor, texto)';
+
+// ---------------------------------------------------------------- catálogo (público)
+export async function obtenerCatalogo(): Promise<Local[]> {
+  const filas = await ejecutar<FilaLocal[]>(supabase.from('locales').select('*, menu_items(*)').order('nombre'));
+  return filas.map(mapLocal);
+}
+
+// ---------------------------------------------------------------- pedidos
+export async function crearPedido(carrito: Carrito, intentoId: string): Promise<Pedido> {
+  const fila = await ejecutar<FilaPedido>(
+    supabase.rpc('crear_pedido', {
+      p_intento_id: intentoId,
+      p_local_id: carrito.localId,
+      p_lineas: carrito.lineas.filter((l) => l.cantidad > 0).map((l) => ({ item_id: l.itemId, cantidad: l.cantidad })),
+      p_entrega: carrito.entrega,
+      p_barrio: carrito.entrega === 'envio' ? carrito.barrio : null,
+      p_direccion: carrito.entrega === 'envio' ? carrito.direccion.trim() : null,
+      p_referencia: carrito.entrega === 'envio' ? carrito.referencia.trim() || null : null,
+      p_propina_centavos: carrito.propina,
+    }),
+  );
+  return obtenerPedido(fila.id);
+}
+
+export async function obtenerPedido(id: string): Promise<Pedido> {
+  const fila = await ejecutar<FilaPedido | null>(supabase.from('pedidos').select(SELECT_PEDIDO).eq('id', id).maybeSingle());
+  if (!fila) throw aErrorTuki({ code: 'P0002', message: 'No encontramos ese pedido.' });
+  return mapPedido(fila);
+}
+
+export async function misPedidos(userId: string): Promise<Pedido[]> {
+  const filas = await ejecutar<FilaPedido[]>(
+    supabase.from('pedidos').select(SELECT_PEDIDO).eq('cliente_id', userId).order('creado_en', { ascending: false }).limit(50),
+  );
+  return filas.map(mapPedido);
+}
+
+export async function pedidosDelLocal(localId: string): Promise<Pedido[]> {
+  const filas = await ejecutar<FilaPedido[]>(
+    supabase.from('pedidos').select(SELECT_PEDIDO).eq('local_id', localId).order('creado_en', { ascending: false }).limit(100),
+  );
+  return filas.map(mapPedido);
+}
+
+export async function avanzarPedido(id: string, desde: EstadoPedido): Promise<void> {
+  await ejecutar(supabase.rpc('avanzar_pedido', { p_pedido_id: id, p_desde: desde }));
+}
+
+// ---------------------------------------------------------------- reclamos
+export async function abrirCaso(
+  pedidoId: string,
+  faltantes: { itemId: string; cantidad: number }[],
+  solicitud: TipoSolucion,
+  explicacion: string,
+): Promise<Caso> {
+  const fila = await ejecutar<FilaCaso>(
+    supabase.rpc('abrir_caso', {
+      p_pedido_id: pedidoId,
+      p_faltantes: faltantes.filter((f) => f.cantidad > 0).map((f) => ({ item_id: f.itemId, cantidad: f.cantidad })),
+      p_solicitud: solicitud,
+      p_explicacion: explicacion.trim(),
+    }),
+  );
+  return obtenerCaso(fila.id);
+}
+
+export async function obtenerCaso(id: string): Promise<Caso> {
+  const fila = await ejecutar<FilaCaso | null>(supabase.from('casos').select(SELECT_CASO).eq('id', id).maybeSingle());
+  if (!fila) throw aErrorTuki({ code: 'P0002', message: 'No encontramos ese reclamo.' });
+  return mapCaso(fila);
+}
+
+export async function misCasos(userId: string): Promise<Caso[]> {
+  const filas = await ejecutar<FilaCaso[]>(
+    supabase.from('casos').select(SELECT_CASO).eq('cliente_id', userId).order('creado_en', { ascending: false }).limit(50),
+  );
+  return filas.map(mapCaso);
+}
+
+export async function casosDelLocal(localId: string): Promise<Caso[]> {
+  const filas = await ejecutar<FilaCaso[]>(
+    supabase
+      .from('casos')
+      .select(`${SELECT_CASO}, pedidos!inner(local_id)`)
+      .eq('pedidos.local_id', localId)
+      .order('creado_en', { ascending: false })
+      .limit(50),
+  );
+  return filas.map(mapCaso);
+}
+
+export async function casosDeAtencion(): Promise<Caso[]> {
+  const filas = await ejecutar<FilaCaso[]>(
+    supabase.from('casos').select(SELECT_CASO).order('creado_en', { ascending: false }).limit(100),
+  );
+  return filas.map(mapCaso);
+}
+
+export type AccionCaso =
+  | { tipo: 'tomar' }
+  | { tipo: 'aplicar' }
+  | { tipo: 'confirmar_reposicion' }
+  | { tipo: 'registrar_reintegro'; devueltoPor: string }
+  | { tipo: 'reabrir' };
+
+export async function accionCaso(casoId: string, accion: AccionCaso): Promise<void> {
+  switch (accion.tipo) {
+    case 'tomar':
+      await ejecutar(supabase.rpc('tomar_caso', { p_caso_id: casoId }));
+      return;
+    case 'aplicar':
+      await ejecutar(supabase.rpc('aplicar_solucion', { p_caso_id: casoId }));
+      return;
+    case 'confirmar_reposicion':
+      await ejecutar(supabase.rpc('confirmar_reposicion', { p_caso_id: casoId }));
+      return;
+    case 'registrar_reintegro':
+      await ejecutar(supabase.rpc('registrar_reintegro', { p_caso_id: casoId, p_devuelto_por: accion.devueltoPor }));
+      return;
+    case 'reabrir':
+      await ejecutar(supabase.rpc('reabrir_caso', { p_caso_id: casoId }));
+      return;
+  }
+}
+
+// ---------------------------------------------------------------- equipo y alta
+export async function misRoles(): Promise<Roles> {
+  const data = await ejecutar<{ operador: boolean; locales: { id: string; nombre: string }[] }>(supabase.rpc('mis_roles'));
+  return { operador: !!data?.operador, locales: data?.locales ?? [] };
+}
+
+export async function canjearInvitacion(codigo: string): Promise<{ tipo: 'local' | 'operador'; nombre: string }> {
+  const filas = await ejecutar<{ tipo: 'local' | 'operador'; local_id: string | null; nombre: string }[]>(
+    supabase.rpc('canjear_invitacion', { p_codigo: codigo }),
+  );
+  const f = filas?.[0];
+  if (!f) throw aErrorTuki({ code: 'P0001', message: 'El código no es válido o ya venció' });
+  return { tipo: f.tipo, nombre: f.nombre };
+}
+
+export async function solicitarAlta(f: FormularioAlta): Promise<SolicitudAlta> {
+  const fila = await ejecutar<FilaSolicitud>(
+    supabase.rpc('solicitar_alta', {
+      p_nombre_comercial: f.nombreComercial,
+      p_rubro: f.rubro,
+      p_barrio: f.barrio,
+      p_direccion: f.direccion,
+      p_referencia: f.referencia,
+      p_horario_texto: f.horarioTexto,
+      p_responsable_nombre: f.responsableNombre,
+      p_metodo_titularidad: f.metodo,
+    }),
+  );
+  return mapSolicitud(fila);
+}
+
+export async function misSolicitudesAlta(userId: string): Promise<SolicitudAlta[]> {
+  const filas = await ejecutar<FilaSolicitud[]>(
+    supabase
+      .from('solicitudes_alta')
+      .select('id, numero, nombre_comercial, metodo_titularidad, estado, created_at')
+      .eq('solicitante_id', userId)
+      .order('created_at', { ascending: false }),
+  );
+  return filas.map(mapSolicitud);
+}

@@ -1,142 +1,223 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pantalla, Encabezado, Tarjeta, Contador, Boton, Campo, Aviso, Vacio, Fila } from '@tuki/core/src/ui/componentes';
-import { font, space, color } from '@tuki/core/src/ui/theme';
-import { useOps } from '@tuki/core/src/state/OpsProvider';
+import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
+import { Campo, Contador } from '@tuki/core/src/ui/Controles';
+import { Aviso, EstadoCarga, EstadoError } from '@tuki/core/src/ui/Estados';
+import { Boton } from '@tuki/core/src/ui/Boton';
+import { Texto } from '@tuki/core/src/ui/Texto';
+import { Icon } from '@tuki/core/src/ui/Icon';
+import { PuertaSesion } from '@tuki/core/src/ui/ConSesion';
+import { tactil } from '@tuki/core/src/ui/tactil';
+import { useTema } from '@tuki/core/src/ui/tema';
+import { useAhora } from '@tuki/core/src/ui/useAhora';
+import { espacio, radio } from '@tuki/core/src/ui/tokens';
+import { useAbrirCaso, useMisCasos, usePedido } from '@tuki/core/src/backend/consultas';
+import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { ATENCION_HORARIO } from '@tuki/core/src/domain/catalog';
-import { estaAbierto, proximaApertura } from '@tuki/core/src/domain/clock';
+import { estaAbierto } from '@tuki/core/src/domain/clock';
+import { pedidoCerrado } from '@tuki/core/src/domain/estados';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import type { TipoSolucion } from '@tuki/core/src/domain/types';
 
-export default function AyudaPedido() {
+export default function Reclamar() {
   const { pedidoId } = useLocalSearchParams<{ pedidoId: string }>();
   const router = useRouter();
-  const { state, dispatch, now } = useOps();
-  const pedido = state.pedidos.find((p) => p.id === pedidoId);
-  const abierto = estaAbierto(ATENCION_HORARIO, now);
-  const prox = proximaApertura(ATENCION_HORARIO, now);
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/ayuda'));
+  return (
+    <PuertaSesion que="tus pedidos" barra={<BarraSuperior titulo="¿Qué pasó?" onVolver={volver} />}>
+      <Formulario pedidoId={pedidoId} />
+    </PuertaSesion>
+  );
+}
 
+function Formulario({ pedidoId }: { pedidoId: string }) {
+  const router = useRouter();
+  const ahora = useAhora();
+  const { data: pedido, isLoading, error, refetch } = usePedido(pedidoId);
+  const { data: casos } = useMisCasos();
+  const abrir = useAbrirCaso();
   const [faltantes, setFaltantes] = useState<Record<string, number>>({});
   const [solicitud, setSolicitud] = useState<TipoSolucion>('reposicion');
   const [explicacion, setExplicacion] = useState('');
-  const [enviado, setEnviado] = useState(false);
+  const [intentado, setIntentado] = useState(false);
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/ayuda'));
 
-  const casoAbierto = state.casos.find((c) => c.pedidoId === pedidoId && c.estado !== 'resuelto');
-
-  // Tras enviar, se abre el mismo caso que queda guardado (o el existente).
-  useEffect(() => {
-    if (!enviado) return;
-    const c = state.casos.find((x) => x.pedidoId === pedidoId && x.estado !== 'resuelto');
-    if (c) router.replace(`/caso/${c.id}`);
-  }, [enviado, state.casos, pedidoId, router]);
-
+  if (isLoading || (!pedido && !error)) {
+    return (
+      <Pantalla barra={<BarraSuperior titulo="¿Qué pasó?" onVolver={volver} />}>
+        <EstadoCarga />
+      </Pantalla>
+    );
+  }
   if (!pedido) {
     return (
-      <Pantalla>
-        <Encabezado titulo="Pedido no encontrado" onVolver={() => router.back()} />
-        <View style={{ padding: space.lg }}>
-          <Vacio titulo="No encontramos ese pedido" texto="Revisá Actividad." />
-        </View>
+      <Pantalla barra={<BarraSuperior titulo="¿Qué pasó?" onVolver={volver} />}>
+        <EstadoError error={error} onReintentar={() => refetch()} />
       </Pantalla>
     );
   }
 
+  const abierto = casos?.find((c) => c.pedidoId === pedido.id && c.estado !== 'resuelto');
   const seleccion = pedido.lineas
     .map((l) => ({ l, cantidad: Math.min(l.cantidad, faltantes[l.itemId] ?? 0) }))
     .filter((x) => x.cantidad > 0);
-  const montoReintegro = seleccion.reduce((a, x) => a + x.l.precio * x.cantidad, 0);
-  const puedeEnviar = seleccion.length > 0 && !enviado && !casoAbierto;
+  const monto = seleccion.reduce((a, x) => a + x.l.precio * x.cantidad, 0);
+  const atencionAbierta = estaAbierto(ATENCION_HORARIO, ahora);
 
   const enviar = () => {
-    if (!puedeEnviar) return;
-    setEnviado(true);
-    dispatch({
-      tipo: 'ABRIR_CASO',
-      pedidoId: pedido.id,
-      faltantes: seleccion.map((x) => ({ itemId: x.l.itemId, cantidad: x.cantidad })),
-      solicitud,
-      explicacion,
-    });
+    setIntentado(true);
+    if (seleccion.length === 0 || abrir.isPending) return;
+    abrir.mutate(
+      { pedidoId: pedido.id, faltantes: seleccion.map((x) => ({ itemId: x.l.itemId, cantidad: x.cantidad })), solicitud, explicacion },
+      {
+        onSuccess: (caso) => {
+          tactil.exito();
+          router.replace(`/caso/${caso.id}`);
+        },
+        onError: () => tactil.error(),
+      },
+    );
   };
 
   return (
-    <Pantalla bordes={['top', 'bottom']}>
-      <Encabezado titulo="Necesito ayuda" subtitulo={`Pedido ${pedido.id} · ${pedido.localNombre}`} onVolver={() => router.back()} />
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl, gap: space.lg }} keyboardShouldPersistTaps="handled">
-        {casoAbierto ? (
+    <Pantalla
+      barra={<BarraSuperior titulo="¿Qué pasó?" subtitulo={`${pedido.localNombre} · ${pedido.id}`} onVolver={volver} />}
+      pie={
+        abierto ? undefined : (
+          <Pie>
+            {abrir.isError ? <Aviso tono="error" texto={mensajeDeError(abrir.error)} /> : null}
+            <Boton
+              texto={abrir.isPending ? 'Enviando…' : seleccion.length ? `Enviar reclamo${solicitud === 'reintegro' ? ` · ${formatPesos(monto)}` : ''}` : 'Enviar reclamo'}
+              cargando={abrir.isPending}
+              deshabilitado={!pedidoCerrado(pedido)}
+              ancho
+              onPress={enviar}
+            />
+          </Pie>
+        )
+      }
+    >
+      {abierto ? (
+        <View style={{ marginTop: espacio[5] }}>
           <Aviso
-            tono="alerta"
-            texto={`Ya hay un reclamo abierto para este pedido (${casoAbierto.id}). Lo seguís desde ahí.`}
+            titulo="Ya tenés un reclamo abierto por este pedido"
+            texto="Seguilo desde ahí. Si aparece otro problema, contalo en el mismo reclamo."
+            accion={<Boton texto="Ver mi reclamo" onPress={() => router.replace(`/caso/${abierto.id}`)} />}
           />
-        ) : null}
+        </View>
+      ) : null}
+      {!pedidoCerrado(pedido) ? (
+        <View style={{ marginTop: espacio[5] }}>
+          <Aviso tono="alerta" texto="Vas a poder reclamar un faltante cuando el pedido figure como entregado." />
+        </View>
+      ) : null}
 
-        <Text style={font.h2} accessibilityRole="header">¿Qué faltó?</Text>
-        <Text style={font.chico}>Marcá el producto y la cantidad que no llegó.</Text>
-        {pedido.lineas.map((l) => {
-          const cant = faltantes[l.itemId] ?? 0;
-          return (
-            <Tarjeta key={l.itemId}>
-              <Text style={font.h3}>{l.nombre}</Text>
-              <Text style={font.chico}>Pagaste {l.cantidad} × {formatPesos(l.precio)}</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: space.sm }}>
+      <Seccion titulo="¿Qué faltó?">
+        <Grupo>
+          {pedido.lineas.map((l) => (
+            <Fila
+              key={l.itemId}
+              titulo={l.nombre}
+              detalle={`Pediste ${l.cantidad} · ${formatPesos(l.precio)} c/u`}
+              derecha={
                 <Contador
-                  etiqueta={`faltante ${l.nombre}`}
-                  valor={cant}
+                  etiqueta={`Cantidad que faltó de ${l.nombre}`}
+                  valor={faltantes[l.itemId] ?? 0}
                   min={0}
                   max={l.cantidad}
-                  onChange={(n) => setFaltantes((prev) => ({ ...prev, [l.itemId]: n }))}
+                  onCambio={(n) => setFaltantes((f) => ({ ...f, [l.itemId]: n }))}
                 />
-                <Text style={font.h3}>{formatPesos(l.precio * cant)}</Text>
-              </View>
-            </Tarjeta>
-          );
-        })}
+              }
+            />
+          ))}
+        </Grupo>
+        {intentado && seleccion.length === 0 ? <Aviso tono="error" texto="Marcá qué producto faltó y cuántos." /> : null}
+      </Seccion>
 
-        <Campo
-          etiqueta="Explicación corta (opcional)"
-          valor={explicacion}
-          onChangeText={setExplicacion}
-          placeholder="Ej.: llegó la pizza y no la tarta"
-          multilinea
-        />
-
-        <Text style={font.h2} accessibilityRole="header">¿Qué querés que hagamos?</Text>
-        <Tarjeta
+      <Seccion titulo="¿Cómo lo resolvemos?">
+        <Opcion
+          seleccionada={solicitud === 'reposicion'}
           onPress={() => setSolicitud('reposicion')}
-          etiqueta="Pedir la reposición"
-          estilo={solicitud === 'reposicion' ? { borderColor: color.brand, borderWidth: 2 } : undefined}
-        >
-          <Text style={font.h3}>Pedir la reposición</Text>
-          <Text style={font.chico}>Te llevamos lo que falta. Queda abierta hasta la entrega.</Text>
-        </Tarjeta>
-        <Tarjeta
-          onPress={() => setSolicitud('reintegro')}
-          etiqueta={`Reintegro de ${formatPesos(montoReintegro)}`}
-          estilo={solicitud === 'reintegro' ? { borderColor: color.brand, borderWidth: 2 } : undefined}
-        >
-          <Text style={font.h3}>Reintegro {seleccion.length ? formatPesos(montoReintegro) : ''}</Text>
-          <Text style={font.chico}>Se devuelve al medio de pago de prueba y queda asociado al pago original.</Text>
-        </Tarjeta>
-
-        <Tarjeta tono="atenuada">
-          <Fila izquierda="Faltante" derecha={seleccion.length ? formatPesos(montoReintegro) : '—'} />
-          <Text style={font.chico}>
-            Atención local: lunes a sábado de 9:00 a 21:00.{' '}
-            {abierto ? 'Está abierta ahora.' : prox ? `Ahora está fuera de horario: guardamos el reclamo y se retoma ${prox}.` : 'Fuera de horario guardamos el reclamo.'}
-          </Text>
-        </Tarjeta>
-
-        <Boton
-          texto={enviado ? 'Guardando reclamo…' : 'Enviar reclamo'}
-          icono="check"
-          ancho
-          deshabilitado={!puedeEnviar}
-          onPress={enviar}
-          ayuda="Abre el reclamo vinculado a este pedido"
+          titulo="Que me lo traigan"
+          texto="El local te manda lo que faltó. El reclamo queda abierto hasta que llegue."
         />
-        <Aviso texto="Atención y devoluciones simuladas en esta versión." />
-      </ScrollView>
+        <Opcion
+          seleccionada={solicitud === 'reintegro'}
+          onPress={() => setSolicitud('reintegro')}
+          titulo={seleccion.length ? `Que me devuelvan ${formatPesos(monto)}` : 'Que me devuelvan la plata'}
+          texto="El local te devuelve en efectivo lo que pagaste por eso. Queda asociado a tu comprobante."
+        />
+      </Seccion>
+
+      <Seccion titulo="¿Querés agregar algo? (opcional)">
+        <Campo
+          etiqueta="Contanos en pocas palabras"
+          valor={explicacion}
+          onCambio={setExplicacion}
+          placeholder="Ej.: llegó la pizza pero no la tarta"
+          multilinea
+          maxLength={500}
+        />
+      </Seccion>
+
+      <Texto variante="nota" tono="terciario" style={{ marginTop: espacio[4] }}>
+        {atencionAbierta
+          ? 'Atención Tuki trabaja de lunes a sábado de 9 a 21 y ahora está atendiendo.'
+          : 'Atención Tuki trabaja de lunes a sábado de 9 a 21. Si lo mandás ahora, queda guardado y lo toman en el próximo turno.'}
+      </Texto>
     </Pantalla>
+  );
+}
+
+function Opcion({ seleccionada, onPress, titulo, texto }: { seleccionada: boolean; onPress: () => void; titulo: string; texto: string }) {
+  const { c } = useTema();
+  const [foco, setFoco] = useState(false);
+  return (
+    <Pressable
+      onPress={() => {
+        tactil.seleccion();
+        onPress();
+      }}
+      onFocus={() => setFoco(true)}
+      onBlur={() => setFoco(false)}
+      accessibilityRole="radio"
+      accessibilityState={{ selected: seleccionada }}
+      accessibilityLabel={`${titulo}. ${texto}`}
+      style={({ pressed }) => [
+        {
+          flexDirection: 'row',
+          gap: espacio[3],
+          padding: espacio[4],
+          borderRadius: radio.lg,
+          borderWidth: seleccionada ? 2 : 1,
+          borderColor: seleccionada ? c.sobreMarcaSuave : c.linea,
+          backgroundColor: seleccionada ? c.marcaSuave : c.superficie,
+        },
+        pressed && { opacity: 0.9 },
+        foco && ({ outlineColor: c.foco, outlineWidth: 2, outlineOffset: 2, outlineStyle: 'solid' } as ViewStyle),
+      ]}
+    >
+      <View
+        style={{
+          width: 22,
+          height: 22,
+          borderRadius: 11,
+          borderWidth: 2,
+          borderColor: seleccionada ? c.sobreMarcaSuave : c.lineaFuerte,
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginTop: 1,
+        }}
+      >
+        {seleccionada ? <Icon name="check" size={14} color={c.sobreMarcaSuave} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Texto variante="enfasis">{titulo}</Texto>
+        <Texto variante="nota" tono="secundario">
+          {texto}
+        </Texto>
+      </View>
+    </Pressable>
   );
 }

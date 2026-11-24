@@ -1,0 +1,233 @@
+// Consultas con caché (React Query) y actualización en tiempo real (canales de Supabase).
+import React, { useEffect } from 'react';
+import { AppState, Platform } from 'react-native';
+import {
+  QueryClient,
+  QueryClientProvider,
+  focusManager,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { supabase } from './cliente';
+import { aErrorTuki } from './errores';
+import { SesionProvider, useSesion } from './sesion';
+import * as api from './api';
+import type { Carrito, EstadoPedido, TipoSolucion } from '../domain/types';
+import type { FormularioAlta } from '../domain/alta';
+
+export const clienteConsultas = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      gcTime: 10 * 60_000,
+      // Solo se reintenta lo que puede mejorar: falta de conexión o error del servidor.
+      retry: (intentos, error) => {
+        const tipo = aErrorTuki(error).tipo;
+        return (tipo === 'sin_conexion' || tipo === 'servidor') && intentos < 3;
+      },
+      retryDelay: (n) => Math.min(1000 * 2 ** n, 8000),
+    },
+    mutations: { retry: 0 },
+  },
+});
+
+export function ProveedorDatos({ children }: { children: React.ReactNode }) {
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    const sub = AppState.addEventListener('change', (s) => focusManager.setFocused(s === 'active'));
+    return () => sub.remove();
+  }, []);
+  return (
+    <QueryClientProvider client={clienteConsultas}>
+      <SesionProvider>{children}</SesionProvider>
+    </QueryClientProvider>
+  );
+}
+
+// ---------------------------------------------------------------- tiempo real
+interface Suscripcion {
+  tabla: string;
+  filtro?: string;
+}
+
+function useTiempoReal(nombre: string | null, subs: Suscripcion[], alCambiar: () => void) {
+  const clave = JSON.stringify(subs);
+  useEffect(() => {
+    if (!nombre) return;
+    const canal = supabase.channel(`${nombre}-${Math.random().toString(36).slice(2, 8)}`);
+    for (const s of subs) {
+      canal.on('postgres_changes', { event: '*', schema: 'public', table: s.tabla, filter: s.filtro }, () => alCambiar());
+    }
+    canal.subscribe();
+    return () => {
+      supabase.removeChannel(canal);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nombre, clave]);
+}
+
+// ---------------------------------------------------------------- lecturas
+export function useCatalogo() {
+  return useQuery({ queryKey: ['catalogo'], queryFn: api.obtenerCatalogo, staleTime: 5 * 60_000 });
+}
+
+export function useMisPedidos() {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  useTiempoReal(userId ? `pedidos-${userId}` : null, [{ tabla: 'pedidos', filtro: `cliente_id=eq.${userId}` }], () =>
+    qc.invalidateQueries({ queryKey: ['pedidos', userId] }),
+  );
+  return useQuery({ queryKey: ['pedidos', userId], queryFn: () => api.misPedidos(userId!), enabled: !!userId });
+}
+
+export function usePedido(id: string | undefined) {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  useTiempoReal(
+    id && userId ? `pedido-${id}` : null,
+    [
+      { tabla: 'pedidos', filtro: `id=eq.${id}` },
+      { tabla: 'pedido_eventos', filtro: `pedido_id=eq.${id}` },
+    ],
+    () => qc.invalidateQueries({ queryKey: ['pedido', id] }),
+  );
+  return useQuery({ queryKey: ['pedido', id], queryFn: () => api.obtenerPedido(id!), enabled: !!id && !!userId });
+}
+
+export function useMisCasos() {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  useTiempoReal(userId ? `casos-${userId}` : null, [{ tabla: 'casos', filtro: `cliente_id=eq.${userId}` }], () =>
+    qc.invalidateQueries({ queryKey: ['casos', userId] }),
+  );
+  return useQuery({ queryKey: ['casos', userId], queryFn: () => api.misCasos(userId!), enabled: !!userId });
+}
+
+export function useCaso(id: string | undefined) {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  useTiempoReal(
+    id && userId ? `caso-${id}` : null,
+    [
+      { tabla: 'casos', filtro: `id=eq.${id}` },
+      { tabla: 'caso_eventos', filtro: `caso_id=eq.${id}` },
+    ],
+    () => qc.invalidateQueries({ queryKey: ['caso', id] }),
+  );
+  return useQuery({ queryKey: ['caso', id], queryFn: () => api.obtenerCaso(id!), enabled: !!id && !!userId });
+}
+
+export function useRoles() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['roles', userId], queryFn: api.misRoles, enabled: !!userId });
+}
+
+export function usePedidosLocal(localId: string | null) {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  useTiempoReal(
+    localId && userId ? `local-${localId}` : null,
+    [
+      { tabla: 'pedidos', filtro: `local_id=eq.${localId}` },
+      { tabla: 'pedido_eventos' },
+    ],
+    () => qc.invalidateQueries({ queryKey: ['local', localId] }),
+  );
+  return useQuery({
+    queryKey: ['local', localId, 'pedidos'],
+    queryFn: () => api.pedidosDelLocal(localId!),
+    enabled: !!localId && !!userId,
+  });
+}
+
+export function useCasosLocal(localId: string | null) {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  useTiempoReal(localId && userId ? `casos-local-${localId}` : null, [{ tabla: 'casos' }], () =>
+    qc.invalidateQueries({ queryKey: ['local', localId, 'casos'] }),
+  );
+  return useQuery({
+    queryKey: ['local', localId, 'casos'],
+    queryFn: () => api.casosDelLocal(localId!),
+    enabled: !!localId && !!userId,
+  });
+}
+
+export function useCasosAtencion(activo: boolean) {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  useTiempoReal(activo && userId ? 'atencion' : null, [{ tabla: 'casos' }, { tabla: 'caso_eventos' }], () =>
+    qc.invalidateQueries({ queryKey: ['atencion'] }),
+  );
+  return useQuery({ queryKey: ['atencion', 'casos'], queryFn: api.casosDeAtencion, enabled: activo && !!userId });
+}
+
+export function useMisAltas() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['altas', userId], queryFn: () => api.misSolicitudesAlta(userId!), enabled: !!userId });
+}
+
+// ---------------------------------------------------------------- escrituras
+export function useCrearPedido() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ carrito, intentoId }: { carrito: Carrito; intentoId: string }) => api.crearPedido(carrito, intentoId),
+    onSuccess: (pedido) => {
+      qc.setQueryData(['pedido', pedido.id], pedido);
+      qc.invalidateQueries({ queryKey: ['pedidos'] });
+    },
+  });
+}
+
+export function useAvanzarPedido() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, desde }: { id: string; desde: EstadoPedido }) => api.avanzarPedido(id, desde),
+    onSettled: (_r, _e, v) => {
+      qc.invalidateQueries({ queryKey: ['local'] });
+      qc.invalidateQueries({ queryKey: ['pedido', v.id] });
+    },
+  });
+}
+
+export function useAbrirCaso() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { pedidoId: string; faltantes: { itemId: string; cantidad: number }[]; solicitud: TipoSolucion; explicacion: string }) =>
+      api.abrirCaso(v.pedidoId, v.faltantes, v.solicitud, v.explicacion),
+    onSuccess: (caso) => {
+      qc.setQueryData(['caso', caso.id], caso);
+      qc.invalidateQueries({ queryKey: ['casos'] });
+    },
+  });
+}
+
+export function useAccionCaso() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ casoId, accion }: { casoId: string; accion: api.AccionCaso }) => api.accionCaso(casoId, accion),
+    onSettled: (_r, _e, v) => {
+      qc.invalidateQueries({ queryKey: ['caso', v.casoId] });
+      qc.invalidateQueries({ queryKey: ['casos'] });
+      qc.invalidateQueries({ queryKey: ['atencion'] });
+      qc.invalidateQueries({ queryKey: ['local'] });
+    },
+  });
+}
+
+export function useCanjearInvitacion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (codigo: string) => api.canjearInvitacion(codigo),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['roles'] }),
+  });
+}
+
+export function useSolicitarAlta() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (f: FormularioAlta) => api.solicitarAlta(f),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['altas'] }),
+  });
+}

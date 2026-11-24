@@ -2,13 +2,8 @@ import type { Franja } from './types';
 
 // Rafaela (Santa Fe) opera en UTC-3 sin horario de verano.
 export const OFFSET_RAFAELA_MIN = -180;
-// Reloj de demo reproducible: viernes 27/11/2026 a las 20:30 en Rafaela.
-export const BASE_DEMO_ISO = '2026-11-27T20:30:00-03:00';
 export const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-
-export function demoNow(offsetMin: number): Date {
-  return new Date(Date.parse(BASE_DEMO_ISO) + offsetMin * 60_000);
-}
+export const DIAS_LARGOS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
 // Desplaza un instante para leer con getUTC* como hora de Rafaela.
 function enRafaela(d: Date): Date {
@@ -31,12 +26,21 @@ export function formatFechaHora(d: Date): string {
   return `${formatFecha(d)} · ${formatHora(d)}`;
 }
 
+// "Hoy 21:40", "Ayer 13:05" o "vie 27/11 · 21:40".
+export function formatRelativo(d: Date, ahora: Date = new Date()): string {
+  const dia = (x: Date) => Math.floor(enRafaela(x).getTime() / 86_400_000);
+  const diff = dia(ahora) - dia(d);
+  if (diff === 0) return `Hoy ${formatHora(d)}`;
+  if (diff === 1) return `Ayer ${formatHora(d)}`;
+  return formatFechaHora(d);
+}
+
 export function aMinutos(hhmm: string): number {
   const [h, m] = hhmm.split(':').map(Number);
   return h * 60 + m;
 }
 
-export function estaAbierto(horario: Franja[], d: Date): boolean {
+export function estaAbierto(horario: Franja[], d: Date = new Date()): boolean {
   const r = enRafaela(d);
   const dia = r.getUTCDay();
   const min = r.getUTCHours() * 60 + r.getUTCMinutes();
@@ -45,8 +49,17 @@ export function estaAbierto(horario: Franja[], d: Date): boolean {
   );
 }
 
-// Próxima apertura dentro de los 8 días siguientes.
-export function proximaApertura(horario: Franja[], d: Date): string | null {
+// Cierre de la franja vigente, para mostrar "Cierra a las 23:30".
+export function cierreActual(horario: Franja[], d: Date = new Date()): string | null {
+  const r = enRafaela(d);
+  const dia = r.getUTCDay();
+  const min = r.getUTCHours() * 60 + r.getUTCMinutes();
+  const f = horario.find((x) => x.dias.includes(dia) && min >= aMinutos(x.desde) && min < aMinutos(x.hasta));
+  return f ? f.hasta : null;
+}
+
+// Próxima apertura dentro de los 8 días siguientes: "hoy a las 17:00", "mañana a las 9:00", "el lunes a las 9:00".
+export function proximaApertura(horario: Franja[], d: Date = new Date()): string | null {
   const r = enRafaela(d);
   const minAhora = r.getUTCHours() * 60 + r.getUTCMinutes();
   for (let i = 0; i < 8; i++) {
@@ -58,7 +71,9 @@ export function proximaApertura(horario: Franja[], d: Date): string | null {
       .sort((a, b) => a - b);
     if (aperturas.length) {
       const m = aperturas[0];
-      return `${DIAS[dia]} a las ${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
+      const hora = `${Math.floor(m / 60)}:${pad(m % 60)}`;
+      const cuando = i === 0 ? 'hoy' : i === 1 ? 'mañana' : `el ${DIAS_LARGOS[dia]}`;
+      return `${cuando} a las ${hora}`;
     }
   }
   return null;
@@ -66,4 +81,14 @@ export function proximaApertura(horario: Franja[], d: Date): string | null {
 
 export function sumarMinutos(d: Date, min: number): Date {
   return new Date(d.getTime() + min * 60_000);
+}
+
+// "Abierto, cierra 23:30" o "Cerrado, abre mañana a las 12:00".
+export function textoHorario(horario: Franja[], ahora: Date = new Date()): string {
+  if (estaAbierto(horario, ahora)) {
+    const cierre = cierreActual(horario, ahora);
+    return cierre ? `Abierto, cierra ${cierre}` : 'Abierto';
+  }
+  const prox = proximaApertura(horario, ahora);
+  return prox ? `Cerrado, abre ${prox}` : 'Cerrado';
 }

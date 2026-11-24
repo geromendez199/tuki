@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Estado local de Claude Code
+.claude/scheduled_tasks.lock

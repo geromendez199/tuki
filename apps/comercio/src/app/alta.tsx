@@ -1,20 +1,27 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { Pressable, View, type ViewStyle } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Pantalla, Encabezado, Tarjeta, Chip, Campo, Boton, Aviso, Insignia, Fila } from '@tuki/core/src/ui/componentes';
+import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
+import { Campo, Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
+import { Aviso } from '@tuki/core/src/ui/Estados';
+import { Boton } from '@tuki/core/src/ui/Boton';
+import { Texto } from '@tuki/core/src/ui/Texto';
 import { Icon } from '@tuki/core/src/ui/Icon';
-import { font, space, color } from '@tuki/core/src/ui/theme';
+import { PuertaSesion } from '@tuki/core/src/ui/ConSesion';
+import { tactil } from '@tuki/core/src/ui/tactil';
+import { useTema } from '@tuki/core/src/ui/tema';
+import { espacio, radio } from '@tuki/core/src/ui/tokens';
+import { useSolicitarAlta } from '@tuki/core/src/backend/consultas';
+import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { ZONAS } from '@tuki/core/src/domain/catalog';
 import {
   METODOS_TITULARIDAD,
   RUBROS_ALTA,
   documentosRequeridos,
+  pasosAlta,
   validarAlta,
   type FormularioAlta,
-  type MetodoTitularidad,
-  type SolicitudAlta,
 } from '@tuki/core/src/domain/alta';
-import { useAltas } from '../comercio/altas';
 
 const VACIO: FormularioAlta = {
   nombreComercial: '',
@@ -29,114 +36,158 @@ const VACIO: FormularioAlta = {
 
 export default function Alta() {
   const router = useRouter();
-  const { altas, enviar } = useAltas();
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const barra = <BarraSuperior titulo="Dar de alta un comercio" onVolver={volver} />;
+  return (
+    <PuertaSesion barra={barra} que="esta sección">
+      <Formulario />
+    </PuertaSesion>
+  );
+}
+
+function Formulario() {
+  const router = useRouter();
+  const solicitar = useSolicitarAlta();
   const [f, setF] = useState<FormularioAlta>(VACIO);
   const [intentado, setIntentado] = useState(false);
-  const [enviada, setEnviada] = useState<SolicitudAlta | null>(null);
   const errores = validarAlta(f);
-  const hayErrores = Object.keys(errores).length > 0;
-  const set = (patch: Partial<FormularioAlta>) => setF((prev) => ({ ...prev, ...patch }));
+  const err = (k: keyof FormularioAlta) => (intentado ? errores[k] ?? null : null);
+  const set = (p: Partial<FormularioAlta>) => setF((x) => ({ ...x, ...p }));
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-  if (enviada) {
+  if (solicitar.isSuccess) {
+    const s = solicitar.data;
     return (
-      <Pantalla bordes={['top', 'bottom']}>
-        <Encabezado titulo="Solicitud enviada" subtitulo={enviada.codigo} onVolver={() => router.back()} />
-        <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl, gap: space.lg }}>
-          <Tarjeta>
-            <Insignia texto={`Pendiente · ${enviada.codigo}`} tono="alerta" />
-            <Text style={font.h2}>{enviada.nombreComercial}</Text>
-            <Text style={font.chico}>Tu comercio todavía no vende en Tuki. Lo habilitamos cuando verificamos la titularidad.</Text>
-          </Tarjeta>
-          <Tarjeta>
-            <Text style={font.h3}>Qué sigue</Text>
-            {enviada.pasos.map((p) => (
-              <View key={p.texto} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Icon name={p.hecho ? 'check' : 'reloj'} color={p.hecho ? color.ok : color.muted} size={20} />
-                <Text style={font.texto}>{p.texto}</Text>
-              </View>
+      <Pantalla barra={<BarraSuperior titulo={`Solicitud ${s.codigo}`} onVolver={volver} />} pie={<Pie><Boton texto="Listo" ancho onPress={volver} /></Pie>}>
+        <View style={{ paddingTop: espacio[6], gap: espacio[3] }}>
+          <Texto variante="display">Recibimos tu solicitud</Texto>
+          <Texto variante="cuerpo" tono="secundario">
+            {s.nombreComercial} todavía no vende en Tuki. Lo habilitamos cuando verifiquemos quién es el titular.
+          </Texto>
+        </View>
+        <Seccion titulo="Qué sigue">
+          <Grupo>
+            {pasosAlta(s.estado).map((p) => (
+              <Fila key={p.texto} icono={p.hecho ? 'ok' : 'reloj'} titulo={p.texto} />
             ))}
-          </Tarjeta>
-          <Tarjeta tono="atenuada">
-            <Text style={font.h3}>Documentación que vamos a pedir</Text>
-            {documentosRequeridos(enviada.metodo).map((d) => (
-              <Text key={d} style={font.texto}>• {d}</Text>
-            ))}
-            <Text style={font.micro}>La carga de archivos se habilita con el servidor. Por ahora guardamos la solicitud en este dispositivo.</Text>
-          </Tarjeta>
-          <Boton texto="Volver a la cola" variante="secundario" ancho onPress={() => router.back()} />
-        </ScrollView>
+          </Grupo>
+        </Seccion>
+        <Seccion titulo="Documentación que te vamos a pedir">
+          {documentosRequeridos(s.metodo).map((d) => (
+            <Texto key={d} variante="cuerpo">
+              {d}
+            </Texto>
+          ))}
+          <Texto variante="nota" tono="terciario">
+            Te contactamos para recibirla. La carga de archivos desde la app todavía no está disponible.
+          </Texto>
+        </Seccion>
       </Pantalla>
     );
   }
 
+  const enviar = () => {
+    setIntentado(true);
+    if (Object.keys(errores).length > 0) {
+      tactil.error();
+      return;
+    }
+    solicitar.mutate(f, { onSuccess: () => tactil.exito(), onError: () => tactil.error() });
+  };
+
   return (
-    <Pantalla bordes={['top', 'bottom']}>
-      <Encabezado titulo="Dar de alta mi comercio" subtitulo="Para locales que hoy atienden por mostrador" onVolver={() => router.back()} />
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl, gap: space.lg }} keyboardShouldPersistTaps="handled">
-        <Aviso texto="Antes de vender verificamos quién es el titular. Tus datos no se publican hasta esa verificación." />
+    <Pantalla
+      barra={<BarraSuperior titulo="Dar de alta un comercio" onVolver={volver} />}
+      pie={
+        <Pie>
+          {solicitar.isError ? <Aviso tono="error" texto={mensajeDeError(solicitar.error)} /> : null}
+          {intentado && Object.keys(errores).length > 0 ? <Aviso tono="error" texto="Revisá los campos marcados." /> : null}
+          <Boton texto="Enviar solicitud" ancho cargando={solicitar.isPending} onPress={enviar} />
+        </Pie>
+      }
+    >
+      <View style={{ paddingTop: espacio[5] }}>
+        <Texto variante="cuerpo" tono="secundario">
+          Para locales que hoy atienden por mostrador o teléfono. Antes de vender verificamos la titularidad; nada se publica hasta entonces.
+        </Texto>
+      </View>
 
-        <Text style={font.h3}>1 · Tu comercio</Text>
-        <Campo etiqueta="Nombre comercial" valor={f.nombreComercial} onChangeText={(t) => set({ nombreComercial: t })} placeholder="Ej.: Almacén Demo Norte" />
-        {intentado && errores.nombreComercial ? <Text style={[font.chico, { color: color.danger }]}>{errores.nombreComercial}</Text> : null}
-
-        <Text style={font.micro}>Rubro</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+      <Seccion titulo="Tu comercio">
+        <Campo etiqueta="Nombre comercial" valor={f.nombreComercial} onCambio={(t) => set({ nombreComercial: t })} maxLength={80} error={err('nombreComercial')} />
+        <Texto variante="etiqueta">Rubro</Texto>
+        <GrupoChips etiqueta="Rubro">
           {RUBROS_ALTA.map((r) => (
             <Chip key={r} texto={r} seleccionado={f.rubro === r} onPress={() => set({ rubro: r })} />
           ))}
-        </View>
-        {intentado && errores.rubro ? <Text style={[font.chico, { color: color.danger }]}>{errores.rubro}</Text> : null}
-
-        <Text style={font.micro}>Barrio</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        </GrupoChips>
+        {err('rubro') ? <Aviso tono="error" texto={err('rubro')!} /> : null}
+        <Texto variante="etiqueta">Barrio</Texto>
+        <GrupoChips etiqueta="Barrio">
           {ZONAS.map((z) => (
             <Chip key={z} texto={z} seleccionado={f.barrio === z} onPress={() => set({ barrio: z })} />
           ))}
-        </View>
-        {intentado && errores.barrio ? <Text style={[font.chico, { color: color.danger }]}>{errores.barrio}</Text> : null}
-
-        <Campo etiqueta="Calle y altura" valor={f.direccion} onChangeText={(t) => set({ direccion: t })} placeholder="Ej.: Calle Demo 100" />
-        {intentado && errores.direccion ? <Text style={[font.chico, { color: color.danger }]}>{errores.direccion}</Text> : null}
-        <Campo etiqueta="Referencia (opcional)" valor={f.referencia} onChangeText={(t) => set({ referencia: t })} placeholder="Piso, timbre o frente a…" />
-        <Campo etiqueta="Días y horarios" valor={f.horarioTexto} onChangeText={(t) => set({ horarioTexto: t })} placeholder="Ej.: lunes a sábado de 8 a 20" multilinea />
-        {intentado && errores.horarioTexto ? <Text style={[font.chico, { color: color.danger }]}>{errores.horarioTexto}</Text> : null}
-
-        <Text style={font.h3}>2 · Titularidad</Text>
-        {METODOS_TITULARIDAD.map((m) => (
-          <Tarjeta
-            key={m.id}
-            onPress={() => set({ metodo: m.id as MetodoTitularidad })}
-            etiqueta={m.titulo}
-            estilo={f.metodo === m.id ? { borderColor: color.brand, borderWidth: 2 } : undefined}
-          >
-            <Text style={font.h3}>{m.titulo}</Text>
-            <Text style={font.chico}>{m.detalle}</Text>
-          </Tarjeta>
-        ))}
-
-        <Campo etiqueta="Nombre del responsable" valor={f.responsableNombre} onChangeText={(t) => set({ responsableNombre: t })} placeholder="Quien figura como titular" />
-        {intentado && errores.responsableNombre ? <Text style={[font.chico, { color: color.danger }]}>{errores.responsableNombre}</Text> : null}
-
-        <Tarjeta tono="atenuada">
-          <Text style={font.h3}>Vamos a pedir</Text>
-          {documentosRequeridos(f.metodo).map((d) => (
-            <Fila key={d} izquierda={d} derecha="Pendiente" />
-          ))}
-        </Tarjeta>
-
-        <Boton
-          texto="Enviar solicitud"
-          icono="check"
-          ancho
-          ayuda="Envía la solicitud de alta para verificación"
-          onPress={() => {
-            setIntentado(true);
-            if (hayErrores) return;
-            setEnviada(enviar(f));
-          }}
+        </GrupoChips>
+        {err('barrio') ? <Aviso tono="error" texto={err('barrio')!} /> : null}
+        <Campo etiqueta="Calle y altura" valor={f.direccion} onCambio={(t) => set({ direccion: t })} maxLength={120} error={err('direccion')} autoComplete="street-address" />
+        <Campo etiqueta="Referencia (opcional)" valor={f.referencia} onCambio={(t) => set({ referencia: t })} maxLength={120} />
+        <Campo
+          etiqueta="Días y horarios de atención"
+          valor={f.horarioTexto}
+          onCambio={(t) => set({ horarioTexto: t })}
+          placeholder="Ej.: lunes a sábado de 8 a 13 y de 17 a 21"
+          multilinea
+          maxLength={200}
+          error={err('horarioTexto')}
         />
-        <Text style={font.micro}>Solicitudes en este dispositivo: {altas.length}</Text>
-      </ScrollView>
+      </Seccion>
+
+      <Seccion titulo="¿Cómo verificamos que sos el titular?">
+        {METODOS_TITULARIDAD.map((m) => (
+          <OpcionMetodo key={m.id} titulo={m.titulo} detalle={m.detalle} seleccionada={f.metodo === m.id} onPress={() => set({ metodo: m.id })} />
+        ))}
+        <Campo etiqueta="Nombre de quien figura como titular" valor={f.responsableNombre} onCambio={(t) => set({ responsableNombre: t })} maxLength={80} error={err('responsableNombre')} autoComplete="name" />
+      </Seccion>
     </Pantalla>
+  );
+}
+
+function OpcionMetodo({ titulo, detalle, seleccionada, onPress }: { titulo: string; detalle: string; seleccionada: boolean; onPress: () => void }) {
+  const { c } = useTema();
+  const [foco, setFoco] = useState(false);
+  return (
+    <Pressable
+      onPress={() => {
+        tactil.seleccion();
+        onPress();
+      }}
+      onFocus={() => setFoco(true)}
+      onBlur={() => setFoco(false)}
+      accessibilityRole="radio"
+      accessibilityState={{ selected: seleccionada }}
+      accessibilityLabel={`${titulo}. ${detalle}`}
+      style={({ pressed }) => [
+        {
+          flexDirection: 'row',
+          gap: espacio[3],
+          padding: espacio[4],
+          borderRadius: radio.lg,
+          borderWidth: seleccionada ? 2 : 1,
+          borderColor: seleccionada ? c.sobreMarcaSuave : c.linea,
+          backgroundColor: seleccionada ? c.marcaSuave : c.superficie,
+        },
+        pressed && { opacity: 0.9 },
+        foco && ({ outlineColor: c.foco, outlineWidth: 2, outlineOffset: 2, outlineStyle: 'solid' } as ViewStyle),
+      ]}
+    >
+      <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: seleccionada ? c.sobreMarcaSuave : c.lineaFuerte, alignItems: 'center', justifyContent: 'center', marginTop: 1 }}>
+        {seleccionada ? <Icon name="check" size={14} color={c.sobreMarcaSuave} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Texto variante="enfasis">{titulo}</Texto>
+        <Texto variante="nota" tono="secundario">
+          {detalle}
+        </Texto>
+      </View>
+    </Pressable>
   );
 }

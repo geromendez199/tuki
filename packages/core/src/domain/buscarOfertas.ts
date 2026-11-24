@@ -1,4 +1,3 @@
-import { LOCALES, PROPUESTAS } from './catalog';
 import { coincide } from './busqueda';
 import type { Local, MenuItem } from './types';
 
@@ -7,20 +6,18 @@ export interface Hallazgo {
   tipo: 'local' | 'plato';
   local: Local;
   plato?: MenuItem;
-  propuestaId?: string;
 }
 
-// Busca por nombre de local o por plato. Devuelve lugares con su propuesta de cena cuando existe.
-export function buscarOfertas(consulta: string): Hallazgo[] {
+// Busca por nombre de local o por plato/producto, tolerando tildes, mayúsculas y plurales.
+export function buscarOfertas(consulta: string, locales: Local[]): Hallazgo[] {
   const q = consulta.trim();
   if (!q) return [];
   const out: Hallazgo[] = [];
-  for (const local of LOCALES) {
-    const propuestaId = PROPUESTAS.find((p) => p.localId === local.id)?.id;
-    if (coincide(q, local.nombre)) out.push({ clave: `local-${local.id}`, tipo: 'local', local, propuestaId });
+  for (const local of locales) {
+    if (coincide(q, `${local.nombre} ${local.rubro}`)) out.push({ clave: `local-${local.id}`, tipo: 'local', local });
     for (const plato of local.menu) {
       if (coincide(q, `${plato.nombre} ${plato.descripcion}`)) {
-        out.push({ clave: `plato-${plato.id}`, tipo: 'plato', local, plato, propuestaId });
+        out.push({ clave: `plato-${plato.id}`, tipo: 'plato', local, plato });
       }
     }
   }

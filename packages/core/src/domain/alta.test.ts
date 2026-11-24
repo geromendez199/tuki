@@ -1,7 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { crearSolicitud, validarAlta, documentosRequeridos, type FormularioAlta } from './alta';
-import { LOCALES } from './catalog';
+import { validarAlta, documentosRequeridos, codigoAlta, pasosAlta, type FormularioAlta } from './alta';
 
 const ok: FormularioAlta = {
   nombreComercial: 'Almacén Demo Norte',
@@ -24,18 +23,14 @@ test('marca los campos obligatorios vacíos', () => {
   assert.equal(e.barrio, undefined);
 });
 
-test('la solicitud nace pendiente con código y pasos de verificación', () => {
-  const s = crearSolicitud({ ...ok, nombreComercial: '  Almacén Demo Norte  ' }, 7, new Date('2026-11-24T12:00:00Z'));
-  assert.equal(s.codigo, 'ALT-0007');
-  assert.equal(s.estado, 'pendiente');
-  assert.equal(s.nombreComercial, 'Almacén Demo Norte');
-  assert.equal(s.pasos.filter((p) => p.hecho).length, 1);
+test('código y pasos de una solicitud', () => {
+  assert.equal(codigoAlta(7), 'ALT-0007');
+  assert.equal(pasosAlta('pendiente').filter((p) => p.hecho).length, 1);
+  assert.equal(pasosAlta('verificada').filter((p) => p.hecho).length, 3);
 });
 
-test('cada método pide documentación y los locales de prueba están marcados como ficticios', () => {
-  assert.ok(documentosRequeridos('cbu_titular').length > 0);
-  assert.ok(documentosRequeridos('visita_presencial').length > 0);
-  const roca = LOCALES.find((l) => l.id === 'loc-libreria-roca');
-  assert.ok(roca);
-  assert.equal(roca.menu.find((m) => m.id === 'lib-regalo-papel')?.disponible, false);
+test('cada método pide documentación', () => {
+  for (const m of ['constancia_inscripcion', 'visita_presencial', 'cbu_titular'] as const) {
+    assert.ok(documentosRequeridos(m).length > 0);
+  }
 });

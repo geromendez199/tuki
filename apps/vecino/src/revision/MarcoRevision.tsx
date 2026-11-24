@@ -1,501 +1,276 @@
-// Marco de desarrollo para Chrome: centra un teléfono de 360/390/412 px y deja la herramienta Revisión afuera.
-// En pantalla angosta el teléfono ocupa todo el ancho y Revisión se abre bajo demanda.
-import React from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+// Revisión: herramienta de desarrollo para Chrome. Centra un teléfono de 360/390/412 px y deja afuera
+// el índice de pantallas y las notas de mejora. No simula datos: las pantallas usan el backend real.
+import React, { useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { usePathname, useRouter, type Href } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import { Icon } from '@tuki/core/src/ui/Icon';
-import { Boton, Chip, Insignia, Aviso } from '@tuki/core/src/ui/componentes';
-import { color, font, radius, space, TOQUE_MIN } from '@tuki/core/src/ui/theme';
-import { useOps } from '@tuki/core/src/state/OpsProvider';
+import { Boton } from '@tuki/core/src/ui/Boton';
+import { Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
+import { Aviso, Insignia } from '@tuki/core/src/ui/Estados';
+import { Texto } from '@tuki/core/src/ui/Texto';
+import { useTema } from '@tuki/core/src/ui/tema';
+import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
+import { useMisCasos, useMisPedidos } from '@tuki/core/src/backend/consultas';
 import { useRevision, textoMejoras, type Ancho, type Nota } from './RevisionProvider';
-import { formatFechaHora } from '@tuki/core/src/domain/clock';
-import { ETIQUETA_ESTADO, siguientePaso } from '@tuki/core/src/domain/operaciones';
-import type { Actor, Caso } from '@tuki/core/src/domain/types';
 
-const ANCHO_PANEL = 330;
-const UMBRAL_ANCHA = 980;
+const ANCHO_PANEL = 340;
+const UMBRAL_ANCHA = 1000;
 const ANCHOS: Ancho[] = [360, 390, 412, 'disponible'];
-const ROLES: { id: Actor; texto: string }[] = [
-  { id: 'vecino', texto: 'Vecino' },
-  { id: 'comercio', texto: 'Comercio' },
-  { id: 'atencion', texto: 'Atención' },
-];
-const ESCENARIOS_PENDIENTES = ['Sucursales con stock distinto', 'Talle por confirmar', 'Turno o cancha', 'Presupuesto de arreglo', 'Lugar cultural', 'Feria que cambió de lugar'];
+
+const activa = Platform.OS === 'web' && (__DEV__ || process.env.EXPO_PUBLIC_REVISION === '1');
 
 export function MarcoRevision({ children }: { children: React.ReactNode }) {
-  // Revisión es herramienta de desarrollo: se muestra en dev o cuando el build la habilita (EXPO_PUBLIC_REVISION=1).
-  if (Platform.OS !== 'web') return <>{children}</>;
-  if (!(__DEV__ || process.env.EXPO_PUBLIC_REVISION === '1')) return <>{children}</>;
+  if (!activa) return <>{children}</>;
   return <MarcoWeb>{children}</MarcoWeb>;
 }
 
 function MarcoWeb({ children }: { children: React.ReactNode }) {
   const { width, height } = useWindowDimensions();
+  const { c } = useTema();
   const { ancho, abierto, setAbierto } = useRevision();
   const ancha = width >= UMBRAL_ANCHA;
-  const panelW = ancha ? (abierto ? ANCHO_PANEL : 44) : 0;
-  const disponible = Math.max(280, width - panelW - (ancha ? 40 : 0));
+  const panel = ancha ? (abierto ? ANCHO_PANEL : 0) : 0;
+  const disponible = Math.max(300, width - panel - (ancha ? 48 : 0));
   const telefono = ancho === 'disponible' ? disponible : Math.min(ancho, disponible);
+  const enMarco = ancha && ancho !== 'disponible';
 
   return (
-    <View style={[w.raiz, { flexDirection: ancha ? 'row' : 'column', height }]}>
-      <View style={[w.centro, ancha && { paddingVertical: 16 }]}>
+    <View style={[s.raiz, { height, flexDirection: ancha ? 'row' : 'column', backgroundColor: c.superficieHundida }]}>
+      <View style={[s.centro, enMarco && { paddingVertical: espacio[4] }]}>
         <View
-          style={[
-            w.telefono,
-            { width: telefono, height: ancha ? height - 32 : height },
-            ancha && w.telefonoMarco,
-          ]}
           testID="telefono-revision"
+          style={[
+            { width: telefono, height: enMarco ? height - 32 : height, backgroundColor: c.fondo, overflow: 'hidden' },
+            enMarco && { borderRadius: 28, borderWidth: 1, borderColor: c.lineaFuerte },
+          ]}
         >
           {children}
         </View>
       </View>
-
-      {ancha ? (
-        <View style={[w.panelLateral, { width: panelW }]}>
-          {abierto ? <PanelRevision /> : null}
-          {!abierto ? (
-            <Pressable
-              onPress={() => setAbierto(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir Revisión"
-              style={w.pestana}
-            >
-              <Icon name="nota" size={20} color="#FFFFFF" />
-              <Text style={w.pestanaTexto}>Revisión</Text>
-            </Pressable>
-          ) : null}
+      {ancha && abierto ? (
+        <View style={[s.lateral, { width: ANCHO_PANEL, borderLeftColor: c.linea, backgroundColor: c.superficie }]}>
+          <Panel />
         </View>
-      ) : (
-        <>
-          {abierto ? (
-            <View style={w.hojaFondo}>
-              <Pressable style={StyleSheet.absoluteFill} onPress={() => setAbierto(false)} accessibilityLabel="Cerrar Revisión" />
-              <View style={[w.hoja, { maxHeight: height * 0.82 }]}>
-                <PanelRevision />
-              </View>
-            </View>
-          ) : (
-            <Pressable
-              onPress={() => setAbierto(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Abrir Revisión"
-              style={w.flotante}
-            >
-              <Icon name="nota" size={20} color="#FFFFFF" />
-              <Text style={w.flotanteTexto}>Revisión</Text>
-            </Pressable>
-          )}
-        </>
-      )}
+      ) : null}
+      {!ancha && abierto ? (
+        <View style={[s.velo, { backgroundColor: c.velo }]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setAbierto(false)} accessibilityLabel="Cerrar Revisión" />
+          <View style={[s.hoja, { maxHeight: height * 0.85, backgroundColor: c.superficie }]}>
+            <Panel />
+          </View>
+        </View>
+      ) : null}
+      {!abierto ? (
+        <Pressable
+          onPress={() => setAbierto(true)}
+          accessibilityRole="button"
+          accessibilityLabel="Abrir Revisión"
+          style={[s.flotante, { backgroundColor: c.texto }]}
+        >
+          <Icon name="nota" size={18} color={c.fondo} />
+          <Texto variante="etiqueta" style={{ color: c.fondo }}>
+            Revisión
+          </Texto>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
-type Seccion = 'pantallas' | 'escenarios' | 'reloj' | 'notas';
+type Seccion = 'pantallas' | 'notas';
 
-function PanelRevision() {
+function Panel() {
+  const { c, oscuro } = useTema();
   const { ancho, setAncho, setAbierto, notas, agregarNota, alternarNota } = useRevision();
-  const { state, dispatch, now } = useOps();
   const pathname = usePathname();
   const router = useRouter();
-  const [seccion, setSeccion] = React.useState<Seccion>('pantallas');
-  const [confirmarReinicio, setConfirmarReinicio] = React.useState(false);
-  const [textoNota, setTextoNota] = React.useState('');
-  const [filtro, setFiltro] = React.useState<'todas' | 'pendiente' | 'resuelta'>('pendiente');
-  const [copiado, setCopiado] = React.useState<string | null>(null);
-  const [copiaManual, setCopiaManual] = React.useState<string | null>(null);
-  const [avisoNota, setAvisoNota] = React.useState<string | null>(null);
+  const { data: pedidos } = useMisPedidos();
+  const { data: casos } = useMisCasos();
+  const [seccion, setSeccion] = useState<Seccion>('notas');
+  const [texto, setTexto] = useState('');
+  const [filtro, setFiltro] = useState<'pendiente' | 'resuelta' | 'todas'>('pendiente');
+  const [copiado, setCopiado] = useState<string | null>(null);
+  const [manual, setManual] = useState<string | null>(null);
 
   const ir = (ruta: string) => router.navigate(ruta as Href);
-  const escenarioNombre = state.scenario === 'cena' ? 'Cena para tres' : 'Reclamo de la tarta';
-  const contexto = { pantalla: pathname, escenario: escenarioNombre, rol: state.actor, ancho };
+  const pendientes = notas.filter((n) => n.estado === 'pendiente').length;
+  const visibles = notas.filter((n) => filtro === 'todas' || n.estado === filtro);
 
-  const pantallas: { t: string; p: string }[] = [
+  const pantallas = [
     { t: 'Inicio', p: '/' },
-    { t: '¿Qué pedimos? · cena para tres', p: '/cena' },
-    { t: 'Propuesta · Pizzería Demo Roca', p: '/propuesta/prop-roca' },
-    { t: 'Propuesta · Cocina Demo Yrigoyen', p: '/propuesta/prop-yrigoyen' },
+    { t: '¿Qué pedimos?', p: '/cena' },
+    { t: 'Tu pedido (carrito)', p: '/carrito' },
+    { t: 'Pizzería Demo Roca', p: '/local/loc-roca' },
+    { t: 'Librería Demo Roca', p: '/local/loc-libreria-roca' },
     { t: 'Actividad', p: '/actividad' },
     { t: 'Ayuda', p: '/ayuda' },
-    { t: 'Tiendas (próximo corte)', p: '/proximo?titulo=Tiendas' },
-    { t: 'Servicios (próximo corte)', p: '/proximo?titulo=Servicios' },
-    ...state.pedidos.flatMap((p) => [
-      { t: `Pedido ${p.id} · ${p.localNombre}`, p: `/pedido/${p.id}` },
-      { t: `Ayuda con ${p.id}`, p: `/ayuda/${p.id}` },
-    ]),
-    ...state.casos.map((c) => ({ t: `Reclamo ${c.id}`, p: `/caso/${c.id}` })),
+    ...(pedidos ?? []).slice(0, 5).map((p) => ({ t: `Pedido ${p.id}`, p: `/pedido/${p.id}` })),
+    ...(casos ?? []).slice(0, 5).map((x) => ({ t: `Reclamo ${x.id}`, p: `/caso/${x.id}` })),
   ];
 
-  const notasVisibles = notas.filter((n) => filtro === 'todas' || n.estado === filtro);
-  const pendientes = notas.filter((n) => n.estado === 'pendiente').length;
-
   const copiar = async () => {
-    const texto = textoMejoras(notas);
+    const t = textoMejoras(notas);
     try {
-      const ok = await Clipboard.setStringAsync(texto);
-      if (ok) {
-        setCopiaManual(null);
-        setCopiado(`Copiado · ${pendientes} mejoras pendientes`);
+      if (await Clipboard.setStringAsync(t)) {
+        setManual(null);
+        setCopiado(`Copiadas ${pendientes} mejoras pendientes`);
         return;
       }
       throw new Error('sin permiso');
     } catch {
       setCopiado(null);
-      setCopiaManual(texto);
+      setManual(t);
     }
   };
 
   const abrirContexto = (n: Nota) => {
-    ir(n.pantalla);
     setAncho(n.ancho);
-    if (ROLES.some((r) => r.id === n.rol)) dispatch({ tipo: 'FIJAR_ACTOR', actor: n.rol as Actor });
-    setAvisoNota(
-      n.escenario === escenarioNombre
-        ? `Abierta en ${n.pantalla} · ${n.ancho === 'disponible' ? 'ancho disponible' : `${n.ancho} px`}`
-        : `Esta nota es del escenario «${n.escenario}». Cargalo desde Escenarios para reproducirla.`,
-    );
+    ir(n.pantalla);
   };
-
-  const accionAtencion = (c: Caso) => {
-    switch (c.estado) {
-      case 'abierto':
-        return { texto: 'Tomar caso', accion: { tipo: 'TOMAR_CASO' as const, casoId: c.id } };
-      case 'en_atencion':
-        return c.solucion
-          ? null
-          : { texto: `Aplicar ${c.solicitud === 'reposicion' ? 'reposición' : 'reintegro'} autorizado`, accion: { tipo: 'APLICAR_SOLUCION' as const, casoId: c.id } };
-      case 'reposicion_prometida':
-        return { texto: 'Registrar reposición entregada', accion: { tipo: 'CONFIRMAR_REPOSICION' as const, casoId: c.id } };
-      case 'reintegro_solicitado':
-        return { texto: 'Acreditar reintegro (simulado)', accion: { tipo: 'ACREDITAR_REINTEGRO' as const, casoId: c.id } };
-      default:
-        return null;
-    }
-  };
-
-  const pedidoActivo = state.pedidos.find((p) => siguientePaso(p) !== null);
-  const casoActivo = state.casos.find((c) => c.estado !== 'resuelto');
 
   return (
-    <View style={w.panel}>
-      <View style={w.panelCabecera}>
+    <View style={{ flex: 1 }}>
+      <View style={s.cabecera}>
         <View style={{ flex: 1 }}>
-          <Text style={font.h3}>Revisión</Text>
-          <Text style={font.micro}>Solo desarrollo · simulado</Text>
+          <Texto variante="enfasis">Revisión</Texto>
+          <Texto variante="nota" tono="terciario">
+            Solo en desarrollo · tema {oscuro ? 'oscuro' : 'claro'}
+          </Texto>
         </View>
-        <Pressable onPress={() => setAbierto(false)} accessibilityRole="button" accessibilityLabel="Cerrar Revisión" style={w.cerrar}>
+        <Pressable onPress={() => setAbierto(false)} accessibilityRole="button" accessibilityLabel="Cerrar Revisión" style={[s.cerrar, { borderColor: c.linea }]}>
           <Icon name="cerrar" size={20} />
         </Pressable>
       </View>
 
-      <View style={w.anchos}>
-        {ANCHOS.map((a) => (
-          <Chip key={String(a)} texto={a === 'disponible' ? 'Disponible' : `${a}`} seleccionado={ancho === a} onPress={() => setAncho(a)} />
-        ))}
+      <View style={s.bloque}>
+        <Texto variante="micro" tono="terciario">
+          ANCHO
+        </Texto>
+        <GrupoChips etiqueta="Ancho del teléfono">
+          {ANCHOS.map((a) => (
+            <Chip key={String(a)} texto={a === 'disponible' ? 'Completo' : `${a}`} seleccionado={ancho === a} onPress={() => setAncho(a)} />
+          ))}
+        </GrupoChips>
+        <GrupoChips etiqueta="Sección">
+          <Chip texto={`Notas (${pendientes})`} seleccionado={seccion === 'notas'} onPress={() => setSeccion('notas')} />
+          <Chip texto="Pantallas" seleccionado={seccion === 'pantallas'} onPress={() => setSeccion('pantallas')} />
+        </GrupoChips>
       </View>
 
-      <View style={w.secciones}>
-        {(
-          [
-            ['pantallas', 'Pantallas'],
-            ['escenarios', 'Escenarios'],
-            ['reloj', 'Actor y reloj'],
-            ['notas', `Notas (${pendientes})`],
-          ] as [Seccion, string][]
-        ).map(([id, t]) => (
-          <Chip key={id} texto={t} seleccionado={seccion === id} onPress={() => setSeccion(id)} />
-        ))}
-      </View>
-
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={w.cuerpo} keyboardShouldPersistTaps="handled">
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={s.cuerpo} keyboardShouldPersistTaps="handled">
         {seccion === 'pantallas' ? (
-          <View style={{ gap: space.xs }}>
-            <Text style={font.chico}>Índice de pantallas. Tocá para ir.</Text>
+          <View style={{ gap: espacio[1] }}>
             {pantallas.map((x) => (
               <Pressable
                 key={x.p}
                 onPress={() => ir(x.p)}
                 accessibilityRole="link"
                 accessibilityLabel={`Ir a ${x.t}`}
-                style={({ pressed }) => [w.fila, pressed && { opacity: 0.8 }, pathname === x.p.split('?')[0] && w.filaActiva]}
+                style={({ pressed }) => [
+                  s.fila,
+                  { borderColor: pathname === x.p ? c.sobreMarcaSuave : c.linea, backgroundColor: pathname === x.p ? c.marcaSuave : 'transparent' },
+                  pressed && { opacity: 0.8 },
+                ]}
               >
                 <View style={{ flex: 1 }}>
-                  <Text style={font.texto}>{x.t}</Text>
-                  <Text style={font.micro}>{x.p}</Text>
+                  <Texto variante="cuerpo">{x.t}</Texto>
+                  <Texto variante="nota" tono="terciario">
+                    {x.p}
+                  </Texto>
                 </View>
-                <Icon name="flecha" size={18} color={color.muted} />
+                <Icon name="flecha" size={18} color={c.texto3} />
               </Pressable>
             ))}
           </View>
-        ) : null}
-
-        {seccion === 'escenarios' ? (
-          <View style={{ gap: space.sm }}>
-            <Text style={font.chico}>Escenario activo: <Text style={{ fontWeight: '800', color: color.ink }}>{escenarioNombre}</Text></Text>
-            <Boton
-              texto="Cargar cena para tres"
-              icono="comida"
-              variante="secundario"
-              ancho
-              onPress={() => {
-                dispatch({ tipo: 'CARGAR_ESCENARIO', scenario: 'cena' });
-                ir('/cena');
-              }}
-            />
-            <Boton
-              texto="Cargar reclamo de la tarta"
-              icono="reclamo"
-              variante="secundario"
-              ancho
-              onPress={() => {
-                dispatch({ tipo: 'CARGAR_ESCENARIO', scenario: 'reclamo' });
-                ir('/actividad');
-              }}
-            />
-            <Text style={[font.micro, { marginTop: space.sm }]}>Próximas iteraciones</Text>
-            {ESCENARIOS_PENDIENTES.map((t) => (
-              <View key={t} style={w.fila}>
-                <Text style={[font.chico, { flex: 1 }]}>{t}</Text>
-                <Insignia texto="Pendiente" />
-              </View>
-            ))}
-            <View style={{ height: space.sm }} />
-            {confirmarReinicio ? (
-              <Aviso
-                tono="alerta"
-                texto={`¿Restablecer «${escenarioNombre}»? Se borran pedidos, carrito y reclamos de prueba. Tus notas se conservan.`}
-              />
-            ) : null}
-            {confirmarReinicio ? (
-              <View style={{ flexDirection: 'row', gap: space.sm }}>
-                <View style={{ flex: 1 }}>
-                  <Boton
-                    texto="Restablecer"
-                    variante="peligro"
-                    onPress={() => {
-                      dispatch({ tipo: 'CARGAR_ESCENARIO', scenario: state.scenario });
-                      setConfirmarReinicio(false);
-                    }}
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Boton texto="Cancelar" variante="secundario" onPress={() => setConfirmarReinicio(false)} />
-                </View>
-              </View>
-            ) : (
-              <Boton texto="Restablecer datos del escenario" icono="reiniciar" variante="fantasma" ancho onPress={() => setConfirmarReinicio(true)} />
-            )}
-          </View>
-        ) : null}
-
-        {seccion === 'reloj' ? (
-          <View style={{ gap: space.sm }}>
-            <Text style={font.micro}>Actor que opera</Text>
-            <View style={w.anchos}>
-              {ROLES.map((r) => (
-                <Chip key={r.id} texto={r.texto} seleccionado={state.actor === r.id} onPress={() => dispatch({ tipo: 'FIJAR_ACTOR', actor: r.id })} />
-              ))}
-            </View>
-            <Text style={font.chico}>
-              {state.actor === 'vecino' && 'Vista del vecino: pedir, seguir y reclamar.'}
-              {state.actor === 'comercio' && 'Vista del local: avanza la preparación del pedido.'}
-              {state.actor === 'atencion' && 'Vista de atención Tuki: toma y resuelve reclamos.'}
-            </Text>
-
-            <Text style={[font.micro, { marginTop: space.sm }]}>Reloj de demo · hora de Rafaela</Text>
-            <Text style={font.h3}>{formatFechaHora(now)}</Text>
-            <View style={w.anchos}>
-              <Chip texto="+30 min" seleccionado={false} onPress={() => dispatch({ tipo: 'AVANZAR_RELOJ', minutos: 30 })} />
-              <Chip texto="+60 min" seleccionado={false} onPress={() => dispatch({ tipo: 'AVANZAR_RELOJ', minutos: 60 })} />
-              <Chip texto="Volver a la base" seleccionado={false} onPress={() => dispatch({ tipo: 'AVANZAR_RELOJ', minutos: -state.clockOffset })} />
-            </View>
-
-            <Text style={[font.micro, { marginTop: space.sm }]}>Eventos de prueba</Text>
-            {state.actor === 'comercio' ? (
-              pedidoActivo ? (
-                <Boton
-                  texto={`Avanzar ${pedidoActivo.id}: ${ETIQUETA_ESTADO[siguientePaso(pedidoActivo)!]}`}
-                  icono="check"
-                  ancho
-                  onPress={() => dispatch({ tipo: 'AVANZAR_PEDIDO', pedidoId: pedidoActivo.id })}
-                />
-              ) : (
-                <Text style={font.chico}>No hay pedidos en curso.</Text>
-              )
-            ) : null}
-            {state.actor === 'atencion' ? (
-              casoActivo && accionAtencion(casoActivo) ? (
-                <Boton
-                  texto={`${accionAtencion(casoActivo)!.texto} · ${casoActivo.id}`}
-                  icono="check"
-                  ancho
-                  onPress={() => dispatch(accionAtencion(casoActivo)!.accion)}
-                />
-              ) : (
-                <Text style={font.chico}>No hay reclamos que requieran una acción.</Text>
-              )
-            ) : null}
-            {state.actor === 'vecino' ? <Text style={font.chico}>Cambiá a Comercio o Atención para disparar eventos del local o de atención.</Text> : null}
-          </View>
-        ) : null}
-
-        {seccion === 'notas' ? (
-          <View style={{ gap: space.sm }}>
-            <Text style={font.micro}>Anotar mejora</Text>
-            <View style={w.campoNota}>
+        ) : (
+          <View style={{ gap: espacio[3] }}>
+            <View style={[s.nota, { borderColor: c.lineaFuerte }]}>
               <TextInput
-                value={textoNota}
-                onChangeText={setTextoNota}
-                placeholder="Ej.: agrandar el talle seleccionado en el producto"
-                placeholderTextColor="#7A8A84"
+                value={texto}
+                onChangeText={setTexto}
+                placeholder="¿Qué cambiarías de esta pantalla?"
+                placeholderTextColor={c.texto3}
                 multiline
                 accessibilityLabel="Texto de la mejora"
-                style={w.campoNotaTexto}
+                style={[s.entrada, { color: c.texto }]}
               />
             </View>
-            <Text style={font.micro}>Se guarda con: {pathname} · {escenarioNombre} · {state.actor} · {ancho === 'disponible' ? 'disponible' : `${ancho} px`}</Text>
+            <Texto variante="nota" tono="terciario">
+              Se guarda con {pathname} · {ancho === 'disponible' ? 'ancho completo' : `${ancho} px`}
+            </Texto>
             <Boton
               texto="Anotar mejora"
               icono="nota"
               ancho
-              deshabilitado={!textoNota.trim()}
+              deshabilitado={!texto.trim()}
               onPress={() => {
-                agregarNota(textoNota, contexto);
-                setTextoNota('');
+                agregarNota(texto, { pantalla: pathname, escenario: 'Datos reales', rol: 'vecino', ancho });
+                setTexto('');
               }}
             />
-
-            <View style={w.anchos}>
+            <GrupoChips etiqueta="Filtrar notas">
               {(['pendiente', 'resuelta', 'todas'] as const).map((f) => (
                 <Chip key={f} texto={f === 'pendiente' ? 'Pendientes' : f === 'resuelta' ? 'Resueltas' : 'Todas'} seleccionado={filtro === f} onPress={() => setFiltro(f)} />
               ))}
-            </View>
-
-            {avisoNota ? <Aviso texto={avisoNota} tono="ok" /> : null}
-
-            {notasVisibles.length === 0 ? <Text style={font.chico}>Sin notas en este filtro.</Text> : null}
-            {notasVisibles.map((n) => (
-              <View key={n.id} style={w.nota}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+            </GrupoChips>
+            {visibles.length === 0 ? (
+              <Texto variante="nota" tono="terciario">
+                No hay notas en este filtro.
+              </Texto>
+            ) : null}
+            {visibles.map((n) => (
+              <View key={n.id} style={[s.notaItem, { borderColor: c.linea }]}>
+                <View style={{ flexDirection: 'row', gap: espacio[2], alignItems: 'center' }}>
                   <Insignia texto={n.estado === 'pendiente' ? 'Pendiente' : 'Resuelta'} tono={n.estado === 'pendiente' ? 'alerta' : 'ok'} />
-                  <Text style={font.micro}>{n.pantalla} · {n.rol}</Text>
+                  <Texto variante="nota" tono="terciario">
+                    {n.pantalla} · {n.ancho === 'disponible' ? 'completo' : `${n.ancho} px`}
+                  </Texto>
                 </View>
-                <Text style={font.texto}>{n.texto}</Text>
-                <Text style={font.micro}>{n.escenario} · {n.ancho === 'disponible' ? 'disponible' : `${n.ancho} px`}</Text>
-                <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-                  <Boton
-                    texto={n.estado === 'pendiente' ? 'Marcar resuelta' : 'Reabrir'}
-                    variante="secundario"
-                    icono="check"
-                    onPress={() => alternarNota(n.id)}
-                  />
-                  <Boton texto="Abrir contexto" variante="fantasma" icono="flecha" onPress={() => abrirContexto(n)} />
+                <Texto variante="cuerpo">{n.texto}</Texto>
+                <View style={{ flexDirection: 'row', gap: espacio[2], flexWrap: 'wrap' }}>
+                  <Boton texto={n.estado === 'pendiente' ? 'Marcar resuelta' : 'Reabrir'} variante="secundario" icono="check" onPress={() => alternarNota(n.id)} />
+                  <Boton texto="Abrir contexto" variante="fantasma" iconoFinal="flecha" onPress={() => abrirContexto(n)} />
                 </View>
               </View>
             ))}
-
-            <Boton
-              texto={copiado ? copiado : 'Copiar mejoras pendientes'}
-              icono="copiar"
-              variante="secundario"
-              ancho
-              onPress={copiar}
-            />
-            {copiaManual !== null ? (
-              <View style={{ gap: space.xs }}>
-                <Aviso tono="alerta" texto="El navegador no permite copiar. Seleccioná el texto y copialo a mano." />
-                <TextInput
-                  value={copiaManual}
-                  multiline
-                  editable={false}
-                  selectTextOnFocus
-                  accessibilityLabel="Texto de mejoras pendientes"
-                  style={w.campoNotaTexto}
-                />
+            <Boton texto={copiado ?? 'Copiar mejoras pendientes'} icono="copiar" variante="secundario" ancho onPress={copiar} />
+            {manual !== null ? (
+              <View style={{ gap: espacio[2] }}>
+                <Aviso tono="alerta" texto="El navegador no dejó copiar. Seleccioná el texto y copialo a mano." />
+                <TextInput value={manual} multiline editable={false} selectTextOnFocus accessibilityLabel="Mejoras pendientes" style={[s.entrada, { color: c.texto }]} />
               </View>
             ) : null}
           </View>
-        ) : null}
+        )}
       </ScrollView>
     </View>
   );
 }
 
-const w = StyleSheet.create({
-  raiz: { backgroundColor: '#DCE6E0', width: '100%' },
+const s = StyleSheet.create({
+  raiz: { width: '100%' },
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', minWidth: 0 },
-  telefono: { backgroundColor: color.bg, overflow: 'hidden', maxWidth: '100%' },
-  telefonoMarco: {
-    borderRadius: 34,
-    borderWidth: 10,
-    borderColor: '#1B2A25',
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 10 },
-  },
-  panelLateral: {
-    backgroundColor: '#FFFFFF',
-    borderLeftWidth: 1,
-    borderColor: color.line,
-    overflow: 'hidden',
-    alignItems: 'stretch',
-  },
-  pestana: {
-    width: 44,
-    minHeight: TOQUE_MIN * 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: color.brand,
-    paddingVertical: space.md,
-    gap: space.xs,
-    marginTop: 'auto',
-    marginBottom: 'auto',
-    borderTopLeftRadius: radius.md,
-    borderBottomLeftRadius: radius.md,
-    alignSelf: 'stretch',
-  },
-  pestanaTexto: { color: '#FFFFFF', fontSize: 12, fontWeight: '800', transform: [{ rotate: '-90deg' }], width: 80, textAlign: 'center' },
-  hojaFondo: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: color.overlay, justifyContent: 'flex-end' },
-  hoja: { backgroundColor: '#FFFFFF', borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, overflow: 'hidden' },
+  lateral: { borderLeftWidth: 1 },
+  velo: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, justifyContent: 'flex-end' },
+  hoja: { borderTopLeftRadius: radio.lg, borderTopRightRadius: radio.lg, overflow: 'hidden' },
   flotante: {
     position: 'absolute',
-    right: 16,
-    bottom: 16,
-    minHeight: TOQUE_MIN,
-    paddingHorizontal: space.lg,
-    borderRadius: radius.pill,
-    backgroundColor: color.brand,
+    right: espacio[4],
+    bottom: 88,
+    minHeight: 40,
+    paddingHorizontal: espacio[4],
+    borderRadius: radio.pill,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: space.sm,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 10,
+    gap: espacio[2],
   },
-  flotanteTexto: { color: '#FFFFFF', fontWeight: '800', fontSize: 15 },
-  panel: { flex: 1, backgroundColor: '#FFFFFF' },
-  panelCabecera: { flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.lg, paddingBottom: space.sm },
-  cerrar: { width: TOQUE_MIN, height: TOQUE_MIN, alignItems: 'center', justifyContent: 'center', borderRadius: TOQUE_MIN / 2, borderWidth: 1, borderColor: color.line },
-  anchos: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: space.lg },
-  secciones: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md },
-  cuerpo: { padding: space.lg, paddingBottom: space.xxl, gap: space.sm },
-  fila: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.sm,
-    minHeight: TOQUE_MIN,
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: color.line,
-  },
-  filaActiva: { borderColor: color.brand, backgroundColor: color.brandSoft },
-  campoNota: { borderWidth: 1, borderColor: color.line, borderRadius: radius.md, padding: space.sm },
-  campoNotaTexto: { minHeight: 72, fontSize: 15, color: color.ink, textAlignVertical: 'top', padding: space.xs },
-  nota: { borderWidth: 1, borderColor: color.line, borderRadius: radius.md, padding: space.md, gap: space.xs, backgroundColor: color.card },
+  cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio[2], padding: espacio[4], paddingBottom: espacio[2] },
+  cerrar: { width: TOQUE_MIN, height: TOQUE_MIN, borderRadius: radio.md, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  bloque: { paddingHorizontal: espacio[4], gap: espacio[3], paddingBottom: espacio[3] },
+  cuerpo: { padding: espacio[4], paddingBottom: espacio[10] },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: espacio[2], minHeight: TOQUE_MIN, paddingHorizontal: espacio[3], paddingVertical: espacio[2], borderRadius: radio.md, borderWidth: 1 },
+  nota: { borderWidth: 1, borderRadius: radio.md, padding: espacio[2] },
+  entrada: { minHeight: 72, fontSize: 15, textAlignVertical: 'top', padding: espacio[1] },
+  notaItem: { borderWidth: 1, borderRadius: radio.md, padding: espacio[3], gap: espacio[2] },
 });

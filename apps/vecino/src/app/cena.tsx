@@ -1,190 +1,251 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pantalla, Encabezado, Tarjeta, Chip, Contador, Boton, Insignia, Vacio, Fila, Precio, Aviso, Campo } from '@tuki/core/src/ui/componentes';
-import { font, space, color } from '@tuki/core/src/ui/theme';
-import { useOps } from '@tuki/core/src/state/OpsProvider';
+import { View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Pantalla, BarraSuperior, Seccion } from '@tuki/core/src/ui/Estructura';
+import { Contador, Segmentado, Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
+import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Insignia, Precio } from '@tuki/core/src/ui/Estados';
+import { Boton } from '@tuki/core/src/ui/Boton';
+import { Texto } from '@tuki/core/src/ui/Texto';
+import { useTema } from '@tuki/core/src/ui/tema';
+import { useAhora } from '@tuki/core/src/ui/useAhora';
+import { espacio, radio } from '@tuki/core/src/ui/tokens';
+import { useCatalogo } from '@tuki/core/src/backend/consultas';
+import { useCarrito } from '@tuki/core/src/state/carrito';
 import { resolverCena } from '@tuki/core/src/domain/totales';
-import { localCoincide } from '@tuki/core/src/domain/buscarOfertas';
-import { LOCALES, ZONAS } from '@tuki/core/src/domain/catalog';
+import { ZONAS } from '@tuki/core/src/domain/catalog';
+import { estaAbierto, textoHorario } from '@tuki/core/src/domain/clock';
 import { formatPesos, pesos } from '@tuki/core/src/domain/money';
-import { estaAbierto, proximaApertura } from '@tuki/core/src/domain/clock';
-import type { CriteriosCena, Evaluacion } from '@tuki/core/src/domain/types';
+import type { CriteriosCena, Evaluacion, Local } from '@tuki/core/src/domain/types';
 
 const ESPERAS = [30, 45, 60];
 
 export default function Cena() {
   const router = useRouter();
-  const { q } = useLocalSearchParams<{ q?: string }>();
-  const { state, dispatch, now } = useOps();
-  const [consulta, setConsulta] = useState(typeof q === 'string' ? q : '');
-  const c = state.criterios;
-  const set = (patch: Partial<CriteriosCena>) => dispatch({ tipo: 'ACTUALIZAR_CRITERIOS', criterios: { ...c, ...patch } });
+  const ahora = useAhora();
+  const { data: locales, isLoading, error, refetch } = useCatalogo();
+  const { criterios: c, setCriterios, carrito, elegir } = useCarrito();
+  const [pendiente, setPendiente] = useState<Evaluacion | null>(null);
+  const set = (patch: Partial<CriteriosCena>) => setCriterios({ ...c, ...patch });
 
-  const { coincidencias, fueraDeLimite } = resolverCena(c);
-  const filtrar = (e: Evaluacion) => {
-    const local = LOCALES.find((l) => l.id === e.localId);
-    return !local || localCoincide(consulta, local);
+  const { coincidencias, fueraDeLimite } = locales ? resolverCena(c, locales) : { coincidencias: [], fueraDeLimite: [] };
+  const localDe = (id: string) => locales?.find((l) => l.id === id);
+  const carritoAjeno = (e: Evaluacion) => !!carrito && carrito.localId !== e.localId && carrito.lineas.some((l) => l.cantidad > 0);
+
+  const confirmar = (e: Evaluacion) => {
+    elegir({
+      localId: e.localId,
+      lineas: e.lineas.map((l) => ({ itemId: l.itemId, cantidad: l.cantidad })),
+      entrega: c.entrega,
+      barrio: c.barrio,
+      direccion: carrito?.direccion ?? '',
+      referencia: carrito?.referencia ?? '',
+      propina: 0,
+    });
+    setPendiente(null);
+    router.push('/carrito');
   };
-  const visibles = coincidencias.filter(filtrar);
-  const fuera = fueraDeLimite.filter(filtrar);
 
   return (
-    <Pantalla bordes={['top', 'bottom']}>
-      <Encabezado titulo="¿Qué pedimos?" subtitulo="Cena para tres con presupuesto cerrado" onVolver={() => router.back()} />
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl, gap: space.lg }}>
-        <Tarjeta>
-          <Text style={font.h3}>Para la cena</Text>
+    <Pantalla barra={<BarraSuperior titulo="¿Qué pedimos?" onVolver={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
+      <Seccion titulo="¿Cuántos son?">
+        <Contador etiqueta="Personas" valor={c.personas} min={1} max={12} onCambio={(n) => set({ personas: n })} formato={(n) => `${n} ${n === 1 ? 'persona' : 'personas'}`} />
+      </Seccion>
 
-          <Text style={font.micro}>Personas</Text>
-          <Contador etiqueta="personas" valor={c.personas} min={1} max={10} onChange={(n) => set({ personas: n })} />
-
-          <Text style={font.micro}>Presupuesto total, entre todas (con envío)</Text>
-          <Contador
-            etiqueta="presupuesto"
-            valor={c.presupuesto}
-            min={pesos(10000)}
-            max={pesos(200000)}
-            paso={pesos(1000)}
-            formato={(n) => formatPesos(n)}
-            onChange={(n) => set({ presupuesto: n })}
-          />
-
-          <Text style={font.micro}>Opción vegetariana</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            <Chip texto="Sí, que haya" seleccionado={c.vegetariano} onPress={() => set({ vegetariano: true })} />
-            <Chip texto="No hace falta" seleccionado={!c.vegetariano} onPress={() => set({ vegetariano: false })} />
-          </View>
-
-          <Text style={font.micro}>Entrega</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            <Chip texto="Envío a domicilio" seleccionado={c.entrega === 'envio'} onPress={() => set({ entrega: 'envio' })} />
-            <Chip texto="Retiro" seleccionado={c.entrega === 'retiro'} onPress={() => set({ entrega: 'retiro' })} />
-          </View>
-
-          {c.entrega === 'envio' ? (
-            <>
-              <Text style={font.micro}>Barrio de entrega</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                {ZONAS.map((z) => (
-                  <Chip key={z} texto={z} seleccionado={c.barrio === z} onPress={() => set({ barrio: z })} />
-                ))}
-              </View>
-            </>
-          ) : null}
-
-          <Text style={font.micro}>Espera máxima</Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {ESPERAS.map((m) => (
-              <Chip key={m} texto={`${m} min`} seleccionado={c.esperaMax === m} onPress={() => set({ esperaMax: m })} />
-            ))}
-          </View>
-        </Tarjeta>
-
-        <Campo
-          etiqueta="Buscar plato o local"
-          valor={consulta}
-          onChangeText={setConsulta}
-          placeholder="pizza, tarta, Roca"
-          buscar
+      <Seccion titulo="¿Cuánto quieren gastar entre todos?">
+        <Contador
+          etiqueta="Presupuesto total"
+          valor={c.presupuesto}
+          min={pesos(5000)}
+          max={pesos(300000)}
+          paso={pesos(1000)}
+          formato={formatPesos}
+          onCambio={(n) => set({ presupuesto: n })}
         />
+        <Texto variante="nota" tono="terciario">
+          Incluye el envío.
+        </Texto>
+      </Seccion>
 
-        <Text style={font.h2} accessibilityRole="header">
-          {visibles.length > 0 ? `${visibles.length === 1 ? 'Una opción' : `${visibles.length} opciones`} para ${c.personas}` : 'Sin opciones que cumplan'}
-        </Text>
-        <Text style={font.chico}>Ordenadas por total y tiempo. Cada una es de un solo local.</Text>
+      <Seccion titulo="¿Alguien come vegetariano?">
+        <Segmentado
+          etiqueta="Opción vegetariana"
+          valor={c.vegetariano ? 'si' : 'no'}
+          onCambio={(v) => set({ vegetariano: v === 'si' })}
+          opciones={[
+            { valor: 'si', texto: 'Sí' },
+            { valor: 'no', texto: 'No hace falta' },
+          ]}
+        />
+      </Seccion>
 
-        {visibles.map((e) => (
-          <PropuestaCard
-            key={e.propuestaId}
-            e={e}
-            now={now}
-            presupuesto={c.presupuesto}
-            onVer={() => router.push(`/propuesta/${e.propuestaId}`)}
-          />
-        ))}
-
-        {visibles.length === 0 ? (
-          <Vacio
-            titulo="Nada entra en tus condiciones"
-            texto="Subí el presupuesto o aceptá más espera. Te mostramos cuánto cambia cada opción."
-            accion={
-              <Boton
-                texto={`Subir presupuesto a ${formatPesos(c.presupuesto + pesos(1000))}`}
-                variante="secundario"
-                onPress={() => set({ presupuesto: c.presupuesto + pesos(1000) })}
-              />
-            }
-          />
-        ) : null}
-
-        {fuera.length > 0 ? (
-          <>
-            <Text style={font.h3} accessibilityRole="header">Fuera de tus límites</Text>
-            {fuera.map((e) => (
-              <Tarjeta key={e.propuestaId} tono="atenuada">
-                <Text style={font.h3}>{e.localNombre}</Text>
-                <Precio valor={e.total} />
-                {e.motivos.map((m) => (
-                  <Text key={m} style={[font.chico, { color: color.warn }]}>• {m}</Text>
-                ))}
-                <View style={{ gap: space.sm, marginTop: space.xs }}>
-                  {e.excedePresupuesto > 0 ? (
-                    <Boton
-                      texto={`Aceptar ${formatPesos(e.excedePresupuesto)} más`}
-                      variante="secundario"
-                      ancho
-                      onPress={() => set({ presupuesto: e.total })}
-                    />
-                  ) : null}
-                  {e.excedeEspera > 0 ? (
-                    <Boton
-                      texto={`Aceptar hasta ${e.demora.max} min`}
-                      variante="secundario"
-                      ancho
-                      onPress={() => set({ esperaMax: e.demora.max })}
-                    />
-                  ) : null}
-                </View>
-              </Tarjeta>
+      <Seccion titulo="¿Cómo lo reciben?">
+        <Segmentado
+          etiqueta="Entrega"
+          valor={c.entrega}
+          onCambio={(v) => set({ entrega: v })}
+          opciones={[
+            { valor: 'envio', texto: 'Envío', icono: 'reparto' },
+            { valor: 'retiro', texto: 'Retiro', icono: 'retiro' },
+          ]}
+        />
+        {c.entrega === 'envio' ? (
+          <GrupoChips etiqueta="Barrio">
+            {ZONAS.map((z) => (
+              <Chip key={z} texto={z} seleccionado={c.barrio === z} onPress={() => set({ barrio: z })} />
             ))}
-          </>
+          </GrupoChips>
         ) : null}
+      </Seccion>
 
-        <Aviso texto="Locales, precios y horarios ficticios para prueba. Sin pagos reales." />
-      </ScrollView>
+      <Seccion titulo="¿Cuánto pueden esperar?">
+        <GrupoChips etiqueta="Espera máxima">
+          {ESPERAS.map((m) => (
+            <Chip key={m} texto={`Hasta ${m} min`} seleccionado={c.esperaMax === m} onPress={() => set({ esperaMax: m })} />
+          ))}
+        </GrupoChips>
+      </Seccion>
+
+      {isLoading ? <EstadoCarga etiqueta="Buscando opciones" /> : null}
+      {error && !locales ? <EstadoError error={error} onReintentar={() => refetch()} /> : null}
+
+      {locales ? (
+        <Seccion titulo={coincidencias.length ? `${coincidencias.length === 1 ? 'Una opción' : `${coincidencias.length} opciones`} para ${c.personas}` : 'Opciones'}>
+          {coincidencias.length === 0 ? (
+            <EstadoVacio
+              icono="comida"
+              titulo="Nada entra en esos límites"
+              texto="Mirá abajo cuánto se pasa cada opción y ajustá el presupuesto o la espera."
+            />
+          ) : (
+            coincidencias.map((e, i) => (
+              <Propuesta
+                key={e.propuestaId}
+                e={e}
+                local={localDe(e.localId)}
+                ahora={ahora}
+                destacada={i === 0}
+                pidiendoReemplazo={pendiente?.propuestaId === e.propuestaId}
+                otroLocal={carrito ? localDe(carrito.localId)?.nombre : undefined}
+                onElegir={() => (carritoAjeno(e) ? setPendiente(e) : confirmar(e))}
+                onConfirmarReemplazo={() => confirmar(e)}
+                onCancelarReemplazo={() => setPendiente(null)}
+              />
+            ))
+          )}
+        </Seccion>
+      ) : null}
+
+      {fueraDeLimite.length > 0 ? (
+        <Seccion titulo="Se pasan de tus límites">
+          {fueraDeLimite.map((e) => (
+            <FueraDeLimite key={e.propuestaId} e={e} onAjustar={set} />
+          ))}
+        </Seccion>
+      ) : null}
     </Pantalla>
   );
 }
 
-function PropuestaCard({ e, now, presupuesto, onVer }: { e: Evaluacion; now: Date; presupuesto: number; onVer: () => void }) {
-  const local = LOCALES.find((l) => l.id === e.localId)!;
-  const abierto = estaAbierto(local.horario, now);
-  const prox = proximaApertura(local.horario, now);
+function Propuesta({
+  e,
+  local,
+  ahora,
+  destacada,
+  pidiendoReemplazo,
+  otroLocal,
+  onElegir,
+  onConfirmarReemplazo,
+  onCancelarReemplazo,
+}: {
+  e: Evaluacion;
+  local?: Local;
+  ahora: Date;
+  destacada: boolean;
+  pidiendoReemplazo: boolean;
+  otroLocal?: string;
+  onElegir: () => void;
+  onConfirmarReemplazo: () => void;
+  onCancelarReemplazo: () => void;
+}) {
+  const { c } = useTema();
+  const abierto = local ? estaAbierto(local.horario, ahora) : false;
   return (
-    <Tarjeta>
-      <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-        <Insignia texto={abierto ? 'Abierto' : 'Cerrado'} tono={abierto ? 'ok' : 'neutro'} />
-        <Insignia texto="Ficticio · prueba" tono="neutro" />
+    <View style={{ borderWidth: 1, borderColor: destacada ? c.lineaFuerte : c.linea, backgroundColor: c.superficie, borderRadius: radio.lg, padding: espacio[4], gap: espacio[3] }}>
+      <View style={{ gap: espacio[1] }}>
+        <Texto variante="enfasis">{e.localNombre}</Texto>
+        {local ? (
+          <Texto variante="nota" tono="secundario">
+            {textoHorario(local.horario, ahora)}
+          </Texto>
+        ) : null}
       </View>
-      <Text style={font.h3}>{e.localNombre}</Text>
-      {e.lineas.map((l) => (
-        <Text key={l.itemId} style={font.texto}>{l.cantidad} × {l.nombre}</Text>
+      <View style={{ gap: espacio[1] }}>
+        {e.lineas.map((l) => (
+          <Texto key={l.itemId} variante="cuerpo">
+            {l.cantidad} × {l.nombre}
+          </Texto>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: espacio[3] }}>
+        <View style={{ gap: espacio[1] }}>
+          <Precio valor={e.total} grande resaltar={destacada} />
+          <Texto variante="nota" tono="secundario">
+            {e.envio > 0 ? `Comida ${formatPesos(e.comida)} + envío ${formatPesos(e.envio)}` : 'Retiro sin costo de envío'}
+          </Texto>
+        </View>
+        <View style={{ alignItems: 'flex-end', gap: espacio[1] }}>
+          <Texto variante="enfasis" tabular>
+            {e.demora.min}–{e.demora.max} min
+          </Texto>
+          <Texto variante="nota" tono="secundario">
+            {e.porciones} porciones{e.tieneVegetariano ? ' · con vegetariana' : ''}
+          </Texto>
+        </View>
+      </View>
+      {pidiendoReemplazo ? (
+        <Aviso
+          tono="alerta"
+          titulo={`Ya tenés un pedido armado${otroLocal ? ` en ${otroLocal}` : ''}`}
+          texto="Si elegís esta opción, reemplazamos ese pedido."
+          accion={
+            <View style={{ flexDirection: 'row', gap: espacio[2], flexWrap: 'wrap' }}>
+              <Boton texto="Reemplazar" onPress={onConfirmarReemplazo} />
+              <Boton texto="Mantener el anterior" variante="secundario" onPress={onCancelarReemplazo} />
+            </View>
+          }
+        />
+      ) : abierto ? (
+        <Boton texto="Elegir esta opción" variante={destacada ? 'primario' : 'secundario'} ancho onPress={onElegir} />
+      ) : (
+        <Insignia texto="Cerrado ahora" />
+      )}
+    </View>
+  );
+}
+
+function FueraDeLimite({ e, onAjustar }: { e: Evaluacion; onAjustar: (p: Partial<CriteriosCena>) => void }) {
+  const { c } = useTema();
+  return (
+    <View style={{ borderWidth: 1, borderColor: c.linea, borderRadius: radio.lg, padding: espacio[4], gap: espacio[2] }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: espacio[3] }}>
+        <Texto variante="enfasis" style={{ flex: 1 }}>
+          {e.localNombre}
+        </Texto>
+        <Precio valor={e.total} />
+      </View>
+      {e.motivos.map((m) => (
+        <Texto key={m} variante="nota" tono="secundario">
+          {m}
+        </Texto>
       ))}
-      <Text style={font.chico}>Alcanza para {e.porciones} porciones · {e.tieneVegetariano ? 'con opción vegetariana' : 'sin vegetariana'}</Text>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: space.xs }}>
-        <View>
-          <Precio valor={e.total} grande />
-          <Text style={font.chico}>Comida {formatPesos(e.comida)} · Envío {formatPesos(e.envio)}</Text>
-        </View>
-        <View style={{ alignItems: 'flex-end' }}>
-          <Text style={font.h3}>{e.demora.min}–{e.demora.max} min</Text>
-          <Text style={font.micro}>Tiempo estimado</Text>
-        </View>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2], marginTop: espacio[1] }}>
+        {e.excedePresupuesto > 0 ? (
+          <Boton texto={`Sumar ${formatPesos(e.excedePresupuesto)} al presupuesto`} variante="secundario" onPress={() => onAjustar({ presupuesto: e.total })} />
+        ) : null}
+        {e.excedeEspera > 0 ? (
+          <Boton texto={`Esperar hasta ${e.demora.max} min`} variante="secundario" onPress={() => onAjustar({ esperaMax: e.demora.max })} />
+        ) : null}
       </View>
-      {!abierto && prox ? <Text style={font.chico}>Abre {prox}.</Text> : null}
-      <Fila izquierda="Tu presupuesto" derecha={formatPesos(presupuesto)} />
-      <Boton texto="Ver y pedir" icono="flecha" ancho onPress={onVer} deshabilitado={!abierto} />
-    </Tarjeta>
+    </View>
   );
 }

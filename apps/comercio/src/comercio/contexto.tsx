@@ -1,19 +1,46 @@
-import React, { createContext, useContext, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
-import { LOCALES } from '@tuki/core/src/domain/catalog';
-import { color, font, space } from '@tuki/core/src/ui/theme';
+// Local con el que opera esta sesión. Sale de los vínculos reales (mis_roles); se recuerda en el dispositivo.
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useRoles } from '@tuki/core/src/backend/consultas';
+import { guardar, leer } from '@tuki/core/src/state/storage';
+import { Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
+import type { Roles } from '@tuki/core/src/domain/types';
+
+const CLAVE = 'tuki.comercio.local.v1';
 
 interface LocalCtx {
-  localId: string;
+  roles: Roles | undefined;
+  cargandoRoles: boolean;
+  localId: string | null;
+  localNombre: string | null;
   setLocalId: (id: string) => void;
 }
 
 const Ctx = createContext<LocalCtx | null>(null);
 
-// Local que opera esta sesión. Sin login en esta versión: el comercio se elige en la app.
 export function LocalProvider({ children }: { children: React.ReactNode }) {
-  const [localId, setLocalId] = useState(LOCALES[0].id);
-  return <Ctx.Provider value={{ localId, setLocalId }}>{children}</Ctx.Provider>;
+  const { data: roles, isLoading } = useRoles();
+  const [elegido, setElegido] = useState<string | null>(null);
+
+  useEffect(() => {
+    leer<string | null>(CLAVE, null).then((id) => id && setElegido(id));
+  }, []);
+
+  const value = useMemo<LocalCtx>(() => {
+    const locales = roles?.locales ?? [];
+    const actual = locales.find((l) => l.id === elegido) ?? locales[0] ?? null;
+    return {
+      roles,
+      cargandoRoles: isLoading,
+      localId: actual?.id ?? null,
+      localNombre: actual?.nombre ?? null,
+      setLocalId: (id: string) => {
+        setElegido(id);
+        guardar(CLAVE, id);
+      },
+    };
+  }, [roles, isLoading, elegido]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
 export function useLocal(): LocalCtx {
@@ -23,37 +50,14 @@ export function useLocal(): LocalCtx {
 }
 
 export function SelectorLocal() {
-  const { localId, setLocalId } = useLocal();
+  const { roles, localId, setLocalId } = useLocal();
+  const locales = roles?.locales ?? [];
+  if (locales.length < 2) return null;
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: space.xs }}>
-      {LOCALES.map((l) => {
-        const sel = l.id === localId;
-        return (
-          <Pressable
-            key={l.id}
-            onPress={() => setLocalId(l.id)}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: sel }}
-            accessibilityLabel={l.nombre}
-            style={{
-              minHeight: 48,
-              paddingHorizontal: space.lg,
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: sel ? color.brand : color.line,
-              backgroundColor: sel ? color.brand : color.card,
-              justifyContent: 'center',
-            }}
-          >
-            <Text style={{ color: sel ? '#FFFFFF' : color.ink, fontWeight: '700' }}>{l.nombre}</Text>
-          </Pressable>
-        );
-      })}
-      <View />
-    </ScrollView>
+    <GrupoChips etiqueta="Local">
+      {locales.map((l) => (
+        <Chip key={l.id} texto={l.nombre} seleccionado={l.id === localId} onPress={() => setLocalId(l.id)} />
+      ))}
+    </GrupoChips>
   );
-}
-
-export function EtiquetaSeccion({ texto }: { texto: string }) {
-  return <Text style={font.micro}>{texto}</Text>;
 }

@@ -1,0 +1,164 @@
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
+import { Contador } from '@tuki/core/src/ui/Controles';
+import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
+import { Boton } from '@tuki/core/src/ui/Boton';
+import { Texto } from '@tuki/core/src/ui/Texto';
+import { useAhora } from '@tuki/core/src/ui/useAhora';
+import { espacio } from '@tuki/core/src/ui/tokens';
+import { useCatalogo } from '@tuki/core/src/backend/consultas';
+import { useCarrito } from '@tuki/core/src/state/carrito';
+import { estaAbierto, textoHorario } from '@tuki/core/src/domain/clock';
+import { formatPesos } from '@tuki/core/src/domain/money';
+import type { CartLine } from '@tuki/core/src/domain/types';
+
+export default function FichaLocal() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
+  const ahora = useAhora();
+  const { data: locales, isLoading, error, refetch } = useCatalogo();
+  const { carrito, criterios, elegir, actualizar } = useCarrito();
+  const [pendiente, setPendiente] = useState<string | null>(null);
+
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const local = locales?.find((l) => l.id === id);
+
+  if (isLoading) {
+    return (
+      <Pantalla barra={<BarraSuperior titulo="Cargando" onVolver={volver} />}>
+        <EstadoCarga />
+      </Pantalla>
+    );
+  }
+  if (!local) {
+    return (
+      <Pantalla barra={<BarraSuperior titulo="Local" onVolver={volver} />}>
+        {error ? (
+          <EstadoError error={error} onReintentar={() => refetch()} />
+        ) : (
+          <EstadoVacio icono="tienda" titulo="Este local ya no está" texto="Puede que se haya dado de baja. Volvé al inicio para ver los que hay." />
+        )}
+      </Pantalla>
+    );
+  }
+
+  const deEsteLocal = carrito?.localId === local.id ? carrito : null;
+  const otroLocal = carrito && carrito.localId !== local.id && carrito.lineas.some((l) => l.cantidad > 0)
+    ? locales?.find((l) => l.id === carrito.localId)
+    : undefined;
+  const cantidadDe = (itemId: string) => deEsteLocal?.lineas.find((l) => l.itemId === itemId)?.cantidad ?? 0;
+  const abierto = estaAbierto(local.horario, ahora);
+
+  const fijar = (itemId: string, cantidad: number) => {
+    if (otroLocal && !deEsteLocal) {
+      setPendiente(itemId);
+      return;
+    }
+    if (!deEsteLocal) {
+      elegir({ localId: local.id, lineas: [{ itemId, cantidad }], entrega: criterios.entrega, barrio: criterios.barrio, direccion: '', referencia: '', propina: 0 });
+      return;
+    }
+    const resto = deEsteLocal.lineas.filter((l) => l.itemId !== itemId);
+    const lineas: CartLine[] = cantidad > 0 ? [...resto, { itemId, cantidad }] : resto;
+    actualizar({ lineas });
+  };
+
+  const unidades = deEsteLocal?.lineas.reduce((a, l) => a + l.cantidad, 0) ?? 0;
+  const subtotal = deEsteLocal?.lineas.reduce((a, l) => a + (local.menu.find((m) => m.id === l.itemId)?.precio ?? 0) * l.cantidad, 0) ?? 0;
+
+  return (
+    <Pantalla
+      barra={<BarraSuperior titulo={local.nombre} subtitulo={local.rubro} onVolver={volver} />}
+      pie={
+        unidades > 0 ? (
+          <Pie>
+            <Boton
+              texto={`Ver pedido · ${unidades} ${unidades === 1 ? 'producto' : 'productos'} · ${formatPesos(subtotal)}`}
+              iconoFinal="flecha"
+              ancho
+              onPress={() => router.push('/carrito')}
+            />
+          </Pie>
+        ) : undefined
+      }
+    >
+      <View style={{ paddingTop: espacio[5], gap: espacio[3] }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
+          <Insignia texto={abierto ? 'Abierto ahora' : 'Cerrado ahora'} tono={abierto ? 'ok' : 'neutro'} />
+          {local.ficticio ? <Insignia texto="Comercio de prueba" tono="alerta" /> : null}
+        </View>
+        <Texto variante="cuerpo" tono="secundario">
+          {textoHorario(local.horario, ahora)}
+        </Texto>
+      </View>
+
+      {pendiente && otroLocal ? (
+        <View style={{ marginTop: espacio[4] }}>
+          <Aviso
+            tono="alerta"
+            titulo={`Ya tenés un pedido armado en ${otroLocal.nombre}`}
+            texto="Cada pedido es de un solo local. Si seguís, reemplazamos ese pedido por uno nuevo acá."
+            accion={
+              <View style={{ flexDirection: 'row', gap: espacio[2], flexWrap: 'wrap' }}>
+                <Boton
+                  texto="Empezar uno nuevo acá"
+                  onPress={() => {
+                    elegir({ localId: local.id, lineas: [{ itemId: pendiente, cantidad: 1 }], entrega: criterios.entrega, barrio: criterios.barrio, direccion: '', referencia: '', propina: 0 });
+                    setPendiente(null);
+                  }}
+                />
+                <Boton texto="Ver el anterior" variante="secundario" onPress={() => router.push('/carrito')} />
+              </View>
+            }
+          />
+        </View>
+      ) : null}
+
+      <Seccion titulo={local.rubro === 'Comida preparada' ? 'Menú' : 'Productos'}>
+        <Grupo>
+          {local.menu.map((m) => {
+            const cant = cantidadDe(m.id);
+            return (
+              <Fila
+                key={m.id}
+                titulo={m.nombre}
+                detalle={[m.descripcion, m.vegetariano ? 'Vegetariano' : null, !m.disponible ? 'Agotado por ahora' : null].filter(Boolean).join(' · ')}
+                derecha={
+                  <View style={{ alignItems: 'flex-end', gap: espacio[2] }}>
+                    <Texto variante="enfasis" tabular>
+                      {formatPesos(m.precio)}
+                    </Texto>
+                    {m.disponible ? (
+                      cant > 0 ? (
+                        <Contador etiqueta={m.nombre} valor={cant} min={0} max={20} onCambio={(n) => fijar(m.id, n)} />
+                      ) : (
+                        <Boton texto="Agregar" icono="mas" variante="secundario" onPress={() => fijar(m.id, 1)} />
+                      )
+                    ) : null}
+                  </View>
+                }
+              />
+            );
+          })}
+        </Grupo>
+      </Seccion>
+
+      <Seccion titulo="Entrega">
+        <Grupo>
+          <Fila
+            icono="reparto"
+            titulo={local.barriosEnvio.length ? `Envío a ${local.barriosEnvio.join(', ')}` : 'Sin envío'}
+            detalle={local.barriosEnvio.length ? `${formatPesos(local.envio)} · llega en ${local.demora.min} a ${local.demora.max} min` : undefined}
+          />
+          <Fila icono="retiro" titulo="Retiro en el local" detalle={local.puntoRetiro} />
+          <Fila icono="pago" titulo="Pago en efectivo" detalle="Pagás al recibir o al retirar. Todavía no hay pago con tarjeta." />
+        </Grupo>
+        <Texto variante="nota" tono="terciario">
+          Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
+        </Texto>
+      </Seccion>
+    </Pantalla>
+  );
+}

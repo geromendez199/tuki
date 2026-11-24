@@ -1,60 +1,84 @@
 import React from 'react';
-import { ScrollView, Text } from 'react-native';
 import { useRouter } from 'expo-router';
-import { Pantalla, Tarjeta, Aviso, Insignia, Boton, Vacio } from '@tuki/core/src/ui/componentes';
+import { Pantalla, Encabezado, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
+import { EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
+import { BloqueoSesion } from '@tuki/core/src/ui/ConSesion';
 import { InsigniaCaso } from '@tuki/core/src/ui/pedidos';
-import { font, space } from '@tuki/core/src/ui/theme';
-import { useOps } from '@tuki/core/src/state/OpsProvider';
+import { useAhora } from '@tuki/core/src/ui/useAhora';
+import { useMisCasos } from '@tuki/core/src/backend/consultas';
+import { useSesion } from '@tuki/core/src/backend/sesion';
 import { ATENCION_HORARIO } from '@tuki/core/src/domain/catalog';
-import { estaAbierto, proximaApertura } from '@tuki/core/src/domain/clock';
+import { estaAbierto, formatRelativo, proximaApertura } from '@tuki/core/src/domain/clock';
 
 export default function Ayuda() {
-  const { state, now } = useOps();
   const router = useRouter();
-  const abierta = estaAbierto(ATENCION_HORARIO, now);
-  const abiertos = state.casos.filter((c) => c.estado !== 'resuelto');
-  const anteriores = state.casos.filter((c) => c.estado === 'resuelto');
+  const ahora = useAhora();
+  const { estado } = useSesion();
+  const { data: casos, isLoading, error, refetch, isRefetching } = useMisCasos();
+  const abierta = estaAbierto(ATENCION_HORARIO, ahora);
+  const abiertos = casos?.filter((c) => c.estado !== 'resuelto') ?? [];
+  const anteriores = casos?.filter((c) => c.estado === 'resuelto') ?? [];
 
   return (
-    <Pantalla>
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl, gap: space.lg }}>
-        <Text style={font.titulo} accessibilityRole="header">Ayuda</Text>
-        <Text style={font.chico}>Casos abiertos y anteriores. Cada uno vuelve a su operación.</Text>
+    <Pantalla conTabs refrescando={isRefetching} onRefrescar={() => refetch()}>
+      <Encabezado titulo="Ayuda" bajada="Si algo de un pedido salió mal, lo resolvemos acá." />
 
-        <Tarjeta>
-          <Insignia texto={abierta ? 'Atención local · abierta' : 'Atención local · fuera de horario'} tono={abierta ? 'ok' : 'alerta'} />
-          <Text style={font.chico}>Lunes a sábado de 9:00 a 21:00 (horario de prueba). Fuera de horario guardamos tu reclamo y te decimos cuándo se retoma.</Text>
-          {!abierta && proximaApertura(ATENCION_HORARIO, now) ? (
-            <Aviso tono="alerta" texto={`Se retoma ${proximaApertura(ATENCION_HORARIO, now)}`} />
-          ) : null}
-          <Text style={font.micro}>Atención y movimientos de dinero simulados en esta versión.</Text>
-        </Tarjeta>
-
-        {abiertos.length === 0 && anteriores.length === 0 ? (
-          <Vacio
-            titulo="No tenés casos"
-            texto="Si algo falta en un pedido, abrilo desde Actividad y tocá Necesito ayuda."
-            accion={<Boton texto="Ir a Actividad" variante="secundario" onPress={() => router.navigate('/actividad')} />}
+      <Seccion titulo="Atención Tuki">
+        <Grupo>
+          <Fila
+            icono="persona"
+            titulo={abierta ? 'Atendiendo ahora' : 'Fuera de horario'}
+            detalle={
+              abierta
+                ? 'De lunes a sábado de 9 a 21.'
+                : `De lunes a sábado de 9 a 21. Vuelve ${proximaApertura(ATENCION_HORARIO, ahora) ?? 'pronto'}; lo que mandes queda guardado.`
+            }
+            derecha={<Insignia texto={abierta ? 'En línea' : 'Cerrado'} tono={abierta ? 'ok' : 'neutro'} />}
           />
-        ) : null}
+          <Fila icono="actividad" titulo="Reclamar un pedido" detalle="Abrí el pedido en Actividad y tocá «Falta algo o llegó mal»." onPress={() => router.push('/actividad')} />
+        </Grupo>
+      </Seccion>
 
-        {abiertos.length > 0 ? <Text style={font.h3}>Abiertos</Text> : null}
-        {abiertos.map((c) => (
-          <Tarjeta key={c.id} tono="alerta" onPress={() => router.push(`/caso/${c.id}`)} etiqueta={`Reclamo ${c.id}`}>
-            <InsigniaCaso estado={c.estado} />
-            <Text style={font.h3}>Reclamo {c.id}</Text>
-            <Text style={font.chico}>{c.items.map((i) => `${i.nombre} ×${i.cantidad}`).join(', ')}</Text>
-          </Tarjeta>
-        ))}
+      {estado.tipo !== 'lista' ? <BloqueoSesion que="tus reclamos" /> : null}
+      {estado.tipo === 'lista' && isLoading ? <EstadoCarga etiqueta="Cargando tus reclamos" /> : null}
+      {error && !casos ? <EstadoError error={error} onReintentar={() => refetch()} /> : null}
 
-        {anteriores.length > 0 ? <Text style={font.h3}>Anteriores</Text> : null}
-        {anteriores.map((c) => (
-          <Tarjeta key={c.id} onPress={() => router.push(`/caso/${c.id}`)} etiqueta={`Reclamo ${c.id}`} tono="atenuada">
-            <InsigniaCaso estado={c.estado} />
-            <Text style={font.h3}>Reclamo {c.id}</Text>
-          </Tarjeta>
-        ))}
-      </ScrollView>
+      {casos && casos.length === 0 ? (
+        <EstadoVacio icono="ok" titulo="No tenés reclamos" texto="Ojalá siga así. Si algo falla, lo vas a poder seguir desde acá." />
+      ) : null}
+
+      {abiertos.length > 0 ? (
+        <Seccion titulo="Abiertos">
+          <Grupo>
+            {abiertos.map((c) => (
+              <Fila
+                key={c.id}
+                icono="reclamo"
+                titulo={`Falta ${c.items.map((i) => i.nombre).join(', ')}`}
+                detalle={`Pedido ${c.pedidoId} · ${formatRelativo(new Date(c.creadoEn))}`}
+                derecha={<InsigniaCaso estado={c.estado} />}
+                destacado
+                onPress={() => router.push(`/caso/${c.id}`)}
+              />
+            ))}
+          </Grupo>
+        </Seccion>
+      ) : null}
+
+      {anteriores.length > 0 ? (
+        <Seccion titulo="Resueltos">
+          <Grupo>
+            {anteriores.map((c) => (
+              <Fila
+                key={c.id}
+                titulo={`Falta ${c.items.map((i) => i.nombre).join(', ')}`}
+                detalle={`Pedido ${c.pedidoId} · ${formatRelativo(new Date(c.creadoEn))}`}
+                onPress={() => router.push(`/caso/${c.id}`)}
+              />
+            ))}
+          </Grupo>
+        </Seccion>
+      ) : null}
     </Pantalla>
   );
 }

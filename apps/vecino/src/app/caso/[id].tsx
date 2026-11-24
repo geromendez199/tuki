@@ -1,139 +1,149 @@
 import React from 'react';
-import { ScrollView, Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Pantalla, Encabezado, Tarjeta, Boton, Fila, Aviso, Vacio, Insignia } from '@tuki/core/src/ui/componentes';
-import { InsigniaCaso } from '@tuki/core/src/ui/pedidos';
-import { font, space, color } from '@tuki/core/src/ui/theme';
-import { useOps } from '@tuki/core/src/state/OpsProvider';
+import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
+import { Aviso, EstadoCarga, EstadoError, LineaTiempo } from '@tuki/core/src/ui/Estados';
+import { Boton } from '@tuki/core/src/ui/Boton';
+import { Texto } from '@tuki/core/src/ui/Texto';
+import { PuertaSesion } from '@tuki/core/src/ui/ConSesion';
+import { InsigniaCaso, montoCaso } from '@tuki/core/src/ui/pedidos';
+import { tactil } from '@tuki/core/src/ui/tactil';
+import { espacio } from '@tuki/core/src/ui/tokens';
+import { useAccionCaso, useCaso } from '@tuki/core/src/backend/consultas';
+import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { formatPesos } from '@tuki/core/src/domain/money';
-import { formatHora } from '@tuki/core/src/domain/clock';
-import { ATENCION_HORARIO } from '@tuki/core/src/domain/catalog';
-import { estaAbierto, proximaApertura } from '@tuki/core/src/domain/clock';
+import { formatRelativo } from '@tuki/core/src/domain/clock';
+import type { Caso } from '@tuki/core/src/domain/types';
 
-export default function Caso() {
+export default function CasoPantalla() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { state, dispatch, now } = useOps();
-  const caso = state.casos.find((c) => c.id === id);
-  const pedido = caso ? state.pedidos.find((p) => p.id === caso.pedidoId) : undefined;
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/ayuda'));
+  return (
+    <PuertaSesion que="tus reclamos" barra={<BarraSuperior titulo="Tu reclamo" onVolver={volver} />}>
+      <Detalle id={id} />
+    </PuertaSesion>
+  );
+}
 
-  if (!caso || !pedido) {
+function titular(caso: Caso): string {
+  switch (caso.estado) {
+    case 'abierto':
+      return 'Recibimos tu reclamo';
+    case 'en_atencion':
+      return `${caso.operador?.nombre ?? 'Atención Tuki'} lo está viendo`;
+    case 'reposicion_prometida':
+      return 'Te lo vuelven a mandar';
+    case 'reintegro_solicitado':
+      return `Te devuelven ${formatPesos(caso.solucion?.monto ?? montoCaso(caso))}`;
+    case 'resuelto':
+      return 'Reclamo resuelto';
+  }
+}
+
+function Detalle({ id }: { id: string }) {
+  const router = useRouter();
+  const { data: caso, isLoading, error, refetch, isRefetching } = useCaso(id);
+  const accion = useAccionCaso();
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/ayuda'));
+
+  if (isLoading || (!caso && !error)) {
     return (
-      <Pantalla>
-        <Encabezado titulo="Reclamo no encontrado" onVolver={() => router.back()} />
-        <View style={{ padding: space.lg }}>
-          <Vacio titulo="No encontramos ese reclamo" texto="Revisá Ayuda para ver tus casos." />
-        </View>
+      <Pantalla barra={<BarraSuperior titulo="Tu reclamo" onVolver={volver} />}>
+        <EstadoCarga />
+      </Pantalla>
+    );
+  }
+  if (!caso) {
+    return (
+      <Pantalla barra={<BarraSuperior titulo="Tu reclamo" onVolver={volver} />}>
+        <EstadoError error={error} onReintentar={() => refetch()} />
       </Pantalla>
     );
   }
 
-  const monto = caso.items.reduce((a, i) => a + i.subtotal, 0);
-  const atencion = state.actor === 'atencion';
-  const abierto = estaAbierto(ATENCION_HORARIO, now);
-  const prox = proximaApertura(ATENCION_HORARIO, now);
-
-  const accionAtencion = (() => {
-    switch (caso.estado) {
-      case 'abierto':
-        return { texto: 'Tomar caso', accion: { tipo: 'TOMAR_CASO' as const, casoId: caso.id } };
-      case 'en_atencion':
-        return caso.solucion ? null : { texto: `Aplicar ${caso.solicitud === 'reposicion' ? 'la reposición' : `el reintegro de ${formatPesos(monto)}`} autorizado`, accion: { tipo: 'APLICAR_SOLUCION' as const, casoId: caso.id } };
-      case 'reposicion_prometida':
-        return { texto: 'Registrar reposición entregada', accion: { tipo: 'CONFIRMAR_REPOSICION' as const, casoId: caso.id } };
-      case 'reintegro_solicitado':
-        return { texto: 'Registrar reintegro acreditado', accion: { tipo: 'ACREDITAR_REINTEGRO' as const, casoId: caso.id } };
-      default:
-        return null;
-    }
-  })();
+  const monto = caso.solucion?.monto ?? montoCaso(caso);
 
   return (
-    <Pantalla bordes={['top', 'bottom']}>
-      <Encabezado titulo={`Reclamo ${caso.id}`} subtitulo={`${pedido.localNombre} · pedido ${pedido.id}`} onVolver={() => router.back()} />
-      <ScrollView contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl, gap: space.lg }}>
-        <Tarjeta tono={caso.estado === 'resuelto' ? 'normal' : 'alerta'}>
-          <InsigniaCaso estado={caso.estado} />
-          <Text style={font.h2}>Falta: {caso.items.map((i) => `${i.cantidad} × ${i.nombre}`).join(', ')}</Text>
-          {caso.explicacion ? <Text style={font.chico}>«{caso.explicacion}»</Text> : null}
-          <Fila izquierda="Importe reclamado" derecha={formatPesos(monto)} negrita />
-        </Tarjeta>
-
-        <Tarjeta>
-          <Text style={font.h3}>Qué se acordó</Text>
-          {caso.solicitud === 'reposicion' && !caso.solucion ? (
-            <Text style={font.texto}>Pediste la reposición. Esperando que Atención la confirme.</Text>
-          ) : null}
-          {caso.solicitud === 'reposicion' && caso.solucion ? (
-            <Text style={font.texto}>
-              {caso.estado === 'resuelto' ? 'Reposición entregada.' : 'Reposición prometida. Queda abierta hasta la entrega.'}
-            </Text>
-          ) : null}
-          {caso.solicitud === 'reintegro' || caso.solucion?.tipo === 'reintegro' ? (
-            <>
-              <Text style={font.texto}>Reintegro de {formatPesos(monto)} al medio de pago de prueba.</Text>
-              <Text style={font.micro}>Asociado al pago {pedido.pago.id}</Text>
-              {caso.solucion?.acreditadoEn ? (
-                <Insignia texto={`Devuelto · ${formatHora(new Date(caso.solucion.acreditadoEn))}`} tono="ok" />
-              ) : (
-                <Text style={font.chico}>Pendiente hasta que se registre el importe devuelto.</Text>
-              )}
-            </>
-          ) : null}
-        </Tarjeta>
-
-        <Tarjeta>
-          <Text style={font.h3}>Quién lo atiende</Text>
-          {caso.operador ? (
-            <>
-              <Text style={font.texto}>{caso.operador.nombre}</Text>
-              <Text style={font.micro}>{caso.operador.rol}</Text>
-              <Text style={font.chico}>Próxima actualización: {caso.proximaActualizacion ?? 'en breve'}</Text>
-            </>
-          ) : (
-            <Text style={font.chico}>Todavía nadie lo tomó. {abierto ? 'Lo vemos enseguida.' : prox ? `Se retoma ${prox}.` : ''}</Text>
-          )}
-          {!abierto ? <Aviso tono="alerta" texto={`Fuera de horario: el reclamo quedó guardado. Se retoma ${prox ?? 'en la próxima apertura'}.`} /> : null}
-        </Tarjeta>
-
-        <Text style={font.h3} accessibilityRole="header">Historial</Text>
-        <Tarjeta tono="atenuada" estilo={{ gap: space.md }}>
-          {caso.eventos.map((e, i) => (
-            <View key={`${e.at}-${i}`} style={{ flexDirection: 'row', gap: space.md }}>
-              <Text style={[font.micro, { width: 46, color: color.ink }]}>{formatHora(new Date(e.at))}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={font.texto}>{e.texto}</Text>
-                <Text style={font.micro}>{e.autor}</Text>
-              </View>
-            </View>
-          ))}
-        </Tarjeta>
-
-        {atencion && accionAtencion ? (
-          <>
-            <Aviso tono="alerta" texto="Vista de atención Tuki (simulada). Las devoluciones son de prueba." />
+    <Pantalla
+      barra={<BarraSuperior titulo="Tu reclamo" subtitulo={`${caso.id} · pedido ${caso.pedidoId}`} onVolver={volver} />}
+      refrescando={isRefetching}
+      onRefrescar={() => refetch()}
+      pie={
+        caso.estado === 'resuelto' ? (
+          <Pie>
+            {accion.isError ? <Aviso tono="error" texto={mensajeDeError(accion.error)} /> : null}
             <Boton
-              texto={accionAtencion.texto}
-              icono="check"
+              texto="Sigo con el problema"
+              variante="secundario"
+              icono="deshacer"
+              cargando={accion.isPending}
               ancho
-              onPress={() => dispatch(accionAtencion.accion)}
+              ayuda="Reabre este mismo reclamo con todo su historial"
+              onPress={() => accion.mutate({ casoId: caso.id, accion: { tipo: 'reabrir' } }, { onSuccess: () => tactil.toque() })}
             />
-          </>
-        ) : null}
+          </Pie>
+        ) : undefined
+      }
+    >
+      <View style={{ paddingTop: espacio[6], gap: espacio[3] }} accessibilityLiveRegion="polite">
+        <InsigniaCaso estado={caso.estado} />
+        <Texto variante="display">{titular(caso)}</Texto>
+        <Texto variante="cuerpo" tono="secundario">
+          Falta: {caso.items.map((i) => `${i.cantidad} × ${i.nombre}`).join(', ')}
+        </Texto>
+      </View>
 
-        {!atencion && caso.estado === 'resuelto' ? (
-          <Boton
-            texto="Sigo con el problema"
-            icono="reclamo"
-            variante="secundario"
-            ancho
-            ayuda="Reabre este mismo caso con su historial"
-            onPress={() => dispatch({ tipo: 'REABRIR_CASO', casoId: caso.id })}
+      <Seccion titulo="Qué se acordó">
+        <Grupo>
+          <Fila
+            icono={caso.solicitud === 'reposicion' ? 'reparto' : 'pago'}
+            titulo={caso.solicitud === 'reposicion' ? 'Reposición de lo que faltó' : `Reintegro de ${formatPesos(monto)} en efectivo`}
+            detalle={
+              caso.solicitud === 'reposicion'
+                ? caso.estado === 'resuelto'
+                  ? 'Ya te llegó.'
+                  : caso.solucion
+                    ? 'Confirmada con el local. Queda abierto hasta que te llegue.'
+                    : 'Esperando que Atención lo confirme con el local.'
+                : caso.solucion?.acreditadoEn
+                  ? `Devuelto ${formatRelativo(new Date(caso.solucion.acreditadoEn))}${caso.solucion.devueltoPor ? ` por ${caso.solucion.devueltoPor}` : ''}.`
+                  : caso.solucion
+                    ? 'Aprobado. Queda pendiente hasta que te den el dinero.'
+                    : 'Esperando que Atención lo apruebe.'
+            }
           />
-        ) : null}
+          {caso.solucion?.pagoId ? <Fila icono="actividad" titulo="Comprobante asociado" detalle={caso.solucion.pagoId} /> : null}
+        </Grupo>
+      </Seccion>
 
-        <Boton texto="Ver el pedido" variante="fantasma" ancho onPress={() => router.push(`/pedido/${pedido.id}`)} />
-      </ScrollView>
+      <Seccion titulo="Quién lo atiende">
+        <Grupo>
+          <Fila
+            icono="persona"
+            titulo={caso.operador?.nombre ?? 'Todavía nadie lo tomó'}
+            detalle={
+              caso.operador
+                ? caso.proximaActualizacion && caso.estado !== 'resuelto'
+                  ? `${caso.operador.rol} · te actualiza a las ${caso.proximaActualizacion}`
+                  : caso.operador.rol
+                : 'Atención Tuki trabaja de lunes a sábado de 9 a 21.'
+            }
+          />
+        </Grupo>
+      </Seccion>
+
+      {caso.explicacion ? (
+        <Seccion titulo="Lo que contaste">
+          <Texto variante="cuerpo">“{caso.explicacion}”</Texto>
+        </Seccion>
+      ) : null}
+
+      <Seccion titulo="Historial">
+        <LineaTiempo eventos={caso.eventos} />
+      </Seccion>
+
+      <Boton texto="Ver el pedido" variante="fantasma" ancho onPress={() => router.push(`/pedido/${caso.pedidoId}`)} />
     </Pantalla>
   );
 }

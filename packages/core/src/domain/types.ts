@@ -1,8 +1,7 @@
-// Importes en centavos enteros. Días: 0 = domingo … 6 = sábado (hora de Rafaela).
+// Tipos de dominio compartidos por las apps. Importes en centavos enteros.
+// Días: 0 = domingo … 6 = sábado, en hora de Rafaela (UTC-3).
 export type Centavos = number;
 export type Entrega = 'envio' | 'retiro';
-export type Actor = 'vecino' | 'comercio' | 'atencion';
-export type Scenario = 'cena' | 'reclamo';
 
 export interface Franja {
   dias: number[];
@@ -26,6 +25,7 @@ export interface Local {
   rubro: string;
   barrio: string;
   referencia: string;
+  ficticio: boolean;
   horario: Franja[];
   barriosEnvio: string[];
   envio: Centavos;
@@ -94,10 +94,11 @@ export interface CartLine {
 
 export interface Carrito {
   localId: string;
-  propuestaId: string;
   lineas: CartLine[];
   entrega: Entrega;
   barrio: string;
+  direccion: string;
+  referencia: string;
   propina: Centavos;
 }
 
@@ -126,13 +127,15 @@ export interface LineaPedido {
 
 export interface Pedido {
   id: string;
-  intentoId: string;
   localId: string;
   localNombre: string;
   creadoEn: string;
+  actualizadoEn: string;
   entrega: Entrega;
   barrio: string;
   puntoRetiro: string;
+  direccion: string | null;
+  referencia: string | null;
   lineas: LineaPedido[];
   comida: Centavos;
   envio: Centavos;
@@ -140,7 +143,7 @@ export interface Pedido {
   total: Centavos;
   demora: { min: number; max: number };
   ventana: { desde: string; hasta: string };
-  pago: { id: string; monto: Centavos; estado: 'aprobado'; medio: string };
+  pago: { id: string; estado: 'pendiente' | 'cobrado'; medio: 'efectivo' };
   estado: EstadoPedido;
   eventos: Evento[];
 }
@@ -165,7 +168,8 @@ export interface Solucion {
   monto: Centavos;
   aplicadaEn: string;
   pagoId: string;
-  acreditadoEn?: string;
+  acreditadoEn: string | null;
+  devueltoPor: string | null;
 }
 
 export interface Caso {
@@ -173,23 +177,16 @@ export interface Caso {
   pedidoId: string;
   creadoEn: string;
   estado: EstadoCaso;
-  motivo: 'faltante';
   items: ItemReclamado[];
   explicacion: string;
   solicitud: TipoSolucion;
-  solucion?: Solucion;
-  operador?: { nombre: string; rol: string };
-  proximaActualizacion?: string;
+  solucion: Solucion | null;
+  operador: { nombre: string; rol: string } | null;
+  proximaActualizacion: string | null;
   eventos: Evento[];
 }
 
-export interface OpsState {
-  seq: number;
-  scenario: Scenario;
-  clockOffset: number;
-  actor: Actor;
-  cart: Carrito | null;
-  criterios: CriteriosCena;
-  pedidos: Pedido[];
-  casos: Caso[];
+export interface Roles {
+  operador: boolean;
+  locales: { id: string; nombre: string }[];
 }

@@ -1,51 +1,70 @@
+// Piezas compartidas para mostrar pedidos y reclamos en ambas apps.
 import React from 'react';
-import { Text, View } from 'react-native';
-import { Insignia } from './componentes';
-import { color, font, space } from './theme';
-import { ETIQUETA_ESTADO } from '../domain/operaciones';
+import { View } from 'react-native';
+import { Insignia } from './Estados';
+import { Texto } from './Texto';
+import { useTema } from './tema';
+import { espacio } from './tokens';
+import { ETIQUETA_CASO, ETIQUETA_ESTADO } from '../domain/estados';
 import { formatPesos } from '../domain/money';
 import type { Caso, EstadoCaso, EstadoPedido, Pedido } from '../domain/types';
 
 export function InsigniaPedido({ estado }: { estado: EstadoPedido }) {
-  const tono =
-    estado === 'entregado' || estado === 'retirado'
-      ? 'ok'
-      : estado === 'listo_reparto' || estado === 'listo_retiro'
-        ? 'alerta'
-        : 'marca';
+  const tono = estado === 'entregado' || estado === 'retirado' ? 'ok' : estado === 'listo_reparto' || estado === 'listo_retiro' ? 'alerta' : 'marca';
   return <Insignia texto={ETIQUETA_ESTADO[estado]} tono={tono} />;
 }
-
-const ETIQUETA_CASO: Record<EstadoCaso, string> = {
-  abierto: 'Reclamo abierto',
-  en_atencion: 'En atención',
-  reposicion_prometida: 'Reposición prometida',
-  reintegro_solicitado: 'Reintegro pendiente',
-  resuelto: 'Resuelto',
-};
 
 export function InsigniaCaso({ estado }: { estado: EstadoCaso }) {
   const tono = estado === 'resuelto' ? 'ok' : estado === 'abierto' ? 'alerta' : 'marca';
   return <Insignia texto={ETIQUETA_CASO[estado]} tono={tono} />;
 }
 
-export function LineasPedido({ pedido }: { pedido: Pedido }) {
+export function LineasPedido({ pedido }: { pedido: Pick<Pedido, 'lineas'> }) {
   return (
-    <View style={{ gap: space.xs }}>
+    <View style={{ gap: espacio[2] }}>
       {pedido.lineas.map((l) => (
-        <View key={l.itemId} style={{ flexDirection: 'row', gap: space.sm }}>
-          <Text style={[font.texto, { flex: 1 }]}>
-            {l.cantidad} × {l.nombre}
-          </Text>
-          <Text style={[font.texto, { fontWeight: '700' }]}>{formatPesos(l.subtotal)}</Text>
+        <View key={l.itemId} style={{ flexDirection: 'row', gap: espacio[3], alignItems: 'baseline' }}>
+          <Texto variante="enfasis" tabular style={{ minWidth: 28 }}>
+            {l.cantidad}×
+          </Texto>
+          <Texto variante="cuerpo" style={{ flex: 1 }}>
+            {l.nombre}
+          </Texto>
+          <Texto variante="cuerpo" tabular>
+            {formatPesos(l.subtotal)}
+          </Texto>
         </View>
       ))}
     </View>
   );
 }
 
-export function nombreCaso(c: Caso): string {
-  return `Reclamo ${c.id}`;
+export function FilaImporte({ etiqueta, valor, fuerte }: { etiqueta: string; valor: number; fuerte?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: espacio[3] }}>
+      <Texto variante={fuerte ? 'enfasis' : 'nota'} tono={fuerte ? 'principal' : 'secundario'} style={{ flex: 1 }}>
+        {etiqueta}
+      </Texto>
+      <Texto variante={fuerte ? 'enfasis' : 'nota'} tabular>
+        {formatPesos(valor)}
+      </Texto>
+    </View>
+  );
 }
 
-export const COLOR_NEUTRO = color.muted;
+export function ResumenImportes({ pedido }: { pedido: Pick<Pedido, 'comida' | 'envio' | 'propina' | 'total' | 'entrega'> }) {
+  const { c } = useTema();
+  return (
+    <View style={{ gap: espacio[2] }}>
+      <FilaImporte etiqueta="Comida" valor={pedido.comida} />
+      <FilaImporte etiqueta={pedido.entrega === 'retiro' ? 'Retiro en el local' : 'Envío'} valor={pedido.envio} />
+      {pedido.propina > 0 ? <FilaImporte etiqueta="Propina" valor={pedido.propina} /> : null}
+      <View style={{ height: 1, backgroundColor: c.linea, marginVertical: espacio[1] }} />
+      <FilaImporte etiqueta="Total en efectivo" valor={pedido.total} fuerte />
+    </View>
+  );
+}
+
+export function montoCaso(c: Pick<Caso, 'items'>): number {
+  return c.items.reduce((a, i) => a + i.subtotal, 0);
+}
