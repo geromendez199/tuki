@@ -1,0 +1,13 @@
+{
+  "installCommand": "npm install",
+  "buildCommand": "npm run build:web -w @tuki/vecino",
+  "outputDirectory": "apps/vecino/dist",
+  "build": {
+    "env": {
+      "EXPO_PUBLIC_REVISION": "1"
+    }
+  },
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

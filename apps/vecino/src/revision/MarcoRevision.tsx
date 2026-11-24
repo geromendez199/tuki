@@ -24,7 +24,9 @@ const ROLES: { id: Actor; texto: string }[] = [
 const ESCENARIOS_PENDIENTES = ['Sucursales con stock distinto', 'Talle por confirmar', 'Turno o cancha', 'Presupuesto de arreglo', 'Lugar cultural', 'Feria que cambió de lugar'];
 
 export function MarcoRevision({ children }: { children: React.ReactNode }) {
+  // Revisión es herramienta de desarrollo: se muestra en dev o cuando el build la habilita (EXPO_PUBLIC_REVISION=1).
   if (Platform.OS !== 'web') return <>{children}</>;
+  if (!(__DEV__ || process.env.EXPO_PUBLIC_REVISION === '1')) return <>{children}</>;
   return <MarcoWeb>{children}</MarcoWeb>;
 }
 
