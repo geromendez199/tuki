@@ -15,6 +15,8 @@
 
 ## Qué está hecho y verificado
 
+- **Rubros (24/11):** taxonomía completa de 14 categorías y 75 subcategorías (`packages/core/src/domain/rubros.ts`), espejo en la tabla `public.rubros` con claves foráneas desde `locales.rubro` y `solicitudes_alta.rubro` (migración `20261124080000_rubros.sql`, aplicada). Las pruebas de backoffice (16/16) pasan con el nuevo catálogo. El alta de comercio elige categoría y después subcategoría, con ejemplos.
+
 ### Backend (Supabase, proyecto `Tuki`)
 - Tablas: locales, menú, pedidos, líneas, eventos, reclamos, ítems, eventos de reclamo, operadores, miembros de local, invitaciones (solo hash), intentos de canje, solicitudes de alta.
 - RLS: el catálogo es público; cada vecino ve solo lo suyo; el personal ve solo su local; Atención ve los reclamos. Funciones auxiliares de permisos en esquema `privado` (no expuesto por la API).

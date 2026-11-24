@@ -1,7 +1,7 @@
 // Arma una propuesta de cena por local a partir de su menú real.
 // Regla determinista: si se pide opción vegetariana, primero el plato vegetariano más barato;
 // después, para las personas que faltan, el plato para compartir más grande que no sobre (y entre iguales, el más barato).
-import { RUBRO_GASTRONOMIA } from './catalog';
+import { esGastronomia } from './rubros';
 import type { CriteriosCena, Local, MenuItem, PropuestaBase } from './types';
 
 function agregar(lineas: Map<string, number>, item: MenuItem) {
@@ -41,7 +41,7 @@ export function propuestaParaLocal(local: Local, c: Pick<CriteriosCena, 'persona
 
 export function generarPropuestas(locales: Local[], c: Pick<CriteriosCena, 'personas' | 'vegetariano'>): PropuestaBase[] {
   return locales
-    .filter((l) => l.rubro === RUBRO_GASTRONOMIA)
+    .filter((l) => esGastronomia(l.rubro))
     .map((l) => propuestaParaLocal(l, c))
     .filter((p): p is PropuestaBase => p !== null);
 }

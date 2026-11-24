@@ -14,14 +14,8 @@ import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { useSolicitarAlta } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { ZONAS } from '@tuki/core/src/domain/catalog';
-import {
-  METODOS_TITULARIDAD,
-  RUBROS_ALTA,
-  documentosRequeridos,
-  pasosAlta,
-  validarAlta,
-  type FormularioAlta,
-} from '@tuki/core/src/domain/alta';
+import { METODOS_TITULARIDAD, documentosRequeridos, pasosAlta, validarAlta, type FormularioAlta } from '@tuki/core/src/domain/alta';
+import { CATEGORIAS, categoriaDeRubro } from '@tuki/core/src/domain/rubros';
 
 const VACIO: FormularioAlta = {
   nombreComercial: '',
@@ -53,6 +47,10 @@ function Formulario() {
   const errores = validarAlta(f);
   const err = (k: keyof FormularioAlta) => (intentado ? errores[k] ?? null : null);
   const set = (p: Partial<FormularioAlta>) => setF((x) => ({ ...x, ...p }));
+  // Primero la categoría y después la subcategoría: son 75 rubros y no entran en una sola fila de chips.
+  const [categoriaId, setCategoriaId] = useState<string | null>(() => categoriaDeRubro(VACIO.rubro)?.id ?? null);
+  const categoriaElegida = CATEGORIAS.find((c) => c.id === categoriaId) ?? null;
+  const subcategoriaElegida = categoriaElegida?.subcategorias.find((x) => x.nombre === f.rubro) ?? null;
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   if (solicitar.isSuccess) {
@@ -115,11 +113,31 @@ function Formulario() {
       <Seccion titulo="Tu comercio">
         <Campo etiqueta="Nombre comercial" valor={f.nombreComercial} onCambio={(t) => set({ nombreComercial: t })} maxLength={80} error={err('nombreComercial')} />
         <Texto variante="etiqueta">Rubro</Texto>
-        <GrupoChips etiqueta="Rubro">
-          {RUBROS_ALTA.map((r) => (
-            <Chip key={r} texto={r} seleccionado={f.rubro === r} onPress={() => set({ rubro: r })} />
+        <GrupoChips etiqueta="Categoría del rubro">
+          {CATEGORIAS.map((c) => (
+            <Chip
+              key={c.id}
+              texto={c.nombre}
+              seleccionado={categoriaId === c.id}
+              onPress={() => {
+                setCategoriaId(c.id);
+                if (categoriaDeRubro(f.rubro)?.id !== c.id) set({ rubro: '' });
+              }}
+            />
           ))}
         </GrupoChips>
+        {categoriaElegida ? (
+          <GrupoChips etiqueta={`Subcategoría de ${categoriaElegida.nombre}`}>
+            {categoriaElegida.subcategorias.map((x) => (
+              <Chip key={x.nombre} texto={x.nombre} seleccionado={f.rubro === x.nombre} onPress={() => set({ rubro: x.nombre })} />
+            ))}
+          </GrupoChips>
+        ) : null}
+        {subcategoriaElegida ? (
+          <Texto variante="nota" tono="secundario">
+            Por ejemplo: {subcategoriaElegida.ejemplos}.
+          </Texto>
+        ) : null}
         {err('rubro') ? <Aviso tono="error" texto={err('rubro')!} /> : null}
         <Texto variante="etiqueta">Barrio</Texto>
         <GrupoChips etiqueta="Barrio">

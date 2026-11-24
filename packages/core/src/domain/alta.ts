@@ -1,5 +1,6 @@
 // Alta de comercios que hoy atienden por mostrador y teléfono.
 // La titularidad se verifica antes de habilitar ventas: nada se publica hasta que la solicitud esté verificada.
+import { SUBCATEGORIAS } from './rubros';
 
 export type MetodoTitularidad = 'constancia_inscripcion' | 'visita_presencial' | 'cbu_titular';
 export type EstadoAlta = 'pendiente' | 'documentos_recibidos' | 'verificada' | 'rechazada';
@@ -43,21 +44,6 @@ export const METODOS_TITULARIDAD: { id: MetodoTitularidad; titulo: string; detal
   },
 ];
 
-export const RUBROS_ALTA = [
-  'Comida preparada',
-  'Alimentos y compras diarias',
-  'Ropa, calzado y accesorios',
-  'Deportes y aire libre',
-  'Hogar, muebles y electro',
-  'Ferretería, obra y campo',
-  'Tecnología y comunicación',
-  'Libros, regalos e infancias',
-  'Mascotas',
-  'Belleza, bienestar y atención profesional',
-  'Autos, motos y movilidad',
-  'Oficios, mantenimiento y logística',
-  'Otro rubro',
-];
 
 // Documentación que pide cada método. La carga de archivos llega con el almacenamiento del servidor.
 export function documentosRequeridos(metodo: MetodoTitularidad): string[] {
@@ -74,7 +60,7 @@ export function documentosRequeridos(metodo: MetodoTitularidad): string[] {
 export function validarAlta(f: FormularioAlta): Partial<Record<keyof FormularioAlta, string>> {
   const errores: Partial<Record<keyof FormularioAlta, string>> = {};
   if (f.nombreComercial.trim().length < 3) errores.nombreComercial = 'Escribí el nombre con al menos 3 letras';
-  if (!f.rubro) errores.rubro = 'Elegí un rubro';
+  if (!SUBCATEGORIAS.some((r) => r.nombre === f.rubro)) errores.rubro = 'Elegí un rubro de la lista';
   if (!f.barrio) errores.barrio = 'Elegí un barrio';
   if (f.direccion.trim().length < 5) errores.direccion = 'Escribí calle y altura';
   if (f.horarioTexto.trim().length < 5) errores.horarioTexto = 'Contanos los días y horarios de atención';

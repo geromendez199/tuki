@@ -4,7 +4,7 @@ import { validarAlta, documentosRequeridos, codigoAlta, pasosAlta, type Formular
 
 const ok: FormularioAlta = {
   nombreComercial: 'Almacén Demo Norte',
-  rubro: 'Alimentos y compras diarias',
+  rubro: 'Supermercados y Autoservicios',
   barrio: 'Norte',
   direccion: 'Calle Demo 100',
   referencia: 'Frente a la plaza',
@@ -20,6 +20,7 @@ test('valida un formulario completo sin errores', () => {
 test('marca los campos obligatorios vacíos', () => {
   const e = validarAlta({ ...ok, nombreComercial: ' ', rubro: '', direccion: '1', horarioTexto: '' });
   assert.ok(e.nombreComercial && e.rubro && e.direccion && e.horarioTexto);
+  assert.ok(validarAlta({ ...ok, rubro: 'Rubro inventado' }).rubro, 'un rubro fuera de la taxonomía no se acepta');
   assert.equal(e.barrio, undefined);
 });
 

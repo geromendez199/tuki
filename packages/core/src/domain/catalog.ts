@@ -7,8 +7,6 @@ export const ZONAS = ['Centro', 'Norte', 'Oeste'] as const;
 // Atención local de Tuki: lunes a sábado de 9 a 21 (espejo de public.abrir_caso).
 export const ATENCION_HORARIO = [{ dias: [1, 2, 3, 4, 5, 6], desde: '09:00', hasta: '21:00' }];
 
-export const RUBRO_GASTRONOMIA = 'Comida preparada';
-
 export const CRITERIOS_INICIALES: CriteriosCena = {
   personas: 3,
   presupuesto: pesos(30000),

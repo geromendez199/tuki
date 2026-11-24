@@ -24,7 +24,7 @@ begin
   -- Alta de prueba (insert como postgres: los clientes no insertan en la tabla)
   insert into public.solicitudes_alta (nombre_comercial, rubro, barrio, direccion, referencia, horario_texto,
     responsable_nombre, metodo_titularidad, solicitante_id)
-  values ('Almacén de prueba', 'Alimentos y compras diarias', 'Norte', 'Calle Prueba 1', 'frente', 'lunes a viernes 8 a 20',
+  values ('Almacén de prueba', 'Supermercados y Autoservicios', 'Norte', 'Calle Prueba 1', 'frente', 'lunes a viernes 8 a 20',
     'Responsable de prueba', 'cbu_titular', v);
   select id into alta_id from public.solicitudes_alta where solicitante_id = v limit 1;
   perform set_config('role', 'authenticated', true);

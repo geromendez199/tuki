@@ -13,7 +13,7 @@ import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { useCatalogo } from '@tuki/core/src/backend/consultas';
 import { buscarOfertas } from '@tuki/core/src/domain/buscarOfertas';
 import { textoHorario } from '@tuki/core/src/domain/clock';
-import { RUBRO_GASTRONOMIA } from '@tuki/core/src/domain/catalog';
+import { esGastronomia } from '@tuki/core/src/domain/rubros';
 import { formatPesos } from '@tuki/core/src/domain/money';
 
 const SUGERENCIAS = ['Pizza', 'Tarta', 'Ñoquis', 'Cuaderno'];
@@ -74,7 +74,7 @@ export default function Inicio() {
               {resultados.map((h) => (
                 <Fila
                   key={h.clave}
-                  icono={h.local.rubro === RUBRO_GASTRONOMIA ? 'comida' : 'tienda'}
+                  icono={esGastronomia(h.local.rubro) ? 'comida' : 'tienda'}
                   titulo={h.plato ? h.plato.nombre : h.local.nombre}
                   detalle={h.plato ? `${h.local.nombre} · ${textoHorario(h.local.horario, ahora)}` : textoHorario(h.local.horario, ahora)}
                   valor={h.plato ? formatPesos(h.plato.precio) : undefined}
@@ -113,7 +113,7 @@ export default function Inicio() {
                 {locales.map((l) => (
                   <Fila
                     key={l.id}
-                    icono={l.rubro === RUBRO_GASTRONOMIA ? 'comida' : 'tienda'}
+                    icono={esGastronomia(l.rubro) ? 'comida' : 'tienda'}
                     titulo={l.nombre}
                     detalle={`${l.rubro} · ${textoHorario(l.horario, ahora)}`}
                     onPress={() => router.push(`/local/${l.id}`)}

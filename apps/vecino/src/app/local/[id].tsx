@@ -13,6 +13,7 @@ import { useCatalogo } from '@tuki/core/src/backend/consultas';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { estaAbierto, textoHorario } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
+import { esGastronomia } from '@tuki/core/src/domain/rubros';
 import type { CartLine } from '@tuki/core/src/domain/types';
 import { idsLocalesParaBuild } from '@tuki/core/src/backend/estatico';
 
@@ -126,7 +127,7 @@ export default function FichaLocal() {
         </View>
       ) : null}
 
-      <Seccion titulo={local.rubro === 'Comida preparada' ? 'Menú' : 'Productos'}>
+      <Seccion titulo={esGastronomia(local.rubro) ? 'Menú' : 'Productos'}>
         <Grupo>
           {local.menu.map((m) => {
             const cant = cantidadDe(m.id);
