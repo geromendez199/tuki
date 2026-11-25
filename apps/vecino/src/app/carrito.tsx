@@ -18,7 +18,7 @@ import { useCarrito } from '@tuki/core/src/state/carrito';
 import { calcularTotales } from '@tuki/core/src/domain/totales';
 import { estaAbierto, proximaApertura } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
-import { envioConRecargo, tarifaServicio } from '@tuki/core/src/domain/plataforma';
+import { envioConRecargo, recargoTotal, tarifaServicio } from '@tuki/core/src/domain/plataforma';
 
 
 export default function CarritoPantalla() {
@@ -36,7 +36,7 @@ export default function CarritoPantalla() {
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const local = carrito ? locales?.find((l) => l.id === carrito.localId) : undefined;
-  const config = useConfigPedido(local?.id).data;
+  const config = useConfigPedido(local?.id, carrito?.entrega === 'envio' && carrito.barrio ? carrito.barrio : undefined).data;
   const lineas = carrito?.lineas.filter((l) => l.cantidad > 0) ?? [];
   const claveCarrito = JSON.stringify([carrito?.localId, lineas, carrito?.entrega]);
   const aplicado = cupon && cupon.clave === claveCarrito ? cupon : null;
@@ -74,10 +74,10 @@ export default function CarritoPantalla() {
 
   const t = calcularTotales(local, lineas, { entrega: carrito.entrega, barrio: carrito.barrio, propina: carrito.propina });
   // Vista previa: tarifa de servicio y recargo por lluvia. El total definitivo lo calcula el servidor al confirmar.
-  const recargo = carrito.entrega === 'envio' ? config?.recargo_lluvia ?? 1 : 1;
+  const recargo = carrito.entrega === 'envio' ? recargoTotal(config?.recargo_lluvia ?? 1, config?.recargo_zona ?? 1) : 1;
   const envioFinal = envioConRecargo(t.envio, recargo);
   const servicio = tarifaServicio(t.comida, config?.servicio);
-  const sinEnvio = carrito.entrega === 'envio' && config?.envio_domicilio === false;
+  const sinEnvio = carrito.entrega === 'envio' && (config?.envio_domicilio === false || config?.barrio_disponible === false);
   const sinEfectivo = config?.efectivo === false;
   const totalFinal = Math.max(0, t.comida + envioFinal + carrito.propina + servicio - (aplicado?.descuento ?? 0));
   const abierto = estaAbierto(local.horario, ahora);
@@ -141,7 +141,7 @@ export default function CarritoPantalla() {
       ) : null}
       {sinEnvio && !sinEfectivo ? (
         <View style={{ marginTop: espacio[4] }}>
-          <Aviso tono="alerta" titulo="Sin envío a domicilio por ahora" texto="Podés elegir retirar en el local." accion={<Boton texto="Retirar en el local" variante="secundario" onPress={() => actualizar({ entrega: 'retiro' })} />} />
+          <Aviso tono="alerta" titulo="Sin envío a domicilio por ahora" texto={config?.barrio_disponible === false ? `Por ahora no hacemos envíos a ${carrito.barrio}. Podés elegir retirar en el local.` : 'Podés elegir retirar en el local.'} accion={<Boton texto="Retirar en el local" variante="secundario" onPress={() => actualizar({ entrega: 'retiro' })} />} />
         </View>
       ) : null}
       {!abierto ? (
@@ -230,7 +230,7 @@ export default function CarritoPantalla() {
       <Seccion titulo="Total">
         <View style={{ gap: espacio[2] }}>
           <FilaImporte etiqueta="Productos" valor={t.comida} />
-          <FilaImporte etiqueta={carrito.entrega === 'retiro' ? 'Retiro' : recargo > 1 ? 'Envío (con recargo por lluvia)' : 'Envío'} valor={envioFinal} />
+          <FilaImporte etiqueta={carrito.entrega === 'retiro' ? 'Retiro' : recargo > 1 ? 'Envío (con recargo)' : 'Envío'} valor={envioFinal} />
           {servicio > 0 ? <FilaImporte etiqueta="Tarifa de servicio" valor={servicio} /> : null}
           {aplicado ? <FilaImporte etiqueta="Descuento por cupón" valor={aplicado.descuento} descuento /> : null}
         </View>

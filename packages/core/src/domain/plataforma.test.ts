@@ -20,3 +20,11 @@ test('despacho: fuera de rango, vacío y radio máximo menor al inicial', () => 
   const e = validarDespacho({ ...ok, max_concurrent_per_rider: '99', offer_timeout_s: '', max_radius_m: '1000' });
   assert.ok(e.max_concurrent_per_rider && e.offer_timeout_s && e.max_radius_m);
 });
+
+import { barriosSinZona, recargoTotal } from './plataforma';
+test('barrios sin zona y recargo total con tope', () => {
+  assert.deepEqual(barriosSinZona([{ nombre: 'A', zona: null, activo: true }, { nombre: 'B', zona: 'z1', activo: true }]), ['A']);
+  assert.equal(recargoTotal(1.5, 1.5), 2.25);
+  assert.equal(recargoTotal(1, 1), 1);
+  assert.equal(recargoTotal(3, 3), 5);
+});

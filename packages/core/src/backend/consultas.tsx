@@ -219,8 +219,23 @@ export function useAccionCasoOps(id: string) {
 }
 
 // ---- Plataforma: interruptores, tarifas, despacho, integraciones
-export function useConfigPedido(local: string | undefined) {
-  return useQuery({ queryKey: ['config-pedido', local], queryFn: () => api.configPedido(local!), enabled: !!local, staleTime: 30_000 });
+export function useConfigPedido(local: string | undefined, barrio?: string) {
+  return useQuery({ queryKey: ['config-pedido', local, barrio ?? null], queryFn: () => api.configPedido(local!, barrio), enabled: !!local, staleTime: 30_000 });
+}
+export function useZonas(activo: boolean) {
+  return useQuery({ queryKey: ['ops-zonas'], queryFn: api.opsZonasLista, enabled: activo });
+}
+export function useGuardarZona() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { id: string | null; nombre: string; recargo: number; activa: boolean }) => api.opsZonaGuardar(v.id, v.nombre, v.recargo, v.activa), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-zonas'] }) });
+}
+export function useZonaBarrios() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { zona: string; barrios: string[] }) => api.opsZonaBarrios(v.zona, v.barrios), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-zonas'] }) });
+}
+export function useBarrioActivo() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { barrio: string; activo: boolean }) => api.opsBarrioActivo(v.barrio, v.activo), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-zonas'] }) });
 }
 export function useFlags(activo: boolean) {
   return useQuery({ queryKey: ['ops-flags'], queryFn: api.opsFlagsLista, enabled: activo, refetchInterval: activo ? 30_000 : false });

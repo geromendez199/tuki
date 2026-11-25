@@ -1,7 +1,7 @@
 // Interruptores, tarifas, despacho e integraciones: tipos de lo que devuelve el servidor y reglas puras del formulario.
 export interface ReglaServicio { pct: number; minimo: number; maximo: number | null }
 /** Lo que el carrito necesita saber de un comercio. Es solo vista previa: manda `crear_pedido`. */
-export interface ConfigPedido { envio_domicilio: boolean; efectivo: boolean; cupones: boolean; servicio: ReglaServicio | null; recargo_lluvia: number }
+export interface ConfigPedido { envio_domicilio: boolean; barrio_disponible: boolean; recargo_zona: number; efectivo: boolean; cupones: boolean; servicio: ReglaServicio | null; recargo_lluvia: number }
 
 /** Tarifa de servicio en centavos: porcentaje de la comida entre un mínimo y un máximo (en pesos). */
 export function tarifaServicio(comidaCentavos: number, r: ReglaServicio | null | undefined): number {
@@ -65,3 +65,12 @@ export const INTEGRACIONES: { id: string; nombre: string; detalle: string; falta
   { id: 'pos', nombre: 'Sistemas de caja (POS)', detalle: 'Recibir pedidos en la caja del comercio.', falta: 'Acuerdo con cada sistema y su API.' },
   { id: 'weather', nombre: 'Clima', detalle: 'Activar el recargo por lluvia automáticamente.', falta: 'Elegir un proveedor y sus credenciales. Hoy el recargo se activa a mano.' },
 ];
+
+export interface Zona { id: string; nombre: string; activa: boolean; recargo: number; barrios: string[]; pedidos: number }
+export interface BarrioZona { nombre: string; zona: string | null; activo: boolean }
+export interface ZonasObtenidas { zonas: Zona[]; barrios: BarrioZona[] }
+
+/** Barrios que todavía no pertenecen a ninguna zona. */
+export const barriosSinZona = (barrios: BarrioZona[]) => barrios.filter((b) => b.zona === null).map((b) => b.nombre);
+/** Multiplicador total del envío: lluvia por zona, con tope de 5 como en el servidor. */
+export const recargoTotal = (lluvia: number, zona: number) => Math.min(5, Math.round((lluvia || 1) * (zona || 1) * 100) / 100);

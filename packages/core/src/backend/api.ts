@@ -4,7 +4,7 @@ import type { PermisosAdmin } from '../domain/admin';
 import type { LiveSnapshot } from '../domain/live';
 import type { CasoLista, Caso360 } from '../domain/soporte';
 import type { Promo } from '../domain/marketing';
-import type { ConfigPedido, DespachoObtenido, EventoWebhook, Flag, Tarifas } from '../domain/plataforma';
+import type { ConfigPedido, DespachoObtenido, EventoWebhook, Flag, Tarifas, ZonasObtenidas } from '../domain/plataforma';
 import type { AsientoMayor, ColaKyb, DatosFiscales, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
@@ -519,8 +519,20 @@ export async function opsPromoEstado(id: string, estado: string): Promise<void> 
 }
 
 // ---------------------------------------------------------------- plataforma
-export async function configPedido(local: string): Promise<ConfigPedido> {
-  return ejecutar<ConfigPedido>(supabase.rpc('config_pedido', { p_local: local }));
+export async function configPedido(local: string, barrio?: string): Promise<ConfigPedido> {
+  return ejecutar<ConfigPedido>(supabase.rpc('config_pedido', { p_local: local, p_barrio: barrio || undefined }));
+}
+export async function opsZonasLista(): Promise<ZonasObtenidas> {
+  return ejecutar<ZonasObtenidas>(supabase.rpc('ops_zonas_lista'));
+}
+export async function opsZonaGuardar(id: string | null, nombre: string, recargo: number, activa: boolean): Promise<string> {
+  return ejecutar<string>(supabase.rpc('ops_zona_guardar', { p_id: id ?? undefined, p_nombre: nombre, p_recargo: recargo, p_activa: activa }));
+}
+export async function opsZonaBarrios(zona: string, barrios: string[]): Promise<void> {
+  await ejecutar(supabase.rpc('ops_zona_barrios', { p_zona: zona, p_barrios: barrios }));
+}
+export async function opsBarrioActivo(barrio: string, activo: boolean): Promise<void> {
+  await ejecutar(supabase.rpc('ops_barrio_activo', { p_barrio: barrio, p_activo: activo }));
 }
 export async function opsFlagsLista(): Promise<Flag[]> {
   return ejecutar<Flag[]>(supabase.rpc('ops_flags_lista'));

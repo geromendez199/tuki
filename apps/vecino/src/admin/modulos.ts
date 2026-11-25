@@ -4,7 +4,7 @@ import type { IconName } from '@tuki/core/src/ui/Icon';
 import { tienePermiso, type PermisosAdmin } from '@tuki/core/src/domain/admin';
 
 export type ModuloId =
-  | 'resumen' | 'live-ops' | 'pedidos' | 'merchants' | 'altas' | 'riders' | 'finance' | 'marketing' | 'pricing'
+  | 'resumen' | 'live-ops' | 'zones' | 'pedidos' | 'merchants' | 'altas' | 'riders' | 'finance' | 'marketing' | 'pricing'
   | 'support' | 'dispatch-config' | 'webhooks' | 'feature-flags' | 'settings';
 export type ContadorId = 'pedidos' | 'support' | 'altas' | 'riders';
 
@@ -25,6 +25,7 @@ export const GRUPOS: { titulo: string; modulos: Modulo[] }[] = [
   { titulo: 'Operación', modulos: [
     { id: 'resumen', ruta: '/admin', texto: 'Resumen', icono: 'inicio', permiso: null, listo: true },
     { id: 'live-ops', ruta: '/admin/live-ops', texto: 'Operación en vivo', icono: 'mapa', permiso: 'live.view', listo: true },
+    { id: 'zones', ruta: '/admin/zones', texto: 'Zonas de reparto', icono: 'lugar', permiso: 'zones.manage', listo: true },
     { id: 'pedidos', ruta: '/admin/pedidos', texto: 'Pedidos', icono: 'cocina', permiso: 'live.view', listo: true },
   ] },
   { titulo: 'Red', modulos: [

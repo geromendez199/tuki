@@ -345,3 +345,9 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - **Integraciones** (`/admin/webhooks`): estado de Mercado Pago, Stripe, cajas POS y clima (todas no conectadas, con lo que falta) y el registro de llamadas con filtro y detalle del contenido. Está vacío porque no hay ninguna integración. El reintento manual no está: necesita una integración que pueda reenviar.
 - Verificado: typecheck 0, 63 pruebas de dominio, e2e 29/29, pantallas con red simulada (flags con apagado confirmado, tarifa, despacho, integraciones) y el carrito con envío con recargo + servicio y con envío apagado. No verificado con una sesión real.
 - Nota: la primera prueba SQL se detuvo porque el servidor pidió una confirmación sin respuesta (sentencia `delete` en la prueba); se rehízo sin sentencias destructivas.
+
+## Zonas de reparto por barrio (2026-11-25)
+- `/admin/zones` (permiso `zones.manage`, jefe de operaciones y superadministración): crear zonas con recargo, asignar barrios, apagar un barrio o una zona entera. Sin polígonos: las direcciones son texto, la zona se decide por el barrio elegido.
+- `crear_pedido` rechaza envíos a barrios o zonas apagados ("Podés retirar en el local") y suma el recargo de la zona al de lluvia (tope 5×); guarda `pedidos.zone_id`. El carrito consulta `config_pedido(local, barrio)` (función reemplazada) y avisa antes de confirmar.
+- Probado en transacción revertida: soporte sin acceso, zona duplicada y recargo 9 rechazados, envío con recargo 1,5 (envío 30000, zona asignada), barrio apagado bloqueado, barrio sin zona sin recargo, lluvia ×1,5 y zona ×1,5 = 2,25 (envío 45000), zona apagada bloquea el envío pero no el retiro, reasignación de barrios. Pantalla con red simulada. No verificado con sesión real.
+- Aclaración sobre "Pronto": los cuatro módulos que se veían así (Tarifas, Despacho, Integraciones, Interruptores) están activos desde el despliegue 9b49077; en el menú ya no queda ninguno.
