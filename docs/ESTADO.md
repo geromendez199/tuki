@@ -23,6 +23,8 @@
 
 - **Mapa del local (25/11).** La ficha muestra un mapa con teselas de OpenStreetMap (© OpenStreetMap contributors) y el punto del local; sin coordenadas, sigue la portada generativa. Coordenadas de Tu Forma tomadas del lugar de Google Maps (-31.2455955, -61.4998467), en `locales.lat/lng` (migración `locales_ubicacion`). Enlace "Cómo llegar" a OpenStreetMap. Pendiente: confirmar el punto con el local y, si el tráfico de teselas crece, usar un proveedor con cuota propia.
 
+- **Segundo local: El Yagua Hospital Veterinario (25/11).** Local `loc-el-yagua`, rubro Veterinarias, con 347 productos de la planilla de precios (314 disponibles; 33 sin stock). Logo oficial (`elyagua.com/apple-touch-icon.png`), mapa en Bv. Lehmann 609 (OpenStreetMap), horario lunes a viernes 08:00–20:00 y sábados 08:00–12:00. Pendiente de confirmar: envío ($2.000 provisorio) y demora (30–40 min provisorios), barrio Centro (tomado por defecto). Decisión abierta: 178 productos son medicamentos o antiparasitarios, algunos con receta (antibióticos, cardíacos, antiinflamatorios). Están publicados igual que en su tienda online; confirmar con el local si se venden sin receta en la app. Los productos no tienen porciones, así que no aparecen en la cena para varios.
+
 ### Backend (Supabase, proyecto `Tuki`)
 - Tablas: locales, menú, pedidos, líneas, eventos, reclamos, ítems, eventos de reclamo, operadores, miembros de local, invitaciones (solo hash), intentos de canje, solicitudes de alta.
 - RLS: el catálogo es público; cada vecino ve solo lo suyo; el personal ve solo su local; Atención ve los reclamos. Funciones auxiliares de permisos en esquema `privado` (no expuesto por la API).
