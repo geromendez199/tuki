@@ -1,17 +1,21 @@
-import React, { useState } from 'react';
-import { Image, Linking, View } from 'react-native';
+// Ficha del local: encabezado compacto (estado, portada, logo, datos y acciones rápidas), buscador,
+// filtros en una fila y productos en grilla con foto. Horario, envío, contacto y mapa quedan plegados al final.
+import React, { useMemo, useState } from 'react';
+import { Image, Linking, Pressable, ScrollView, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
-import { Boton } from '@tuki/core/src/ui/Boton';
-import { Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
+import { Boton, BotonIcono } from '@tuki/core/src/ui/Boton';
+import { Campo, Chip } from '@tuki/core/src/ui/Controles';
+import { Icon, type IconName } from '@tuki/core/src/ui/Icon';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { PortadaLocal } from '@tuki/core/src/ui/PortadaLocal';
 import { MapaLocal } from '@tuki/core/src/ui/MapaLocal';
 import { TarjetaPlato } from '@tuki/core/src/ui/TarjetaPlato';
-import { espacio, radio } from '@tuki/core/src/ui/tokens';
+import { TarjetaProducto } from '@tuki/core/src/ui/TarjetaProducto';
+import { espacio, PUNTO_ESCRITORIO, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
 import { useAlternarFavorito, useCatalogo, useFavoritos } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
@@ -22,12 +26,17 @@ import { formatPesos } from '@tuki/core/src/domain/money';
 import { horarioLineas } from '@tuki/core/src/domain/horario';
 import { esGastronomia } from '@tuki/core/src/domain/rubros';
 import { enlaceContacto } from '@tuki/core/src/domain/contacto';
+import type { MenuItem } from '@tuki/core/src/domain/types';
+
+const POR_PAGINA = 24;
+const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export default function FichaLocal() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { c } = useTema();
   const ahora = useAhora();
+  const { width } = useWindowDimensions();
   const { data: locales, isLoading, error, refetch } = useCatalogo();
   const { userId } = useSesion();
   const favoritos = useFavoritos();
@@ -36,10 +45,24 @@ export default function FichaLocal() {
   const [pendiente, setPendiente] = useState<string | null>(null);
   const [categoriaElegida, setCategoriaElegida] = useState<string | null>(null);
   const [soloVegetariano, setSoloVegetariano] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
+  const [visibles, setVisibles] = useState(POR_PAGINA);
+  const [infoAbierta, setInfoAbierta] = useState(false);
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const local = locales?.find((l) => l.id === id);
   const { deEsteLocal, otroLocalId, cantidadDe, fijar, empezarAca } = usePedidoLocal(local);
+
+  const filtrados = useMemo(() => {
+    if (!local) return [] as MenuItem[];
+    const q = normalizar(busqueda.trim());
+    return local.menu.filter(
+      (m) =>
+        (categoriaElegida === null || m.categoria === categoriaElegida) &&
+        (!soloVegetariano || m.vegetariano) &&
+        (!q || normalizar(m.nombre).includes(q) || normalizar(m.descripcion ?? '').includes(q)),
+    );
+  }, [local, categoriaElegida, soloVegetariano, busqueda]);
 
   if (isLoading) {
     return (
@@ -64,150 +87,144 @@ export default function FichaLocal() {
   const abierto = estaAbierto(local.horario, ahora);
   const unidades = deEsteLocal?.lineas.reduce((a, l) => a + l.cantidad, 0) ?? 0;
   const subtotal = deEsteLocal?.lineas.reduce((a, l) => a + (local.menu.find((m) => m.id === l.itemId)?.precio ?? 0) * l.cantidad, 0) ?? 0;
-
   const agregar = (itemId: string, cantidad: number) => {
     if (fijar(itemId, cantidad) === 'otro_local') setPendiente(itemId);
   };
 
-  const llamar = local.contactos?.find((c) => c.tipo === 'telefono');
-  const whatsapp = local.contactos?.find((c) => c.tipo === 'whatsapp');
-  const otros = local.contactos?.filter((c) => c.tipo === 'web') ?? [];
+  const llamar = local.contactos?.find((ct) => ct.tipo === 'telefono');
+  const whatsapp = local.contactos?.find((ct) => ct.tipo === 'whatsapp');
   const lineasHorario = horarioLineas(local.horario);
-
   const esFavorito = (favoritos.data ?? []).includes(local.id);
-  const categorias = [...new Set(local.menu.map((m) => m.categoria).filter((c): c is string => !!c))];
+  const categorias = [...new Set(local.menu.map((m) => m.categoria).filter((x): x is string => !!x))];
+  const hayVegetarianos = local.menu.some((m) => m.vegetariano);
+  const conFotos = local.menu.filter((m) => m.imagen).length >= local.menu.length / 2;
+  const columnas = width >= PUNTO_ESCRITORIO ? 4 : width >= 700 ? 3 : 2;
+  const mostrados = filtrados.slice(0, visibles);
+  const estado = abierto ? `Abierto · ${textoHorario(local.horario, ahora)}` : `Cerrado · abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
+  const meta = [
+    local.rubro,
+    local.barriosEnvio.length ? `Envío ${formatPesos(local.envio)}` : 'Solo retiro',
+    local.barriosEnvio.length ? `${local.demora.min}–${local.demora.max} min` : null,
+  ].filter(Boolean).join(' · ');
+  const reiniciarPagina = () => setVisibles(POR_PAGINA);
+
+  const compartirLocal = async () => {
+    const r = await compartir(local.nombre, urlActual());
+    setAvisoCompartir(r === 'copiado' ? 'Copiamos el enlace para que lo pegues donde quieras.' : r === 'no_disponible' ? 'No se pudo compartir desde este dispositivo.' : null);
+  };
+
+  const filas: MenuItem[][] = [];
+  for (let i = 0; i < mostrados.length; i += columnas) filas.push(mostrados.slice(i, i + columnas));
 
   return (
     <Pantalla
-      barra={<BarraSuperior titulo={local.nombre} subtitulo={local.rubro} onVolver={volver} />}
+      barra={
+        <BarraSuperior
+          titulo={local.nombre}
+          onVolver={volver}
+          derecha={
+            <View style={{ flexDirection: 'row', gap: espacio[2] }}>
+              {userId ? (
+                <BotonIcono icono="favorito" etiqueta={esFavorito ? `Quitar ${local.nombre} de favoritos` : `Guardar ${local.nombre} en favoritos`} variante={esFavorito ? 'primario' : 'secundario'} onPress={() => alternarFav.mutate(local.id)} />
+              ) : null}
+              <BotonIcono icono="compartir" etiqueta={`Compartir ${local.nombre}`} onPress={compartirLocal} />
+            </View>
+          }
+        />
+      }
       pie={
         unidades > 0 ? (
           <Pie>
-            <Boton
-              texto={`Ver pedido · ${unidades} ${unidades === 1 ? 'producto' : 'productos'} · ${formatPesos(subtotal)}`}
-              iconoFinal="flecha"
-              ancho
-              onPress={() => router.push('/carrito')}
-            />
+            <Boton texto={`Ver pedido · ${unidades} ${unidades === 1 ? 'producto' : 'productos'} · ${formatPesos(subtotal)}`} iconoFinal="flecha" ancho onPress={() => router.push('/carrito')} />
           </Pie>
         ) : undefined
       }
     >
-      <View style={{ paddingTop: espacio[4], gap: espacio[4] }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio[3] }}>
-          {local.logo ? (
-            <Image
-              source={{ uri: local.logo }}
-              accessibilityLabel={`Logo de ${local.nombre}`}
-              accessible
-              resizeMode="contain"
-              style={{ width: 72, height: 72, borderRadius: radio.lg, backgroundColor: c.superficieHundida }}
-            />
-          ) : null}
-          <View style={{ flex: 1, gap: espacio[2] }}>
-            <Insignia texto={abierto ? 'Abierto ahora' : 'Cerrado ahora'} tono={abierto ? 'ok' : 'neutro'} />
-            <Texto variante="nota" tono="secundario">
-              {abierto ? textoHorario(local.horario, ahora) : proximaApertura(local.horario, ahora) ?? 'Cerrado por ahora'}
-            </Texto>
+      <View style={{ paddingTop: espacio[3], gap: espacio[3] }}>
+        <View
+          accessibilityRole="text"
+          style={{ backgroundColor: abierto ? c.marcaSuave : c.superficieHundida, borderRadius: radio.sm, paddingVertical: espacio[1], paddingHorizontal: espacio[3], alignItems: 'center' }}
+        >
+          <Texto variante="etiqueta" tono={abierto ? 'marca' : 'secundario'}>{estado}</Texto>
+        </View>
+
+        <View>
+          <PortadaLocal id={local.id} alto={96} />
+          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: espacio[3], marginTop: -28, paddingHorizontal: espacio[3] }}>
+            <View style={{ width: 64, height: 64, borderRadius: radio.md, backgroundColor: c.superficie, borderWidth: 1, borderColor: c.linea, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+              {local.logo ? (
+                <Image source={{ uri: local.logo }} accessibilityLabel={`Logo de ${local.nombre}`} accessible resizeMode="contain" style={{ width: 60, height: 60 }} />
+              ) : (
+                <Icon name={esGastronomia(local.rubro) ? 'comida' : 'tienda'} size={28} color={c.marca} />
+              )}
+            </View>
           </View>
         </View>
 
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
-          {local.servicios && local.servicios.length > 0 ? (
-            <Boton texto="Pedir turno" icono="persona" onPress={() => router.push(`/turno/${local.servicios![0].id}`)} />
-          ) : null}
-          {llamar ? <Boton texto="Llamar" icono="telefono" variante="secundario" onPress={() => Linking.openURL(enlaceContacto(llamar))} /> : null}
-          {whatsapp ? <Boton texto="WhatsApp" icono="whatsapp" variante="secundario" onPress={() => Linking.openURL(enlaceContacto(whatsapp))} /> : null}
-          {local.ubicacion ? (
-            <Boton
-              texto="Cómo llegar"
-              icono="lugar"
-              variante="secundario"
-              onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${local.ubicacion!.lat},${local.ubicacion!.lng}`)}
-            />
-          ) : null}
-          {userId ? (
-            <Boton
-              texto={esFavorito ? 'Guardado en favoritos' : 'Guardar'}
-              icono="favorito"
-              variante="secundario"
-              onPress={() => alternarFav.mutate(local.id)}
-            />
-          ) : null}
-          <Boton
-            texto="Compartir"
-            icono="compartir"
-            variante="secundario"
-            onPress={async () => {
-              const r = await compartir(local.nombre, urlActual());
-              setAvisoCompartir(r === 'copiado' ? 'Copiamos el enlace para que lo pegues donde quieras.' : r === 'no_disponible' ? 'No se pudo compartir desde este dispositivo.' : null);
-            }}
-          />
+        <View style={{ gap: 2 }}>
+          <Texto variante="titulo">{local.nombre}</Texto>
+          <Texto variante="nota" tono="secundario">{meta}</Texto>
+          {local.ficticio ? <Insignia texto="Comercio de prueba" tono="alerta" /> : null}
         </View>
+
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }} accessibilityLabel="Acciones del local">
+          {local.servicios && local.servicios.length > 0 ? <Accion icono="persona" texto="Pedir turno" principal onPress={() => router.push(`/turno/${local.servicios![0].id}`)} /> : null}
+          {whatsapp ? <Accion icono="whatsapp" texto="WhatsApp" onPress={() => Linking.openURL(enlaceContacto(whatsapp))} /> : null}
+          {llamar ? <Accion icono="telefono" texto="Llamar" onPress={() => Linking.openURL(enlaceContacto(llamar))} /> : null}
+          {local.ubicacion ? (
+            <Accion icono="lugar" texto="Cómo llegar" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${local.ubicacion!.lat},${local.ubicacion!.lng}`)} />
+          ) : null}
+          <Accion icono="reloj" texto={infoAbierta ? 'Ocultar info' : 'Horario e info'} onPress={() => setInfoAbierta(!infoAbierta)} />
+        </ScrollView>
+        {infoAbierta ? (
+          <>
+            <Seccion titulo="Horario de atención">
+              <Grupo>
+                {lineasHorario.map((l) => (
+                  <Fila key={`${l.dias}-${l.horas}`} icono="reloj" titulo={l.dias} valor={l.horas} />
+                ))}
+              </Grupo>
+            </Seccion>
+            <Seccion titulo="Envío y pago">
+              <Grupo>
+                <Fila
+                  icono="reparto"
+                  titulo={local.barriosEnvio.length ? `Envío a ${local.barriosEnvio.length} barrios` : 'Sin envío'}
+                  detalle={local.barriosEnvio.length ? `${formatPesos(local.envio)} · llega en ${local.demora.min} a ${local.demora.max} min` : undefined}
+                />
+                <Fila icono="retiro" titulo="Retiro en el local" detalle={local.puntoRetiro} />
+                <Fila icono="pago" titulo="Pago en efectivo" detalle="Pagás al recibir o al retirar. Todavía no hay pago con tarjeta." />
+              </Grupo>
+            </Seccion>
+            {local.contactos && local.contactos.length > 0 ? (
+              <Seccion titulo="Teléfonos y web">
+                <Grupo>
+                  {local.contactos.map((ct) => (
+                    <Fila
+                      key={ct.titulo}
+                      icono={ct.tipo === 'telefono' ? 'telefono' : ct.tipo === 'whatsapp' ? 'whatsapp' : 'web'}
+                      titulo={ct.titulo}
+                      detalle={ct.texto}
+                      etiquetaAccesible={`${ct.titulo}: ${ct.texto}`}
+                      onPress={() => Linking.openURL(enlaceContacto(ct))}
+                    />
+                  ))}
+                </Grupo>
+              </Seccion>
+            ) : null}
+            {local.ubicacion ? (
+              <Seccion titulo="Ubicación">
+                <MapaLocal lat={local.ubicacion.lat} lng={local.ubicacion.lng} nombre={local.nombre} alto={160} />
+              </Seccion>
+            ) : null}
+            <Texto variante="nota" tono="terciario">
+              Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
+            </Texto>
+          </>
+        ) : null}
         {avisoCompartir ? <Aviso tono="info" texto={avisoCompartir} /> : null}
         {alternarFav.isError ? <Aviso tono="error" texto={mensajeDeError(alternarFav.error)} /> : null}
-
-        {local.ubicacion ? (
-          <MapaLocal lat={local.ubicacion.lat} lng={local.ubicacion.lng} nombre={local.nombre} />
-        ) : (
-          <PortadaLocal id={local.id} alto={140} />
-        )}
       </View>
-
-      <Seccion titulo="Horario de atención">
-        <Grupo>
-          {lineasHorario.map((l) => (
-            <Fila key={`${l.dias}-${l.horas}`} icono="reloj" titulo={l.dias} valor={l.horas} />
-          ))}
-        </Grupo>
-        {local.ficticio ? <Insignia texto="Comercio de prueba" tono="alerta" /> : null}
-      </Seccion>
-
-      <Seccion titulo="Envío y pago">
-        <Grupo>
-          <Fila
-            icono="reparto"
-            titulo={local.barriosEnvio.length ? `Envío a ${local.barriosEnvio.join(', ')}` : 'Sin envío'}
-            detalle={local.barriosEnvio.length ? `${formatPesos(local.envio)} · llega en ${local.demora.min} a ${local.demora.max} min` : undefined}
-          />
-          <Fila icono="retiro" titulo="Retiro en el local" detalle={local.puntoRetiro} />
-          <Fila icono="pago" titulo="Pago en efectivo" detalle="Pagás al recibir o al retirar. Todavía no hay pago con tarjeta." />
-        </Grupo>
-      </Seccion>
-
-      {local.contactos && local.contactos.length > 0 ? (
-        <Seccion titulo="Teléfonos y web">
-          <Grupo>
-            {local.contactos.map((ct) => (
-              <Fila
-                key={ct.titulo}
-                icono={ct.tipo === 'telefono' ? 'telefono' : ct.tipo === 'whatsapp' ? 'whatsapp' : 'web'}
-                titulo={ct.titulo}
-                detalle={ct.texto}
-                etiquetaAccesible={`${ct.titulo}: ${ct.texto}`}
-                onPress={() => Linking.openURL(enlaceContacto(ct))}
-              />
-            ))}
-          </Grupo>
-        </Seccion>
-      ) : null}
-
-      {local.servicios && local.servicios.length > 0 ? (
-        <Seccion titulo="Turnos">
-          <Grupo>
-            {local.servicios.map((sv) => (
-              <Fila
-                key={sv.id}
-                icono="persona"
-                titulo={sv.nombre}
-                detalle={`${sv.duracionMin} min · ${sv.precio != null ? formatPesos(sv.precio) : 'Consultar precio'}${sv.descripcion ? `\n${sv.descripcion}` : ''}`}
-                etiquetaAccesible={`Reservar turno: ${sv.nombre}`}
-                onPress={() => router.push(`/turno/${sv.id}`)}
-              />
-            ))}
-          </Grupo>
-        </Seccion>
-      ) : null}
 
       {pendiente && otroLocal ? (
         <View style={{ marginTop: espacio[4] }}>
@@ -217,13 +234,7 @@ export default function FichaLocal() {
             texto="Cada pedido es de un solo local. Si seguís, reemplazamos ese pedido por uno nuevo acá."
             accion={
               <View style={{ flexDirection: 'row', gap: espacio[2], flexWrap: 'wrap' }}>
-                <Boton
-                  texto="Empezar uno nuevo acá"
-                  onPress={() => {
-                    empezarAca(pendiente);
-                    setPendiente(null);
-                  }}
-                />
+                <Boton texto="Empezar uno nuevo acá" onPress={() => { empezarAca(pendiente); setPendiente(null); }} />
                 <Boton texto="Ver el anterior" variante="secundario" onPress={() => router.push('/carrito')} />
               </View>
             }
@@ -231,36 +242,103 @@ export default function FichaLocal() {
         </View>
       ) : null}
 
-      <Seccion titulo={esGastronomia(local.rubro) ? 'Menú' : 'Productos'}>
-        {local.menu.some((m) => m.vegetariano) ? (
-          <GrupoChips etiqueta="Preferencias" acciones>
-            <Chip texto="Solo vegetariano" seleccionado={soloVegetariano} onPress={() => setSoloVegetariano(!soloVegetariano)} />
-          </GrupoChips>
+      <View style={{ marginTop: espacio[5], gap: espacio[3] }}>
+        {local.menu.length > 8 ? (
+          <Campo
+            etiqueta={esGastronomia(local.rubro) ? 'Buscar en el menú' : 'Buscar productos'}
+            valor={busqueda}
+            onCambio={(v) => { setBusqueda(v); reiniciarPagina(); }}
+            placeholder={esGastronomia(local.rubro) ? 'Pizza, empanadas…' : 'Nombre o marca, por ej. Bravecto'}
+            autoCapitalize="none"
+          />
         ) : null}
-        {categorias.length > 1 ? (
-          <GrupoChips etiqueta="Filtrar por categoría">
-            <Chip texto="Todos" seleccionado={categoriaElegida === null} onPress={() => setCategoriaElegida(null)} />
-            {categorias.map((c) => (
-              <Chip key={c} texto={c} seleccionado={categoriaElegida === c} onPress={() => setCategoriaElegida(c)} />
+        {categorias.length > 1 || hayVegetarianos ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }} accessibilityLabel="Filtros de productos">
+            {categorias.length > 1 ? <Chip texto="Todos" seleccionado={categoriaElegida === null} onPress={() => { setCategoriaElegida(null); reiniciarPagina(); }} /> : null}
+            {categorias.map((cat) => (
+              <Chip key={cat} texto={cat} seleccionado={categoriaElegida === cat} onPress={() => { setCategoriaElegida(cat); reiniciarPagina(); }} />
             ))}
-          </GrupoChips>
+            {hayVegetarianos ? <Chip texto="Solo vegetariano" seleccionado={soloVegetariano} onPress={() => { setSoloVegetariano(!soloVegetariano); reiniciarPagina(); }} /> : null}
+          </ScrollView>
         ) : null}
-        <View style={{ gap: espacio[3] }}>
-          {local.menu.filter((m) => (categoriaElegida === null || m.categoria === categoriaElegida) && (!soloVegetariano || m.vegetariano)).map((m) => (
-            <TarjetaPlato
-              key={m.id}
-              item={m}
-              cantidad={cantidadDe(m.id)}
-              onAbrir={() => router.push(`/plato/${m.id}`)}
-              onCambiar={(n) => agregar(m.id, n)}
-            />
-          ))}
-        </View>
+      </View>
+
+      <Seccion titulo={`${esGastronomia(local.rubro) ? 'Menú' : 'Productos'} · ${filtrados.length}`}>
+        {filtrados.length === 0 ? (
+          <EstadoVacio icono="buscar" titulo="No encontramos productos" texto="Probá con otra palabra o sacá algún filtro." />
+        ) : conFotos ? (
+          <View style={{ gap: espacio[5] }}>
+            {filas.map((fila, i) => (
+              <View key={i} style={{ flexDirection: 'row', gap: espacio[3], alignItems: 'flex-start' }}>
+                {fila.map((m) => (
+                  <TarjetaProducto key={m.id} item={m} recortarFoto={esGastronomia(local.rubro)} cantidad={cantidadDe(m.id)} onAbrir={() => router.push(`/plato/${m.id}`)} onCambiar={(n) => agregar(m.id, n)} />
+                ))}
+                {Array.from({ length: columnas - fila.length }, (_, k) => <View key={`v${k}`} style={{ flex: 1 }} />)}
+              </View>
+            ))}
+          </View>
+        ) : (
+          <View style={{ gap: espacio[3] }}>
+            {mostrados.map((m) => (
+              <TarjetaPlato key={m.id} item={m} cantidad={cantidadDe(m.id)} onAbrir={() => router.push(`/plato/${m.id}`)} onCambiar={(n) => agregar(m.id, n)} />
+            ))}
+          </View>
+        )}
+        {filtrados.length > visibles ? (
+          <Boton texto={`Ver más productos (${filtrados.length - visibles})`} variante="secundario" ancho onPress={() => setVisibles(visibles + POR_PAGINA)} />
+        ) : null}
       </Seccion>
 
-      <Texto variante="nota" tono="terciario">
-        Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
-      </Texto>
+      {local.servicios && local.servicios.length > 0 ? (
+        <Seccion titulo="Turnos">
+          <Grupo>
+            {local.servicios.map((sv) => (
+              <Fila
+                key={sv.id}
+                icono="persona"
+                titulo={sv.nombre}
+                detalle={`${sv.duracionMin} min · ${sv.precio != null ? formatPesos(sv.precio) : 'Consultar precio'}`}
+                etiquetaAccesible={`Reservar turno: ${sv.nombre}`}
+                onPress={() => router.push(`/turno/${sv.id}`)}
+              />
+            ))}
+          </Grupo>
+        </Seccion>
+      ) : null}
+
     </Pantalla>
+  );
+}
+
+// Acción rápida compacta: ícono y texto corto en una sola línea, alto táctil de 48 px.
+function Accion({ icono, texto, onPress, principal }: { icono: IconName; texto: string; onPress: () => void; principal?: boolean }) {
+  const { c } = useTema();
+  const [foco, setFoco] = useState(false);
+  return (
+    <Pressable
+      onPress={onPress}
+      onFocus={() => setFoco(true)}
+      onBlur={() => setFoco(false)}
+      accessibilityRole="button"
+      accessibilityLabel={texto}
+      style={({ pressed }) => [
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: espacio[2],
+          height: TOQUE_MIN,
+          paddingHorizontal: espacio[4],
+          borderRadius: radio.pill,
+          borderWidth: 1,
+          borderColor: principal ? c.marca : c.linea,
+          backgroundColor: principal ? c.marca : c.superficie,
+        },
+        pressed && { opacity: 0.88 },
+        foco && ({ outlineColor: c.foco, outlineWidth: 2, outlineOffset: 2, outlineStyle: 'solid' } as ViewStyle),
+      ]}
+    >
+      <Icon name={icono} size={18} color={principal ? c.sobreMarca : c.texto} />
+      <Texto variante="etiqueta" tono={principal ? 'sobreMarca' : 'principal'}>{texto}</Texto>
+    </Pressable>
   );
 }

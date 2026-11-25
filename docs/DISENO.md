@@ -33,3 +33,12 @@ Damero generativo con semilla en el id del local: bulevares, plaza, parcelas y u
 
 ## Qué evitar (directiva del proyecto)
 Degradados violetas, glassmorphism, tarjetas dentro de tarjetas, radios exagerados, neón, badges en exceso, textos de relleno. Cuando una skill sugiera algo de esto, manda esta guía.
+
+## Ficha de local (estilo catálogo)
+
+- Barra superior: nombre del local, favorito y compartir como íconos.
+- Encabezado compacto: franja de estado ("Abierto · …" / "Cerrado · abre …"), portada "Cuadras" de 96 px con el logo superpuesto, nombre y una línea de datos (rubro · envío · demora).
+- Acciones rápidas en una fila deslizable (pastillas de 48 px): Pedir turno (principal), WhatsApp, Llamar, Cómo llegar, Horario e info (despliega horario, envío, contacto y mapa debajo).
+- Buscador dentro del local (más de 8 productos) y filtros en una fila deslizable (categorías y "Solo vegetariano").
+- Productos en grilla de 2 columnas con foto cuadrada (3 desde 700 px, 4 desde 1280 px), de a 24 con "Ver más". Fotos de paquetes completas (`contain`); fotos de comida recortadas (`cover`). Sin fotos suficientes, lista.
+- Referencia de estructura: apps de pedidos tipo PedidosYa, adaptada a la marca de Tuki (sin violeta, sin degradados ni vidrio).

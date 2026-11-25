@@ -200,3 +200,8 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - `locales.barrio` sigue diciendo "Centro" para los dos locales: no confirmé a qué barrio oficial corresponde cada dirección.
 - Corrección de navegación: Comercio y Repartidor pasaron a `Stack` + grupo `(tabs)`. Antes `/comercio/alta`, `/comercio/vincular` y `/repartidor/entrega/[id]` no abrían (estaban como pestañas ocultas). Verificado: los enlaces directos y el botón "Todavía no estoy en Tuki" abren el alta.
 - Verificado en iPhone 13 emulado: buscar "guemes" selecciona Martín Güemes en el alta; en el carrito ningún barrio viene elegido y "fatima" selecciona Fátima. Sin errores de consola.
+
+## Ficha de local rediseñada
+
+- Encabezado compacto, acciones en una fila, buscador, filtros deslizables y grilla de productos con foto (ver `docs/DISENO.md`). Carga de a 24 productos (El Yagua tiene 347).
+- Verificado en iPhone 13 emulado: búsqueda "bravecto" deja 10 productos; agregar muestra "Ver pedido · 1 producto"; "Horario e info" abre el bloque bajo las acciones; sin overflow de 320 a 2560 px; sin errores de consola.
