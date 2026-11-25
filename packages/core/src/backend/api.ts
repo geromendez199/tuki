@@ -3,6 +3,7 @@
 import type { PermisosAdmin } from '../domain/admin';
 import type { LiveSnapshot } from '../domain/live';
 import type { CasoLista, Caso360 } from '../domain/soporte';
+import type { Promo } from '../domain/marketing';
 import type { AsientoMayor, ColaKyb, DatosFiscales, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
@@ -92,6 +93,7 @@ interface FilaPedido {
   comida_centavos: number;
   envio_centavos: number;
   propina_centavos: number;
+  descuento_centavos?: number;
   total_centavos: number;
   demora_min_min: number;
   demora_max_min: number;
@@ -203,6 +205,7 @@ export function mapPedido(f: FilaPedido): Pedido {
     comida: f.comida_centavos,
     envio: f.envio_centavos,
     propina: f.propina_centavos,
+    descuento: f.descuento_centavos ?? 0,
     total: f.total_centavos,
     demora: { min: f.demora_min_min, max: f.demora_max_min },
     ventana: { desde: hhmm(f.ventana_desde), hasta: hhmm(f.ventana_hasta) },
@@ -271,7 +274,7 @@ export async function obtenerCatalogo(): Promise<Local[]> {
 }
 
 // ---------------------------------------------------------------- pedidos
-export async function crearPedido(carrito: Carrito, intentoId: string): Promise<Pedido> {
+export async function crearPedido(carrito: Carrito, intentoId: string, cupon?: string): Promise<Pedido> {
   const fila = await ejecutar<FilaPedido>(
     supabase.rpc('crear_pedido', {
       p_intento_id: intentoId,
@@ -282,9 +285,23 @@ export async function crearPedido(carrito: Carrito, intentoId: string): Promise<
       p_direccion: carrito.entrega === 'envio' ? carrito.direccion.trim() : null,
       p_referencia: carrito.entrega === 'envio' ? carrito.referencia.trim() || null : null,
       p_propina_centavos: carrito.propina,
+      p_cupon: cupon || undefined,
     }),
   );
   return obtenerPedido(fila.id);
+}
+
+/** Cuánto descuenta un cupón con lo que hay en el carrito. El descuento definitivo lo calcula el servidor al confirmar. */
+export async function validarCupon(codigo: string, carrito: Carrito): Promise<{ codigo: string; nombre: string; descuento: number }> {
+  const r = await ejecutar<{ codigo: string; nombre: string; descuento_centavos: number }>(
+    supabase.rpc('validar_cupon', {
+      p_codigo: codigo,
+      p_local_id: carrito.localId,
+      p_lineas: carrito.lineas.filter((l) => l.cantidad > 0).map((l) => ({ item_id: l.itemId, cantidad: l.cantidad })),
+      p_entrega: carrito.entrega,
+    }),
+  );
+  return { codigo: r.codigo, nombre: r.nombre, descuento: r.descuento_centavos };
 }
 
 export async function obtenerPedido(id: string): Promise<Pedido> {
@@ -485,6 +502,17 @@ export async function opsCasosLista(filtro: 'abiertos' | 'resueltos' | 'todos'):
 export async function opsCaso360(id: string): Promise<Caso360 | null> {
   return ejecutar<Caso360 | null>(supabase.rpc('ops_caso_360', { p_caso: id }));
 }
+// ---------------------------------------------------------------- marketing
+export async function opsPromosLista(): Promise<Promo[]> {
+  return ejecutar<Promo[]>(supabase.rpc('ops_promos_lista'));
+}
+export async function opsPromoGuardar(id: string | null, datos: Record<string, unknown>): Promise<string> {
+  return ejecutar<string>(supabase.rpc('ops_promo_guardar', { p_id: id ?? undefined, p_datos: datos }));
+}
+export async function opsPromoEstado(id: string, estado: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_promo_estado', { p_id: id, p_estado: estado }));
+}
+
 export async function opsCancelarPedido(pedido: string, motivo: string, responsable: string, nota: string): Promise<void> {
   await ejecutar(supabase.rpc('ops_cancelar_pedido', { p_pedido: pedido, p_motivo: motivo, p_responsable: responsable, p_nota: nota || undefined }));
 }

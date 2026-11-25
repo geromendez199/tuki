@@ -11,7 +11,7 @@ import { FilaImporte } from '@tuki/core/src/ui/pedidos';
 import { tactil } from '@tuki/core/src/ui/tactil';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo, useCrearPedido } from '@tuki/core/src/backend/consultas';
+import { useCatalogo, useCrearPedido, useValidarCupon } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useCarrito } from '@tuki/core/src/state/carrito';
@@ -27,11 +27,17 @@ export default function CarritoPantalla() {
   const { carrito, intentoId, actualizar, vaciar } = useCarrito();
   const { estado: sesion, reintentar } = useSesion();
   const crear = useCrearPedido();
+  const validar = useValidarCupon();
   const [intentado, setIntentado] = useState(false);
+  const [codigo, setCodigo] = useState('');
+  // El descuento depende de lo que hay en el carrito: si cambia, hay que volver a validarlo.
+  const [cupon, setCupon] = useState<{ codigo: string; nombre: string; descuento: number; clave: string } | null>(null);
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const local = carrito ? locales?.find((l) => l.id === carrito.localId) : undefined;
   const lineas = carrito?.lineas.filter((l) => l.cantidad > 0) ?? [];
+  const claveCarrito = JSON.stringify([carrito?.localId, lineas, carrito?.entrega]);
+  const aplicado = cupon && cupon.clave === claveCarrito ? cupon : null;
 
   // El barrio lo elige la persona entre los que cubre el local; si quedó uno viejo que ya no cubre, se limpia.
   // Si el local cubre un solo barrio, se completa solo. La propina queda en cero.
@@ -65,6 +71,7 @@ export default function CarritoPantalla() {
   }
 
   const t = calcularTotales(local, lineas, { entrega: carrito.entrega, barrio: carrito.barrio, propina: carrito.propina });
+  const totalFinal = Math.max(0, t.total - (aplicado?.descuento ?? 0));
   const abierto = estaAbierto(local.horario, ahora);
   const sinDireccion = carrito.entrega === 'envio' && carrito.direccion.trim().length < 5;
   const sinBarrio = carrito.entrega === 'envio' && !carrito.barrio;
@@ -78,7 +85,7 @@ export default function CarritoPantalla() {
     setIntentado(true);
     if (sinDireccion || sinBarrio || bloqueado || !intentoId) return;
     crear.mutate(
-      { carrito: { ...carrito, lineas }, intentoId },
+      { carrito: { ...carrito, lineas }, intentoId, cupon: aplicado?.codigo },
       {
         onSuccess: (pedido) => {
           tactil.exito();
@@ -97,7 +104,7 @@ export default function CarritoPantalla() {
         <Pie>
           {crear.isError ? <Aviso tono="error" texto={mensajeDeError(crear.error)} /> : null}
           <Boton
-            texto={crear.isPending ? 'Enviando pedido…' : `Confirmar pedido · ${formatPesos(t.total)}`}
+            texto={crear.isPending ? 'Enviando pedido…' : `Confirmar pedido · ${formatPesos(totalFinal)}`}
             cargando={crear.isPending}
             deshabilitado={bloqueado}
             ancho
@@ -180,14 +187,36 @@ export default function CarritoPantalla() {
         )}
       </Seccion>
 
+      <Seccion titulo="Cupón">
+        {aplicado ? (
+          <View style={{ gap: espacio[2] }}>
+            <Aviso tono="ok" texto={`${aplicado.nombre}: descuenta ${formatPesos(aplicado.descuento)}.`} />
+            <Boton texto="Quitar cupón" variante="fantasma" onPress={() => { setCupon(null); setCodigo(''); validar.reset(); }} />
+          </View>
+        ) : (
+          <View style={{ gap: espacio[2] }}>
+            <Campo etiqueta="¿Tenés un cupón?" valor={codigo} onCambio={(v) => { setCodigo(v); validar.reset(); }} autoCapitalize="characters" maxLength={24} placeholder="Escribí el código" />
+            {validar.isError ? <Aviso tono="error" texto={mensajeDeError(validar.error)} /> : null}
+            <Boton
+              texto="Aplicar cupón"
+              variante="secundario"
+              cargando={validar.isPending}
+              deshabilitado={codigo.trim().length < 3 || sinSesion}
+              onPress={() => validar.mutate({ codigo: codigo.trim(), carrito: { ...carrito, lineas } }, { onSuccess: (r) => setCupon({ codigo: r.codigo, nombre: r.nombre, descuento: r.descuento, clave: claveCarrito }) })}
+            />
+          </View>
+        )}
+      </Seccion>
+
       <Seccion titulo="Total">
         <View style={{ gap: espacio[2] }}>
           <FilaImporte etiqueta="Productos" valor={t.comida} />
           <FilaImporte etiqueta={carrito.entrega === 'retiro' ? 'Retiro' : 'Envío'} valor={t.envio} />
+          {aplicado ? <FilaImporte etiqueta="Descuento por cupón" valor={aplicado.descuento} descuento /> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: espacio[3] }}>
           <Texto variante="enfasis">Pagás en efectivo</Texto>
-          <Precio valor={t.total} grande resaltar />
+          <Precio valor={totalFinal} grande resaltar />
         </View>
         <Texto variante="nota" tono="terciario">
           {carrito.entrega === 'retiro' ? 'Pagás al retirar.' : `Pagás al recibir. Llega en ${local.demora.min} a ${local.demora.max} minutos.`} Al confirmar, el total se calcula con los precios vigentes del local.

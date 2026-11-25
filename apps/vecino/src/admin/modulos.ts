@@ -34,10 +34,7 @@ export const GRUPOS: { titulo: string; modulos: Modulo[] }[] = [
   ] },
   { titulo: 'Dinero', modulos: [
     { id: 'finance', ruta: '/admin/finance', texto: 'Finanzas', icono: 'billetera', permiso: 'finance.view', listo: true },
-    { id: 'marketing', ruta: '/admin/marketing', texto: 'Marketing', icono: 'megafono', permiso: 'marketing.manage', listo: false,
-      pronto: {
-        resumen: 'Cupones y promociones con presupuesto máximo, y publicidad en el inicio.',
-        incluye: ['Cupones de porcentaje, monto fijo o envío gratis', 'Segmentos: usuarios nuevos, compra mínima, comercios y horarios', 'Cofinanciación entre Tuki y el comercio, con apagado automático al llegar al tope', 'Banners del inicio y comercios destacados por zona'] } },
+    { id: 'marketing', ruta: '/admin/marketing', texto: 'Marketing', icono: 'megafono', permiso: 'marketing.manage', listo: true },
     { id: 'pricing', ruta: '/admin/pricing', texto: 'Tarifas y clima', icono: 'tarifa', permiso: 'pricing.manage', listo: false,
       pronto: {
         resumen: 'Tarifas de envío por tramo de distancia, tarifa de servicio y planes de suscripción.',

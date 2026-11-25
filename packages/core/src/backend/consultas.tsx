@@ -218,6 +218,19 @@ export function useAccionCasoOps(id: string) {
   });
 }
 
+// ---- Marketing
+export function usePromos(activo: boolean) {
+  return useQuery({ queryKey: ['ops-promos'], queryFn: api.opsPromosLista, enabled: activo, refetchInterval: activo ? 60_000 : false });
+}
+export function useGuardarPromo() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { id: string | null; datos: Record<string, unknown> }) => api.opsPromoGuardar(v.id, v.datos), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-promos'] }) });
+}
+export function useEstadoPromo() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { id: string; estado: string }) => api.opsPromoEstado(v.id, v.estado), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-promos'] }) });
+}
+
 export function useCancelarPedido() {
   const qc = useQueryClient();
   return useMutation({
@@ -275,12 +288,16 @@ export function useMisAltas() {
 export function useCrearPedido() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ carrito, intentoId }: { carrito: Carrito; intentoId: string }) => api.crearPedido(carrito, intentoId),
+    mutationFn: ({ carrito, intentoId, cupon }: { carrito: Carrito; intentoId: string; cupon?: string }) => api.crearPedido(carrito, intentoId, cupon),
     onSuccess: (pedido) => {
       qc.setQueryData(['pedido', pedido.id], pedido);
       qc.invalidateQueries({ queryKey: ['pedidos'] });
     },
   });
+}
+
+export function useValidarCupon() {
+  return useMutation({ mutationFn: ({ codigo, carrito }: { codigo: string; carrito: Carrito }) => api.validarCupon(codigo, carrito) });
 }
 
 export function useAvanzarPedido() {

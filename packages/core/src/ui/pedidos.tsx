@@ -38,26 +38,27 @@ export function LineasPedido({ pedido }: { pedido: Pick<Pedido, 'lineas'> }) {
   );
 }
 
-export function FilaImporte({ etiqueta, valor, fuerte }: { etiqueta: string; valor: number; fuerte?: boolean }) {
+export function FilaImporte({ etiqueta, valor, fuerte, descuento }: { etiqueta: string; valor: number; fuerte?: boolean; descuento?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: espacio[3] }}>
       <Texto variante={fuerte ? 'enfasis' : 'nota'} tono={fuerte ? 'principal' : 'secundario'} style={{ flex: 1 }}>
         {etiqueta}
       </Texto>
       <Texto variante={fuerte ? 'enfasis' : 'nota'} tabular>
-        {formatPesos(valor)}
+        {descuento ? '−' : ''}{formatPesos(valor)}
       </Texto>
     </View>
   );
 }
 
-export function ResumenImportes({ pedido }: { pedido: Pick<Pedido, 'comida' | 'envio' | 'propina' | 'total' | 'entrega'> }) {
+export function ResumenImportes({ pedido }: { pedido: Pick<Pedido, 'comida' | 'envio' | 'propina' | 'total' | 'entrega'> & { descuento?: number } }) {
   const { c } = useTema();
   return (
     <View style={{ gap: espacio[2] }}>
       <FilaImporte etiqueta="Comida" valor={pedido.comida} />
       <FilaImporte etiqueta={pedido.entrega === 'retiro' ? 'Retiro en el local' : 'Envío'} valor={pedido.envio} />
       {pedido.propina > 0 ? <FilaImporte etiqueta="Propina" valor={pedido.propina} /> : null}
+      {pedido.descuento ? <FilaImporte etiqueta="Descuento por cupón" valor={pedido.descuento} descuento /> : null}
       <View style={{ height: 1, backgroundColor: c.linea, marginVertical: espacio[1] }} />
       <FilaImporte etiqueta="Total en efectivo" valor={pedido.total} fuerte />
     </View>

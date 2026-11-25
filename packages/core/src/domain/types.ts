@@ -174,6 +174,8 @@ export interface Pedido {
   comida: Centavos;
   envio: Centavos;
   propina: Centavos;
+  /** Descuento por cupón ya aplicado en `total`. */
+  descuento: Centavos;
   total: Centavos;
   demora: { min: number; max: number };
   ventana: { desde: string; hasta: string };
