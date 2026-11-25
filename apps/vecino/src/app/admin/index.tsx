@@ -11,9 +11,9 @@ import { Texto } from '@tuki/core/src/ui/Texto';
 import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { PuertaSesion } from '@tuki/core/src/ui/ConSesion';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useCanjearInvitacion, useRoles } from '@tuki/core/src/backend/consultas';
+import { useCanjearInvitacion, useMiCuenta, useResumenAdmin, useRoles } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
-import { MenuLateral, NavAdmin, type Seccion as SeccionAdmin } from '../../admin/Shell';
+import { BarraAdmin, MenuLateral, NavAdmin, TITULOS, type Contadores, type Seccion as SeccionAdmin } from '../../admin/Shell';
 import { Resumen } from '../../admin/Resumen';
 import { Pedidos } from '../../admin/Pedidos';
 import { Altas } from '../../admin/Altas';
@@ -64,17 +64,17 @@ function IngresoAtencion() {
   );
 }
 
-const TITULO: Record<SeccionAdmin, string> = {
-  resumen: 'Resumen', pedidos: 'Pedidos', comercios: 'Comercios', altas: 'Altas de comercio', repartidores: 'Repartidores',
-  reclamos: 'Reclamos', auditoria: 'Auditoría',
-};
-
 function PanelAtencion() {
+  const router = useRouter();
   const [seccion, setSeccion] = useState<SeccionAdmin>('resumen');
   const { width } = useWindowDimensions();
   const lateral = width >= 1024;
+  const resumen = useResumenAdmin(true);
+  const cuenta = useMiCuenta();
+  const d = resumen.data;
+  const contadores: Contadores = d ? { pedidos: d.pedidos_sin_repartidor, reclamos: d.reclamos_abiertos, altas: d.altas_pendientes, repartidores: d.repartidores_pendientes } : {};
   const contenido = {
-    resumen: <Resumen onIr={(s) => setSeccion(s as SeccionAdmin)} />,
+    resumen: <Resumen onIr={setSeccion} />,
     pedidos: <Pedidos />,
     comercios: <EditorNegocios />,
     altas: <Altas />,
@@ -83,15 +83,15 @@ function PanelAtencion() {
     auditoria: <Auditoria />,
   }[seccion];
   return (
-    <Pantalla conTabs={false} anchoMaximo={lateral ? 1180 : undefined} barra={<BarraSuperior titulo="Administración" />}>
+    <Pantalla conTabs={false} anchoMaximo={lateral ? 1240 : undefined} barra={<BarraAdmin cuenta={cuenta.data?.email ?? 'Cuenta de Atención'} onSalir={() => router.replace('/')} />}>
       <View style={{ flexDirection: lateral ? 'row' : 'column', gap: espacio[5], paddingTop: espacio[3] }}>
-        {lateral ? <MenuLateral actual={seccion} onIr={setSeccion} /> : null}
-        <View style={{ flex: 1, gap: espacio[2] }}>
-          {!lateral ? <NavAdmin actual={seccion} onIr={setSeccion} /> : null}
-          <Encabezado titulo={TITULO[seccion]} />
+        {lateral ? <MenuLateral actual={seccion} onIr={setSeccion} contadores={contadores} /> : null}
+        <View style={{ flex: 1, gap: espacio[4] }}>
+          {!lateral ? <NavAdmin actual={seccion} onIr={setSeccion} contadores={contadores} /> : null}
+          <Encabezado titulo={TITULOS[seccion]} />
           {contenido}
-          <View style={{ paddingTop: espacio[8] }}>
-            <Texto variante="nota" tono="terciario">Administración Tuki · acciones registradas en Auditoría.</Texto>
+          <View style={{ paddingVertical: espacio[8] }}>
+            <Texto variante="nota" tono="terciario">Tuki · Administración. Las decisiones quedan registradas en Auditoría.</Texto>
           </View>
         </View>
       </View>

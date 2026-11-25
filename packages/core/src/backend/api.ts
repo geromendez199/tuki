@@ -773,3 +773,11 @@ export async function obtenerLocal(id: string): Promise<Local | null> {
   const fila = await ejecutar<FilaLocal | null>(supabase.from('locales').select(COLUMNAS_CATALOGO).eq('id', id).maybeSingle());
   return fila ? mapLocal(fila) : null;
 }
+
+export interface SemanaAdmin {
+  dias: { dia: string; pedidos: number; ventas_centavos: number }[];
+  top: { local: string; pedidos: number; ventas_centavos: number }[];
+}
+export async function semanaAdmin(): Promise<SemanaAdmin> {
+  return ejecutar<SemanaAdmin>(supabase.rpc('admin_semana'));
+}

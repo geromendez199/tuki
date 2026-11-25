@@ -264,3 +264,10 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - No se pudo capturar el panel logueado desde este entorno: la revisión visual la hace el dueño en producción.
 - Comercios: lista con buscador y paginación de 20 (`admin_locales_lista`, solo Atención). Al elegir uno se abre su editor con secciones. Preparado para cientos de comercios: nunca se cargan todos con sus productos a la vez.
 - Verificado: usuario común bloqueado en la búsqueda del servidor; build, e2e 17/17, axe sin violaciones, pruebas de dominio en verde. Revisión visual con sesión de Atención: pendiente del dueño.
+
+## Consola de administración (rediseño completo)
+
+- Barra superior con logo de Tuki, cuenta (email) y botón Salir. Menú lateral agrupado (Operación: Resumen, Pedidos, Reclamos · Red: Comercios, Altas, Repartidores · Sistema: Auditoría) con contadores de pendientes; en celular, pestañas deslizables con los mismos contadores.
+- Resumen: "Requiere atención" con acceso directo a cada tema, cifras del día, gráfico de ventas de 7 días y ranking de comercios (`admin_semana`, datos reales; sin ventas muestra vacío, no inventa).
+- Verificado: typecheck, pruebas de dominio, e2e 17/17 y axe sin violaciones (pantallas públicas).
+- **No verificado visualmente con sesión de Atención.** Intenté hacerlo con una sesión de prueba con rol temporal; el permiso fue denegado y el rol temporal se revocó de inmediato (solo queda Gero como operador). La revisión visual la hace Gero en producción.

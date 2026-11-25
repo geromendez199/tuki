@@ -446,3 +446,12 @@ export function useAdminLocales(texto: string, pagina: number, activo: boolean) 
 export function useLocalAdmin(id: string | null) {
   return useQuery({ queryKey: ['admin-local', id], queryFn: () => api.obtenerLocal(id!), enabled: !!id });
 }
+
+export function useSemanaAdmin(activo: boolean) {
+  return useQuery({ queryKey: ['admin-semana'], queryFn: api.semanaAdmin, enabled: activo, staleTime: 5 * 60_000 });
+}
+
+export function useMiCuenta() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['cuenta', userId], queryFn: api.miCuenta, enabled: !!userId });
+}
