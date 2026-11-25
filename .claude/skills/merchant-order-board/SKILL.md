@@ -1,0 +1,34 @@
+---
+name: merchant-order-board
+description: "Tablero de pedidos en cocina para un marketplace web de pedidos, servicios y delivery. Usar cuando se solicite tablero de pedidos en cocina o cambios directamente relacionados."
+---
+
+# Tablero de pedidos en cocina
+
+Especialidad: Negocios: operaciones comerciales. Aplicar al código real del marketplace, no a una maqueta desconectada.
+
+## Antes de modificar
+
+- Leer CLAUDE.md y las convenciones aplicables, comprobar git status y localizar rutas, componentes, esquema, scripts y tests relevantes. Preservar cambios ajenos.
+- Identificar el stack y versiones reales; no asumir Next.js, React, Tailwind ni librerías si no existen. Delimitar roles, datos, permisos y comportamiento actual. Si falta evidencia, registrar el supuesto y usar fixtures sintéticas.
+- Elegir el cambio mínimo que resuelva el objetivo; reutilizar componentes y herramientas existentes. No exigir cuentas, APIs de pago ni SaaS adicionales. Dependencias libres solo si son necesarias, compatibles y justificadas.
+
+## Procedimiento especializado
+
+1. Diseñar columnas por estado válido, tiempos, filtros y detalle de preparación.
+2. Incluir alternativa no drag-and-drop.
+
+## Criterios de aceptación
+
+- Probar concurrencia, pedido nuevo y transiciones inválidas.
+- Mantener contratos y permisos de los roles existentes. En cambios visuales revisar estados de carga, vacío, error, foco y móvil que correspondan; en cambios de datos comprobar aislamiento y concurrencia cuando aplique.
+- Ejecutar las comprobaciones pertinentes que ya existan en el repositorio (lint, typecheck, tests y/o build). Si no es posible, detallar el motivo y la prueba pendiente; no afirmar éxito sin ejecutarla.
+
+## Límites operativos
+
+- Trabajar en rama/diff revisable, con datos sintéticos o entorno local/preview aislado. No tocar producción, aplicar migraciones remotas, desplegar, enviar mensajes reales, cobrar, publicar ni hacer push/merge sin autorización explícita.
+- No exponer secretos, tokens, PII ni claves service-role; no desactivar RLS o validaciones para que una prueba pase. No simular éxito de una operación real.
+
+## Entrega
+
+Explicar hallazgos, archivos modificados, decisiones y riesgos; incluir comandos ejecutados con resultados, evidencia visual cuando corresponda, bloqueos y próximos pasos concretos. Si se pide solo auditoría, no modificar código.
