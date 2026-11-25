@@ -15,7 +15,9 @@ function GuardiaBienvenida() {
   useEffect(() => {
     const primero = segmentos[0] as string | undefined;
     const modo = leerModoGuardado();
-    if (primero !== 'bienvenida' && modo === null) router.replace('/bienvenida');
+    const enInicio = primero === undefined || (primero === '(tabs)' && segmentos.length <= 1);
+    // La bienvenida aparece solo al entrar por el inicio: un enlace compartido (un local, un pedido) se respeta.
+    if (inicial.current && enInicio && modo === null) router.replace('/bienvenida');
     // Solo en la apertura: quien vuelve entra directo a la pantalla de su último modo.
     else if (inicial.current && modo && (primero === undefined || primero === '(tabs)') && segmentos.length <= 1 && ENTRADA_MODO[modo] !== '/') router.replace(ENTRADA_MODO[modo] as never);
     inicial.current = false;

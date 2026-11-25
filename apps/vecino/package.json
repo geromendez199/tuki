@@ -10,7 +10,7 @@
     "web": "expo start --web",
     "revision": "expo start --web --port 8081",
     "typecheck": "tsc --noEmit",
-    "build:web": "expo export --platform web --output-dir dist --non-interactive"
+    "build:web": "expo export --platform web --output-dir dist --non-interactive && node scripts/ajustar-html.mjs dist/index.html"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
