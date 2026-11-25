@@ -15,6 +15,7 @@ import { buscarOfertas } from '@tuki/core/src/domain/buscarOfertas';
 import { textoHorario } from '@tuki/core/src/domain/clock';
 import { CATEGORIAS, categoriaDeRubro, esGastronomia } from '@tuki/core/src/domain/rubros';
 import { formatPesos } from '@tuki/core/src/domain/money';
+import { PieLegal } from '@tuki/core/src/ui/PieLegal';
 import { TarjetaComercio } from '@tuki/core/src/ui/TarjetaComercio';
 
 const SUGERENCIAS = ['Pizza', 'Tarta', 'Ñoquis', 'Cuaderno'];
@@ -154,6 +155,7 @@ export default function Inicio() {
           ) : null}
         </>
       ) : null}
+      <PieLegal />
     </Pantalla>
   );
 }

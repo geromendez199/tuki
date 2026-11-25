@@ -17,6 +17,7 @@ import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { useMisCasos } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { ATENCION_HORARIO } from '@tuki/core/src/domain/catalog';
+import { PieLegal } from '@tuki/core/src/ui/PieLegal';
 import { estaAbierto, formatRelativo, proximaApertura } from '@tuki/core/src/domain/clock';
 
 function BorrarDatos() {
@@ -130,6 +131,7 @@ export default function Ayuda() {
       <Seccion titulo="Tus datos">
         <BorrarDatos />
       </Seccion>
+      <PieLegal />
     </Pantalla>
   );
 }

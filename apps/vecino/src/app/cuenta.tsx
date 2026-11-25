@@ -14,6 +14,8 @@ import { clienteConsultas } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { useCarrito } from '@tuki/core/src/state/carrito';
+import { PieLegal } from '@tuki/core/src/ui/PieLegal';
+import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { emailValido } from '@tuki/core/src/domain/alta';
 
 function volverA(): string | undefined {
@@ -48,6 +50,9 @@ export default function CuentaPantalla() {
 
   return (
     <Pantalla barra={<BarraSuperior titulo="Tu cuenta" onVolver={volver} />}>
+      <View style={{ paddingTop: espacio[5] }}>
+        <TukiLogo size={32} />
+      </View>
       {cuenta.isLoading || !userId ? <EstadoCarga filas={2} etiqueta="Cargando tu cuenta" /> : null}
       {cuenta.error ? <Aviso tono="error" texto={mensajeDeError(cuenta.error)} /> : null}
 
@@ -111,6 +116,7 @@ export default function CuentaPantalla() {
           )}
         </View>
       ) : null}
+      <PieLegal />
     </Pantalla>
   );
 }

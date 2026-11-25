@@ -228,3 +228,10 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Administración vuelve a abrirse desde el celular (pedido del dueño para aprobar comercios desde el iPhone). Permisos siguen en el servidor.
 - `apps/vecino/e2e/modos.mjs` (`npm run e2e` con el build servido): 17 pruebas de humo en iPhone, Android y PC — cliente (inicio, ficha, agregar), bienvenida y enlace directo, repartidor, comercio, admin en iPhone y PC, sin overflow ni errores de JS. Resultado: 17/17. No envía formularios.
 - Se generó un código de Atención de un solo uso, 24 h, para el dueño (solo se guarda el hash).
+
+## Marca y pie legal
+
+- Logo de Tuki en bienvenida, cuenta, ingreso de Administración y pie de página.
+- Pie (`PieLegal`): logo, "Pedidos, turnos y servicios de Rafaela", enlaces a Términos, Privacidad, Seguridad y Ayuda, "© año Tuki · Rafaela, Santa Fe, Argentina · Versión de prueba". En inicio, ayuda, cuenta, bienvenida y páginas legales.
+- `/legal/terminos`, `/legal/privacidad`, `/legal/seguridad` (textos en `packages/core/src/domain/legal.ts`). **Borradores**: la app lo avisa; faltan razón social, CUIT, domicilio, emails y plazo de conservación ([COMPLETAR]) y revisión de un abogado (Ley 25.326, Defensa del Consumidor).
+- Verificado: enlaces del pie, documento inexistente con estado vacío, axe sin violaciones, e2e 17/17.

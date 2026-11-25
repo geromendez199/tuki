@@ -7,6 +7,8 @@ import { Icon, type IconName } from '@tuki/core/src/ui/Icon';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
+import { PieLegal } from '@tuki/core/src/ui/PieLegal';
+import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { ENTRADA_MODO, guardarModo } from '@tuki/core/src/state/modo';
 
 export default function Bienvenida() {
@@ -18,8 +20,9 @@ export default function Bienvenida() {
   };
 
   return (
-    <Pantalla sinScroll>
+    <Pantalla>
       <View style={{ paddingTop: espacio[8], gap: espacio[6] }}>
+        <TukiLogo size={40} />
         <Encabezado titulo="¿Cómo querés usar Tuki?" />
         <View style={{ gap: espacio[3] }}>
           <Opcion icono="comida" titulo="Quiero hacer un pedido" detalle="Descubrí comercios y pedí lo que necesites." onPress={() => elegir('cliente')} />
@@ -36,6 +39,7 @@ export default function Bienvenida() {
           }}
         />
       </View>
+      <PieLegal />
     </Pantalla>
   );
 }

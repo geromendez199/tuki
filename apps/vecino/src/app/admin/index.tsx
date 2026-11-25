@@ -19,6 +19,7 @@ import {
   useRoles,
 } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
+import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { formatPesos } from '@tuki/core/src/domain/money';
 
 export default function Administracion() {
@@ -52,6 +53,7 @@ function IngresoAtencion() {
   const canjear = useCanjearInvitacion();
   return (
     <View style={{ paddingTop: espacio[5], gap: espacio[4] }}>
+      <TukiLogo size={36} />
       <Texto variante="titulo">Entrar como Atención</Texto>
       <Texto variante="cuerpo" tono="secundario">
         Este panel es para el equipo de Tuki. Pedí tu código de Atención y pegalo acá.
