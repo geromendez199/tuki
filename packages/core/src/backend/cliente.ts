@@ -8,7 +8,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_CLAVE_PUBLICABLE, {
     storage: almacenSesion,
     autoRefreshToken: true,
     persistSession: true,
-    detectSessionInUrl: false,
+    // En web el enlace del email vuelve con la sesión en la URL; en nativo no aplica.
+    detectSessionInUrl: Platform.OS === 'web',
   },
 });
 

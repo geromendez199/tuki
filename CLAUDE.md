@@ -3,7 +3,7 @@
 Estas directivas aplican a toda modificación de TukiApp. Resumen fiel de la directiva "World-class product engineering" del fundador; ante la duda, priorizá al usuario real, la seguridad y la funcionalidad verificada.
 
 ## Producto
-- Tuki conecta vecinos de Rafaela (Santa Fe, Argentina) con comercios, prestadores y lugares de la ciudad. Dos apps: **vecino** (`apps/vecino`) y **comercio/equipo** (`apps/comercio`), con lógica compartida en `packages/core`.
+- Tuki conecta vecinos de Rafaela (Santa Fe, Argentina) con comercios, prestadores y lugares de la ciudad. **Una sola app** (`apps/vecino`) con cuatro modos: Cliente (`/`), Repartidor (`/repartidor`), Comercio (`/comercio`) y Administración (`/admin`, solo desde computadora). Lógica compartida en `packages/core`. Por ahora solo web: Safari en iPhone, Chrome en Android y navegador de escritorio para la administración.
 - Español argentino natural y voseo, sin forzar coloquialismos. Textos breves, humanos y específicos; nada de frases comerciales vacías.
 
 ## Principios innegociables

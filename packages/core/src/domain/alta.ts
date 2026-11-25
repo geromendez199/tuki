@@ -83,3 +83,8 @@ export function pasosAlta(estado: EstadoAlta): { texto: string; hecho: boolean }
     { texto: "Comercio habilitado para vender", hecho: false },
   ];
 }
+
+/** Validación básica de email en el cliente; el servidor de Auth valida de nuevo. */
+export function emailValido(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+}

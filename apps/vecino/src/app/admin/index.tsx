@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
 import { Campo, Chip, GrupoChips, Segmentado } from '@tuki/core/src/ui/Controles';
@@ -13,15 +13,29 @@ import {
   useAltasAdmin,
   useCanjearInvitacion,
   useCatalogoEditable,
+  useRepartidoresAdmin,
   useResolverAlta,
+  useResolverRepartidor,
   useRoles,
 } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { formatPesos } from '@tuki/core/src/domain/money';
 
+// La administración se usa desde una computadora (decisión del dueño). Es solo una restricción de interfaz:
+// los permisos los verifica el servidor en cada función.
+const ANCHO_MINIMO_ADMIN = 1024;
+
 export default function Administracion() {
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  if (width < ANCHO_MINIMO_ADMIN) {
+    return (
+      <Pantalla barra={<BarraSuperior titulo="Administración" onVolver={volver} />}>
+        <EstadoVacio icono="info" titulo="Abrila desde una computadora" texto="La administración de Tuki se usa en una pantalla de al menos 1024 px: una PC con Windows o una Mac." />
+      </Pantalla>
+    );
+  }
   return (
     <PuertaSesion que="la administración" barra={<BarraSuperior titulo="Administración" onVolver={volver} />}>
       <Panel />
@@ -62,7 +76,7 @@ function IngresoAtencion() {
 }
 
 function PanelAtencion() {
-  const [tab, setTab] = useState<'altas' | 'precios'>('altas');
+  const [tab, setTab] = useState<'altas' | 'precios' | 'repartidores'>('altas');
   return (
     <Pantalla conTabs={false} barra={<BarraSuperior titulo="Administración" />}>
       <View style={{ paddingTop: espacio[4] }}>
@@ -73,10 +87,11 @@ function PanelAtencion() {
           opciones={[
             { valor: 'altas', texto: 'Altas' },
             { valor: 'precios', texto: 'Precios' },
+            { valor: 'repartidores', texto: 'Repartidores' },
           ]}
         />
       </View>
-      {tab === 'altas' ? <Altas /> : <Precios />}
+      {tab === 'altas' ? <Altas /> : tab === 'precios' ? <Precios /> : <Repartidores />}
     </Pantalla>
   );
 }
@@ -161,6 +176,40 @@ function Precios() {
           </View>
         );
       })}
+    </View>
+  );
+}
+
+const ESTADO_REP: Record<string, string> = { pendiente: 'Pendiente', aprobado: 'Aprobado', rechazado: 'Rechazado', suspendido: 'Suspendido' };
+
+function Repartidores() {
+  const lista = useRepartidoresAdmin(true);
+  const resolver = useResolverRepartidor();
+  const [motivo, setMotivo] = useState<Record<string, string>>({});
+  if (lista.isLoading) return <EstadoCarga etiqueta="Cargando repartidores" />;
+  if (lista.error) return <Aviso tono="error" texto={mensajeDeError(lista.error)} />;
+  const filas = lista.data ?? [];
+  if (filas.length === 0) return <EstadoVacio icono="reparto" titulo="Todavía no hay solicitudes" texto="Cuando alguien pida ser repartidor desde la app, aparece acá." />;
+  return (
+    <View style={{ gap: espacio[4], paddingTop: espacio[4] }}>
+      {resolver.isError ? <Aviso tono="error" texto={mensajeDeError(resolver.error)} /> : null}
+      {filas.map((r) => (
+        <Seccion key={r.usuarioId} titulo={`${r.nombre} · ${r.vehiculo.replace('_', ' ')}`}>
+          <Grupo>
+            <Fila titulo="Teléfono" detalle={r.telefono} derecha={<Insignia texto={ESTADO_REP[r.estado]} tono={r.estado === 'aprobado' ? 'ok' : r.estado === 'pendiente' ? 'neutro' : 'alerta'} />} />
+            {r.motivo ? <Fila titulo="Motivo" detalle={r.motivo} /> : null}
+            <Fila titulo="Disponible ahora" detalle={r.disponible ? 'Sí' : 'No'} />
+          </Grupo>
+          {r.estado !== 'rechazado' ? (
+            <Campo etiqueta="Motivo (para rechazar o suspender)" valor={motivo[r.usuarioId] ?? ''} onCambio={(v) => setMotivo({ ...motivo, [r.usuarioId]: v })} />
+          ) : null}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
+            {r.estado !== 'aprobado' ? <Boton texto="Aprobar" onPress={() => resolver.mutate({ usuario: r.usuarioId, estado: 'aprobado' })} /> : null}
+            {r.estado === 'pendiente' ? <Boton texto="Rechazar" variante="peligro" onPress={() => resolver.mutate({ usuario: r.usuarioId, estado: 'rechazado', motivo: motivo[r.usuarioId] })} /> : null}
+            {r.estado === 'aprobado' ? <Boton texto="Suspender" variante="peligro" onPress={() => resolver.mutate({ usuario: r.usuarioId, estado: 'suspendido', motivo: motivo[r.usuarioId] })} /> : null}
+          </View>
+        </Seccion>
+      ))}
     </View>
   );
 }

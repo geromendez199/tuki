@@ -547,3 +547,125 @@ export async function misFavoritos(): Promise<string[]> {
 export async function alternarFavorito(localId: string): Promise<boolean> {
   return ejecutar<boolean>(supabase.rpc('alternar_favorito', { p_local_id: localId }));
 }
+
+// ---------------------------------------------------------------- cuenta con email
+export interface Cuenta {
+  anonima: boolean;
+  email: string | null;
+  emailPendiente: string | null;
+}
+
+export async function miCuenta(): Promise<Cuenta> {
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  const u = data.user;
+  return { anonima: !!u?.is_anonymous, email: u?.email ?? null, emailPendiente: (u as { new_email?: string } | null)?.new_email ?? null };
+}
+
+/** Sesión sin cuenta → cuenta con email. Mantiene el mismo usuario (pedidos, favoritos y turnos). */
+export async function guardarCuentaConEmail(email: string, volverA: string | undefined): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: volverA });
+  if (error) throw error;
+}
+
+/** Entrar con una cuenta existente: llega un enlace al email. No crea cuentas nuevas. */
+export async function entrarConEmail(email: string, volverA: string | undefined): Promise<void> {
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: volverA, shouldCreateUser: false } });
+  if (error) throw error;
+}
+
+export async function cerrarSesion(): Promise<void> {
+  const { error } = await supabase.auth.signOut();
+  if (error) throw error;
+}
+
+// ---------------------------------------------------------------- repartidores (081–145)
+export type EstadoRepartidor = 'pendiente' | 'aprobado' | 'rechazado' | 'suspendido';
+export type Vehiculo = 'bicicleta' | 'moto' | 'auto' | 'a_pie';
+export interface Repartidor {
+  usuarioId: string;
+  nombre: string;
+  telefono: string;
+  vehiculo: Vehiculo;
+  estado: EstadoRepartidor;
+  motivo: string | null;
+  disponible: boolean;
+  creadoEn: string;
+}
+interface FilaRepartidor {
+  usuario_id: string; nombre: string; telefono: string; vehiculo: Vehiculo; estado: EstadoRepartidor;
+  motivo: string | null; disponible: boolean; creado_en: string;
+}
+const mapRepartidor = (f: FilaRepartidor): Repartidor => ({
+  usuarioId: f.usuario_id, nombre: f.nombre, telefono: f.telefono, vehiculo: f.vehiculo, estado: f.estado,
+  motivo: f.motivo, disponible: f.disponible, creadoEn: f.creado_en,
+});
+
+export async function miRepartidor(userId: string): Promise<Repartidor | null> {
+  const f = await ejecutar<FilaRepartidor | null>(
+    supabase.from('repartidores').select('usuario_id, nombre, telefono, vehiculo, estado, motivo, disponible, creado_en').eq('usuario_id', userId).maybeSingle(),
+  );
+  return f ? mapRepartidor(f) : null;
+}
+
+export async function solicitarRepartidor(v: { nombre: string; telefono: string; vehiculo: Vehiculo }): Promise<Repartidor> {
+  return mapRepartidor(await ejecutar<FilaRepartidor>(supabase.rpc('solicitar_repartidor', { p_nombre: v.nombre, p_telefono: v.telefono, p_vehiculo: v.vehiculo })));
+}
+
+export async function fijarDisponible(disponible: boolean): Promise<boolean> {
+  return ejecutar<boolean>(supabase.rpc('fijar_disponible', { p_disponible: disponible }));
+}
+
+export interface OfertaEntrega {
+  pedidoId: string; localNombre: string; retiro: string; barrioDestino: string; estado: string; envio: number; total: number; creadoEn: string;
+}
+export async function entregasDisponibles(): Promise<OfertaEntrega[]> {
+  const filas = await ejecutar<{ pedido_id: string; local_nombre: string; retiro: string; barrio_destino: string; estado: string; envio_centavos: number; total_centavos: number; creado_en: string }[]>(
+    supabase.rpc('entregas_disponibles'),
+  );
+  return filas.map((f) => ({ pedidoId: f.pedido_id, localNombre: f.local_nombre, retiro: f.retiro, barrioDestino: f.barrio_destino, estado: f.estado, envio: f.envio_centavos, total: f.total_centavos, creadoEn: f.creado_en }));
+}
+
+export interface EntregaRepartidor {
+  id: string; estado: string; barrio: string; direccion: string | null; referencia: string | null; total: number; envio: number;
+  pagoEstado: string; actualizadoEn: string;
+  local: { nombre: string; retiro: string; lat: number | null; lng: number | null };
+}
+type FilaEntrega = {
+  id: string; estado: string; barrio: string; direccion: string | null; direccion_referencia: string | null; total_centavos: number;
+  envio_centavos: number; pago_estado: string; actualizado_en: string;
+  locales: { nombre: string; punto_retiro: string | null; referencia: string | null; lat: number | null; lng: number | null } | { nombre: string; punto_retiro: string | null; referencia: string | null; lat: number | null; lng: number | null }[] | null;
+};
+const mapEntrega = (f: FilaEntrega): EntregaRepartidor => {
+  const l = Array.isArray(f.locales) ? f.locales[0] : f.locales;
+  return {
+    id: f.id, estado: f.estado, barrio: f.barrio, direccion: f.direccion, referencia: f.direccion_referencia, total: f.total_centavos,
+    envio: f.envio_centavos, pagoEstado: f.pago_estado, actualizadoEn: f.actualizado_en,
+    local: { nombre: l?.nombre ?? '', retiro: l?.punto_retiro || l?.referencia || '', lat: l?.lat ?? null, lng: l?.lng ?? null },
+  };
+};
+const COLUMNAS_ENTREGA = 'id, estado, barrio, direccion, direccion_referencia, total_centavos, envio_centavos, pago_estado, actualizado_en, locales(nombre, punto_retiro, referencia, lat, lng)';
+
+export async function misEntregas(userId: string): Promise<EntregaRepartidor[]> {
+  const filas = await ejecutar<FilaEntrega[]>(
+    supabase.from('pedidos').select(COLUMNAS_ENTREGA).eq('repartidor_id', userId).order('actualizado_en', { ascending: false }).limit(20),
+  );
+  return filas.map(mapEntrega);
+}
+
+export async function tomarEntrega(id: string): Promise<void> {
+  await ejecutar(supabase.rpc('tomar_entrega', { p_pedido_id: id }));
+}
+export async function liberarEntrega(id: string): Promise<void> {
+  await ejecutar(supabase.rpc('liberar_entrega', { p_pedido_id: id }));
+}
+export async function avanzarEntrega(id: string, desde: string): Promise<void> {
+  await ejecutar(supabase.rpc('avanzar_entrega', { p_pedido_id: id, p_desde: desde }));
+}
+
+export async function listarRepartidores(estado: EstadoRepartidor | null): Promise<Repartidor[]> {
+  return (await ejecutar<FilaRepartidor[]>(supabase.rpc('listar_repartidores', { p_estado: estado }))).map(mapRepartidor);
+}
+export async function resolverRepartidor(usuario: string, estado: 'aprobado' | 'rechazado' | 'suspendido', motivo?: string): Promise<void> {
+  await ejecutar(supabase.rpc('resolver_repartidor', { p_usuario: usuario, p_estado: estado, p_motivo: motivo ?? null }));
+}

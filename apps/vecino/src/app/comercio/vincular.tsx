@@ -16,7 +16,7 @@ export default function Vincular() {
   const router = useRouter();
   const canjear = useCanjearInvitacion();
   const [codigo, setCodigo] = useState('');
-  const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const volver = () => (router.canGoBack() ? router.back() : router.replace('/comercio'));
   const limpio = codigo.replace(/[^A-Za-z0-9]/g, '');
   const barra = <BarraSuperior titulo="Vincular con un código" onVolver={volver} />;
 
@@ -27,7 +27,7 @@ export default function Vincular() {
         pie={
           canjear.isSuccess ? (
             <Pie>
-              <Boton texto="Ir a los pedidos" ancho onPress={() => router.replace('/')} />
+              <Boton texto="Ir a los pedidos" ancho onPress={() => router.replace('/comercio')} />
             </Pie>
           ) : (
             <Pie>

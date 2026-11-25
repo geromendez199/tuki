@@ -42,8 +42,8 @@ export default function Cola() {
           texto="Pedile a Tuki el código de tu local para ver y atender sus pedidos desde acá."
           accion={
             <View style={{ gap: espacio[2] }}>
-              <Boton texto="Tengo un código" ancho onPress={() => router.push('/vincular')} />
-              <Boton texto="Todavía no estoy en Tuki" variante="secundario" ancho onPress={() => router.push('/alta')} />
+              <Boton texto="Tengo un código" ancho onPress={() => router.push('/comercio/vincular')} />
+              <Boton texto="Todavía no estoy en Tuki" variante="secundario" ancho onPress={() => router.push('/comercio/alta')} />
             </View>
           }
         />

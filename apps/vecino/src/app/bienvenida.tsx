@@ -4,19 +4,17 @@ import { useRouter } from 'expo-router';
 import { Pantalla, Encabezado } from '@tuki/core/src/ui/Estructura';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { Icon, type IconName } from '@tuki/core/src/ui/Icon';
-import { Aviso } from '@tuki/core/src/ui/Estados';
+import { Boton } from '@tuki/core/src/ui/Boton';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
-import { guardarModo } from '@tuki/core/src/state/modo';
+import { ENTRADA_MODO, guardarModo } from '@tuki/core/src/state/modo';
 
 export default function Bienvenida() {
   const router = useRouter();
-  const { c } = useTema();
 
-  const elegir = (modo: 'cliente' | 'comercio') => {
+  const elegir = (modo: 'cliente' | 'repartidor' | 'comercio') => {
     guardarModo(modo);
-    if (modo === 'cliente') router.replace('/');
-    else router.replace('/admin/negocio');
+    router.replace(ENTRADA_MODO[modo] as never);
   };
 
   return (
@@ -26,11 +24,17 @@ export default function Bienvenida() {
         <View style={{ gap: espacio[3] }}>
           <Opcion icono="comida" titulo="Quiero hacer un pedido" detalle="Descubrí comercios y pedí lo que necesites." onPress={() => elegir('cliente')} />
           <Opcion icono="tienda" titulo="Tengo un comercio" detalle="Vendé tus productos y administrá tu negocio." onPress={() => elegir('comercio')} />
-          <View style={{ borderRadius: radio.lg, borderWidth: 1, borderColor: c.linea, padding: espacio[4], gap: espacio[2] }}>
-            <Texto variante="enfasis">Quiero repartir</Texto>
-            <Aviso tono="info" texto="Todavía no está disponible. Lo vamos a habilitar cuando el servicio de entregas esté listo." />
-          </View>
+          <Opcion icono="reparto" titulo="Quiero repartir" detalle="Realizá entregas y generá ingresos." onPress={() => elegir('repartidor')} />
         </View>
+        <Boton
+          texto="Ya tengo cuenta · Iniciar sesión"
+          variante="fantasma"
+          ancho
+          onPress={() => {
+            guardarModo('cliente');
+            router.replace('/cuenta');
+          }}
+        />
       </View>
     </Pantalla>
   );

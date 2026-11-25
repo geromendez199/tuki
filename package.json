@@ -10,9 +10,7 @@
     "vecino": "npm run start -w @tuki/vecino",
     "vecino:android": "npm run android -w @tuki/vecino",
     "vecino:revision": "npm run revision -w @tuki/vecino",
-    "comercio": "npm run start -w @tuki/comercio",
-    "comercio:android": "npm run android -w @tuki/comercio",
     "test": "npm test -w @tuki/core",
-    "typecheck": "npm run typecheck -w @tuki/core -w @tuki/vecino -w @tuki/comercio"
+    "typecheck": "npm run typecheck -w @tuki/core -w @tuki/vecino"
   }
 }

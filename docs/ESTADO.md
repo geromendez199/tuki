@@ -178,3 +178,16 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 ## Filtro vegetariano (017)
 
 - Chip "Solo vegetariano" en la ficha, solo si el local tiene platos vegetarianos. Verificado en iPhone 13 emulado: Tu Forma pasa de 81 a 21 productos; El Yagua no muestra el chip.
+
+## App única: Repartidor, Comercio integrado, login con email y admin en PC
+
+- **Una sola app**: `apps/comercio` eliminada; Comercio vive en `/comercio` dentro de la app vecino. CI y scripts actualizados.
+- **Modo Repartidor**: solicitud (nombre, teléfono, vehículo) con aprobación manual en Administración → Repartidores; disponibilidad; ofertas cada 30 s solo mientras está disponible; toma atómica (máx. 3 en curso); retiro y entrega; liberar antes de retirar; navegación con Google Maps. Sin GPS ni seguimiento (solo web por decisión del dueño).
+- Prueba SQL `supabase/tests/repartidores.sql`: sin aprobación no puede estar disponible; cliente no lista ni se autoaprueba; oferta sin dirección; pedido visible solo tras tomarlo; el segundo repartidor no puede tomarlo ni verlo; no se retira antes de listo; termina entregado y cobrado. Todo correcto.
+- **Login con email** (`/cuenta`): "Crear mi cuenta" convierte la sesión sin cuenta en cuenta con email (mismo usuario); "Ya tengo cuenta" envía enlace de acceso; "Cerrar sesión" limpia caché y carrito.
+  - **Paso manual pendiente (dueño)**: en Supabase → Authentication → URL Configuration, poner como Site URL el dominio de Vercel y agregarlo a Redirect URLs (`https://<dominio>/cuenta`). Sin eso el enlace del email no vuelve a la app.
+  - El SMTP incluido en Supabase Free tiene un límite muy bajo de emails por hora; para uso real hace falta un SMTP propio (costo o cuenta gratuita de un proveedor: decisión del dueño).
+  - No probado con un email real (no envié correos a direcciones inventadas para no dañar la reputación del proyecto).
+- **Administración solo en computadora**: debajo de 1024 px muestra "Abrila desde una computadora". Es restricción de interfaz; los permisos siguen en el servidor.
+- Verificado en navegador (iPhone 13 emulado y 1280 px): bienvenida con "Iniciar sesión", solicitud de repartidor en revisión, `/comercio`, `/cuenta`, bloqueo de admin en celular y acceso en PC; sin overflow de 320 a 2560 px en las rutas nuevas; sin errores de consola. Solicitud de prueba borrada.
+- Matriz: 79 IMPLEMENTED, 38 IN_PROGRESS, 121 NOT_STARTED, 12 BLOCKED, 0 VERIFIED.

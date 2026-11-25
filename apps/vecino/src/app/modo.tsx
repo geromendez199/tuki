@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Grupo, Fila, Seccion } from '@tuki/core/src/ui/Estructura';
-import { Aviso, EstadoCarga, Insignia } from '@tuki/core/src/ui/Estados';
+import { EstadoCarga, Insignia } from '@tuki/core/src/ui/Estados';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { espacio } from '@tuki/core/src/ui/tokens';
 import { useRoles } from '@tuki/core/src/backend/consultas';
@@ -32,14 +32,14 @@ export default function CambiarModo() {
       <Seccion titulo="Modos disponibles">
         <Grupo>
           <Fila icono="comida" titulo="Cliente" detalle="Comercios, pedidos y turnos" onPress={() => ir('cliente')} derecha={actual === 'cliente' ? <Insignia texto="Actual" /> : undefined} />
-          <Fila icono="tienda" titulo="Comercio" detalle="Pedí el alta de tu negocio y seguí tu solicitud" onPress={() => ir('comercio')} derecha={actual === 'comercio' ? <Insignia texto="Actual" /> : undefined} />
+          <Fila icono="reparto" titulo="Repartidor" detalle="Ponete disponible, tomá entregas y llevalas" onPress={() => ir('repartidor')} derecha={actual === 'repartidor' ? <Insignia texto="Actual" /> : undefined} />
+          <Fila icono="tienda" titulo="Comercio" detalle="Pedidos, catálogo y reclamos de tu local, o pedí el alta" onPress={() => ir('comercio')} derecha={actual === 'comercio' ? <Insignia texto="Actual" /> : undefined} />
           {esOperador ? (
             <Fila icono="llave" titulo="Administración" detalle="Altas y precios de todos los locales" onPress={() => ir('admin')} derecha={actual === 'admin' ? <Insignia texto="Actual" /> : undefined} />
           ) : null}
         </Grupo>
       </Seccion>
       {roles.isLoading ? <EstadoCarga filas={1} etiqueta="Revisando tus permisos" /> : null}
-      <Aviso tono="info" titulo="Repartidor" texto="Todavía no está disponible. Lo habilitamos cuando el servicio de entregas esté listo." />
     </Pantalla>
   );
 }

@@ -43,3 +43,11 @@ docs/          estado, arquitectura, diseño, contenido, arte
 | Íconos Lucide importados uno por uno | Metro no elimina código no usado; bajó el bundle web de 2,75 MB a 528 KB. |
 | Riel lateral desde 1024 px | Una barra inferior estirada en escritorio parece una app de teléfono agrandada. |
 | Portadas generativas en lugar de fotos de stock | Ningún local tiene foto todavía; una imagen honesta y propia por comercio. |
+
+## App única con cuatro modos (noviembre 2026)
+
+- `apps/comercio` se eliminó: sus pantallas viven en `apps/vecino/src/app/comercio/` con pestañas propias y el contexto de local en `apps/vecino/src/comercio/contexto.tsx`.
+- Rutas por modo: Cliente `/` (pestañas Inicio, Actividad, Ayuda), Repartidor `/repartidor` (Entregas, Cuenta), Comercio `/comercio` (Pedidos, Reclamos, Catálogo/Atención, Cuenta), Administración `/admin` (Altas, Precios, Repartidores; requiere ≥1024 px y rol operador verificado en servidor).
+- Entrada: `/bienvenida` la primera vez; `/modo` para cambiar; `/cuenta` para crear cuenta o entrar con email. El modo recordado (`packages/core/src/state/modo.ts`) es preferencia de vista, nunca permiso.
+- Una sola identidad: la sesión anónima se convierte en cuenta con email (`updateUser`) y conserva el mismo usuario. Roles: `operadores`, `miembros_local`, `repartidores` (con estado de aprobación), todos asignados por funciones del servidor.
+- Reparto: `pedidos.repartidor_id`; toma atómica con `tomar_entrega` (UPDATE condicionado); ofertas sin datos del cliente (`entregas_disponibles`); la dirección se ve solo con la entrega asignada (RLS).

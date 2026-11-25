@@ -17,6 +17,12 @@ export default function Cuenta() {
   return (
     <Pantalla conTabs>
       <Encabezado titulo="Cuenta" bajada="Tus vínculos con Tuki." />
+      <Seccion titulo="Tu cuenta">
+        <Grupo>
+          <Fila icono="llave" titulo="Tu cuenta" detalle="Email e inicio de sesión" onPress={() => router.push('/cuenta')} />
+          <Fila icono="persona" titulo="Cambiar modo" detalle="Volver a Cliente o pasar a otro modo" onPress={() => router.push('/modo')} />
+        </Grupo>
+      </Seccion>
       {estado.tipo !== 'lista' ? <BloqueoSesion que="tu cuenta" /> : null}
       {estado.tipo === 'lista' && cargandoRoles ? <EstadoCarga /> : null}
       {estado.tipo === 'lista' && roles ? (
@@ -32,15 +38,15 @@ export default function Cuenta() {
           </Seccion>
           <Seccion titulo="Sumar">
             <Grupo>
-              <Fila icono="llave" titulo="Vincular con un código" detalle="Para un local o para Atención Tuki" onPress={() => router.push('/vincular')} />
-              <Fila icono="tienda" titulo="Dar de alta un comercio" detalle="Si tu local todavía no está en Tuki" onPress={() => router.push('/alta')} />
+              <Fila icono="llave" titulo="Vincular con un código" detalle="Para un local o para Atención Tuki" onPress={() => router.push('/comercio/vincular')} />
+              <Fila icono="tienda" titulo="Dar de alta un comercio" detalle="Si tu local todavía no está en Tuki" onPress={() => router.push('/comercio/alta')} />
             </Grupo>
           </Seccion>
           {altas && altas.length > 0 ? (
             <Seccion titulo="Tus solicitudes de alta">
               <Grupo>
                 {altas.map((a) => (
-                  <Fila key={a.id} titulo={`${a.codigo} · ${a.nombreComercial}`} detalle={a.estado === 'pendiente' ? 'Pendiente de verificación' : a.estado} onPress={() => router.push('/alta')} />
+                  <Fila key={a.id} titulo={`${a.codigo} · ${a.nombreComercial}`} detalle={a.estado === 'pendiente' ? 'Pendiente de verificación' : a.estado} onPress={() => router.push('/comercio/alta')} />
                 ))}
               </Grupo>
             </Seccion>

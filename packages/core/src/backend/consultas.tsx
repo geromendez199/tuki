@@ -339,3 +339,58 @@ export function useAlternarFavorito() {
     onSettled: () => qc.invalidateQueries({ queryKey: ['favoritos', userId] }),
   });
 }
+
+// ---------------------------------------------------------------- repartidores
+export function useMiRepartidor() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['repartidor', userId], queryFn: () => api.miRepartidor(userId!), enabled: !!userId });
+}
+
+function useInvalidarReparto() {
+  const qc = useQueryClient();
+  return () => {
+    qc.invalidateQueries({ queryKey: ['repartidor'] });
+    qc.invalidateQueries({ queryKey: ['entregas'] });
+    qc.invalidateQueries({ queryKey: ['ofertas'] });
+  };
+}
+
+export function useSolicitarRepartidor() {
+  const invalidar = useInvalidarReparto();
+  return useMutation({ mutationFn: api.solicitarRepartidor, onSuccess: invalidar });
+}
+export function useFijarDisponible() {
+  const invalidar = useInvalidarReparto();
+  return useMutation({ mutationFn: api.fijarDisponible, onSuccess: invalidar });
+}
+/** Ofertas: se consultan cada 30 s solo mientras el repartidor está disponible y la pantalla está abierta. */
+export function useEntregasDisponibles(activo: boolean) {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['ofertas', userId], queryFn: api.entregasDisponibles, enabled: !!userId && activo, refetchInterval: activo ? 30_000 : false });
+}
+export function useMisEntregas(activo: boolean) {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['entregas', userId], queryFn: () => api.misEntregas(userId!), enabled: !!userId && activo });
+}
+export function useTomarEntrega() {
+  const invalidar = useInvalidarReparto();
+  return useMutation({ mutationFn: api.tomarEntrega, onSettled: invalidar });
+}
+export function useLiberarEntrega() {
+  const invalidar = useInvalidarReparto();
+  return useMutation({ mutationFn: api.liberarEntrega, onSettled: invalidar });
+}
+export function useAvanzarEntrega() {
+  const invalidar = useInvalidarReparto();
+  return useMutation({ mutationFn: (v: { id: string; desde: string }) => api.avanzarEntrega(v.id, v.desde), onSettled: invalidar });
+}
+export function useRepartidoresAdmin(activo: boolean) {
+  return useQuery({ queryKey: ['repartidores-admin'], queryFn: () => api.listarRepartidores(null), enabled: activo });
+}
+export function useResolverRepartidor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { usuario: string; estado: 'aprobado' | 'rechazado' | 'suspendido'; motivo?: string }) => api.resolverRepartidor(v.usuario, v.estado, v.motivo),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['repartidores-admin'] }),
+  });
+}

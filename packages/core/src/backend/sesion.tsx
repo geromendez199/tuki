@@ -45,8 +45,10 @@ export function SesionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     iniciar();
-    const { data } = supabase.auth.onAuthStateChange((_evento, session) => {
+    const { data } = supabase.auth.onAuthStateChange((evento, session) => {
       if (session) setEstado({ tipo: 'lista', userId: session.user.id });
+      // Al cerrar sesión se abre una sesión anónima nueva: la app sigue usable sin cuenta.
+      else if (evento === 'SIGNED_OUT') setTimeout(iniciar, 0);
     });
     return () => data.subscription.unsubscribe();
   }, [iniciar]);

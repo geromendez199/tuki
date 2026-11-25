@@ -66,7 +66,8 @@ export default function Ayuda() {
       <Encabezado titulo="Ayuda" bajada="Si algo de un pedido salió mal, lo resolvemos acá." />
       <Seccion titulo="Tu cuenta">
         <Grupo>
-          <Fila icono="persona" titulo="Cambiar modo" detalle="Cliente, comercio o administración" onPress={() => router.push('/modo')} />
+          <Fila icono="llave" titulo="Tu cuenta" detalle="Crear cuenta o entrar con tu email" onPress={() => router.push('/cuenta')} />
+          <Fila icono="persona" titulo="Cambiar modo" detalle="Cliente, repartidor, comercio o administración" onPress={() => router.push('/modo')} />
         </Grupo>
       </Seccion>
 

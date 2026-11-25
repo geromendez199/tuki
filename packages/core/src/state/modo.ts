@@ -8,7 +8,7 @@ const CLAVE = 'tuki.modo';
 const MODOS: readonly ModoTuki[] = ['cliente', 'repartidor', 'comercio', 'admin'];
 
 /** Pantalla de entrada para cada modo. La autorización la verifica cada pantalla contra el servidor. */
-export const ENTRADA_MODO: Record<ModoTuki, string> = { cliente: '/', repartidor: '/', comercio: '/admin/negocio', admin: '/admin' };
+export const ENTRADA_MODO: Record<ModoTuki, string> = { cliente: '/', repartidor: '/repartidor', comercio: '/comercio', admin: '/admin' };
 
 function almacen(): Storage | null {
   if (Platform.OS !== 'web') return null; // en nativo no hay persistencia todavía (ver FEATURE_MATRIX)

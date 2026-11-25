@@ -4,15 +4,15 @@
 
 Estados: NOT_STARTED, IN_PROGRESS, IMPLEMENTED (código y backend en el repo, verificación parcial en web), VERIFIED (ninguno todavía), BLOCKED (depende de proveedor, credenciales o build nativa), REGRESSION.
 
-Resumen: BLOCKED 12, IMPLEMENTED 61, IN_PROGRESS 34, NOT_STARTED 143. Total 250.
+Resumen: BLOCKED 12, IMPLEMENTED 79, IN_PROGRESS 38, NOT_STARTED 121. Total 250.
 
 | ID | Módulo | Requisito | Estado | Clase |
 |---|---|---|---|---|
 | 001 | Cliente | Explorar sin cuenta (sesión anónima) | IMPLEMENTED | CORE |
-| 002 | Cliente | Registro con email | NOT_STARTED | ADVANCED |
+| 002 | Cliente | Registro con email | IN_PROGRESS | CORE |
 | 003 | Cliente | Inicio de sesión | IN_PROGRESS | CORE |
 | 004 | Cliente | Recuperación de contraseña | NOT_STARTED | ADVANCED |
-| 005 | Cliente | Cambio de rol desde perfil | IN_PROGRESS | CORE |
+| 005 | Cliente | Cambio de rol desde perfil | IMPLEMENTED | CORE |
 | 006 | Cliente | Perfil personal (datos y barrio) | IN_PROGRESS | CORE |
 | 007 | Cliente | Feed de comercios por barrio | IMPLEMENTED | CORE |
 | 008 | Cliente | Búsqueda de productos, platos y locales | IMPLEMENTED | CORE |
@@ -66,7 +66,7 @@ Resumen: BLOCKED 12, IMPLEMENTED 61, IN_PROGRESS 34, NOT_STARTED 143. Total 250.
 | 056 | Cliente | Modo oscuro | IMPLEMENTED | CORE |
 | 057 | Cliente | Ver último estado sin conexión | NOT_STARTED | ADVANCED |
 | 058 | Cliente | Recuperación de sesión | IN_PROGRESS | CORE |
-| 059 | Cliente | Cerrar sesión y limpiar caché | NOT_STARTED | ADVANCED |
+| 059 | Cliente | Cerrar sesión y limpiar caché | IN_PROGRESS | CORE |
 | 060 | Cliente | Borrar mis datos | IMPLEMENTED | CORE |
 | 061 | Cliente | Exportar mis datos | NOT_STARTED | ADVANCED |
 | 062 | Cliente | Direcciones guardadas | NOT_STARTED | ADVANCED |
@@ -80,43 +80,43 @@ Resumen: BLOCKED 12, IMPLEMENTED 61, IN_PROGRESS 34, NOT_STARTED 143. Total 250.
 | 070 | Cliente | Preguntas frecuentes | IN_PROGRESS | CORE |
 | 071 | Cliente | Soporte dentro de la app | IN_PROGRESS | CORE |
 | 072 | Cliente | Tutorial de primera vez | NOT_STARTED | ADVANCED |
-| 073 | Cliente | Bienvenida y selección de modo | IN_PROGRESS | CORE |
+| 073 | Cliente | Bienvenida y selección de modo | IMPLEMENTED | CORE |
 | 074 | Cliente | Recordar último modo usado | IMPLEMENTED | CORE |
-| 075 | Cliente | Selector de modo (cliente, repartidor, comercio) | IN_PROGRESS | CORE |
+| 075 | Cliente | Selector de modo (cliente, repartidor, comercio) | IMPLEMENTED | CORE |
 | 076 | Cliente | Carga progresiva de imágenes | IN_PROGRESS | CORE |
 | 077 | Cliente | Compartir comercio (enlace) | IMPLEMENTED | CORE |
 | 078 | Cliente | Instalar como app web (PWA) | NOT_STARTED | ADVANCED |
 | 079 | Cliente | Área segura y safe areas | IN_PROGRESS | CORE |
 | 080 | Cliente | Actualización de la app (service worker) | NOT_STARTED | ADVANCED |
-| 081 | Repartidor | Solicitud para ser repartidor | NOT_STARTED | ADVANCED |
+| 081 | Repartidor | Solicitud para ser repartidor | IMPLEMENTED | CORE |
 | 082 | Repartidor | Carga de documentación del repartidor | NOT_STARTED | ADVANCED |
-| 083 | Repartidor | Revisión manual de documentos | NOT_STARTED | ADVANCED |
-| 084 | Repartidor | Estado de habilitación visible | NOT_STARTED | ADVANCED |
-| 085 | Repartidor | Vehículo registrado | NOT_STARTED | ADVANCED |
-| 086 | Repartidor | Disponibilidad online y offline | NOT_STARTED | ADVANCED |
+| 083 | Repartidor | Revisión manual de documentos | IN_PROGRESS | CORE |
+| 084 | Repartidor | Estado de habilitación visible | IMPLEMENTED | CORE |
+| 085 | Repartidor | Vehículo registrado | IMPLEMENTED | CORE |
+| 086 | Repartidor | Disponibilidad online y offline | IMPLEMENTED | CORE |
 | 087 | Repartidor | Zonas de cobertura | NOT_STARTED | ADVANCED |
-| 088 | Repartidor | Recibir oferta de entrega | NOT_STARTED | ADVANCED |
-| 089 | Repartidor | Aceptar oferta con operación atómica | NOT_STARTED | ADVANCED |
+| 088 | Repartidor | Recibir oferta de entrega | IMPLEMENTED | CORE |
+| 089 | Repartidor | Aceptar oferta con operación atómica | IMPLEMENTED | CORE |
 | 090 | Repartidor | Rechazar oferta | NOT_STARTED | ADVANCED |
 | 091 | Repartidor | Expiración de oferta | NOT_STARTED | ADVANCED |
-| 092 | Repartidor | Asignación manual por operador | NOT_STARTED | ADVANCED |
-| 093 | Repartidor | Marcar retiro en el comercio | NOT_STARTED | ADVANCED |
-| 094 | Repartidor | Enlace a ruta hacia el comercio | NOT_STARTED | ADVANCED |
-| 095 | Repartidor | Enlace a ruta hacia el cliente | NOT_STARTED | ADVANCED |
+| 092 | Repartidor | Asignación manual por operador | IN_PROGRESS | CORE |
+| 093 | Repartidor | Marcar retiro en el comercio | IMPLEMENTED | CORE |
+| 094 | Repartidor | Enlace a ruta hacia el comercio | IMPLEMENTED | CORE |
+| 095 | Repartidor | Enlace a ruta hacia el cliente | IMPLEMENTED | CORE |
 | 096 | Repartidor | Confirmar llegada | NOT_STARTED | ADVANCED |
-| 097 | Repartidor | Confirmar entrega | NOT_STARTED | ADVANCED |
+| 097 | Repartidor | Confirmar entrega | IMPLEMENTED | CORE |
 | 098 | Repartidor | Entrega fallida registrada | NOT_STARTED | ADVANCED |
 | 099 | Repartidor | Foto de comprobante de entrega | NOT_STARTED | ADVANCED |
 | 100 | Repartidor | Contacto con el cliente | NOT_STARTED | ADVANCED |
 | 101 | Repartidor | Llamar o WhatsApp al cliente | NOT_STARTED | ADVANCED |
-| 102 | Repartidor | Historial de entregas | NOT_STARTED | ADVANCED |
+| 102 | Repartidor | Historial de entregas | IN_PROGRESS | CORE |
 | 103 | Repartidor | Ganancias del día | NOT_STARTED | ADVANCED |
 | 104 | Repartidor | Liquidación semanal | NOT_STARTED | ADVANCED |
 | 105 | Repartidor | Pagos a repartidores | BLOCKED | EXTERNAL_DEPENDENCY |
 | 106 | Repartidor | Propinas del repartidor | NOT_STARTED | ADVANCED |
 | 107 | Repartidor | Seguro de accidentes | BLOCKED | EXTERNAL_DEPENDENCY |
 | 108 | Repartidor | Alerta de documentación vencida | NOT_STARTED | ADVANCED |
-| 109 | Repartidor | Suspensión por incumplimiento | NOT_STARTED | ADVANCED |
+| 109 | Repartidor | Suspensión por incumplimiento | IMPLEMENTED | CORE |
 | 110 | Repartidor | Calificación del repartidor | NOT_STARTED | ADVANCED |
 | 111 | Repartidor | Calificación del cliente al repartidor | NOT_STARTED | ADVANCED |
 | 112 | Repartidor | Reporte de incidente en entrega | NOT_STARTED | ADVANCED |
@@ -133,7 +133,7 @@ Resumen: BLOCKED 12, IMPLEMENTED 61, IN_PROGRESS 34, NOT_STARTED 143. Total 250.
 | 123 | Repartidor | Modo nocturno para conducir | NOT_STARTED | ADVANCED |
 | 124 | Repartidor | Notificación de nueva oferta (push) | BLOCKED | EXTERNAL_DEPENDENCY |
 | 125 | Repartidor | Vibración y sonido de oferta | NOT_STARTED | ADVANCED |
-| 126 | Repartidor | Pausar disponibilidad | NOT_STARTED | ADVANCED |
+| 126 | Repartidor | Pausar disponibilidad | IMPLEMENTED | CORE |
 | 127 | Repartidor | Objetivo de ganancias | NOT_STARTED | ADVANCED |
 | 128 | Repartidor | Mapa de calor de demanda | NOT_STARTED | ADVANCED |
 | 129 | Repartidor | Turnos de trabajo | NOT_STARTED | ADVANCED |
@@ -143,12 +143,12 @@ Resumen: BLOCKED 12, IMPLEMENTED 61, IN_PROGRESS 34, NOT_STARTED 143. Total 250.
 | 133 | Repartidor | Entrega de varios pedidos en lote | NOT_STARTED | ADVANCED |
 | 134 | Repartidor | Orden de paradas | NOT_STARTED | ADVANCED |
 | 135 | Repartidor | Estimación de tiempo determinista | NOT_STARTED | ADVANCED |
-| 136 | Repartidor | Cambio a modo repartidor sin cerrar sesión | NOT_STARTED | ADVANCED |
+| 136 | Repartidor | Cambio a modo repartidor sin cerrar sesión | IMPLEMENTED | CORE |
 | 137 | Repartidor | Permiso de cámara para comprobante | NOT_STARTED | ADVANCED |
 | 138 | Repartidor | Almacenamiento seguro de sesión nativa | NOT_STARTED | ADVANCED |
 | 139 | Repartidor | Deep link a pedido | NOT_STARTED | ADVANCED |
 | 140 | Repartidor | Aviso de pedido cancelado por el comercio | NOT_STARTED | ADVANCED |
-| 141 | Repartidor | Cancelación por el repartidor | NOT_STARTED | ADVANCED |
+| 141 | Repartidor | Cancelación por el repartidor | IMPLEMENTED | CORE |
 | 142 | Repartidor | Reasignación automática | NOT_STARTED | ADVANCED |
 | 143 | Repartidor | Seguimiento del tiempo de entrega | NOT_STARTED | ADVANCED |
 | 144 | Repartidor | Cierre de jornada | NOT_STARTED | ADVANCED |
@@ -210,7 +210,7 @@ Resumen: BLOCKED 12, IMPLEMENTED 61, IN_PROGRESS 34, NOT_STARTED 143. Total 250.
 | 200 | Comercio | Modo cocina en pantalla | NOT_STARTED | ADVANCED |
 | 201 | Comercio | Impresión de comanda | NOT_STARTED | ADVANCED |
 | 202 | Comercio | Varias sucursales | NOT_STARTED | ADVANCED |
-| 203 | Comercio | Cambio a modo comercio | NOT_STARTED | ADVANCED |
+| 203 | Comercio | Cambio a modo comercio | IMPLEMENTED | CORE |
 | 204 | Comercio | Sesión segura en el dispositivo | NOT_STARTED | ADVANCED |
 | 205 | Comercio | Auditoría de cambios de precio | IN_PROGRESS | CORE |
 | 206 | Comercio | Historial de precios | NOT_STARTED | ADVANCED |
@@ -233,9 +233,9 @@ Resumen: BLOCKED 12, IMPLEMENTED 61, IN_PROGRESS 34, NOT_STARTED 143. Total 250.
 | 223 | Administración | Gestión de usuarios | NOT_STARTED | ADVANCED |
 | 224 | Administración | Suspender usuario | NOT_STARTED | ADVANCED |
 | 225 | Administración | Roles y permisos | IN_PROGRESS | CORE |
-| 226 | Administración | Revisión de documentos de repartidores | NOT_STARTED | ADVANCED |
+| 226 | Administración | Revisión de documentos de repartidores | IN_PROGRESS | CORE |
 | 227 | Administración | Ver pedidos activos | NOT_STARTED | ADVANCED |
-| 228 | Administración | Asignación manual de repartidor | NOT_STARTED | ADVANCED |
+| 228 | Administración | Asignación manual de repartidor | IN_PROGRESS | CORE |
 | 229 | Administración | Resolver excepciones de pedido | IN_PROGRESS | CORE |
 | 230 | Administración | Cola de reclamos | IMPLEMENTED | CORE |
 | 231 | Administración | Tomar un caso | IMPLEMENTED | CORE |
