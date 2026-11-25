@@ -10,6 +10,8 @@ import type { AsientoMayor, ColaKyb, DatosFiscales, DocumentoComercio, EstadoCob
 import type { GrupoPedidosLocal, PaginaPedidosLocal, ReporteComercio, ResumenComercio } from '../domain/comercio';
 import type { CalificacionMia, ResumenCalificaciones } from '../domain/calificaciones';
 import type { BorradorDireccion, DireccionGuardada } from '../domain/direcciones';
+import type { MisCupones } from '../domain/cupones';
+import type { Notificacion } from '../domain/notificaciones';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -1036,4 +1038,15 @@ export async function guardarDireccion(v: { id: string | null; borrador: Borrado
 }
 export async function borrarDireccion(id: string): Promise<void> {
   await ejecutar(supabase.rpc('borrar_direccion', { p_id: id }));
+}
+
+// ---------------------------------------------------------------- cupones y notificaciones
+export async function misCupones(): Promise<MisCupones> {
+  return ejecutar<MisCupones>(supabase.rpc('mis_cupones'));
+}
+export async function misNotificaciones(): Promise<Notificacion[]> {
+  return ejecutar<Notificacion[]>(supabase.from('notificaciones').select('id, tipo, titulo, texto, pedido_id, creada_en, leida_en').order('creada_en', { ascending: false }).limit(50));
+}
+export async function marcarNotificacionesLeidas(): Promise<void> {
+  await ejecutar(supabase.rpc('marcar_notificaciones_leidas'));
 }

@@ -60,6 +60,8 @@ export default function CuentaPantalla() {
         <Seccion titulo="Tus datos">
           <Grupo>
             <Fila icono="lugar" titulo="Mis direcciones" detalle="Guardá tu casa o tu trabajo para pedir más rápido" onPress={() => router.push('/direcciones')} />
+            <Fila icono="tarifa" titulo="Mis cupones" detalle="Los que podés usar y los que ya usaste" onPress={() => router.push('/cupones')} />
+            <Fila icono="campana" titulo="Notificaciones" detalle="Avisos de tus pedidos y reclamos" onPress={() => router.push('/notificaciones')} />
           </Grupo>
         </Seccion>
       ) : null}

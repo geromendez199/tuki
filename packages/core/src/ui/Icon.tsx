@@ -1,4 +1,5 @@
 // Importación por ícono: Metro no descarta código sin usar, y el índice de Lucide suma ~1.500 íconos al bundle.
+import Bell from 'lucide-react-native/icons/bell';
 import Banknote from 'lucide-react-native/icons/banknote';
 import Bike from 'lucide-react-native/icons/bike';
 import Check from 'lucide-react-native/icons/check';
@@ -54,7 +55,7 @@ export type IconName =
   | 'reiniciar' | 'reloj' | 'flecha' | 'reclamo' | 'cocina' | 'reparto' | 'retiro'
   | 'pago' | 'alerta' | 'info' | 'ok' | 'sinConexion' | 'llave' | 'persona' | 'deshacer'
   | 'telefono' | 'whatsapp' | 'web' | 'favorito' | 'compartir'
-  | 'ordenar' | 'bandera' | 'soporte' | 'mapa' | 'megafono' | 'ajustes' | 'controles' | 'tarifa' | 'billetera' | 'enlaces' | 'estrella' | 'estrellaLlena';
+  | 'ordenar' | 'bandera' | 'soporte' | 'mapa' | 'megafono' | 'ajustes' | 'controles' | 'tarifa' | 'billetera' | 'enlaces' | 'estrella' | 'estrellaLlena' | 'campana';
 
 const LUCIDE: Record<IconName, LucideIcon> = {
   inicio: House,
@@ -104,6 +105,7 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   enlaces: Webhook,
   estrella: Star,
   estrellaLlena: Star,
+  campana: Bell,
 };
 
 interface Props {

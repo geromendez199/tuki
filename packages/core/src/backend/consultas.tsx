@@ -720,3 +720,20 @@ export function useBorrarDireccion() {
   const qc = useQueryClient();
   return useMutation({ mutationFn: api.borrarDireccion, onSuccess: () => qc.invalidateQueries({ queryKey: ['direcciones'] }) });
 }
+
+// ---------------------------------------------------------------- cupones y notificaciones
+export function useMisCupones() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['mis-cupones', userId], queryFn: api.misCupones, enabled: !!userId });
+}
+export function useNotificaciones() {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  useTiempoReal(userId ? `notificaciones-${userId}` : null, [{ tabla: 'notificaciones', filtro: `user_id=eq.${userId}` }], () => qc.invalidateQueries({ queryKey: ['notificaciones', userId] }));
+  return useQuery({ queryKey: ['notificaciones', userId], queryFn: api.misNotificaciones, enabled: !!userId });
+}
+export function useMarcarLeidas() {
+  const { userId } = useSesion();
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.marcarNotificacionesLeidas, onSuccess: () => qc.invalidateQueries({ queryKey: ['notificaciones', userId] }) });
+}

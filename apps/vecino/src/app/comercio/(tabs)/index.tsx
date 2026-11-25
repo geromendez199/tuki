@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, Encabezado, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio } from '@tuki/core/src/ui/Estados';
+import { Campana } from '@tuki/core/src/ui/Campana';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { BloqueoSesion } from '@tuki/core/src/ui/ConSesion';
@@ -28,7 +29,7 @@ export default function Cola() {
 
   return (
     <Pantalla conTabs refrescando={isRefetching} onRefrescar={() => refetch()}>
-      <Encabezado titulo="Pedidos" bajada={localNombre ?? 'Tuki Comercio'} />
+      <Encabezado titulo="Pedidos" bajada={localNombre ?? 'Tuki Comercio'} derecha={<Campana />} />
       <SelectorLocal />
 
       {estado.tipo !== 'lista' ? <BloqueoSesion que="los pedidos del local" /> : null}

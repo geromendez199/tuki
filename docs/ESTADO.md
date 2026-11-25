@@ -418,3 +418,14 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - **Inicio:** sección "Repetí tu pedido" con el último pedido cerrado de cada local (hasta 6), solo con productos que siguen disponibles; avisa cuántos ya no están. Vuelven productos y cantidades: el servidor recalcula precios y totales al confirmar.
 - Verificado: prueba SQL revertida (predeterminada única, límite de 10, validaciones, aislamiento entre personas, alta directa bloqueada), 81 tests de dominio, typecheck, e2e 29/29 y el flujo completo con red simulada (repetir, chips, aviso fuera de zona, alta con errores y guardado) sin errores de JavaScript.
 - **No verificado:** con una sesión real, con lector de pantalla ni en nativo. Falta mostrar la dirección activa en el encabezado de Inicio (no se hizo: el carrito es por local y no hay una dirección "actual" global).
+
+## Mis cupones y notificaciones (2026-11-25)
+
+- Migración `cupones_notificaciones` (**aplicada**):
+  - **Cupones:** columna `visible_en_app` en las promociones (apagada por defecto: un código privado nunca se lista). El editor de promociones del panel tiene "Dónde se ve: Solo con el código / En Mis cupones". `mis_cupones()` devuelve los visibles y los asignados a esa persona que siguen vigentes, con presupuesto, con cupo por persona y, si son de primer pedido, solo a quien todavía no pidió; más los últimos 20 usados.
+  - **Notificaciones:** tabla `public.notificaciones` (lectura propia, sin escritura directa, en Realtime) con disparadores: cambios de estado del pedido al cliente (aceptado, listo, en camino, entregado, listo para retirar, retirado, cancelado), pedido nuevo y cancelado a quienes atienden el local, cupón asignado y reclamo resuelto. Se guardan 60 días (tarea diaria de limpieza con `pg_cron`).
+- **Mis cupones** (`/cupones`): tarjetas con descuento, condiciones, vigencia y código; "Usar en mi pedido" (lleva el código al carrito) y copiar; los que hoy no valen quedan visibles pero no se pueden usar. Carrito: chips con los cupones aplicables a ese local.
+- **Notificaciones** (`/notificaciones`): campana con contador (dicho con palabras para lectores de pantalla) en Inicio y en Pedidos del comercio; al abrir se marcan como leídas y las nuevas siguen con "Nuevo" mientras se mira la lista.
+- Verificado: prueba SQL revertida (el cupón privado y el agotado no se listan, el personal lo ve solo su dueño, un cambio de estado genera su aviso, el comercio recibe "Nuevo pedido", aislamiento entre personas, alta directa bloqueada), 88 tests de dominio, typecheck, e2e 29/29 y el flujo con red simulada sin errores de JavaScript.
+- **No verificado:** con una sesión real ni con pedidos reales; la entrega en tiempo real de la campana con un cambio hecho por otra persona; lector de pantalla; nativo.
+- **Límite honesto:** son avisos dentro de la app, no notificaciones push del teléfono. Para push hace falta app nativa o un servicio con cuenta; queda bloqueado.

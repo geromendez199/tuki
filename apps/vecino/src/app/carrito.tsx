@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
 import { Campo, Chip, Contador, GrupoChips, Segmentado } from '@tuki/core/src/ui/Controles';
 import { SelectorBarrio } from '@tuki/core/src/ui/SelectorBarrio';
+import { aplicablesEn } from '@tuki/core/src/domain/cupones';
 import { cubreBarrio, guardadaIgual, paraCarrito, predeterminada } from '@tuki/core/src/domain/direcciones';
 import { Aviso, EstadoCarga, EstadoVacio, Precio } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
@@ -12,7 +13,7 @@ import { FilaImporte } from '@tuki/core/src/ui/pedidos';
 import { tactil } from '@tuki/core/src/ui/tactil';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo, useConfigPedido, useCrearPedido, useGuardarDireccion, useMisDirecciones, useValidarCupon } from '@tuki/core/src/backend/consultas';
+import { useCatalogo, useConfigPedido, useCrearPedido, useGuardarDireccion, useMisCupones, useMisDirecciones, useValidarCupon } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useCarrito } from '@tuki/core/src/state/carrito';
@@ -24,6 +25,7 @@ import { envioConRecargo, recargoTotal, tarifaServicio } from '@tuki/core/src/do
 
 export default function CarritoPantalla() {
   const router = useRouter();
+  const { cupon: cuponParam } = useLocalSearchParams<{ cupon?: string }>();
   const ahora = useAhora();
   const { data: locales, isLoading } = useCatalogo();
   const { carrito, intentoId, actualizar, vaciar } = useCarrito();
@@ -36,7 +38,8 @@ export default function CarritoPantalla() {
   const [avisoDir, setAvisoDir] = useState<string | null>(null);
   const precargada = useRef(false);
   const [intentado, setIntentado] = useState(false);
-  const [codigo, setCodigo] = useState('');
+  const [codigo, setCodigo] = useState(typeof cuponParam === 'string' ? cuponParam.toUpperCase().slice(0, 24) : '');
+  const misCupones = useMisCupones().data;
   // El descuento depende de lo que hay en el carrito: si cambia, hay que volver a validarlo.
   const [cupon, setCupon] = useState<{ codigo: string; nombre: string; descuento: number; clave: string } | null>(null);
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -269,6 +272,13 @@ export default function CarritoPantalla() {
         ) : (
           <View style={{ gap: espacio[2] }}>
             <Campo etiqueta="¿Tenés un cupón?" valor={codigo} onCambio={(v) => { setCodigo(v); validar.reset(); }} autoCapitalize="characters" maxLength={24} placeholder="Escribí el código" />
+            {aplicablesEn(misCupones?.disponibles ?? [], local.id).length > 0 ? (
+              <GrupoChips etiqueta="Tus cupones para este local">
+                {aplicablesEn(misCupones?.disponibles ?? [], local.id).map((c) => (
+                  <Chip key={c.codigo} texto={c.codigo} seleccionado={codigo.trim().toUpperCase() === c.codigo} onPress={() => { setCodigo(c.codigo); validar.reset(); }} />
+                ))}
+              </GrupoChips>
+            ) : null}
             {validar.isError ? <Aviso tono="error" texto={mensajeDeError(validar.error)} /> : null}
             <Boton
               texto="Aplicar cupón"

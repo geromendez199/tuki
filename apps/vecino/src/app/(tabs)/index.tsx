@@ -10,6 +10,7 @@ import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
+import { Campana } from '@tuki/core/src/ui/Campana';
 import { useAnuncios, useCatalogo, useFavoritos, useMisCalificaciones, useMisPedidos } from '@tuki/core/src/backend/consultas';
 import { anuncioEvento } from '@tuki/core/src/backend/api';
 import { pedidoParaCalificar } from '@tuki/core/src/domain/calificaciones';
@@ -61,9 +62,12 @@ export default function Inicio() {
     <Pantalla conTabs refrescando={isRefetching} onRefrescar={() => refetch()}>
       <View style={s.cabecera}>
         <TukiLogo size={30} />
-        <Texto variante="etiqueta" tono="secundario">
-          Rafaela
-        </Texto>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio[2] }}>
+          <Texto variante="etiqueta" tono="secundario">
+            Rafaela
+          </Texto>
+          <Campana />
+        </View>
       </View>
 
       <Texto variante="display" accessibilityRole="header" style={{ marginTop: espacio[6] }}>

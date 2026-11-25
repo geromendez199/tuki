@@ -8,12 +8,12 @@ export interface Promo {
   id: string; codigo: string; nombre: string; tipo: TipoPromo; valor: number; minimo: number; solo_nuevos: boolean; limite_usuario: number;
   desde: string; hasta: string; parte_tuki: number; tope: number; gastado: number; estado: EstadoPromo; vigente: boolean; usos: number;
   comercios: { id: string; nombre: string }[];
-  dias: number[] | null; hora_desde: string | null; hora_hasta: string | null;
+  dias: number[] | null; hora_desde: string | null; hora_hasta: string | null; visible?: boolean;
 }
 export interface DatosPromo {
   codigo: string; nombre: string; tipo: TipoPromo; valor: string; minimo: string; solo_nuevos: boolean; limite_usuario: string;
   desde: string; hasta: string; parte_tuki: string; tope: string; comercios: string[];
-  dias: number[]; hora_desde: string; hora_hasta: string;
+  dias: number[]; hora_desde: string; hora_hasta: string; visible?: boolean;
 }
 
 export const ETIQUETA_TIPO: Record<TipoPromo, string> = { percent: 'Porcentaje', fixed: 'Monto fijo', free_delivery: 'Envío gratis' };
