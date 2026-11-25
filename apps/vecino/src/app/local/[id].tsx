@@ -2,33 +2,32 @@ import React, { useState } from 'react';
 import { Image, Linking, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
-import { Contador } from '@tuki/core/src/ui/Controles';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
-import { Boton, BotonIcono } from '@tuki/core/src/ui/Boton';
+import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { PortadaLocal } from '@tuki/core/src/ui/PortadaLocal';
 import { MapaLocal } from '@tuki/core/src/ui/MapaLocal';
+import { TarjetaPlato } from '@tuki/core/src/ui/TarjetaPlato';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { useCatalogo } from '@tuki/core/src/backend/consultas';
-import { useCarrito } from '@tuki/core/src/state/carrito';
+import { usePedidoLocal } from '@tuki/core/src/state/pedidoLocal';
 import { estaAbierto, textoHorario } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { esGastronomia } from '@tuki/core/src/domain/rubros';
-import type { CartLine } from '@tuki/core/src/domain/types';
 
 export default function FichaLocal() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { c } = useTema();
   const router = useRouter();
+  const { c } = useTema();
   const ahora = useAhora();
   const { data: locales, isLoading, error, refetch } = useCatalogo();
-  const { carrito, criterios, elegir, actualizar } = useCarrito();
   const [pendiente, setPendiente] = useState<string | null>(null);
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const local = locales?.find((l) => l.id === id);
+  const { deEsteLocal, otroLocalId, cantidadDe, fijar, empezarAca } = usePedidoLocal(local);
 
   if (isLoading) {
     return (
@@ -49,29 +48,14 @@ export default function FichaLocal() {
     );
   }
 
-  const deEsteLocal = carrito?.localId === local.id ? carrito : null;
-  const otroLocal = carrito && carrito.localId !== local.id && carrito.lineas.some((l) => l.cantidad > 0)
-    ? locales?.find((l) => l.id === carrito.localId)
-    : undefined;
-  const cantidadDe = (itemId: string) => deEsteLocal?.lineas.find((l) => l.itemId === itemId)?.cantidad ?? 0;
+  const otroLocal = otroLocalId ? locales?.find((l) => l.id === otroLocalId) : undefined;
   const abierto = estaAbierto(local.horario, ahora);
-
-  const fijar = (itemId: string, cantidad: number) => {
-    if (otroLocal && !deEsteLocal) {
-      setPendiente(itemId);
-      return;
-    }
-    if (!deEsteLocal) {
-      elegir({ localId: local.id, lineas: [{ itemId, cantidad }], entrega: criterios.entrega, barrio: criterios.barrio, direccion: '', referencia: '', propina: 0 });
-      return;
-    }
-    const resto = deEsteLocal.lineas.filter((l) => l.itemId !== itemId);
-    const lineas: CartLine[] = cantidad > 0 ? [...resto, { itemId, cantidad }] : resto;
-    actualizar({ lineas });
-  };
-
   const unidades = deEsteLocal?.lineas.reduce((a, l) => a + l.cantidad, 0) ?? 0;
   const subtotal = deEsteLocal?.lineas.reduce((a, l) => a + (local.menu.find((m) => m.id === l.itemId)?.precio ?? 0) * l.cantidad, 0) ?? 0;
+
+  const agregar = (itemId: string, cantidad: number) => {
+    if (fijar(itemId, cantidad) === 'otro_local') setPendiente(itemId);
+  };
 
   return (
     <Pantalla
@@ -158,7 +142,7 @@ export default function FichaLocal() {
                 <Boton
                   texto="Empezar uno nuevo acá"
                   onPress={() => {
-                    elegir({ localId: local.id, lineas: [{ itemId: pendiente, cantidad: 1 }], entrega: criterios.entrega, barrio: criterios.barrio, direccion: '', referencia: '', propina: 0 });
+                    empezarAca(pendiente);
                     setPendiente(null);
                   }}
                 />
@@ -170,35 +154,18 @@ export default function FichaLocal() {
       ) : null}
 
       <Seccion titulo={esGastronomia(local.rubro) ? 'Menú' : 'Productos'}>
-        <Grupo>
-          {local.menu.map((m) => {
-            const cant = cantidadDe(m.id);
-            return (
-              <Fila
-                key={m.id}
-                imagen={m.imagen}
-                titulo={m.nombre}
-                detalle={[m.descripcion, m.vegetariano ? 'Vegetariano' : null, !m.disponible ? 'Agotado por ahora' : null].filter(Boolean).join(' · ')}
-                derecha={
-                  <View style={{ alignItems: 'flex-end', gap: espacio[2] }}>
-                    <Texto variante="enfasis" tabular>
-                      {formatPesos(m.precio)}
-                    </Texto>
-                    {m.disponible ? (
-                      cant > 0 ? (
-                        <Contador etiqueta={m.nombre} valor={cant} min={0} max={20} onCambio={(n) => fijar(m.id, n)} />
-                      ) : (
-                        <BotonIcono icono="mas" etiqueta={`Agregar ${m.nombre}`} onPress={() => fijar(m.id, 1)} />
-                      )
-                    ) : null}
-                  </View>
-                }
-              />
-            );
-          })}
-        </Grupo>
+        <View style={{ gap: espacio[3] }}>
+          {local.menu.map((m) => (
+            <TarjetaPlato
+              key={m.id}
+              item={m}
+              cantidad={cantidadDe(m.id)}
+              onAbrir={() => router.push(`/plato/${m.id}`)}
+              onCambiar={(n) => agregar(m.id, n)}
+            />
+          ))}
+        </View>
       </Seccion>
-
     </Pantalla>
   );
 }

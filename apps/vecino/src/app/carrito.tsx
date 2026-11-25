@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
@@ -15,11 +15,9 @@ import { useSesion } from '@tuki/core/src/backend/sesion';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { calcularTotales } from '@tuki/core/src/domain/totales';
-import { ZONAS } from '@tuki/core/src/domain/catalog';
 import { estaAbierto, proximaApertura } from '@tuki/core/src/domain/clock';
 import { formatPesos, pesos } from '@tuki/core/src/domain/money';
 
-const PROPINAS = [0, pesos(1000), pesos(2000)];
 
 export default function CarritoPantalla() {
   const router = useRouter();
@@ -33,6 +31,14 @@ export default function CarritoPantalla() {
 
   const local = carrito ? locales?.find((l) => l.id === carrito.localId) : undefined;
   const lineas = carrito?.lineas.filter((l) => l.cantidad > 0) ?? [];
+
+  // La zona de envío es la que cubre el local (no se elige); la propina queda en cero.
+  useEffect(() => {
+    if (!carrito || !local || local.barriosEnvio.length === 0) return;
+    if (!local.barriosEnvio.includes(carrito.barrio) || carrito.propina !== 0) {
+      actualizar({ barrio: local.barriosEnvio[0], propina: 0 });
+    }
+  }, [carrito, local, actualizar]);
 
   if (isLoading) {
     return (
@@ -139,19 +145,6 @@ export default function CarritoPantalla() {
         />
         {carrito.entrega === 'envio' ? (
           <View style={{ gap: espacio[4] }}>
-            <GrupoChips etiqueta="Barrio">
-              {ZONAS.map((z) => (
-                <Chip key={z} texto={z} seleccionado={carrito.barrio === z} onPress={() => actualizar({ barrio: z })} />
-              ))}
-            </GrupoChips>
-            {!t.cubreBarrio ? (
-              <Aviso
-                tono="alerta"
-                titulo={`${local.nombre} no hace envíos a ${carrito.barrio}`}
-                texto={`Llega a ${local.barriosEnvio.join(' y ')}. Podés retirarlo en el local sin costo.`}
-                accion={<Boton texto="Retirar en el local" variante="secundario" onPress={() => actualizar({ entrega: 'retiro' })} />}
-              />
-            ) : null}
             <Campo
               etiqueta="Calle y altura"
               valor={carrito.direccion}
@@ -175,19 +168,10 @@ export default function CarritoPantalla() {
         )}
       </Seccion>
 
-      <Seccion titulo="Propina para quien prepara o reparte">
-        <GrupoChips etiqueta="Propina">
-          {PROPINAS.map((p) => (
-            <Chip key={p} texto={p === 0 ? 'Sin propina' : formatPesos(p)} seleccionado={carrito.propina === p} onPress={() => actualizar({ propina: p })} />
-          ))}
-        </GrupoChips>
-      </Seccion>
-
       <Seccion titulo="Total">
         <View style={{ gap: espacio[2] }}>
           <FilaImporte etiqueta="Productos" valor={t.comida} />
           <FilaImporte etiqueta={carrito.entrega === 'retiro' ? 'Retiro' : 'Envío'} valor={t.envio} />
-          {t.propina > 0 ? <FilaImporte etiqueta="Propina" valor={t.propina} /> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: espacio[3] }}>
           <Texto variante="enfasis">Pagás en efectivo</Texto>
