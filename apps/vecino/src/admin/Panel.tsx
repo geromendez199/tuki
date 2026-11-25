@@ -5,6 +5,11 @@ import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
 
+/** Fila que deja a los paneles tomar su ancho natural en lugar de estirarse a lo alto dentro de una columna. */
+export function Bloque({ children }: { children: ReactNode }) {
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{children}</View>;
+}
+
 export function Panel({ titulo, bajada, children, ancho = 320 }: { titulo: string; bajada?: string; children: ReactNode; ancho?: number }) {
   const { c } = useTema();
   return (

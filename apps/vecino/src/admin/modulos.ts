@@ -33,11 +33,7 @@ export const GRUPOS: { titulo: string; modulos: Modulo[] }[] = [
     { id: 'riders', ruta: '/admin/riders', texto: 'Repartidores', icono: 'reparto', permiso: 'riders.view', listo: true, contador: 'riders' },
   ] },
   { titulo: 'Dinero', modulos: [
-    { id: 'finance', ruta: '/admin/finance', texto: 'Finanzas', icono: 'billetera', permiso: 'finance.view', listo: false,
-      pronto: {
-        resumen: 'Libro mayor de cada pedido, liquidaciones a comercios y repartidores, contracargos y ajustes manuales.',
-        incluye: ['Desglose exacto: comida, envío, tarifa de servicio, propina, descuentos y quién los financia', 'Comisión de la plataforma y neto para comercio y repartidor', 'Lotes semanales o quincenales exportables a CSV, con estados pendiente, en proceso y pagado', 'Débitos y créditos manuales con motivo, siempre auditados'],
-        bloqueo: 'Los pagos con Mercado Pago o Stripe necesitan credenciales. Hoy todo se cobra en efectivo.' } },
+    { id: 'finance', ruta: '/admin/finance', texto: 'Finanzas', icono: 'billetera', permiso: 'finance.view', listo: true },
     { id: 'marketing', ruta: '/admin/marketing', texto: 'Marketing', icono: 'megafono', permiso: 'marketing.manage', listo: false,
       pronto: {
         resumen: 'Cupones y promociones con presupuesto máximo, y publicidad en el inicio.',

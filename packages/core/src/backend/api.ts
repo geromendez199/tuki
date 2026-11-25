@@ -2,6 +2,7 @@
 // las lecturas respetan la RLS (cada persona ve solo lo suyo o lo de su local).
 import type { PermisosAdmin } from '../domain/admin';
 import type { LiveSnapshot } from '../domain/live';
+import type { AsientoMayor, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -433,6 +434,29 @@ export async function permisosAdmin(): Promise<PermisosAdmin | null> {
 export async function opsLiveSnapshot(): Promise<LiveSnapshot> {
   return ejecutar<LiveSnapshot>(supabase.rpc('ops_live_snapshot'));
 }
+// ---------------------------------------------------------------- finanzas (importes en pesos con decimales)
+export async function opsFinanzasResumen(desde: string, hasta: string): Promise<ResumenFinanzas> {
+  return ejecutar<ResumenFinanzas>(supabase.rpc('ops_finanzas_resumen', { p_desde: desde, p_hasta: hasta }));
+}
+export async function opsRegistrarDeposito(repartidor: string, monto: number, nota: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_registrar_deposito', { p_repartidor: repartidor, p_monto: monto, p_nota: nota || undefined }));
+}
+export async function opsAjusteManual(parte: 'merchant' | 'rider', parteId: string, monto: number, motivo: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_ajuste_manual', { p_parte: parte, p_parte_id: parteId, p_monto: monto, p_motivo: motivo }));
+}
+export async function opsCrearLiquidacion(desde: string, hasta: string): Promise<string> {
+  return ejecutar<string>(supabase.rpc('ops_crear_liquidacion', { p_desde: desde, p_hasta: hasta }));
+}
+export async function opsLiquidacionDetalle(id: string): Promise<LineaLiquidacion[]> {
+  return ejecutar<LineaLiquidacion[]>(supabase.rpc('ops_liquidacion_detalle', { p_id: id }));
+}
+export async function opsActualizarLiquidacion(id: string, estado: string, referencia: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_actualizar_liquidacion', { p_id: id, p_estado: estado, p_referencia: referencia || undefined }));
+}
+export async function opsLibroMayor(pedido: string | null): Promise<AsientoMayor[]> {
+  return ejecutar<AsientoMayor[]>(supabase.rpc('ops_libro_mayor', { p_pedido: pedido ?? undefined, p_limite: 100 }));
+}
+
 export async function opsCancelarPedido(pedido: string, motivo: string, responsable: string, nota: string): Promise<void> {
   await ejecutar(supabase.rpc('ops_cancelar_pedido', { p_pedido: pedido, p_motivo: motivo, p_responsable: responsable, p_nota: nota || undefined }));
 }

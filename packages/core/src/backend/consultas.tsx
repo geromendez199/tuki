@@ -140,6 +140,37 @@ export function useReasignarRepartidor() {
   });
 }
 
+// ---- Finanzas
+export function useFinanzasResumen(desde: string, hasta: string, activo: boolean) {
+  return useQuery({ queryKey: ['ops-finanzas', desde, hasta], queryFn: () => api.opsFinanzasResumen(desde, hasta), enabled: activo, refetchInterval: activo ? 60_000 : false });
+}
+export function useLibroMayor(pedido: string | null, activo: boolean) {
+  return useQuery({ queryKey: ['ops-libro', pedido], queryFn: () => api.opsLibroMayor(pedido), enabled: activo });
+}
+export function useLiquidacionDetalle(id: string | null) {
+  return useQuery({ queryKey: ['ops-liquidacion', id], queryFn: () => api.opsLiquidacionDetalle(id!), enabled: !!id });
+}
+function useInvalidarFinanzas() {
+  const qc = useQueryClient();
+  return () => Promise.all([qc.invalidateQueries({ queryKey: ['ops-finanzas'] }), qc.invalidateQueries({ queryKey: ['ops-libro'] }), qc.invalidateQueries({ queryKey: ['ops-liquidacion'] })]);
+}
+export function useRegistrarDeposito() {
+  const inv = useInvalidarFinanzas();
+  return useMutation({ mutationFn: (v: { repartidor: string; monto: number; nota: string }) => api.opsRegistrarDeposito(v.repartidor, v.monto, v.nota), onSuccess: inv });
+}
+export function useAjusteManual() {
+  const inv = useInvalidarFinanzas();
+  return useMutation({ mutationFn: (v: { parte: 'merchant' | 'rider'; parteId: string; monto: number; motivo: string }) => api.opsAjusteManual(v.parte, v.parteId, v.monto, v.motivo), onSuccess: inv });
+}
+export function useCrearLiquidacion() {
+  const inv = useInvalidarFinanzas();
+  return useMutation({ mutationFn: (v: { desde: string; hasta: string }) => api.opsCrearLiquidacion(v.desde, v.hasta), onSuccess: inv });
+}
+export function useActualizarLiquidacion() {
+  const inv = useInvalidarFinanzas();
+  return useMutation({ mutationFn: (v: { id: string; estado: string; referencia: string }) => api.opsActualizarLiquidacion(v.id, v.estado, v.referencia), onSuccess: inv });
+}
+
 export function useCancelarPedido() {
   const qc = useQueryClient();
   return useMutation({

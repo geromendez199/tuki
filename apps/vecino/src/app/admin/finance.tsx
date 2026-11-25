@@ -1,5 +1,4 @@
-import { MODULOS } from '../../admin/modulos';
-import { ModuloPronto } from '../../admin/ModuloPronto';
+import { Finanzas } from '../../admin/finanzas/Finanzas';
 export default function Pantalla() {
-  return <ModuloPronto modulo={MODULOS.find((m) => m.id === 'finance')!} />;
+  return <Finanzas />;
 }
