@@ -69,6 +69,8 @@ interface FilaLocal {
   servicios?: FilaServicio[];
   menu_items?: FilaMenu[];
 }
+// Solo las columnas que usa la app (menos datos por carga; las inactivas se filtran por RLS).
+const COLUMNAS_CATALOGO = 'id, nombre, rubro, barrio, referencia, ficticio, barrios_envio, envio_centavos, demora_min_min, demora_max_min, punto_retiro, horario, fuente, verificado_el, lat, lng, logo_url, contactos, menu_items(id, nombre, descripcion, precio_centavos, vegetariano, porciones, disponible, imagen_url, categoria), servicios(id, nombre, descripcion, duracion_min, precio_centavos)';
 interface FilaEvento {
   ocurrido_en: string;
   autor: string;
@@ -258,7 +260,7 @@ const SELECT_CASO = '*, caso_items(*), caso_eventos(ocurrido_en, autor, texto)';
 
 // ---------------------------------------------------------------- catálogo (público)
 export async function obtenerCatalogo(): Promise<Local[]> {
-  const filas = await ejecutar<FilaLocal[]>(supabase.from('locales').select('*, menu_items(*), servicios(*)').order('nombre'));
+  const filas = await ejecutar<FilaLocal[]>(supabase.from('locales').select(COLUMNAS_CATALOGO).order('nombre'));
   return filas.map(mapLocal);
 }
 
