@@ -8,6 +8,7 @@ import type { Anuncio, AnunciosActivos } from '../domain/publicidad';
 import type { ConfigPedido, DespachoObtenido, EventoWebhook, Flag, Tarifas, ZonasObtenidas } from '../domain/plataforma';
 import type { AsientoMayor, ColaKyb, DatosFiscales, DocumentoComercio, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import type { GrupoPedidosLocal, PaginaPedidosLocal, ReporteComercio, ResumenComercio } from '../domain/comercio';
+import type { CalificacionMia, ResumenCalificaciones } from '../domain/calificaciones';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -1006,4 +1007,15 @@ export async function comercioPedidos(f: { local: string; desde: string; hasta: 
 }
 export async function comercioReporte(local: string, desde: string, hasta: string): Promise<ReporteComercio> {
   return ejecutar<ReporteComercio>(supabase.rpc('comercio_reporte', { p_local: local, p_desde: desde, p_hasta: hasta }));
+}
+
+// ---------------------------------------------------------------- calificaciones
+export async function calificarPedido(v: { pedido: string; comercio: number; repartidor: number | null; comentario: string }): Promise<void> {
+  await ejecutar(supabase.rpc('calificar_pedido', { p_pedido: v.pedido, p_comercio: v.comercio, p_repartidor: v.repartidor ?? undefined, p_comentario: v.comentario.trim() || undefined }));
+}
+export async function misCalificaciones(): Promise<CalificacionMia[]> {
+  return (await ejecutar<CalificacionMia[]>(supabase.rpc('mis_calificaciones'))) ?? [];
+}
+export async function comercioCalificaciones(local: string, desde: string, hasta: string): Promise<ResumenCalificaciones> {
+  return ejecutar<ResumenCalificaciones>(supabase.rpc('comercio_calificaciones', { p_local: local, p_desde: desde, p_hasta: hasta }));
 }

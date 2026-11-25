@@ -8,6 +8,7 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import CircleQuestionMark from 'lucide-react-native/icons/circle-question-mark';
 import Clock from 'lucide-react-native/icons/clock';
+import Star from 'lucide-react-native/icons/star';
 import Globe from 'lucide-react-native/icons/globe';
 import MessageCircle from 'lucide-react-native/icons/message-circle';
 import Phone from 'lucide-react-native/icons/phone';
@@ -53,7 +54,7 @@ export type IconName =
   | 'reiniciar' | 'reloj' | 'flecha' | 'reclamo' | 'cocina' | 'reparto' | 'retiro'
   | 'pago' | 'alerta' | 'info' | 'ok' | 'sinConexion' | 'llave' | 'persona' | 'deshacer'
   | 'telefono' | 'whatsapp' | 'web' | 'favorito' | 'compartir'
-  | 'ordenar' | 'bandera' | 'soporte' | 'mapa' | 'megafono' | 'ajustes' | 'controles' | 'tarifa' | 'billetera' | 'enlaces';
+  | 'ordenar' | 'bandera' | 'soporte' | 'mapa' | 'megafono' | 'ajustes' | 'controles' | 'tarifa' | 'billetera' | 'enlaces' | 'estrella' | 'estrellaLlena';
 
 const LUCIDE: Record<IconName, LucideIcon> = {
   inicio: House,
@@ -101,6 +102,8 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   tarifa: Tag,
   billetera: Wallet,
   enlaces: Webhook,
+  estrella: Star,
+  estrellaLlena: Star,
 };
 
 interface Props {
@@ -112,5 +115,6 @@ interface Props {
 export function Icon({ name, size = 24, color }: Props) {
   const { c } = useTema();
   const Componente = LUCIDE[name];
-  return <Componente size={size} color={color ?? c.texto} strokeWidth={1.85} />;
+  const trazo = color ?? c.texto;
+  return <Componente size={size} color={trazo} strokeWidth={1.85} fill={name === 'estrellaLlena' ? trazo : 'none'} />;
 }

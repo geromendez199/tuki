@@ -7,6 +7,7 @@ import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { PuertaSesion } from '@tuki/core/src/ui/ConSesion';
 import { LineasPedido, ResumenImportes } from '@tuki/core/src/ui/pedidos';
+import { Calificar } from '@tuki/core/src/ui/Calificar';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio } from '@tuki/core/src/ui/tokens';
 import { useCatalogo, useCodigoEntrega, useMisCasos, usePedido } from '@tuki/core/src/backend/consultas';
@@ -134,6 +135,8 @@ function Detalle({ id }: { id: string }) {
           <Aviso texto="El local ya lo tiene listo y está esperando que salga el reparto." />
         </View>
       ) : null}
+
+      {pedidoEntregado(pedido) ? <Calificar pedido={pedido} /> : null}
 
       {codigoEntrega.data ? (
         <Seccion titulo="Código de entrega">

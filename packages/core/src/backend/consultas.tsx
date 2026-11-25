@@ -690,3 +690,19 @@ export function useComercioPedidos(f: { local: string | null; desde: string; has
 export function useComercioReporte(localId: string | null, desde: string, hasta: string) {
   return useQuery({ queryKey: ['comercio-reporte', localId, desde, hasta], queryFn: () => api.comercioReporte(localId!, desde, hasta), enabled: !!localId });
 }
+
+// ---------------------------------------------------------------- calificaciones
+export function useMisCalificaciones() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['calificaciones', userId], queryFn: api.misCalificaciones, enabled: !!userId });
+}
+export function useCalificarPedido() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: api.calificarPedido,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['calificaciones'] }),
+  });
+}
+export function useComercioCalificaciones(localId: string | null, desde: string, hasta: string) {
+  return useQuery({ queryKey: ['comercio-calificaciones', localId, desde, hasta], queryFn: () => api.comercioCalificaciones(localId!, desde, hasta), enabled: !!localId });
+}

@@ -9,9 +9,11 @@ import { Barras } from '@tuki/core/src/ui/Barras';
 import { BloqueoSesion } from '@tuki/core/src/ui/ConSesion';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useComercioResumen } from '@tuki/core/src/backend/consultas';
+import { useComercioCalificaciones, useComercioResumen } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
-import { aPesosEnteros, frasesAlertas, textoDemora, type MetricasLocal } from '@tuki/core/src/domain/comercio';
+import { aPesosEnteros, frasesAlertas, rangoPreset, textoDemora, type MetricasLocal } from '@tuki/core/src/domain/comercio';
+import { ETIQUETA_ESTRELLAS, textoPromedio } from '@tuki/core/src/domain/calificaciones';
+import { formatRelativo } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { Cifra } from '../../../comercio/Cifra';
 import { SelectorLocal, useLocal } from '../../../comercio/contexto';
@@ -27,6 +29,8 @@ export default function Resumen() {
   const { cargandoRoles, localId, localNombre } = useLocal();
   const q = useComercioResumen(localId);
   const [ventana, setVentana] = useState<Ventana>('hoy');
+  const rango30 = rangoPreset('30');
+  const cal = useComercioCalificaciones(localId, rango30.desde, rango30.hasta).data;
   const r = q.data;
   const m: MetricasLocal | undefined = r?.[ventana];
   const base: MetricasLocal | undefined = r && COMPARA[ventana] ? r[COMPARA[ventana]!] : undefined;
@@ -75,6 +79,29 @@ export default function Resumen() {
                   etiquetas={[{ indice: 0, texto: '0 h' }, { indice: 6, texto: '6 h' }, { indice: 12, texto: '12 h' }, { indice: 18, texto: '18 h' }]}
                   descripcion={`Pedidos por hora de hoy. ${r.por_hora_hoy.map((n, h) => (n > 0 ? `${h} h: ${n}` : null)).filter(Boolean).join(', ')}.`}
                 />
+              )}
+            </Seccion>
+          ) : null}
+
+          {cal ? (
+            <Seccion titulo="Calificaciones, 30 días">
+              {cal.cantidad === 0 ? (
+                <Texto variante="cuerpo" tono="secundario">Todavía no hay calificaciones.</Texto>
+              ) : (
+                <>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[5] }}>
+                    <Cifra titulo="Promedio" valor={textoPromedio(cal.promedio)} />
+                    <Cifra titulo="Calificaciones" valor={String(cal.cantidad)} nota={cal.una_estrella > 0 ? `${cal.una_estrella} con 1 estrella` : undefined} />
+                  </View>
+                  {cal.recientes.length > 0 ? (
+                    <Grupo>
+                      {cal.recientes.map((x) => (
+                        <Fila key={x.pedido} titulo={`${x.estrellas} de 5 · ${ETIQUETA_ESTRELLAS[x.estrellas]}`} detalle={`${x.pedido} · ${formatRelativo(new Date(x.fecha))}${x.comentario ? ` · ${x.comentario}` : ''}`} />
+                      ))}
+                    </Grupo>
+                  ) : null}
+                  <Texto variante="nota" tono="terciario">Se muestran las de 3 estrellas o menos, sin el nombre del cliente.</Texto>
+                </>
               )}
             </Seccion>
           ) : null}

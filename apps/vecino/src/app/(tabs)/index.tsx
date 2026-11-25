@@ -10,8 +10,9 @@ import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
-import { useAnuncios, useCatalogo, useFavoritos } from '@tuki/core/src/backend/consultas';
+import { useAnuncios, useCatalogo, useFavoritos, useMisCalificaciones, useMisPedidos } from '@tuki/core/src/backend/consultas';
 import { anuncioEvento } from '@tuki/core/src/backend/api';
+import { pedidoParaCalificar } from '@tuki/core/src/domain/calificaciones';
 import { buscarOfertas } from '@tuki/core/src/domain/buscarOfertas';
 import { textoHorario } from '@tuki/core/src/domain/clock';
 import { CATEGORIAS, categoriaDeRubro, esGastronomia } from '@tuki/core/src/domain/rubros';
@@ -28,6 +29,9 @@ export default function Inicio() {
   const { data: locales, isLoading, error, refetch, isRefetching } = useCatalogo();
   const favoritos = useFavoritos();
   const anuncios = useAnuncios().data;
+  const misPedidos = useMisPedidos().data;
+  const misCalificaciones = useMisCalificaciones().data;
+  const porCalificar = misPedidos && misCalificaciones ? pedidoParaCalificar(misPedidos, misCalificaciones) : null;
   const vistos = useRef(new Set<string>());
   useEffect(() => {
     // Cada anuncio cuenta una sola vista por apertura de la app.
@@ -110,6 +114,21 @@ export default function Inicio() {
 
       {!buscando ? (
         <>
+          {porCalificar ? (
+            <Pressable
+              onPress={() => router.push(`/pedido/${porCalificar.id}`)}
+              accessibilityRole="button"
+              accessibilityLabel={`Calificar tu pedido de ${porCalificar.localNombre}`}
+              style={({ pressed }) => [{ marginTop: espacio[6], borderRadius: radio.lg, padding: espacio[5], flexDirection: 'row', alignItems: 'center', gap: espacio[4], borderWidth: 1, borderColor: c.lineaFuerte, backgroundColor: c.superficie }, pressed && { opacity: 0.92 }]}
+            >
+              <View style={{ flex: 1, gap: espacio[1] }}>
+                <Texto variante="titulo">¿Cómo estuvo lo que pediste?</Texto>
+                <Texto variante="nota" tono="secundario">{porCalificar.localNombre}. Tu opinión llega al comercio sin tu nombre.</Texto>
+              </View>
+              <Texto variante="enfasis" tono="marca">Calificar</Texto>
+            </Pressable>
+          ) : null}
+
           {(anuncios?.banners ?? []).map((b) => (
             <Pressable
               key={b.id}

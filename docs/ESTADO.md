@@ -399,3 +399,13 @@ Referencia: capturas del portal de PedidosYa (Tablero, Reportes, Pedidos). Se to
 - Verificado: prueba SQL revertida (miembro ve datos, ajeno rechazado, rango inválido rechazado), 72 tests de dominio, typecheck, e2e 29/29 y las tres pantallas con red simulada en 390 y 1280 px sin scroll horizontal ni errores de JavaScript.
 - **No verificado:** con una sesión real de comercio (solo hay un pedido cancelado de prueba, sin ventas), con volumen real, con lector de pantalla, ni en nativo.
 - **Pendiente:** calificaciones de 1 estrella (falta confirmar que la app las recolecte), selector de fechas libre, Horarios editables por el comercio, Finanzas y Publicidad del comercio.
+
+## Calificaciones (2026-11-25)
+
+Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible sin cuentas externas. Primer bloque: calificaciones.
+
+- Migración `calificaciones` (**aplicada**): `calificar_pedido` (solo el cliente del pedido, solo entregado o retirado, una vez, comercio 1–5, repartidor 1–5 solo en envíos, comentario ≤ 500), `mis_calificaciones`, `comercio_calificaciones` (promedio, cantidad, bajas y las de 3 estrellas o menos con comentario, sin identidad del cliente).
+- Cliente: formulario "¿Cómo estuvo?" en el pedido entregado (estrellas accesibles de 48 px, comentario opcional) y tarjeta en Inicio para el último pedido cerrado de los últimos 7 días sin calificar.
+- Comercio: sección "Calificaciones, 30 días" en el Resumen.
+- Verificado: prueba SQL revertida (antes de entregar, 0 estrellas, repartidor en retiro, duplicado, cliente ajeno y comercio ajeno rechazados; el comercio ve el promedio), 76 tests, typecheck, e2e 29/29, y el flujo con red simulada (la tarjeta aparece, el envío manda `p_comercio`, `p_repartidor` y comentario, el Resumen muestra el promedio) sin errores de JavaScript.
+- **No verificado:** con una sesión real y un pedido real entregado, con lector de pantalla ni en nativo. El repartidor todavía no ve su propia calificación.
