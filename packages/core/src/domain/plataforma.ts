@@ -17,10 +17,12 @@ export const FLAGS_CON_EFECTO: Record<string, { texto: string; aviso?: string }>
   'payments.cash': { texto: 'Pagos en efectivo', aviso: 'Es el único medio de pago: apagarlo pausa todos los pedidos.' },
   'delivery.home': { texto: 'Envío a domicilio', aviso: 'Apagado, los clientes solo pueden retirar en el local.' },
   'coupons.enabled': { texto: 'Cupones y promociones' },
-  'weather.rain_mode': { texto: 'Recargo por lluvia', aviso: 'Se activa a mano: no hay una API de clima conectada.' },
+  'weather.rain_mode': { texto: 'Recargo por lluvia', aviso: 'Con "Lluvia automática" encendida lo maneja el pronóstico; si no, se activa a mano.' },
+  'weather.auto': { texto: 'Lluvia automática', aviso: 'Prende el recargo cuando el pronóstico de la próxima hora llega a 0,5 mm y lo apaga por debajo de 0,1 mm.' },
 };
 
-export interface Tarifas { servicio: ReglaServicio | null; lluvia_multiplicador: number | null; lluvia_activa: boolean }
+export interface ClimaUltimo { mm: number; temp: number | null; observado: string }
+export interface Tarifas { servicio: ReglaServicio | null; lluvia_multiplicador: number | null; lluvia_activa: boolean; lluvia_auto: boolean; clima_ultimo: ClimaUltimo | null }
 
 export interface Despacho {
   version: number; is_active: boolean; initial_radius_m: number; radius_step_m: number; radius_expand_every_s: number; max_radius_m: number; offer_timeout_s: number;
@@ -58,12 +60,17 @@ export interface EventoWebhook {
 }
 export const ETIQUETA_WEBHOOK: Record<EventoWebhook['estado'], string> = { received: 'Recibido', processed: 'Procesado', failed: 'Falló', retrying: 'Reintentando', dead: 'Descartado' };
 
+/** Integraciones gratuitas que ya funcionan, sin cuenta ni clave. */
+export const INTEGRACIONES_ACTIVAS: { id: string; nombre: string; detalle: string; privacidad: string }[] = [
+  { id: 'clima', nombre: 'Clima · MET Norway', detalle: 'Pronóstico de la próxima hora para Rafaela cada 10 minutos. Prende y apaga el recargo por lluvia si "Lluvia automática" está encendida.', privacidad: 'Solo se envían las coordenadas de la ciudad.' },
+  { id: 'geocodificacion', nombre: 'Direcciones · Nominatim (OpenStreetMap)', detalle: 'Ubica en el mapa el destino de cada envío activo, un pedido por minuto. Si no encuentra la calle, el pedido queda sin punto.', privacidad: 'Se envía la calle y altura, más "Rafaela, Santa Fe, Argentina". Nunca nombre, teléfono ni referencia.' },
+];
+
 /** Integraciones que Tuki podría tener y por qué todavía no están. */
 export const INTEGRACIONES: { id: string; nombre: string; detalle: string; falta: string }[] = [
   { id: 'mercadopago', nombre: 'Mercado Pago', detalle: 'Cobro con tarjeta y billetera.', falta: 'Credenciales de la cuenta y la pantalla de pago. Hoy todo se cobra en efectivo.' },
   { id: 'stripe', nombre: 'Stripe', detalle: 'Cobro con tarjeta.', falta: 'Credenciales y definir si se usa además de Mercado Pago.' },
   { id: 'pos', nombre: 'Sistemas de caja (POS)', detalle: 'Recibir pedidos en la caja del comercio.', falta: 'Acuerdo con cada sistema y su API.' },
-  { id: 'weather', nombre: 'Clima', detalle: 'Activar el recargo por lluvia automáticamente.', falta: 'Elegir un proveedor y sus credenciales. Hoy el recargo se activa a mano.' },
 ];
 
 export interface Zona { id: string; nombre: string; activa: boolean; recargo: number; barrios: string[]; pedidos: number }

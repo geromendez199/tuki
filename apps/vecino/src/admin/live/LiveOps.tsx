@@ -130,7 +130,7 @@ export function LiveOps() {
             <Aviso tono="info" texto={`Ningún repartidor está compartiendo su ubicación${disponiblesSinUbicacion > 0 ? ` (${disponiblesSinUbicacion} disponibles sin ubicación)` : ''}. Cada repartidor la activa desde su pantalla de Entregas.`} />
           ) : null}
           {snap.pedidos.length > 0 && clientes.length === 0 ? (
-            <Aviso tono="info" texto="Los destinos de los pedidos todavía no se ubican en el mapa: la dirección del cliente se guarda como texto. Se ven los comercios y los repartidores." />
+            <Aviso tono="info" texto="Los destinos de los envíos se ubican solos a partir de la dirección, de a uno por minuto. Los que todavía no aparecen están en cola o la calle no se encontró en el mapa." />
           ) : null}
         </View>
 

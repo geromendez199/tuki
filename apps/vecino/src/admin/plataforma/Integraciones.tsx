@@ -8,7 +8,7 @@ import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { useWebhooks } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
-import { ETIQUETA_WEBHOOK, INTEGRACIONES, type EventoWebhook } from '@tuki/core/src/domain/plataforma';
+import { ETIQUETA_WEBHOOK, INTEGRACIONES, INTEGRACIONES_ACTIVAS, type EventoWebhook } from '@tuki/core/src/domain/plataforma';
 import { Bloque, Panel } from '../Panel';
 import { TablaDatos, type Columna } from '../ui/TablaDatos';
 
@@ -31,6 +31,12 @@ export function Integraciones() {
   return (
     <View style={{ gap: espacio[4] }}>
       <Bloque>
+        {INTEGRACIONES_ACTIVAS.map((i) => (
+          <Panel key={i.id} titulo={i.nombre} bajada={i.detalle} ancho={330}>
+            <Insignia texto="Conectada" tono="ok" />
+            <Texto variante="nota" tono="secundario">{i.privacidad}</Texto>
+          </Panel>
+        ))}
         {INTEGRACIONES.map((i) => (
           <Panel key={i.id} titulo={i.nombre} bajada={i.detalle} ancho={330}>
             <Insignia texto="No conectada" tono="neutro" />

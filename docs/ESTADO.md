@@ -371,3 +371,13 @@ Decisión del dueño: sin foto de entrega; el cliente recibe un código y el rep
 - `ops_forzar_entrega` (permiso `live.intervene`): Atención confirma la entrega sin código, con motivo, en `auditoria_admin` y `ops.audit_logs`. Botón "Entregar sin código" en Operación en vivo.
 - Verificado: prueba SQL revertida (código oculto en `confirmado` y para el repartidor, `avanzar_entrega` bloquea, 5 intentos y bloqueo, entrega correcta → `entregado/cobrado`), typecheck, 72 tests de dominio, e2e 29/29.
 - **No verificado:** pantallas nuevas (campo del repartidor, código del cliente, panel de Atención) con una sesión real; `ops_forzar_entrega` no se probó en SQL. Los pedidos en curso creados antes de esta migración no tienen código: el repartidor debe pedir ayuda a Atención.
+
+## Clima automático y geocodificación (2026-11-25)
+
+Sin cuentas ni claves: `pg_cron` + `pg_net` llaman desde la base (migraciones `clima_geocodificacion`, `geocodificacion_abreviaturas`, `tarifas_clima_auto`).
+
+- **Clima · MET Norway** (gratis, uso comercial permitido, identificado con User-Agent del sitio): cada 10 min lee el pronóstico de la próxima hora para Rafaela y lo guarda en `ops.weather_observations`. Con el interruptor `weather.auto` encendido, prende `weather.rain_mode` con ≥ 0,5 mm/h y lo apaga con < 0,1 mm/h. **`weather.auto` queda apagado**: se enciende desde Tarifas → Lluvia automática.
+- **Direcciones · Nominatim/OSM**: cada minuto toma un envío activo sin ubicar, consulta calle + altura + "Rafaela, Santa Fe, Argentina" (nunca nombre, teléfono ni referencia), guarda el punto en `pedidos.customer_location` si cae dentro de Rafaela, con caché y hasta 3 intentos. Normaliza bv/av/pje/gral. La Política de Privacidad lo declara.
+- Verificado: lectura real de MET Norway (0,0 mm, 26,3 °C) guardada como observación; Nominatim resolvió "Boulevard Lehmann 609" a la misma coordenada que el local; typecheck, 72 tests, e2e 29/29, pantalla de Tarifas con red simulada.
+- **No verificado:** el ciclo completo de `geocodificar_tick` con un pedido real (no hay pedidos en la base), el cambio automático del interruptor con lluvia real, ni las pantallas con sesión real. Nominatim puede no encontrar calles mal escritas: el pedido queda sin punto en el mapa (no falla el pedido).
+- El plan de Nominatim público es "uso liviano": si el volumen crece hay que pasar a un servicio propio o pago.

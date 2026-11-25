@@ -10,6 +10,7 @@ import { espacio } from '@tuki/core/src/ui/tokens';
 import { useFlagSet, useGuardarLluvia, useGuardarServicio, usePermisosAdmin, useTarifas } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { tienePermiso } from '@tuki/core/src/domain/admin';
+import { formatRelativo } from '@tuki/core/src/domain/clock';
 import { parsearMonto, pesosAR } from '@tuki/core/src/domain/finanzas';
 import { tarifaServicio, type Tarifas as TarifasT } from '@tuki/core/src/domain/plataforma';
 import { Bloque, Panel } from '../Panel';
@@ -27,7 +28,6 @@ export function Tarifas() {
         <Panel titulo="Todavía no disponible" ancho={700}>
           <Texto variante="cuerpo">• Tarifas de envío por kilómetro: las direcciones de los clientes se guardan como texto y no se pueden medir. Hoy cada comercio tiene su envío fijo.</Texto>
           <Texto variante="cuerpo">• Planes de suscripción (Plus y One): necesitan cobro recurrente con una pasarela de pago.</Texto>
-          <Texto variante="cuerpo">• Recargo por lluvia automático: necesita un proveedor de clima. Hoy se activa a mano.</Texto>
         </Panel>
       </Bloque>
     </View>
@@ -77,10 +77,14 @@ function Lluvia({ t }: { t: TarifasT }) {
     <Bloque>
       <Panel titulo="Recargo por lluvia" bajada="Multiplica el envío mientras está activo. El repartidor cobra el envío completo con el recargo." ancho={700}>
         <Segmentado etiqueta="Modo lluvia" valor={t.lluvia_activa ? 'si' : 'no'} onCambio={(v) => flag.mutate({ clave: 'weather.rain_mode', activo: v === 'si' })} opciones={[{ valor: 'no', texto: 'Apagado' }, { valor: 'si', texto: 'Activo' }]} />
+        <Segmentado etiqueta="Lluvia automática" valor={t.lluvia_auto ? 'si' : 'no'} onCambio={(v) => flag.mutate({ clave: 'weather.auto', activo: v === 'si' })} opciones={[{ valor: 'no', texto: 'A mano' }, { valor: 'si', texto: 'Automática' }]} />
+        <Texto variante="nota" tono="secundario">
+          {t.clima_ultimo ? `Última lectura (MET Norway): ${String(t.clima_ultimo.mm).replace('.', ',')} mm en la próxima hora${t.clima_ultimo.temp !== null ? `, ${String(t.clima_ultimo.temp).replace('.', ',')} °C` : ''}, ${formatRelativo(new Date(t.clima_ultimo.observado))}.` : 'Todavía no hay lecturas del clima.'}
+        </Texto>
         {!puedeFlag ? <Texto variante="nota" tono="terciario">Prender o apagar el modo lluvia lo hace quien administra interruptores.</Texto> : null}
         {flag.isError ? <Aviso tono="error" texto={mensajeDeError(flag.error)} /> : null}
         <Campo etiqueta="Multiplicador del envío" valor={mult} onCambio={setMult} teclado="decimal-pad" error={err} placeholder="Ej.: 1,3" />
-        <Texto variante="nota" tono="secundario">{m !== null && !err ? `Un envío de $2.000 pasa a ${pesosAR(2000 * m)}.` : ' '} Se activa a mano: no hay una API de clima conectada.</Texto>
+        <Texto variante="nota" tono="secundario">{m !== null && !err ? `Un envío de $2.000 pasa a ${pesosAR(2000 * m)}.` : ' '}</Texto>
         {guardar.isError ? <Aviso tono="error" texto={mensajeDeError(guardar.error)} /> : null}
         {guardar.isSuccess ? <Aviso tono="ok" texto="Guardado." /> : null}
         {puedeTarifa ? <Boton texto="Guardar multiplicador" cargando={guardar.isPending} deshabilitado={!!err || m === null} onPress={() => m !== null && guardar.mutate(m)} /> : null}
