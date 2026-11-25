@@ -15,12 +15,6 @@ import { estaAbierto, textoHorario } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { esGastronomia } from '@tuki/core/src/domain/rubros';
 import type { CartLine } from '@tuki/core/src/domain/types';
-import { idsLocalesParaBuild } from '@tuki/core/src/backend/estatico';
-
-// Pre-renderiza una ficha por local al exportar la web. Los datos llegan en el navegador.
-export function generateStaticParams() {
-  return idsLocalesParaBuild();
-}
 
 export default function FichaLocal() {
   const { id } = useLocalSearchParams<{ id: string }>();

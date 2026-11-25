@@ -13,11 +13,6 @@ import { useMisCasos, usePedido } from '@tuki/core/src/backend/consultas';
 import { ETIQUETA_ESTADO, pasosPedido, pedidoCerrado } from '@tuki/core/src/domain/estados';
 import { formatRelativo } from '@tuki/core/src/domain/clock';
 
-// Datos privados de cada persona: no se pre-renderizan. Se resuelven en el navegador.
-export function generateStaticParams() {
-  return [];
-}
-
 export default function PedidoPantalla() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();

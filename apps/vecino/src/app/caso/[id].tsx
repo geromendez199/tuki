@@ -15,11 +15,6 @@ import { formatPesos } from '@tuki/core/src/domain/money';
 import { formatRelativo } from '@tuki/core/src/domain/clock';
 import type { Caso } from '@tuki/core/src/domain/types';
 
-// Datos privados de cada persona: no se pre-renderizan. Se resuelven en el navegador.
-export function generateStaticParams() {
-  return [];
-}
-
 export default function CasoPantalla() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();

@@ -62,7 +62,7 @@
 ## Pendiente, por prioridad
 1. Probar el circuito completo real (ya activadas las sesiones anónimas): pedido del vecino → cola del comercio en tiempo real → entrega → reclamo → Atención → reintegro.
 2. Probar en un Android de gama baja y en un iPhone (navegación, teclado, márgenes, TalkBack/VoiceOver, texto grande).
-3. Performance móvil web: **parcial.** Renderizado estático hecho (`web.output: "static"`, `+html.tsx`, fichas de locales pre-renderizadas en build, pedido/caso/ayuda en el navegador). Mediana de 3 corridas Lighthouse móvil (simulado, build con compresión): Performance 59 → 79, LCP 4,5 s → 1,6 s, FCP 2,1 s → 0,8 s. Una corrida de 3 quedó en LCP 4,4 s por latencia de Supabase. Pendiente: TBT ~750 ms por evaluación del entry (1,1 MB sin comprimir, sobre todo `expo-router` y `react-native-web`), para llegar a 95.
+3. Performance móvil web: **render estático revertido (25/11).** Dejaba la página en blanco en el iPhone y en Chromium con JS activo: los contenedores de pantalla quedaban en 0 px de alto. Se vuelve a la app de una sola página, que se ve bien (verificado con capturas en iPhone emulado). El LCP queda como antes (~4,5 s móvil). Pendiente: rehacer el render estático solo después de corregir la altura de los contenedores, y verificarlo con capturas, no solo con texto.
 4. Notificaciones push para cambios de estado del pedido (expo-notifications + tokens en Supabase).
 5. Login con email cuando haya SMTP; vincular la sesión anónima a la cuenta.
 6. Capturas para tiendas con la skill `app-store-screenshots`: requiere comercios reales, pantallas reales y aprobación del guion antes de diseñar.
@@ -81,7 +81,7 @@
 | Frontend | 85 | Tipado estricto, capas separadas, React Query, frontera de errores | Tests de componentes y e2e automatizados en CI |
 | Backend | 85 | RPC con validación, idempotencia, concurrencia, 28 pruebas | Logs estructurados del servidor, rate limit global, backups definidos |
 | Seguridad | 82 | RLS, helpers privados, códigos con hash, sesión cifrada | Auth real con email, revisión externa, MFA para Atención |
-| Rendimiento | 65 | Bundle −80% medido; LCP móvil 4,5 s → 1,6 s (mediana); render estático | Reducir JS del entry (TBT ~750 ms); medición nativa en gama baja |
+| Rendimiento | 60 | Bundle −80% medido; LCP móvil 4,5 s → 1,6 s (mediana); render estático | Reducir JS del entry (TBT ~750 ms); medición nativa en gama baja |
 | Accesibilidad | 88 | Lighthouse 100 en tres pantallas, roles y estados correctos, 48 px | Pruebas con lectores de pantalla reales |
 | Funcionalidad | 70 | Todo conectado al servidor, sin simulaciones | Bloqueado por la sesión anónima; pagos con tarjeta |
 | Mantenibilidad | 85 | Monorepo, dominio puro probado, design system centralizado, docs | CI con typecheck, tests y doctor en cada push |
