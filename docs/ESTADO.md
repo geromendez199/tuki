@@ -174,3 +174,7 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Compartir: hoja nativa del sistema en Android/iOS; en web, Web Share o copia el enlace al portapapeles con aviso.
 - Repetir pedido: desde un pedido cerrado vuelve al carrito lo que sigue disponible y avisa lo que falta. Los precios los recalcula el servidor al confirmar. Lógica con prueba unitaria; flujo completo no probado en navegador para no crear pedidos reales en producción.
 - Verificado en iPhone 13 emulado: guardar, ver en inicio, compartir con enlace copiado y quitar. Sin errores de consola. No verificado en Android ni iOS.
+
+## Filtro vegetariano (017)
+
+- Chip "Solo vegetariano" en la ficha, solo si el local tiene platos vegetarianos. Verificado en iPhone 13 emulado: Tu Forma pasa de 81 a 21 productos; El Yagua no muestra el chip.

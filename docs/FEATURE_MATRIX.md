@@ -4,7 +4,7 @@
 
 Estados: NOT_STARTED, IN_PROGRESS, IMPLEMENTED (código y backend en el repo, verificación parcial en web), VERIFIED (ninguno todavía), BLOCKED (depende de proveedor, credenciales o build nativa), REGRESSION.
 
-Resumen: BLOCKED 12, IMPLEMENTED 60, IN_PROGRESS 35, NOT_STARTED 143. Total 250.
+Resumen: BLOCKED 12, IMPLEMENTED 61, IN_PROGRESS 34, NOT_STARTED 143. Total 250.
 
 | ID | Módulo | Requisito | Estado | Clase |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Resumen: BLOCKED 12, IMPLEMENTED 60, IN_PROGRESS 35, NOT_STARTED 143. Total 250.
 | 014 | Cliente | Catálogo con fotos | IMPLEMENTED | CORE |
 | 015 | Cliente | Ficha de producto con detalle | IMPLEMENTED | CORE |
 | 016 | Cliente | Productos agotados visibles | IMPLEMENTED | CORE |
-| 017 | Cliente | Filtro vegetariano | IN_PROGRESS | CORE |
+| 017 | Cliente | Filtro vegetariano | IMPLEMENTED | CORE |
 | 018 | Cliente | Categorías de productos dentro del local | IMPLEMENTED | CORE |
 | 019 | Cliente | Carrito con varios productos | IMPLEMENTED | CORE |
 | 020 | Cliente | Un solo local por pedido | IMPLEMENTED | CORE |

@@ -21,7 +21,7 @@ export const REQUISITOS: Requisito[] = [
   { id: '014', modulo: 'Cliente', requisito: "Catálogo con fotos", estado: 'IMPLEMENTED', clase: 'CORE' },
   { id: '015', modulo: 'Cliente', requisito: "Ficha de producto con detalle", estado: 'IMPLEMENTED', clase: 'CORE' },
   { id: '016', modulo: 'Cliente', requisito: "Productos agotados visibles", estado: 'IMPLEMENTED', clase: 'CORE' },
-  { id: '017', modulo: 'Cliente', requisito: "Filtro vegetariano", estado: 'IN_PROGRESS', clase: 'CORE' },
+  { id: '017', modulo: 'Cliente', requisito: "Filtro vegetariano", estado: 'IMPLEMENTED', clase: 'CORE' },
   { id: '018', modulo: 'Cliente', requisito: "Categorías de productos dentro del local", estado: 'IMPLEMENTED', clase: 'CORE' },
   { id: '019', modulo: 'Cliente', requisito: "Carrito con varios productos", estado: 'IMPLEMENTED', clase: 'CORE' },
   { id: '020', modulo: 'Cliente', requisito: "Un solo local por pedido", estado: 'IMPLEMENTED', clase: 'CORE' },

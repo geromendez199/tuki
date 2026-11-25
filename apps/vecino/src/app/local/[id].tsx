@@ -35,6 +35,7 @@ export default function FichaLocal() {
   const [avisoCompartir, setAvisoCompartir] = useState<string | null>(null);
   const [pendiente, setPendiente] = useState<string | null>(null);
   const [categoriaElegida, setCategoriaElegida] = useState<string | null>(null);
+  const [soloVegetariano, setSoloVegetariano] = useState(false);
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const local = locales?.find((l) => l.id === id);
@@ -231,6 +232,11 @@ export default function FichaLocal() {
       ) : null}
 
       <Seccion titulo={esGastronomia(local.rubro) ? 'Menú' : 'Productos'}>
+        {local.menu.some((m) => m.vegetariano) ? (
+          <GrupoChips etiqueta="Preferencias" acciones>
+            <Chip texto="Solo vegetariano" seleccionado={soloVegetariano} onPress={() => setSoloVegetariano(!soloVegetariano)} />
+          </GrupoChips>
+        ) : null}
         {categorias.length > 1 ? (
           <GrupoChips etiqueta="Filtrar por categoría">
             <Chip texto="Todos" seleccionado={categoriaElegida === null} onPress={() => setCategoriaElegida(null)} />
@@ -240,7 +246,7 @@ export default function FichaLocal() {
           </GrupoChips>
         ) : null}
         <View style={{ gap: espacio[3] }}>
-          {local.menu.filter((m) => categoriaElegida === null || m.categoria === categoriaElegida).map((m) => (
+          {local.menu.filter((m) => (categoriaElegida === null || m.categoria === categoriaElegida) && (!soloVegetariano || m.vegetariano)).map((m) => (
             <TarjetaPlato
               key={m.id}
               item={m}
