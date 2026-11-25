@@ -60,6 +60,20 @@ test('solo los locales gastronómicos generan propuestas de cena', () => {
   assert.ok(!ids.includes('loc-libreria-roca'));
 });
 
+test('un producto sin porciones conocidas (0) queda en la carta pero nunca entra en la cena', () => {
+  const locales = structuredClone(LOCALES_PRUEBA);
+  const base = locales[0].menu[0];
+  locales[0].menu.push({ ...base, id: 'sin-dato-1', nombre: 'Tarta sin rendimiento', precio: 1, vegetariano: true, porciones: 0, disponible: true });
+  for (const personas of [2, 3, 4]) {
+    for (const vegetariano of [true, false]) {
+      const p = propuestaParaLocal(locales[0], { personas, vegetariano });
+      assert.ok(!p || !p.lineas.some((l) => l.itemId === 'sin-dato-1'), `personas=${personas} veg=${vegetariano}`);
+    }
+  }
+  const menu = locales[0].menu.find((m) => m.id === 'sin-dato-1');
+  assert.ok(menu, 'el producto sigue en la carta');
+});
+
 test('un plato no disponible marca la propuesta y no se usa al armarla', () => {
   const locales = structuredClone(LOCALES_PRUEBA);
   locales[0].menu[0].disponible = false; // pizza muzzarella agotada
