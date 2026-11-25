@@ -271,3 +271,9 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Resumen: "Requiere atención" con acceso directo a cada tema, cifras del día, gráfico de ventas de 7 días y ranking de comercios (`admin_semana`, datos reales; sin ventas muestra vacío, no inventa).
 - Verificado: typecheck, pruebas de dominio, e2e 17/17 y axe sin violaciones (pantallas públicas).
 - **No verificado visualmente con sesión de Atención.** Intenté hacerlo con una sesión de prueba con rol temporal; el permiso fue denegado y el rol temporal se revocó de inmediato (solo queda Gero como operador). La revisión visual la hace Gero en producción.
+
+## Backoffice v2 · Fase 1 (2026-11-25)
+- Esquema `ops` aplicado en Supabase (46 tablas, RLS en todas, auditoría inmutable, libro mayor de partida doble, PostGIS). `pedidos` suma `zone_id`, `surge_multiplier`, `service_fee`, `customer_location`. Operadores actuales → `super_admin`.
+- Decisiones del dueño: seguir con Expo/React Native Web y usar MapLibre + OpenStreetMap.
+- Sin escrituras de cliente todavía: las RPC llegan en la Fase 3. Clima, Mercado Pago/Stripe/POS bloqueados por credenciales.
+- Próximo: Fase 2 (estructura de `/admin`, menú por permisos, componentes compartidos), luego Live Ops y Finanzas.
