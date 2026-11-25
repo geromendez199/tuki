@@ -44,6 +44,7 @@ interface FilaLocal {
   verificado_el: string;
   lat: number | null;
   lng: number | null;
+  logo_url: string | null;
   menu_items?: FilaMenu[];
 }
 interface FilaEvento {
@@ -123,6 +124,7 @@ export function mapLocal(f: FilaLocal): Local {
     demora: { min: f.demora_min_min, max: f.demora_max_min },
     puntoRetiro: f.punto_retiro,
     ubicacion: f.lat != null && f.lng != null ? { lat: f.lat, lng: f.lng } : null,
+    logo: f.logo_url,
     fuente: f.fuente,
     verificadoEl: f.verificado_el,
     menu: (f.menu_items ?? [])

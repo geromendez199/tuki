@@ -33,6 +33,7 @@ export interface Local {
   demora: { min: number; max: number };
   puntoRetiro: string;
   ubicacion?: { lat: number; lng: number } | null;
+  logo?: string | null;
   menu: MenuItem[];
   fuente: string;
   verificadoEl: string;

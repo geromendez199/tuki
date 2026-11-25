@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { Linking, View } from 'react-native';
+import { Image, Linking, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
 import { Contador } from '@tuki/core/src/ui/Controles';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
 import { Boton, BotonIcono } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
+import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { PortadaLocal } from '@tuki/core/src/ui/PortadaLocal';
 import { MapaLocal } from '@tuki/core/src/ui/MapaLocal';
-import { espacio } from '@tuki/core/src/ui/tokens';
+import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { useCatalogo } from '@tuki/core/src/backend/consultas';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { estaAbierto, textoHorario } from '@tuki/core/src/domain/clock';
@@ -19,6 +20,7 @@ import type { CartLine } from '@tuki/core/src/domain/types';
 
 export default function FichaLocal() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { c } = useTema();
   const router = useRouter();
   const ahora = useAhora();
   const { data: locales, isLoading, error, refetch } = useCatalogo();
@@ -88,6 +90,23 @@ export default function FichaLocal() {
       }
     >
       <View style={{ paddingTop: espacio[4], gap: espacio[3] }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio[3] }}>
+          {local.logo ? (
+            <Image
+              source={{ uri: local.logo }}
+              accessibilityLabel={`Logo de ${local.nombre}`}
+              accessible
+              resizeMode="contain"
+              style={{ width: 72, height: 72, borderRadius: radio.lg, backgroundColor: c.superficieHundida }}
+            />
+          ) : null}
+          <View style={{ flex: 1, gap: espacio[2] }}>
+            <Texto variante="enfasis">{local.nombre}</Texto>
+            <Texto variante="nota" tono="secundario">
+              {local.rubro}
+            </Texto>
+          </View>
+        </View>
         {local.ubicacion ? (
           <MapaLocal lat={local.ubicacion.lat} lng={local.ubicacion.lng} nombre={local.nombre} />
         ) : (
@@ -103,6 +122,30 @@ export default function FichaLocal() {
           </Texto>
         ) : null}
       </View>
+
+      <Seccion titulo="Entrega">
+        <Grupo>
+          <Fila
+            icono="reparto"
+            titulo={local.barriosEnvio.length ? `Envío a ${local.barriosEnvio.join(', ')}` : 'Sin envío'}
+            detalle={local.barriosEnvio.length ? `${formatPesos(local.envio)} · llega en ${local.demora.min} a ${local.demora.max} min` : undefined}
+          />
+          <Fila icono="retiro" titulo="Retiro en el local" detalle={local.puntoRetiro} />
+          {local.ubicacion ? (
+            <Fila
+              icono="reparto"
+              titulo="Cómo llegar"
+              detalle="Abrir el mapa del local"
+              etiquetaAccesible={`Cómo llegar a ${local.nombre}, abre OpenStreetMap`}
+              onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${local.ubicacion!.lat}&mlon=${local.ubicacion!.lng}#map=17/${local.ubicacion!.lat}/${local.ubicacion!.lng}`)}
+            />
+          ) : null}
+          <Fila icono="pago" titulo="Pago en efectivo" detalle="Pagás al recibir o al retirar. Todavía no hay pago con tarjeta." />
+        </Grupo>
+        <Texto variante="nota" tono="terciario">
+          Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
+        </Texto>
+      </Seccion>
 
       {pendiente && otroLocal ? (
         <View style={{ marginTop: espacio[4] }}>
@@ -156,29 +199,6 @@ export default function FichaLocal() {
         </Grupo>
       </Seccion>
 
-      <Seccion titulo="Entrega">
-        <Grupo>
-          <Fila
-            icono="reparto"
-            titulo={local.barriosEnvio.length ? `Envío a ${local.barriosEnvio.join(', ')}` : 'Sin envío'}
-            detalle={local.barriosEnvio.length ? `${formatPesos(local.envio)} · llega en ${local.demora.min} a ${local.demora.max} min` : undefined}
-          />
-          <Fila icono="retiro" titulo="Retiro en el local" detalle={local.puntoRetiro} />
-          {local.ubicacion ? (
-            <Fila
-              icono="reparto"
-              titulo="Cómo llegar"
-              detalle="Abrir el mapa del local"
-              etiquetaAccesible={`Cómo llegar a ${local.nombre}, abre OpenStreetMap`}
-              onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${local.ubicacion!.lat}&mlon=${local.ubicacion!.lng}#map=17/${local.ubicacion!.lat}/${local.ubicacion!.lng}`)}
-            />
-          ) : null}
-          <Fila icono="pago" titulo="Pago en efectivo" detalle="Pagás al recibir o al retirar. Todavía no hay pago con tarjeta." />
-        </Grupo>
-        <Texto variante="nota" tono="terciario">
-          Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
-        </Texto>
-      </Seccion>
     </Pantalla>
   );
 }
