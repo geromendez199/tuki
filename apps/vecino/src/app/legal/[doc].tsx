@@ -6,7 +6,7 @@ import { Aviso, EstadoVacio } from '@tuki/core/src/ui/Estados';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { PieLegal } from '@tuki/core/src/ui/PieLegal';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { ACTUALIZADO, DOCUMENTOS, type DocLegal } from '@tuki/core/src/domain/legal';
+import { ACTUALIZADO, DOCUMENTOS, faltanDatos, type DocLegal } from '@tuki/core/src/domain/legal';
 
 export default function DocumentoLegal() {
   const { doc } = useLocalSearchParams<{ doc: string }>();
@@ -27,9 +27,11 @@ export default function DocumentoLegal() {
         <Texto variante="cuerpo" tono="secundario">{d.resumen}</Texto>
         <Texto variante="nota" tono="terciario">Actualizado el {ACTUALIZADO}</Texto>
       </View>
-      <View style={{ marginTop: espacio[4] }}>
-        <Aviso tono="alerta" texto="Borrador en revisión legal. Los datos marcados [COMPLETAR] se agregan antes de la versión definitiva." />
-      </View>
+      {faltanDatos(d) ? (
+        <View style={{ marginTop: espacio[4] }}>
+          <Aviso tono="alerta" texto="Faltan los datos del titular de Tuki (razón social, CUIT, domicilio y email), marcados [COMPLETAR]." />
+        </View>
+      ) : null}
       {d.secciones.map((s) => (
         <Seccion key={s.titulo} titulo={s.titulo}>
           {s.parrafos.map((p, i) => (
