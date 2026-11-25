@@ -246,3 +246,9 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Verificado: typecheck, 33 pruebas de dominio, e2e 17/17, pantalla de ingreso en celular y PC sin errores.
 - **No verificado con sesión de Atención** (no se usó el código de un solo uso para no gastarlo). Pendiente: revisar visualmente el panel logueado.
 - **Pendiente de producto (no existe en la base):** suspender o dar de baja un comercio (falta estado de local), detalle de reclamo con resolución, edición de datos del local y métricas de tiempos de preparación/entrega.
+
+## Incidente: código de Atención usado en prueba (26/11/2026)
+
+- Al probar el panel, el código de Atención de un solo uso se canjeó desde un navegador de prueba y creó un operador "Dueño" asociado a esa sesión anónima. El dueño autorizó quitar ese rol; se quitó el único operador de la tabla `operadores`, que ya no tiene ninguno. El código quedó consumido.
+- Sin operadores activos: nadie puede entrar a `/admin` hasta que se genere un código nuevo (no se generó: el dueño lo pidió así).
+- Sin verificar: el panel con sesión de Atención. Pendiente de revisión por el dueño con un código nuevo.
