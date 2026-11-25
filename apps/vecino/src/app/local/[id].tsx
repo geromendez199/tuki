@@ -16,6 +16,7 @@ import { usePedidoLocal } from '@tuki/core/src/state/pedidoLocal';
 import { estaAbierto, textoHorario } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { esGastronomia } from '@tuki/core/src/domain/rubros';
+import { enlaceContacto } from '@tuki/core/src/domain/contacto';
 
 export default function FichaLocal() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -130,6 +131,23 @@ export default function FichaLocal() {
           Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
         </Texto>
       </Seccion>
+
+      {local.contactos && local.contactos.length > 0 ? (
+        <Seccion titulo="Servicios y contacto">
+          <Grupo>
+            {local.contactos.map((ct) => (
+              <Fila
+                key={ct.titulo}
+                icono={ct.tipo === 'telefono' ? 'persona' : ct.tipo === 'whatsapp' ? 'tienda' : 'lugar'}
+                titulo={ct.titulo}
+                detalle={ct.texto}
+                etiquetaAccesible={`${ct.titulo}: ${ct.texto}`}
+                onPress={() => Linking.openURL(enlaceContacto(ct))}
+              />
+            ))}
+          </Grupo>
+        </Seccion>
+      ) : null}
 
       {pendiente && otroLocal ? (
         <View style={{ marginTop: espacio[4] }}>

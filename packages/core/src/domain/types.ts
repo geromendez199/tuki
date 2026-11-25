@@ -20,6 +20,13 @@ export interface MenuItem {
   imagen?: string | null;
 }
 
+export interface Contacto {
+  titulo: string;
+  tipo: 'telefono' | 'whatsapp' | 'web';
+  valor: string;
+  texto: string;
+}
+
 export interface Local {
   id: string;
   nombre: string;
@@ -34,6 +41,7 @@ export interface Local {
   puntoRetiro: string;
   ubicacion?: { lat: number; lng: number } | null;
   logo?: string | null;
+  contactos?: Contacto[];
   menu: MenuItem[];
   fuente: string;
   verificadoEl: string;

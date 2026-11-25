@@ -6,6 +6,7 @@ import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularida
 import type {
   Carrito,
   Caso,
+  Contacto,
   EstadoCaso,
   EstadoPedido,
   Evento,
@@ -45,6 +46,7 @@ interface FilaLocal {
   lat: number | null;
   lng: number | null;
   logo_url: string | null;
+  contactos?: Contacto[] | null;
   menu_items?: FilaMenu[];
 }
 interface FilaEvento {
@@ -125,6 +127,7 @@ export function mapLocal(f: FilaLocal): Local {
     puntoRetiro: f.punto_retiro,
     ubicacion: f.lat != null && f.lng != null ? { lat: f.lat, lng: f.lng } : null,
     logo: f.logo_url,
+    contactos: Array.isArray(f.contactos) ? f.contactos : [],
     fuente: f.fuente,
     verificadoEl: f.verificado_el,
     menu: (f.menu_items ?? [])
