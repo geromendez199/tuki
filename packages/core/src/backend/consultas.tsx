@@ -394,3 +394,17 @@ export function useResolverRepartidor() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['repartidores-admin'] }),
   });
 }
+
+// ---------------------------------------------------------------- panel de administración
+export function useResumenAdmin(activo: boolean) {
+  return useQuery({ queryKey: ['admin-resumen'], queryFn: api.resumenAdmin, enabled: activo, refetchInterval: activo ? 60_000 : false });
+}
+export function usePedidosAdmin(activo: boolean, grupo: api.GrupoPedidos) {
+  return useQuery({ queryKey: ['admin-pedidos', grupo], queryFn: () => api.pedidosAdmin(grupo), enabled: activo });
+}
+export function useReclamosAdmin(activo: boolean) {
+  return useQuery({ queryKey: ['admin-reclamos'], queryFn: api.reclamosAdmin, enabled: activo });
+}
+export function useAuditoriaAdmin(activo: boolean) {
+  return useQuery({ queryKey: ['admin-auditoria'], queryFn: api.auditoriaAdmin, enabled: activo });
+}

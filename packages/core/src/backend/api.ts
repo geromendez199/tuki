@@ -671,3 +671,59 @@ export async function listarRepartidores(estado: EstadoRepartidor | null): Promi
 export async function resolverRepartidor(usuario: string, estado: 'aprobado' | 'rechazado' | 'suspendido', motivo?: string): Promise<void> {
   await ejecutar(supabase.rpc('resolver_repartidor', { p_usuario: usuario, p_estado: estado, p_motivo: motivo ?? null }));
 }
+
+// ---------------------------------------------------------------- panel de administración (solo lectura)
+export interface ResumenAdmin {
+  pedidos_hoy: number;
+  ventas_hoy_centavos: number;
+  pedidos_activos: number;
+  pedidos_sin_repartidor: number;
+  reclamos_abiertos: number;
+  altas_pendientes: number;
+  repartidores_pendientes: number;
+  repartidores_disponibles: number;
+  locales: number;
+  locales_prueba: number;
+}
+
+export async function resumenAdmin(): Promise<ResumenAdmin> {
+  return ejecutar<ResumenAdmin>(supabase.rpc('admin_resumen'));
+}
+
+export type GrupoPedidos = 'activos' | 'hoy' | 'todos';
+export interface PedidoAdmin {
+  id: string;
+  localNombre: string;
+  estado: string;
+  entrega: string;
+  barrio: string;
+  total: number;
+  repartidorAsignado: boolean;
+  creadoEn: string;
+  actualizadoEn: string;
+}
+export async function pedidosAdmin(grupo: GrupoPedidos): Promise<PedidoAdmin[]> {
+  const filas = await ejecutar<{ id: string; local_nombre: string; estado: string; entrega: string; barrio: string; total_centavos: number; repartidor_asignado: boolean; creado_en: string; actualizado_en: string }[]>(
+    supabase.rpc('admin_pedidos', { p_grupo: grupo, p_limite: 50 }),
+  );
+  return filas.map((f) => ({
+    id: f.id, localNombre: f.local_nombre, estado: f.estado, entrega: f.entrega, barrio: f.barrio, total: f.total_centavos,
+    repartidorAsignado: f.repartidor_asignado, creadoEn: f.creado_en, actualizadoEn: f.actualizado_en,
+  }));
+}
+
+export interface ReclamoAdmin { id: string; pedidoId: string; localNombre: string; motivo: string; estado: string; creadoEn: string }
+export async function reclamosAdmin(): Promise<ReclamoAdmin[]> {
+  const filas = await ejecutar<{ id: string; pedido_id: string; local_nombre: string; motivo: string; estado: string; creado_en: string }[]>(
+    supabase.rpc('admin_reclamos', { p_limite: 50 }),
+  );
+  return filas.map((f) => ({ id: f.id, pedidoId: f.pedido_id, localNombre: f.local_nombre, motivo: f.motivo, estado: f.estado, creadoEn: f.creado_en }));
+}
+
+export interface AuditoriaAdmin { id: number; autorRol: string; accion: string; detalle: Record<string, unknown>; creadoEn: string }
+export async function auditoriaAdmin(): Promise<AuditoriaAdmin[]> {
+  const filas = await ejecutar<{ id: number; autor_rol: string; accion: string; detalle: Record<string, unknown>; creado_en: string }[]>(
+    supabase.rpc('admin_auditoria', { p_limite: 50 }),
+  );
+  return filas.map((f) => ({ id: f.id, autorRol: f.autor_rol, accion: f.accion, detalle: f.detalle ?? {}, creadoEn: f.creado_en }));
+}
