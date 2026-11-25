@@ -25,6 +25,7 @@ interface FilaMenu {
   vegetariano: boolean;
   porciones: number;
   disponible: boolean;
+  imagen_url: string | null;
 }
 interface FilaLocal {
   id: string;
@@ -130,6 +131,7 @@ export function mapLocal(f: FilaLocal): Local {
         vegetariano: m.vegetariano,
         porciones: m.porciones,
         disponible: m.disponible,
+        imagen: m.imagen_url,
       }))
       .sort((a, b) => a.precio - b.precio),
   };

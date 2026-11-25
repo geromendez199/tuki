@@ -17,6 +17,7 @@ export interface MenuItem {
   vegetariano: boolean;
   porciones: number;
   disponible: boolean;
+  imagen?: string | null;
 }
 
 export interface Local {

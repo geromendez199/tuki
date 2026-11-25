@@ -128,6 +128,7 @@ export default function FichaLocal() {
             return (
               <Fila
                 key={m.id}
+                imagen={m.imagen}
                 titulo={m.nombre}
                 detalle={[m.descripcion, m.vegetariano ? 'Vegetariano' : null, !m.disponible ? 'Agotado por ahora' : null].filter(Boolean).join(' · ')}
                 derecha={

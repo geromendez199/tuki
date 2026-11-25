@@ -8,6 +8,7 @@ import {
   StyleSheet,
   View,
   type ViewStyle,
+  Image,
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from './Icon';
@@ -185,6 +186,7 @@ export function Fila({
   detalle,
   valor,
   icono,
+  imagen,
   onPress,
   etiquetaAccesible,
   destacado,
@@ -194,6 +196,7 @@ export function Fila({
   detalle?: string;
   valor?: string;
   icono?: IconName;
+  imagen?: string | null;
   onPress?: () => void;
   etiquetaAccesible?: string;
   destacado?: boolean;
@@ -203,7 +206,10 @@ export function Fila({
   const [foco, setFoco] = useState(false);
   const cuerpo = (
     <>
-      {icono ? (
+      {imagen ? (
+        // Decorativa: el nombre del producto ya se lee en el texto de la fila.
+        <Image source={{ uri: imagen }} style={s.imagenFila} resizeMode="cover" accessible={false} accessibilityElementsHidden />
+      ) : icono ? (
         <View style={[s.iconoFila, { backgroundColor: c.superficieHundida }]}>
           <Icon name={icono} size={20} color={c.texto2} />
         </View>
@@ -291,5 +297,6 @@ const s = StyleSheet.create({
     gap: espacio[3],
   },
   iconoFila: { width: 40, height: 40, borderRadius: radio.md, alignItems: 'center', justifyContent: 'center' },
+  imagenFila: { width: 56, height: 56, borderRadius: radio.md, backgroundColor: '#E9E2D2' },
   pie: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: espacio[3], alignItems: 'center' },
 });
