@@ -4,11 +4,12 @@ import { Campo } from '@tuki/core/src/ui/Controles';
 import { Aviso } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
+import { Insignia } from '@tuki/core/src/ui/Estados';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useActualizarLiquidacion, useAjusteManual, useCrearLiquidacion } from '@tuki/core/src/backend/consultas';
+import { useActualizarLiquidacion, useAjusteManual, useComerciosCobro, useCrearLiquidacion } from '@tuki/core/src/backend/consultas';
 import { opsLiquidacionDetalle } from '@tuki/core/src/backend/api';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
-import { csvLiquidacion, fechaCorta, fechaValida, parsearMonto, pesosAR, periodoDe, type Liquidacion, type ResumenFinanzas } from '@tuki/core/src/domain/finanzas';
+import { csvLiquidacion, fechaCorta, fechaValida, motivoNoLiquidable, parsearMonto, pesosAR, periodoDe, type Liquidacion, type ResumenFinanzas } from '@tuki/core/src/domain/finanzas';
 import { Bloque, Panel } from '../Panel';
 import { InsigniaEstado } from '../ui/InsigniaEstado';
 import { TablaDatos, type Columna } from '../ui/TablaDatos';
@@ -18,11 +19,17 @@ type Comercio = ResumenFinanzas['comercios'][number];
 
 export function Comercios({ comercios, liquidaciones, puedeAjustar, puedeLiquidar }: { comercios: Comercio[]; liquidaciones: Liquidacion[]; puedeAjustar: boolean; puedeLiquidar: boolean }) {
   const [ajustando, setAjustando] = useState<Comercio | null>(null);
+  const cobro = useComerciosCobro(true).data;
   const columnas: Columna<Comercio>[] = [
     { id: 'n', titulo: 'Comercio', peso: 2.2, valor: (c) => c.nombre, celda: (c) => <Texto variante="enfasis" numberOfLines={1}>{c.nombre}</Texto> },
     { id: 'p', titulo: 'Pedidos', peso: 0.9, alinear: 'der', valor: (c) => c.pedidos, celda: (c) => <Texto variante="cuerpo" tabular>{c.pedidos}</Texto> },
     { id: 's', titulo: 'Saldo sin liquidar', peso: 1.6, alinear: 'der', valor: (c) => c.saldo, celda: (c) => <Texto variante="enfasis" tabular tono={c.saldo < 0 ? 'error' : 'principal'}>{pesosAR(c.saldo)}</Texto> },
     { id: 'd', titulo: 'Quién debe', peso: 1.6, celda: (c) => <Texto variante="nota" tono="secundario">{c.saldo >= 0 ? 'Tuki le debe al comercio' : 'El comercio le debe a Tuki'}</Texto> },
+    { id: 'l', titulo: 'Liquidación', peso: 1.6, celda: (c) => {
+      if (c.saldo <= 0) return <Texto variante="nota" tono="terciario">—</Texto>;
+      const m = motivoNoLiquidable(cobro?.find((x) => x.id === c.id));
+      return <Insignia texto={m ? `No entra: ${m.toLowerCase()}` : 'Entra en el lote'} tono={m ? 'alerta' : 'ok'} />;
+    } },
     { id: 'a', titulo: 'Acción', peso: 1.2, alinear: 'der', celda: (c) => (puedeAjustar ? <Boton texto="Ajustar" variante="fantasma" onPress={() => setAjustando(c)} /> : <Texto variante="nota" tono="terciario">—</Texto>) },
   ];
   return (

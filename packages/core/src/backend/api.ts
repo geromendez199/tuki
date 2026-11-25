@@ -2,7 +2,7 @@
 // las lecturas respetan la RLS (cada persona ve solo lo suyo o lo de su local).
 import type { PermisosAdmin } from '../domain/admin';
 import type { LiveSnapshot } from '../domain/live';
-import type { AsientoMayor, DatosFiscales, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
+import type { AsientoMayor, ColaKyb, DatosFiscales, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -460,8 +460,21 @@ export async function opsLibroMayor(pedido: string | null): Promise<AsientoMayor
 export async function opsObtenerFiscal(local: string): Promise<DatosFiscales | null> {
   return ejecutar<DatosFiscales | null>(supabase.rpc('ops_obtener_fiscal', { p_local: local }));
 }
-export async function opsGuardarFiscal(local: string, razonSocial: string, cuit: string, comision: number): Promise<DatosFiscales> {
-  return ejecutar<DatosFiscales>(supabase.rpc('ops_guardar_fiscal', { p_local: local, p_razon_social: razonSocial, p_cuit: cuit, p_comision: comision }));
+export async function opsGuardarFiscal(local: string, razonSocial: string, cuit: string, comision: number): Promise<void> {
+  await ejecutar(supabase.rpc('ops_guardar_fiscal', { p_local: local, p_razon_social: razonSocial, p_cuit: cuit, p_comision: comision }));
+}
+
+export async function opsGuardarBanco(local: string, titular: string, cbu: string, alias: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_guardar_banco', { p_local: local, p_titular: titular, p_cbu: cbu, p_alias: alias }));
+}
+export async function opsResolverKyb(local: string, estado: string, motivo: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_resolver_kyb', { p_local: local, p_estado: estado, p_motivo: motivo || undefined }));
+}
+export async function opsKybLista(estado: string | null): Promise<ColaKyb> {
+  return ejecutar<ColaKyb>(supabase.rpc('ops_kyb_lista', { p_estado: estado ?? undefined }));
+}
+export async function opsComerciosCobro(): Promise<EstadoCobro[]> {
+  return ejecutar<EstadoCobro[]>(supabase.rpc('ops_comercios_cobro'));
 }
 
 export async function opsCancelarPedido(pedido: string, motivo: string, responsable: string, nota: string): Promise<void> {

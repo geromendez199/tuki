@@ -60,7 +60,31 @@ export function csvLiquidacion(lineas: LineaLiquidacion[]): string {
   return '﻿' + [cab, ...filas].map((f) => f.map(celda).join(';')).join('\r\n') + '\r\n';
 }
 
-export interface DatosFiscales { razon_social: string; cuit: string; comision: number; estado: 'pending_review' | 'approved' | 'rejected' | 'suspended'; creado: string }
+export type EstadoKyb = 'pending_review' | 'approved' | 'rejected' | 'suspended';
+export interface DatosFiscales {
+  razon_social: string | null; cuit: string | null; comision: number | null; estado: EstadoKyb; creado: string | null; motivo: string | null;
+  banco_cargado: boolean;
+  /** Solo para quien puede editar datos bancarios; el resto ve únicamente `banco_cargado`. */
+  banco: { titular: string; cbu: string | null; alias: string | null } | null;
+}
+export interface FilaKyb { id: string; nombre: string; razon_social: string; cuit: string; comision: number; estado: EstadoKyb; banco: boolean; motivo: string | null }
+export interface ColaKyb { sin_datos: number; filas: FilaKyb[] }
+export interface EstadoCobro { id: string; aprobado: boolean; estado: EstadoKyb | null; banco: boolean }
+
+/** Por qué un comercio con saldo todavía no se puede liquidar; null si se puede. */
+export function motivoNoLiquidable(c: EstadoCobro | undefined): string | null {
+  if (!c || c.estado === null) return 'Sin datos fiscales';
+  if (c.estado !== 'approved') return c.estado === 'suspended' ? 'Suspendido' : c.estado === 'rejected' ? 'Rechazado' : 'Verificación pendiente';
+  return c.banco ? null : 'Sin CBU ni alias';
+}
+
+/** Acciones de verificación permitidas desde cada estado. `pideMotivo`: el servidor exige escribir el motivo. */
+export const ACCIONES_KYB: Record<EstadoKyb, { a: EstadoKyb; texto: string; pideMotivo: boolean; permiso: string }[]> = {
+  pending_review: [{ a: 'approved', texto: 'Aprobar', pideMotivo: false, permiso: 'merchants.approve' }, { a: 'rejected', texto: 'Rechazar', pideMotivo: true, permiso: 'merchants.approve' }],
+  approved: [{ a: 'suspended', texto: 'Suspender', pideMotivo: true, permiso: 'merchants.suspend' }],
+  suspended: [{ a: 'approved', texto: 'Reactivar', pideMotivo: false, permiso: 'merchants.suspend' }],
+  rejected: [{ a: 'pending_review', texto: 'Volver a revisar', pideMotivo: false, permiso: 'merchants.approve' }],
+};
 
 /** Solo los dígitos de un CUIT escrito con o sin guiones. */
 export const soloDigitos = (t: string) => t.replace(/\D/g, '');
@@ -81,4 +105,16 @@ export function formatearCuit(texto: string): string {
   const c = soloDigitos(texto);
   return c.length === 11 ? `${c.slice(0, 2)}-${c.slice(2, 10)}-${c.slice(10)}` : texto;
 }
-export const ETIQUETA_KYB: Record<DatosFiscales['estado'], string> = { pending_review: 'Por revisar', approved: 'Aprobado', rejected: 'Rechazado', suspended: 'Suspendido' };
+export const ETIQUETA_KYB: Record<EstadoKyb, string> = { pending_review: 'Por revisar', approved: 'Aprobado', rejected: 'Rechazado', suspended: 'Suspendido' };
+
+/** CBU: 22 dígitos con dos dígitos verificadores. Misma regla que valida el servidor. */
+export function cbuValido(texto: string): boolean {
+  const c = soloDigitos(texto);
+  if (!/^\d{22}$/.test(c)) return false;
+  const d = [...c].map(Number);
+  const w1 = [7, 1, 3, 9, 7, 1, 3], w2 = [3, 9, 7, 1, 3, 9, 7, 1, 3, 9, 7, 1, 3];
+  const v1 = (10 - (w1.reduce((a, p, i) => a + p * d[i], 0) % 10)) % 10;
+  if (v1 !== d[7]) return false;
+  return (10 - (w2.reduce((a, p, i) => a + p * d[8 + i], 0) % 10)) % 10 === d[21];
+}
+export const aliasValido = (t: string) => /^[A-Za-z0-9.-]{6,20}$/.test(t.trim());

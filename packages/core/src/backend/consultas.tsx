@@ -178,8 +178,28 @@ export function useGuardarFiscal(local: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (v: { razonSocial: string; cuit: string; comision: number }) => api.opsGuardarFiscal(local, v.razonSocial, v.cuit, v.comision),
-    onSuccess: (d) => { qc.setQueryData(['ops-fiscal', local], d); },
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['ops-fiscal', local] }), qc.invalidateQueries({ queryKey: ['ops-kyb'] })]),
   });
+}
+export function useGuardarBanco(local: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { titular: string; cbu: string; alias: string }) => api.opsGuardarBanco(local, v.titular, v.cbu, v.alias),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['ops-fiscal', local] }), qc.invalidateQueries({ queryKey: ['ops-kyb'] })]),
+  });
+}
+export function useResolverKyb(local: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { estado: string; motivo: string }) => api.opsResolverKyb(local, v.estado, v.motivo),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['ops-fiscal', local] }), qc.invalidateQueries({ queryKey: ['ops-kyb'] }), qc.invalidateQueries({ queryKey: ['ops-comercios-cobro'] })]),
+  });
+}
+export function useColaKyb(estado: string | null, activo: boolean) {
+  return useQuery({ queryKey: ['ops-kyb', estado], queryFn: () => api.opsKybLista(estado), enabled: activo });
+}
+export function useComerciosCobro(activo: boolean) {
+  return useQuery({ queryKey: ['ops-comercios-cobro'], queryFn: api.opsComerciosCobro, enabled: activo });
 }
 
 export function useCancelarPedido() {

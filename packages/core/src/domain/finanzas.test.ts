@@ -42,3 +42,24 @@ test('CUIT: dígito verificador, con o sin guiones', () => {
   assert.equal(formatearCuit('20416019615'), '20-41601961-5');
   assert.equal(formatearCuit('123'), '123');
 });
+
+import { aliasValido, cbuValido, motivoNoLiquidable } from './finanzas';
+test('CBU: dígitos verificadores de los dos bloques', () => {
+  assert.equal(cbuValido('0110012900001234567891'), true);
+  assert.equal(cbuValido('0110012 9000012 34567891'), true);
+  assert.equal(cbuValido('0110012900001234567892'), false);
+  assert.equal(cbuValido('0110013900001234567891'), false);
+  assert.equal(cbuValido('123'), false);
+});
+test('alias: 6 a 20 letras, números, punto o guion', () => {
+  assert.equal(aliasValido('comercio.sa'), true);
+  assert.equal(aliasValido('a b'), false);
+  assert.equal(aliasValido('abc'), false);
+});
+test('liquidable solo si está aprobado y con datos bancarios', () => {
+  assert.equal(motivoNoLiquidable(undefined), 'Sin datos fiscales');
+  assert.equal(motivoNoLiquidable({ id: 'a', aprobado: false, estado: 'pending_review', banco: true }), 'Verificación pendiente');
+  assert.equal(motivoNoLiquidable({ id: 'a', aprobado: false, estado: 'suspended', banco: true }), 'Suspendido');
+  assert.equal(motivoNoLiquidable({ id: 'a', aprobado: true, estado: 'approved', banco: false }), 'Sin CBU ni alias');
+  assert.equal(motivoNoLiquidable({ id: 'a', aprobado: true, estado: 'approved', banco: true }), null);
+});

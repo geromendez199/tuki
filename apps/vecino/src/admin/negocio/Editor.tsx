@@ -18,6 +18,8 @@ import { Contactos } from './Contactos';
 import { Productos } from './Productos';
 import { Servicios } from './Servicios';
 import { Fiscal } from './Fiscal';
+import { Verificacion } from './Verificacion';
+import { Segmentado } from '@tuki/core/src/ui/Controles';
 
 type Seccion = 'datos' | 'entrega' | 'horario' | 'contactos' | 'productos' | 'servicios' | 'fiscal';
 const SECCIONES: { id: Seccion; texto: string }[] = [
@@ -32,8 +34,15 @@ const SECCIONES: { id: Seccion; texto: string }[] = [
 
 export function EditorNegocios() {
   const [id, setId] = useState<string | null>(null);
-  if (id === null) return <ListaNegocios onElegir={setId} />;
-  return <DetalleNegocio id={id} onVolver={() => setId(null)} />;
+  const [inicial, setInicial] = useState<Seccion>('datos');
+  const [vista, setVista] = useState<'lista' | 'verificacion'>('lista');
+  if (id !== null) return <DetalleNegocio id={id} inicial={inicial} onVolver={() => setId(null)} />;
+  return (
+    <View style={{ gap: espacio[4] }}>
+      <Segmentado etiqueta="Vista de comercios" valor={vista} onCambio={setVista} opciones={[{ valor: 'lista', texto: 'Todos los comercios' }, { valor: 'verificacion', texto: 'Verificación' }]} />
+      {vista === 'lista' ? <ListaNegocios onElegir={(x) => { setInicial('datos'); setId(x); }} /> : <Verificacion onElegir={(x) => { setInicial('fiscal'); setId(x); }} />}
+    </View>
+  );
 }
 
 function ListaNegocios({ onElegir }: { onElegir: (id: string) => void }) {
@@ -78,10 +87,10 @@ function ListaNegocios({ onElegir }: { onElegir: (id: string) => void }) {
   );
 }
 
-function DetalleNegocio({ id, onVolver }: { id: string; onVolver: () => void }) {
+function DetalleNegocio({ id, inicial, onVolver }: { id: string; inicial: Seccion; onVolver: () => void }) {
   const { c } = useTema();
   const q = useLocalAdmin(id);
-  const [seccion, setSeccion] = useState<Seccion>('datos');
+  const [seccion, setSeccion] = useState<Seccion>(inicial);
   if (q.isLoading) return <EstadoCarga etiqueta="Cargando el comercio" />;
   if (q.error) return <Aviso tono="error" texto={mensajeDeError(q.error)} />;
   const local = q.data;
