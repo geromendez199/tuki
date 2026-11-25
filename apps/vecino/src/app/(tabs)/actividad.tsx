@@ -78,7 +78,7 @@ export default function Actividad() {
           icono="actividad"
           titulo="Todavía no pediste nada"
           texto="Cuando confirmes un pedido, acá vas a ver en qué está y cuándo llega."
-          accion={<Boton texto="Armar una cena" ancho onPress={() => router.push('/cena')} />}
+          accion={<Boton texto="Ver comercios" ancho onPress={() => router.push('/')} />}
         />
       ) : null}
 

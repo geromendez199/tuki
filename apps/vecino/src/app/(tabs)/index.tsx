@@ -6,7 +6,6 @@ import { Pantalla, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
 import { Campo, Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
 import { EstadoCarga, EstadoError, EstadoVacio } from '@tuki/core/src/ui/Estados';
 import { Texto } from '@tuki/core/src/ui/Texto';
-import { Icon } from '@tuki/core/src/ui/Icon';
 import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
@@ -111,25 +110,6 @@ export default function Inicio() {
 
       {!buscando ? (
         <>
-          <Pressable
-            onPress={() => router.push('/cena')}
-            accessibilityRole="button"
-            accessibilityHint="Abre el armado de una cena para varios"
-            style={({ pressed }) => [s.cena, { backgroundColor: c.acento }, pressed && { opacity: 0.92 }]}
-          >
-            <View style={{ flex: 1, gap: espacio[1] }}>
-              <Texto variante="titulo" tono="sobreAcento">
-                ¿Qué pedimos?
-              </Texto>
-              <Texto variante="nota" tono="sobreAcento">
-                Decinos cuántos son y cuánto quieren gastar. Te armamos opciones de un solo local.
-              </Texto>
-            </View>
-            <View style={[s.flechaCena, { borderColor: c.sobreAcento }]}>
-              <Icon name="flecha" color={c.sobreAcento} size={22} />
-            </View>
-          </Pressable>
-
           {(anuncios?.banners ?? []).map((b) => (
             <Pressable
               key={b.id}
@@ -195,13 +175,4 @@ export default function Inicio() {
 
 const s = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: espacio[4] },
-  cena: {
-    marginTop: espacio[6],
-    borderRadius: radio.lg,
-    padding: espacio[5],
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: espacio[4],
-  },
-  flechaCena: { width: 44, height: 44, borderRadius: 22, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 });

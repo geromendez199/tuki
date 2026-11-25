@@ -382,3 +382,7 @@ Sin cuentas ni claves: `pg_cron` + `pg_net` llaman desde la base (migraciones `c
 - Verificado con pedido real (PED-000018, dirección pública del local, cancelado después): `geocodificar_tick` lo ubicó en ~1 minuto y la instantánea de Operación en vivo lee ese punto; el envío nació con código de entrega.
 - **No verificado:** el cambio automático del interruptor con lluvia real, ni las pantallas con sesión real. Nominatim puede no encontrar calles mal escritas: el pedido queda sin punto en el mapa (no falla el pedido).
 - El plan de Nominatim público es "uso liviano": si el volumen crece hay que pasar a un servicio propio o pago.
+
+## Se quitó "¿Qué pedimos?" (2026-11-25)
+
+A pedido del dueño se retiró la cena armada por presupuesto: banner del inicio, pantalla `/cena`, botones "Armar una cena" (ahora "Ver comercios"), enlace en Revisión, `propuestas.ts`, `resolverCena`/`evaluarPropuesta` y sus tests. El requisito 048 queda como retirado en la matriz. `CriteriosCena` se mantiene porque guarda entrega, barrio y dirección del carrito; sus campos de personas, presupuesto, vegetariano y espera quedaron sin uso y se pueden limpiar más adelante. Verificado: typecheck, 66 tests, e2e 29/29, y la cadena "Qué pedimos" ya no está en el bundle.

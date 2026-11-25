@@ -65,8 +65,8 @@ export default function CarritoPantalla() {
         <EstadoVacio
           icono="comida"
           titulo="Tu pedido está vacío"
-          texto="Elegí un local y sumá lo que quieras, o dejá que te armemos una cena."
-          accion={<Boton texto="Armar una cena" ancho onPress={() => router.replace('/cena')} />}
+          texto="Elegí un local y sumá lo que quieras."
+          accion={<Boton texto="Ver comercios" ancho onPress={() => router.replace('/')} />}
         />
       </Pantalla>
     );

@@ -99,7 +99,6 @@ function Panel() {
 
   const pantallas = [
     { t: 'Inicio', p: '/' },
-    { t: '¿Qué pedimos?', p: '/cena' },
     { t: 'Tu pedido (carrito)', p: '/carrito' },
     { t: 'Pizzería Demo Roca', p: '/local/loc-roca' },
     { t: 'Librería Demo Roca', p: '/local/loc-libreria-roca' },

@@ -52,7 +52,7 @@ export const REQUISITOS: Requisito[] = [
   { id: '045', modulo: 'Cliente', requisito: "Pedido de presupuesto de servicio", estado: 'NOT_STARTED', clase: 'ADVANCED' },
   { id: '046', modulo: 'Cliente', requisito: "Chat con el comercio", estado: 'NOT_STARTED', clase: 'ADVANCED' },
   { id: '047', modulo: 'Cliente', requisito: "Chat con el repartidor", estado: 'NOT_STARTED', clase: 'ADVANCED' },
-  { id: '048', modulo: 'Cliente', requisito: "Cena armada por presupuesto", estado: 'IMPLEMENTED', clase: 'CORE' },
+  { id: '048', modulo: 'Cliente', requisito: "Cena armada por presupuesto (retirada del producto el 25/11 a pedido del dueño)", estado: 'NOT_STARTED', clase: 'CORE' },
   { id: '049', modulo: 'Cliente', requisito: "Ofertas y promociones", estado: 'NOT_STARTED', clase: 'ADVANCED' },
   { id: '050', modulo: 'Cliente', requisito: "Cupones", estado: 'NOT_STARTED', clase: 'ADVANCED' },
   { id: '051', modulo: 'Cliente', requisito: "Pago en efectivo al recibir", estado: 'IN_PROGRESS', clase: 'CORE' },

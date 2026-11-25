@@ -2,8 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CRITERIOS_INICIALES } from './catalog';
 import { formatPesos, pesos } from './money';
-import { resolverCena, calcularTotales } from './totales';
-import { propuestaParaLocal, generarPropuestas } from './propuestas';
+import { calcularTotales } from './totales';
 import { coincide } from './busqueda';
 import { buscarOfertas } from './buscarOfertas';
 import { estaAbierto, proximaApertura, cierreActual, formatHora } from './clock';
@@ -20,42 +19,6 @@ test('formatea importes en es-AR con enteros en centavos', () => {
   assert.equal(formatPesos(12345), '$123,45');
 });
 
-test('la propuesta se arma desde el menú: tarta vegetariana + pizza para dos', () => {
-  const roca = LOCALES_PRUEBA[0];
-  const p = propuestaParaLocal(roca, { personas: 3, vegetariano: true })!;
-  assert.deepEqual(
-    p.lineas.sort((a, b) => a.itemId.localeCompare(b.itemId)),
-    [{ itemId: 'piz-muzza-2', cantidad: 1 }, { itemId: 'tar-veg-1', cantidad: 1 }],
-  );
-});
-
-test('cena para tres: $28.000 coincide y $31.000 queda fuera por $1.000', () => {
-  const { coincidencias, fueraDeLimite } = resolverCena({ ...CRITERIOS_INICIALES, barrio: 'Centro' }, LOCALES_PRUEBA);
-  const roca = coincidencias.find((e) => e.localId === 'loc-roca')!;
-  assert.ok(roca, 'Pizzería Demo Roca debería coincidir');
-  assert.equal(roca.total, pesos(28000));
-  assert.equal(roca.comida, pesos(26000));
-  assert.deepEqual(roca.demora, { min: 30, max: 40 });
-  assert.ok(!coincidencias.some((e) => e.total === pesos(31000)));
-  const yrigoyen = fueraDeLimite.find((e) => e.localId === 'loc-yrigoyen')!;
-  assert.equal(yrigoyen.total, pesos(31000));
-  assert.equal(yrigoyen.excedePresupuesto, pesos(1000));
-  assert.ok(yrigoyen.motivos.some((m) => m.includes('$1.000')));
-});
-
-test('la rotisería que tarda 55–65 min queda fuera por tiempo, no por precio', () => {
-  const oeste = resolverCena(CRITERIOS_INICIALES, LOCALES_PRUEBA).fueraDeLimite.find((e) => e.localId === 'loc-oeste')!;
-  assert.equal(oeste.excedePresupuesto, 0);
-  assert.equal(oeste.excedeEspera, 20);
-});
-
-test('al pasar a retiro el envío es cero y la propuesta de Roca vale $26.000', () => {
-  const { coincidencias } = resolverCena({ ...CRITERIOS_INICIALES, entrega: 'retiro' }, LOCALES_PRUEBA);
-  const roca = coincidencias.find((e) => e.localId === 'loc-roca')!;
-  assert.equal(roca.total, pesos(26000));
-  assert.equal(roca.envio, 0);
-});
-
 test('horario en lenguaje claro: días agrupados y franjas', () => {
   assert.equal(nombreDias([1, 2, 3, 4, 5]), 'Lunes a viernes');
   assert.equal(nombreDias([6]), 'Sábados');
@@ -63,30 +26,9 @@ test('horario en lenguaje claro: días agrupados y franjas', () => {
   assert.deepEqual(horarioLineas([{ dias: [1, 2, 3, 4, 5], desde: '08:00', hasta: '20:00' }]), [{ dias: 'Lunes a viernes', horas: '08:00 a 20:00' }]);
 });
 
-test('solo los locales gastronómicos generan propuestas de cena', () => {
-  const ids = generarPropuestas(LOCALES_PRUEBA, { personas: 2, vegetariano: false }).map((p) => p.localId);
-  assert.ok(!ids.includes('loc-libreria-roca'));
-});
-
-test('un producto sin porciones conocidas (0) queda en la carta pero nunca entra en la cena', () => {
-  const locales = structuredClone(LOCALES_PRUEBA);
-  const base = locales[0].menu[0];
-  locales[0].menu.push({ ...base, id: 'sin-dato-1', nombre: 'Tarta sin rendimiento', precio: 1, vegetariano: true, porciones: 0, disponible: true });
-  for (const personas of [2, 3, 4]) {
-    for (const vegetariano of [true, false]) {
-      const p = propuestaParaLocal(locales[0], { personas, vegetariano });
-      assert.ok(!p || !p.lineas.some((l) => l.itemId === 'sin-dato-1'), `personas=${personas} veg=${vegetariano}`);
-    }
-  }
-  const menu = locales[0].menu.find((m) => m.id === 'sin-dato-1');
-  assert.ok(menu, 'el producto sigue en la carta');
-});
-
-test('un plato no disponible marca la propuesta y no se usa al armarla', () => {
+test('un plato no disponible marca el pedido como no disponible', () => {
   const locales = structuredClone(LOCALES_PRUEBA);
   locales[0].menu[0].disponible = false; // pizza muzzarella agotada
-  const p = propuestaParaLocal(locales[0], { personas: 3, vegetariano: true })!;
-  assert.ok(!p.lineas.some((l) => l.itemId === 'piz-muzza-2'));
   const t = calcularTotales(locales[0], [{ itemId: 'piz-muzza-2', cantidad: 1 }], { entrega: 'retiro', barrio: 'Centro', propina: 0 });
   assert.equal(t.disponible, false);
 });
@@ -125,9 +67,8 @@ test('búsqueda tolera mayúsculas, tildes y plurales', () => {
   assert.ok(buscarOfertas('cuaderno', LOCALES_PRUEBA).some((h) => h.local.id === 'loc-libreria-roca'));
 });
 
-test('sin barrio elegido, el envío pide elegirlo en vez de suponer uno', () => {
-  const { coincidencias, fueraDeLimite } = resolverCena(CRITERIOS_INICIALES, LOCALES_PRUEBA);
+test('sin barrio elegido, el envío no cubre ningún barrio en vez de suponer uno', () => {
   assert.equal(CRITERIOS_INICIALES.barrio, '');
-  assert.equal(coincidencias.length, 0);
-  assert.ok(fueraDeLimite.every((e) => e.motivos.includes('Elegí tu barrio para ver si llega')));
+  const t = calcularTotales(LOCALES_PRUEBA[0], [{ itemId: 'piz-muzza-2', cantidad: 1 }], { entrega: 'envio', barrio: CRITERIOS_INICIALES.barrio, propina: 0 });
+  assert.equal(t.cubreBarrio, false);
 });

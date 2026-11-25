@@ -74,12 +74,6 @@ export interface LineaBase {
   cantidad: number;
 }
 
-export interface PropuestaBase {
-  id: string;
-  localId: string;
-  lineas: LineaBase[];
-}
-
 export interface CriteriosCena {
   personas: number;
   presupuesto: Centavos;
@@ -107,17 +101,6 @@ export interface Totales {
   tieneVegetariano: boolean;
   disponible: boolean;
   cubreBarrio: boolean;
-}
-
-export interface Evaluacion extends Totales {
-  propuestaId: string;
-  localId: string;
-  localNombre: string;
-  demora: { min: number; max: number };
-  cumple: boolean;
-  motivos: string[];
-  excedePresupuesto: Centavos;
-  excedeEspera: number;
 }
 
 export interface CartLine {

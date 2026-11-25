@@ -55,7 +55,7 @@ Resumen: BLOCKED 12, IMPLEMENTED 79, IN_PROGRESS 38, NOT_STARTED 121. Total 250.
 | 045 | Cliente | Pedido de presupuesto de servicio | NOT_STARTED | ADVANCED |
 | 046 | Cliente | Chat con el comercio | NOT_STARTED | ADVANCED |
 | 047 | Cliente | Chat con el repartidor | NOT_STARTED | ADVANCED |
-| 048 | Cliente | Cena armada por presupuesto | IMPLEMENTED | CORE |
+| 048 | Cliente | Cena armada por presupuesto (retirada del producto el 25/11 a pedido del dueño) | NOT_STARTED | CORE |
 | 049 | Cliente | Ofertas y promociones | NOT_STARTED | ADVANCED |
 | 050 | Cliente | Cupones | NOT_STARTED | ADVANCED |
 | 051 | Cliente | Pago en efectivo al recibir | IN_PROGRESS | CORE |
