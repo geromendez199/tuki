@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
 import { Campo, Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
@@ -10,7 +11,8 @@ import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo, useFavoritos } from '@tuki/core/src/backend/consultas';
+import { useAnuncios, useCatalogo, useFavoritos } from '@tuki/core/src/backend/consultas';
+import { anuncioEvento } from '@tuki/core/src/backend/api';
 import { buscarOfertas } from '@tuki/core/src/domain/buscarOfertas';
 import { textoHorario } from '@tuki/core/src/domain/clock';
 import { CATEGORIAS, categoriaDeRubro, esGastronomia } from '@tuki/core/src/domain/rubros';
@@ -26,6 +28,15 @@ export default function Inicio() {
   const ahora = useAhora();
   const { data: locales, isLoading, error, refetch, isRefetching } = useCatalogo();
   const favoritos = useFavoritos();
+  const anuncios = useAnuncios().data;
+  const vistos = useRef(new Set<string>());
+  useEffect(() => {
+    // Cada anuncio cuenta una sola vista por apertura de la app.
+    for (const id of [...(anuncios?.banners ?? []).map((b) => b.id), ...(anuncios?.destacados ?? []).map((d) => d.id)]) {
+      if (!vistos.current.has(id)) { vistos.current.add(id); void anuncioEvento(id, 'impresion'); }
+    }
+  }, [anuncios]);
+  const destacados = (anuncios?.destacados ?? []).flatMap((d) => { const l = locales?.find((x) => x.id === d.comercio); return l ? [{ anuncio: d.id, local: l }] : []; });
   const localesFavoritos = (favoritos.data ?? []).flatMap((id) => {
     const l = locales?.find((x) => x.id === id);
     return l ? [l] : [];
@@ -119,8 +130,30 @@ export default function Inicio() {
             </View>
           </Pressable>
 
+          {(anuncios?.banners ?? []).map((b) => (
+            <Pressable
+              key={b.id}
+              accessibilityRole={b.comercio ? 'link' : 'image'}
+              accessibilityLabel={b.titulo}
+              onPress={() => { void anuncioEvento(b.id, 'clic'); if (b.comercio) router.push(`/local/${b.comercio}`); }}
+              style={{ marginTop: espacio[4], borderRadius: radio.lg, overflow: 'hidden', borderWidth: 1, borderColor: c.linea, backgroundColor: c.superficie }}
+            >
+              <Image source={{ uri: b.imagen }} accessibilityIgnoresInvertColors style={{ width: '100%', aspectRatio: 16 / 7, backgroundColor: c.superficieHundida }} resizeMode="cover" />
+              <View style={{ padding: espacio[3] }}><Texto variante="enfasis">{b.titulo}</Texto><Texto variante="micro" tono="terciario">Publicidad</Texto></View>
+            </Pressable>
+          ))}
+
           {locales ? (
             <>
+            {destacados.length > 0 ? (
+              <Seccion titulo="Destacados">
+                <View>
+                  {destacados.map((d) => (
+                    <TarjetaComercio key={d.anuncio} local={d.local} ahora={ahora} onPress={() => { void anuncioEvento(d.anuncio, 'clic'); router.push(`/local/${d.local.id}`); }} />
+                  ))}
+                </View>
+              </Seccion>
+            ) : null}
             {localesFavoritos.length > 0 ? (
               <Seccion titulo="Tus favoritos">
                 <View>

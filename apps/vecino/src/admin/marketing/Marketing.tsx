@@ -10,21 +10,33 @@ import { espacio } from '@tuki/core/src/ui/tokens';
 import { useEstadoPromo, usePromos } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { fechaCorta, pesosAR } from '@tuki/core/src/domain/finanzas';
-import { describirPromo, estadoVisible, type Promo } from '@tuki/core/src/domain/marketing';
+import { describirCuando, describirPromo, estadoVisible, type Promo } from '@tuki/core/src/domain/marketing';
 import { Bloque, Panel } from '../Panel';
 import { TablaDatos, type Columna } from '../ui/TablaDatos';
 import { EditorPromo } from './EditorPromo';
+import { Publicidad } from './Publicidad';
+import { Segmentado } from '@tuki/core/src/ui/Controles';
 
 const tonoEstado = (e: string) => (e === 'Vigente' ? 'ok' : e === 'Programada' || e === 'Borrador' || e === 'Pausada' ? 'neutro' : 'alerta') as 'ok' | 'neutro' | 'alerta';
 
 export function Marketing() {
+  const [vista, setVista] = useState<'cupones' | 'publicidad'>('cupones');
+  return (
+    <View style={{ gap: espacio[4] }}>
+      <Segmentado etiqueta="Sección de marketing" valor={vista} onCambio={setVista} opciones={[{ valor: 'cupones', texto: 'Cupones' }, { valor: 'publicidad', texto: 'Publicidad' }]} />
+      {vista === 'cupones' ? <Cupones /> : <Publicidad />}
+    </View>
+  );
+}
+
+function Cupones() {
   const q = usePromos(true);
   const estado = useEstadoPromo();
   const [editando, setEditando] = useState<Promo | 'nueva' | null>(null);
   const fecha = (iso: string) => fechaCorta(new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }));
   const columnas: Columna<Promo>[] = [
     { id: 'c', titulo: 'Promoción', peso: 2, valor: (p) => p.codigo, celda: (p) => <View><Texto variante="enfasis" numberOfLines={1}>{p.codigo}</Texto><Texto variante="nota" tono="secundario" numberOfLines={1}>{p.nombre}</Texto></View> },
-    { id: 'd', titulo: 'Descuento', peso: 2, celda: (p) => <View><Texto variante="cuerpo">{describirPromo(p)}</Texto><Texto variante="nota" tono="secundario">{p.minimo > 0 ? `Compra mínima ${pesosAR(p.minimo)}` : 'Sin mínimo'}{p.solo_nuevos ? ' · primer pedido' : ''}{p.comercios.length ? ` · ${p.comercios.length} comercio(s)` : ' · todos los comercios'}</Texto></View> },
+    { id: 'd', titulo: 'Descuento', peso: 2, celda: (p) => <View><Texto variante="cuerpo">{describirPromo(p)}</Texto><Texto variante="nota" tono="secundario">{p.minimo > 0 ? `Compra mínima ${pesosAR(p.minimo)}` : 'Sin mínimo'}{p.solo_nuevos ? ' · primer pedido' : ''}{describirCuando(p) ? ` · ${describirCuando(p)}` : ''}{p.comercios.length ? ` · ${p.comercios.length} comercio(s)` : ' · todos los comercios'}</Texto></View> },
     { id: 'v', titulo: 'Vigencia', peso: 1.2, valor: (p) => p.desde, celda: (p) => <Texto variante="cuerpo">{fecha(p.desde)} al {fecha(p.hasta)}</Texto> },
     { id: 'p', titulo: 'Presupuesto', peso: 1.7, alinear: 'der', valor: (p) => p.gastado, celda: (p) => <View style={{ alignItems: 'flex-end' }}><Texto variante="enfasis" tabular>{pesosAR(p.gastado)} de {pesosAR(p.tope)}</Texto><Texto variante="nota" tono="secundario">{p.usos} {p.usos === 1 ? 'uso' : 'usos'} · Tuki paga {p.parte_tuki} %</Texto></View> },
     { id: 'e', titulo: 'Estado', peso: 1.4, celda: (p) => { const e = estadoVisible(p); return <Insignia texto={e} tono={tonoEstado(e)} />; } },
@@ -51,13 +63,6 @@ export function Marketing() {
         <Panel titulo="Promociones" ancho={700}>
           <TablaDatos etiqueta="Promociones" columnas={columnas} filas={q.data} clave={(p) => p.id} cargando={q.isLoading} error={q.error ? mensajeDeError(q.error) : null}
             vacio={{ icono: 'tarifa', titulo: 'Todavía no hay promociones', texto: 'Armá la primera con "Nueva promoción".' }} />
-        </Panel>
-      </Bloque>
-      <Bloque>
-        <Panel titulo="Todavía no disponible" ancho={700}>
-          <Texto variante="cuerpo">• Publicidad: banners del inicio y comercios destacados por zona (falta el espacio en la pantalla de inicio de los clientes).</Texto>
-          <Texto variante="cuerpo">• Segmentación por días y horarios, y por barrio o zona.</Texto>
-          <Texto variante="nota" tono="secundario">Hoy se puede segmentar por comercio, por compra mínima, por primer pedido y por límite de usos por persona.</Texto>
         </Panel>
       </Bloque>
     </View>

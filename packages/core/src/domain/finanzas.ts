@@ -118,3 +118,23 @@ export function cbuValido(texto: string): boolean {
   return (10 - (w2.reduce((a, p, i) => a + p * d[8 + i], 0) % 10)) % 10 === d[21];
 }
 export const aliasValido = (t: string) => /^[A-Za-z0-9.-]{6,20}$/.test(t.trim());
+
+export type TipoDocumento = 'constancia_inscripcion' | 'dni_titular' | 'habilitacion' | 'contrato' | 'otro';
+export interface DocumentoComercio { id: string; tipo: TipoDocumento; nombre: string; path: string; mime: string | null; tamano: number | null; creado: string }
+export const ETIQUETA_DOCUMENTO: Record<TipoDocumento, string> = { constancia_inscripcion: 'Constancia de inscripción', dni_titular: 'DNI del titular', habilitacion: 'Habilitación municipal', contrato: 'Contrato', otro: 'Otro' };
+export const MIME_DOCUMENTOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
+export const MAX_BYTES_DOCUMENTO = 10 * 1024 * 1024;
+
+/** Nombre de archivo seguro para Storage: sin acentos ni símbolos raros. */
+export function nombreSeguro(nombre: string): string {
+  const base = nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').replace(/^_+|_+$/g, '');
+  return (base || 'documento').slice(-80);
+}
+/** Mensaje de por qué no se puede subir el archivo, o null si está bien. */
+export function errorDeArchivo(a: { type: string; size: number }): string | null {
+  if (!MIME_DOCUMENTOS.includes(a.type)) return 'Solo se aceptan PDF o imágenes (JPG, PNG, WEBP).';
+  if (a.size > MAX_BYTES_DOCUMENTO) return 'El archivo pesa más de 10 MB.';
+  if (a.size === 0) return 'El archivo está vacío.';
+  return null;
+}
+export const pesoLegible = (b: number | null) => (b === null ? '' : b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1).replace('.', ',')} MB`);

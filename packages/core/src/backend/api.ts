@@ -4,8 +4,9 @@ import type { PermisosAdmin } from '../domain/admin';
 import type { LiveSnapshot } from '../domain/live';
 import type { CasoLista, Caso360 } from '../domain/soporte';
 import type { Promo } from '../domain/marketing';
+import type { Anuncio, AnunciosActivos } from '../domain/publicidad';
 import type { ConfigPedido, DespachoObtenido, EventoWebhook, Flag, Tarifas, ZonasObtenidas } from '../domain/plataforma';
-import type { AsientoMayor, ColaKyb, DatosFiscales, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
+import type { AsientoMayor, ColaKyb, DatosFiscales, DocumentoComercio, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -508,6 +509,29 @@ export async function opsCaso360(id: string): Promise<Caso360 | null> {
   return ejecutar<Caso360 | null>(supabase.rpc('ops_caso_360', { p_caso: id }));
 }
 // ---------------------------------------------------------------- marketing
+export async function opsCasoCompensar(caso: string, monto: number, dias: number): Promise<string> {
+  return ejecutar<string>(supabase.rpc('ops_caso_compensar', { p_caso: caso, p_monto: monto, p_dias: dias }));
+}
+export async function opsAdsLista(): Promise<Anuncio[]> {
+  return ejecutar<Anuncio[]>(supabase.rpc('ops_ads_lista'));
+}
+export async function opsAdGuardar(id: string | null, datos: Record<string, unknown>): Promise<string> {
+  return ejecutar<string>(supabase.rpc('ops_ad_guardar', { p_id: id ?? undefined, p: datos }));
+}
+export async function opsAdEstado(id: string, activo: boolean): Promise<void> {
+  await ejecutar(supabase.rpc('ops_ad_estado', { p_id: id, p_activo: activo }));
+}
+export async function anunciosActivos(): Promise<AnunciosActivos> {
+  return ejecutar<AnunciosActivos>(supabase.rpc('anuncios_activos'));
+}
+/** Cuenta una vista o un toque. Si falla no se molesta al cliente. */
+export async function anuncioEvento(id: string, tipo: 'impresion' | 'clic'): Promise<void> {
+  try {
+    await supabase.rpc('anuncio_evento', { p_id: id, p_tipo: tipo });
+  } catch {
+    /* sin conexión: no importa */
+  }
+}
 export async function opsPromosLista(): Promise<Promo[]> {
   return ejecutar<Promo[]>(supabase.rpc('ops_promos_lista'));
 }
@@ -560,6 +584,25 @@ export async function opsDespachoGuardar(datos: Record<string, unknown>): Promis
 }
 export async function opsWebhooksLista(estado: string | null, proveedor: string | null): Promise<{ total: number; filas: EventoWebhook[] }> {
   return ejecutar<{ total: number; filas: EventoWebhook[] }>(supabase.rpc('ops_webhooks_lista', { p_estado: estado ?? undefined, p_proveedor: proveedor ?? undefined }));
+}
+
+// ---------------------------------------------------------------- documentación de comercios (Storage privado)
+export async function opsDocsLista(local: string): Promise<DocumentoComercio[]> {
+  return ejecutar<DocumentoComercio[]>(supabase.rpc('ops_docs_lista', { p_local: local }));
+}
+/** Sube el archivo al bucket privado y lo registra en el comercio. Solo web (usa el archivo elegido en el navegador). */
+export async function subirDocumento(local: string, tipo: string, archivo: { name: string; type: string; size: number }): Promise<void> {
+  const { nombreSeguro } = await import('../domain/finanzas');
+  const path = `${local}/${Date.now()}-${nombreSeguro(archivo.name)}`;
+  const { error } = await supabase.storage.from('kyb-docs').upload(path, archivo as unknown as Blob, { contentType: archivo.type, upsert: false });
+  if (error) throw aErrorTuki(error);
+  await ejecutar(supabase.rpc('ops_doc_registrar', { p_local: local, p_tipo: tipo, p_nombre: archivo.name, p_path: path, p_mime: archivo.type, p_size: archivo.size }));
+}
+/** Dirección temporal (60 segundos) para abrir un documento. */
+export async function urlDocumento(path: string): Promise<string> {
+  const { data, error } = await supabase.storage.from('kyb-docs').createSignedUrl(path, 60);
+  if (error || !data) throw aErrorTuki(error ?? new Error('No se pudo abrir el documento'));
+  return data.signedUrl;
 }
 
 export async function opsCancelarPedido(pedido: string, motivo: string, responsable: string, nota: string): Promise<void> {

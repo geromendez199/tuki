@@ -283,6 +283,36 @@ export function useEstadoPromo() {
   return useMutation({ mutationFn: (v: { id: string; estado: string }) => api.opsPromoEstado(v.id, v.estado), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-promos'] }) });
 }
 
+export function useAds(activo: boolean) {
+  return useQuery({ queryKey: ['ops-ads'], queryFn: api.opsAdsLista, enabled: activo });
+}
+export function useGuardarAd() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { id: string | null; datos: Record<string, unknown> }) => api.opsAdGuardar(v.id, v.datos), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-ads'] }) });
+}
+export function useEstadoAd() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { id: string; activo: boolean }) => api.opsAdEstado(v.id, v.activo), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-ads'] }) });
+}
+/** Publicidad del inicio. Si falla, el inicio sigue funcionando sin anuncios. */
+export function useAnuncios() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['anuncios', userId], queryFn: api.anunciosActivos, enabled: !!userId, staleTime: 5 * 60_000, retry: false });
+}
+
+export function useDocumentos(local: string) {
+  return useQuery({ queryKey: ['ops-docs', local], queryFn: () => api.opsDocsLista(local) });
+}
+export function useSubirDocumento(local: string) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { tipo: string; archivo: { name: string; type: string; size: number } }) => api.subirDocumento(local, v.tipo, v.archivo), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-docs', local] }) });
+}
+
+export function useCompensarCaso(id: string) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { monto: number; dias: number }) => api.opsCasoCompensar(id, v.monto, v.dias), onSuccess: () => Promise.all(['ops-caso', 'ops-casos', 'caso', 'casos'].map((k) => qc.invalidateQueries({ queryKey: [k] }))) });
+}
+
 export function useCancelarPedido() {
   const qc = useQueryClient();
   return useMutation({

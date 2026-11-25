@@ -9,16 +9,16 @@ import { espacio } from '@tuki/core/src/ui/tokens';
 import { useAdminLocales, useGuardarPromo } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { fechaAR, periodoDe } from '@tuki/core/src/domain/finanzas';
-import { describirPromo, ETIQUETA_TIPO, parteComercio, validarPromo, type DatosPromo, type Promo, type TipoPromo } from '@tuki/core/src/domain/marketing';
+import { describirPromo, ETIQUETA_TIPO, NOMBRE_DIA, parteComercio, validarPromo, type DatosPromo, type Promo, type TipoPromo } from '@tuki/core/src/domain/marketing';
 import { Bloque, Panel } from '../Panel';
 
 const dia = (iso: string) => fechaAR(new Date(iso));
 
 function inicial(p: Promo | null): DatosPromo {
   if (!p) {
-    return { codigo: '', nombre: '', tipo: 'percent', valor: '', minimo: '0', solo_nuevos: false, limite_usuario: '1', desde: periodoDe('hoy').hasta, hasta: dia(new Date(Date.now() + 30 * 86_400_000).toISOString()), parte_tuki: '100', tope: '', comercios: [] };
+    return { codigo: '', nombre: '', tipo: 'percent', valor: '', minimo: '0', solo_nuevos: false, limite_usuario: '1', desde: periodoDe('hoy').hasta, hasta: dia(new Date(Date.now() + 30 * 86_400_000).toISOString()), parte_tuki: '100', tope: '', comercios: [], dias: [], hora_desde: '', hora_hasta: '' };
   }
-  return { codigo: p.codigo, nombre: p.nombre, tipo: p.tipo, valor: String(p.valor), minimo: String(p.minimo), solo_nuevos: p.solo_nuevos, limite_usuario: String(p.limite_usuario), desde: dia(p.desde), hasta: dia(p.hasta), parte_tuki: String(p.parte_tuki), tope: String(p.tope), comercios: p.comercios.map((c) => c.id) };
+  return { codigo: p.codigo, nombre: p.nombre, tipo: p.tipo, valor: String(p.valor), minimo: String(p.minimo), solo_nuevos: p.solo_nuevos, limite_usuario: String(p.limite_usuario), desde: dia(p.desde), hasta: dia(p.hasta), parte_tuki: String(p.parte_tuki), tope: String(p.tope), comercios: p.comercios.map((c) => c.id), dias: p.dias ?? [], hora_desde: p.hora_desde ?? '', hora_hasta: p.hora_hasta ?? '' };
 }
 
 export function EditorPromo({ promo, onCerrar }: { promo: Promo | null; onCerrar: () => void }) {
@@ -38,7 +38,7 @@ export function EditorPromo({ promo, onCerrar }: { promo: Promo | null; onCerrar
     const n = (t: string) => Number(t.replace(',', '.'));
     guardar.mutate(
       { id: promo?.id ?? null, datos: { codigo: d.codigo.trim().toUpperCase(), nombre: d.nombre.trim(), tipo: d.tipo, valor: d.tipo === 'free_delivery' ? 0 : n(d.valor), minimo: n(d.minimo || '0'), solo_nuevos: d.solo_nuevos, limite_usuario: n(d.limite_usuario),
-        desde: `${d.desde}T00:00:00-03:00`, hasta: `${d.hasta}T23:59:59-03:00`, parte_tuki: n(d.parte_tuki), tope: n(d.tope), comercios: d.comercios } },
+        desde: `${d.desde}T00:00:00-03:00`, hasta: `${d.hasta}T23:59:59-03:00`, parte_tuki: n(d.parte_tuki), tope: n(d.tope), comercios: d.comercios, dias: d.dias.length > 0 && d.dias.length < 7 ? d.dias : null, hora_desde: d.hora_desde.trim() || null, hora_hasta: d.hora_hasta.trim() || null } },
       { onSuccess: onCerrar },
     );
   };
@@ -63,6 +63,13 @@ export function EditorPromo({ promo, onCerrar }: { promo: Promo | null; onCerrar
               <Campo etiqueta="Tuki paga (%) — el comercio paga el resto" valor={d.parte_tuki} onCambio={(v) => set({ parte_tuki: v })} teclado="decimal-pad" error={err('parte_tuki')} />
             </Grilla>
             <Segmentado etiqueta="A quién le vale" valor={d.solo_nuevos ? 'nuevos' : 'todos'} onCambio={(v) => set({ solo_nuevos: v === 'nuevos' })} opciones={[{ valor: 'todos', texto: 'Cualquier cliente' }, { valor: 'nuevos', texto: 'Solo primer pedido' }]} />
+            <GrupoChips etiqueta="Días en que vale (ninguno = todos)">
+              {NOMBRE_DIA.map((n, i) => <Chip key={n} texto={n} seleccionado={d.dias.includes(i)} onPress={() => set({ dias: d.dias.includes(i) ? d.dias.filter((x) => x !== i) : [...d.dias, i] })} />)}
+            </GrupoChips>
+            <Grilla>
+              <Campo etiqueta="Desde las (HH:MM, hora de Argentina)" valor={d.hora_desde} onCambio={(v) => set({ hora_desde: v })} maxLength={5} placeholder="18:00" error={err('hora_desde')} />
+              <Campo etiqueta="Hasta las (HH:MM)" valor={d.hora_hasta} onCambio={(v) => set({ hora_hasta: v })} maxLength={5} placeholder="21:00" error={err('hora_hasta')} />
+            </Grilla>
             <SelectorComercios elegidos={d.comercios} nombres={nombres} onCambio={(ids, nom) => { set({ comercios: ids }); setNombres(nom); }} />
           </View>
         )}

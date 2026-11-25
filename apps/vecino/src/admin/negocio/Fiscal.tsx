@@ -11,6 +11,7 @@ import { espacio } from '@tuki/core/src/ui/tokens';
 import { useDatosFiscales, useGuardarBanco, useGuardarFiscal, usePermisosAdmin, useResolverKyb } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { tienePermiso } from '@tuki/core/src/domain/admin';
+import { Documentos } from './Documentos';
 import { ACCIONES_KYB, aliasValido, cbuValido, cuitValido, ETIQUETA_KYB, formatearCuit, parsearMonto, soloDigitos, type DatosFiscales } from '@tuki/core/src/domain/finanzas';
 import type { Local } from '@tuki/core/src/domain/types';
 
@@ -23,6 +24,7 @@ export function Fiscal({ local }: { local: Local }) {
     <View style={{ gap: espacio[6] }}>
       <Verificacion local={local} datos={d} />
       <FormFiscal local={local} actual={d} />
+      <Documentos local={local} />
       <FormBanco local={local} actual={d} />
     </View>
   );

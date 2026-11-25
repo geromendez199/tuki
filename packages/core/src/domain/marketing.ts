@@ -8,10 +8,12 @@ export interface Promo {
   id: string; codigo: string; nombre: string; tipo: TipoPromo; valor: number; minimo: number; solo_nuevos: boolean; limite_usuario: number;
   desde: string; hasta: string; parte_tuki: number; tope: number; gastado: number; estado: EstadoPromo; vigente: boolean; usos: number;
   comercios: { id: string; nombre: string }[];
+  dias: number[] | null; hora_desde: string | null; hora_hasta: string | null;
 }
 export interface DatosPromo {
   codigo: string; nombre: string; tipo: TipoPromo; valor: string; minimo: string; solo_nuevos: boolean; limite_usuario: string;
   desde: string; hasta: string; parte_tuki: string; tope: string; comercios: string[];
+  dias: number[]; hora_desde: string; hora_hasta: string;
 }
 
 export const ETIQUETA_TIPO: Record<TipoPromo, string> = { percent: 'Porcentaje', fixed: 'Monto fijo', free_delivery: 'Envío gratis' };
@@ -52,6 +54,10 @@ export function validarPromo(d: DatosPromo): Partial<Record<keyof DatosPromo, st
   if (!fechaValida(d.desde)) e.desde = 'AAAA-MM-DD';
   if (!fechaValida(d.hasta)) e.hasta = 'AAAA-MM-DD';
   if (!e.desde && !e.hasta && d.hasta < d.desde) e.hasta = 'No puede ser anterior al inicio';
+  const hora = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (d.hora_desde.trim() !== '' && !hora.test(d.hora_desde.trim())) e.hora_desde = 'HH:MM';
+  if (d.hora_hasta.trim() !== '' && !hora.test(d.hora_hasta.trim())) e.hora_hasta = 'HH:MM';
+  if (!e.hora_desde && !e.hora_hasta && (d.hora_desde.trim() === '') !== (d.hora_hasta.trim() === '')) e.hora_hasta = 'Completá las dos horas o dejalas vacías';
   return e;
 }
 
@@ -63,3 +69,11 @@ export const usoPresupuesto = (p: Pick<Promo, 'gastado' | 'tope'>) => (p.tope > 
 
 /** Descuento de una línea para el resumen del pedido (ya viene calculado por el servidor). */
 export const totalConDescuento = (total: number, descuento: number) => Math.max(0, total - descuento);
+
+export const NOMBRE_DIA = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+/** "Lun, Mar y Mié de 18:00 a 21:00" o vacío si no hay restricción. */
+export function describirCuando(p: Pick<Promo, 'dias' | 'hora_desde' | 'hora_hasta'>): string {
+  const dias = p.dias && p.dias.length > 0 && p.dias.length < 7 ? [...p.dias].sort((a, b) => a - b).map((d) => NOMBRE_DIA[d]).join(', ') : '';
+  const horas = p.hora_desde && p.hora_hasta ? `de ${p.hora_desde} a ${p.hora_hasta}` : '';
+  return [dias, horas].filter(Boolean).join(' ');
+}

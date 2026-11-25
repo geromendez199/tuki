@@ -8,9 +8,11 @@ import { Icon } from '@tuki/core/src/ui/Icon';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
-import { useAccionCasoOps, useCaso360, usePermisosAdmin } from '@tuki/core/src/backend/consultas';
+import { useAccionCasoOps, useCaso360, useCompensarCaso, usePermisosAdmin } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { formatPesos } from '@tuki/core/src/domain/money';
+import { tienePermiso } from '@tuki/core/src/domain/admin';
+import { parsearMonto } from '@tuki/core/src/domain/finanzas';
 import { ETIQUETA_ESTADO } from '@tuki/core/src/domain/estados';
 import { accionesCaso, duracionLegible, ETIQUETA_CASO_ADMIN, ETIQUETA_SOLICITUD, minutosEntre } from '@tuki/core/src/domain/soporte';
 import { Panel } from '../Panel';
@@ -33,6 +35,8 @@ export function Caso360({ id, onVolver }: { id: string; onVolver: () => void }) 
   const accion = useAccionCasoOps(id);
   const permisos = usePermisosAdmin().data;
   const [quien, setQuien] = useState('');
+  const compensar = useCompensarCaso(id);
+  const [montoComp, setMontoComp] = useState('');
   if (q.isLoading) return <EstadoCarga etiqueta="Cargando el reclamo" />;
   if (q.error) return <Aviso tono="error" texto={mensajeDeError(q.error)} />;
   const d = q.data;
@@ -73,7 +77,16 @@ export function Caso360({ id, onVolver }: { id: string; onVolver: () => void }) 
             </View>
           ) : null}
           {accion.isError ? <Aviso tono="error" texto={mensajeDeError(accion.error)} /> : null}
-          <Texto variante="nota" tono="terciario">Hoy las soluciones son reposición o reintegro en efectivo por el local. Cupones de compensación y reintegros a billetera o tarjeta necesitan Marketing y una pasarela de pago, que todavía no existen.</Texto>
+          {tienePermiso(permisos, 'support.compensate') ? (
+            <View style={{ gap: espacio[2], borderTopWidth: 1, borderColor: c.linea, paddingTop: espacio[3] }}>
+              <Texto variante="etiqueta">Regalar un cupón de compensación</Texto>
+              <Campo etiqueta="Monto ($, hasta 50.000)" valor={montoComp} onCambio={setMontoComp} teclado="decimal-pad" />
+              {compensar.isError ? <Aviso tono="error" texto={mensajeDeError(compensar.error)} /> : null}
+              {compensar.isSuccess ? <Aviso tono="ok" texto={`Listo. Código ${compensar.data}: el cliente lo ve en el historial de su reclamo. Vale 30 días y es de un solo uso.`} /> : null}
+              <Boton texto="Dar cupón" variante="secundario" cargando={compensar.isPending} deshabilitado={!(parsearMonto(montoComp) && parsearMonto(montoComp)! > 0)} onPress={() => { const m = parsearMonto(montoComp); if (m) compensar.mutate({ monto: m, dias: 30 }); }} />
+            </View>
+          ) : null}
+          <Texto variante="nota" tono="terciario">Soluciones disponibles: reposición, reintegro en efectivo por el local y cupón de compensación. El reintegro a billetera o tarjeta necesita una pasarela de pago, que todavía no existe.</Texto>
         </Panel>
         <Panel titulo="Reclamo" bajada={`Pide: ${ETIQUETA_SOLICITUD[d.caso.solicitud]}`} ancho={ancho ? 430 : 300}>
           {d.items.map((i) => filaDato(`${i.cantidad} × ${i.nombre}`, formatPesos(i.subtotal_centavos)))}

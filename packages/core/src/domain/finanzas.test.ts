@@ -63,3 +63,15 @@ test('liquidable solo si está aprobado y con datos bancarios', () => {
   assert.equal(motivoNoLiquidable({ id: 'a', aprobado: true, estado: 'approved', banco: false }), 'Sin CBU ni alias');
   assert.equal(motivoNoLiquidable({ id: 'a', aprobado: true, estado: 'approved', banco: true }), null);
 });
+
+import { errorDeArchivo, nombreSeguro, pesoLegible } from './finanzas';
+test('archivos: tipos, tamaño y nombre seguro', () => {
+  assert.equal(errorDeArchivo({ type: 'application/pdf', size: 1000 }), null);
+  assert.ok(errorDeArchivo({ type: 'application/zip', size: 1000 }));
+  assert.ok(errorDeArchivo({ type: 'image/png', size: 11 * 1024 * 1024 }));
+  assert.ok(errorDeArchivo({ type: 'image/png', size: 0 }));
+  assert.equal(nombreSeguro('Constancia ARCA (1) ñandú.pdf'), 'Constancia_ARCA_1_nandu.pdf');
+  assert.equal(nombreSeguro('///'), 'documento');
+  assert.equal(pesoLegible(2048), '2 KB');
+  assert.equal(pesoLegible(1.5 * 1024 * 1024), '1,5 MB');
+});
