@@ -2,6 +2,7 @@
 // las lecturas respetan la RLS (cada persona ve solo lo suyo o lo de su local).
 import type { PermisosAdmin } from '../domain/admin';
 import type { LiveSnapshot } from '../domain/live';
+import type { CasoLista, Caso360 } from '../domain/soporte';
 import type { AsientoMayor, ColaKyb, DatosFiscales, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
@@ -477,6 +478,13 @@ export async function opsComerciosCobro(): Promise<EstadoCobro[]> {
   return ejecutar<EstadoCobro[]>(supabase.rpc('ops_comercios_cobro'));
 }
 
+// ---------------------------------------------------------------- soporte
+export async function opsCasosLista(filtro: 'abiertos' | 'resueltos' | 'todos'): Promise<CasoLista[]> {
+  return ejecutar<CasoLista[]>(supabase.rpc('ops_casos_lista', { p_filtro: filtro }));
+}
+export async function opsCaso360(id: string): Promise<Caso360 | null> {
+  return ejecutar<Caso360 | null>(supabase.rpc('ops_caso_360', { p_caso: id }));
+}
 export async function opsCancelarPedido(pedido: string, motivo: string, responsable: string, nota: string): Promise<void> {
   await ejecutar(supabase.rpc('ops_cancelar_pedido', { p_pedido: pedido, p_motivo: motivo, p_responsable: responsable, p_nota: nota || undefined }));
 }

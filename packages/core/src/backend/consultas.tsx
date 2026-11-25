@@ -202,6 +202,22 @@ export function useComerciosCobro(activo: boolean) {
   return useQuery({ queryKey: ['ops-comercios-cobro'], queryFn: api.opsComerciosCobro, enabled: activo });
 }
 
+// ---- Soporte
+export function useCasosLista(filtro: 'abiertos' | 'resueltos' | 'todos', activo: boolean) {
+  return useQuery({ queryKey: ['ops-casos', filtro], queryFn: () => api.opsCasosLista(filtro), enabled: activo, refetchInterval: activo ? 60_000 : false });
+}
+export function useCaso360(id: string | null) {
+  return useQuery({ queryKey: ['ops-caso', id], queryFn: () => api.opsCaso360(id!), enabled: !!id });
+}
+/** Acciones sobre un reclamo desde Soporte (las mismas del servidor); refresca la vista 360° y las listas. */
+export function useAccionCasoOps(id: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (accion: api.AccionCaso) => api.accionCaso(id, accion),
+    onSettled: () => Promise.all(['ops-caso', 'ops-casos', 'admin-reclamos', 'admin-resumen', 'caso', 'casos', 'atencion'].map((k) => qc.invalidateQueries({ queryKey: [k] }))),
+  });
+}
+
 export function useCancelarPedido() {
   const qc = useQueryClient();
   return useMutation({

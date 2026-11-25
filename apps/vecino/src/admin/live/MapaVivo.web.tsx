@@ -2,31 +2,16 @@
 // MapLibre se carga recién al abrir esta pantalla: no pesa en el resto de la app.
 import { createElement, useEffect, useRef, useState } from 'react';
 import { CENTRO_RAFAELA } from '@tuki/core/src/domain/live';
+import { cargarMapLibre, ESTILO } from './maplibre.web';
 import type { PropsMapaVivo } from './tipos';
 
 type Mapa = import('maplibre-gl').Map;
 type GeoJSONSource = import('maplibre-gl').GeoJSONSource;
 
-const ESTILO = {
-  version: 8 as const,
-  sources: {
-    osm: { type: 'raster' as const, tiles: ['https://tile-a.openstreetmap.fr/hot/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 19, attribution: '© OpenStreetMap contributors · HOT' },
-  },
-  layers: [{ id: 'osm', type: 'raster' as const, source: 'osm' }],
-};
 const MARINO = '#002D69';
 const AMARILLO = '#FFE374';
 const ROJO = '#C62828';
 const VERDE = '#2E7D32';
-/** Estilos de MapLibre: se piden solo en esta pantalla (un import estático los metería en todas las páginas). */
-function cargarEstilos() {
-  if (document.getElementById('maplibre-estilos')) return;
-  const l = document.createElement('link');
-  l.id = 'maplibre-estilos';
-  l.rel = 'stylesheet';
-  l.href = '/vendor/maplibre-gl.css';
-  document.head.appendChild(l);
-}
 const vacio = { type: 'FeatureCollection' as const, features: [] as never[] };
 
 export function MapaVivo({ comercios, repartidores, clientes, foco }: PropsMapaVivo) {
@@ -40,13 +25,8 @@ export function MapaVivo({ comercios, repartidores, clientes, foco }: PropsMapaV
     let vivo = true;
     (async () => {
       try {
-        cargarEstilos();
-        const modulo = await import('maplibre-gl');
-        // Según el empaquetador, el módulo llega con o sin `default`.
-        const ml = ((modulo as { default?: typeof modulo }).default ?? modulo) as typeof modulo;
+        const ml = await cargarMapLibre();
         if (!vivo || !host.current) return;
-        // El empaquetador no resuelve el worker por su cuenta: se sirve desde /vendor.
-        ml.setWorkerUrl('/vendor/maplibre-gl-worker.mjs');
         const m = new ml.Map({ container: host.current, style: ESTILO, center: CENTRO_RAFAELA, zoom: 12.5, attributionControl: { compact: true } });
         m.addControl(new ml.NavigationControl({ showCompass: false }), 'top-right');
         m.on('load', () => {

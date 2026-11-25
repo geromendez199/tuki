@@ -1,4 +1,4 @@
-import { Reclamos } from '../../admin/Reclamos';
+import { Soporte } from '../../admin/soporte/Soporte';
 export default function Pantalla() {
-  return <Reclamos />;
+  return <Soporte />;
 }
