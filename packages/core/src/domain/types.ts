@@ -18,6 +18,7 @@ export interface MenuItem {
   porciones: number;
   disponible: boolean;
   imagen?: string | null;
+  categoria?: string | null;
 }
 
 export interface Contacto {

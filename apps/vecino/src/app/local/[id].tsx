@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
+import { Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
@@ -26,6 +27,7 @@ export default function FichaLocal() {
   const ahora = useAhora();
   const { data: locales, isLoading, error, refetch } = useCatalogo();
   const [pendiente, setPendiente] = useState<string | null>(null);
+  const [categoriaElegida, setCategoriaElegida] = useState<string | null>(null);
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const local = locales?.find((l) => l.id === id);
@@ -63,6 +65,8 @@ export default function FichaLocal() {
   const whatsapp = local.contactos?.find((c) => c.tipo === 'whatsapp');
   const otros = local.contactos?.filter((c) => c.tipo === 'web') ?? [];
   const lineasHorario = horarioLineas(local.horario);
+
+  const categorias = [...new Set(local.menu.map((m) => m.categoria).filter((c): c is string => !!c))];
 
   return (
     <Pantalla
@@ -200,8 +204,16 @@ export default function FichaLocal() {
       ) : null}
 
       <Seccion titulo={esGastronomia(local.rubro) ? 'Menú' : 'Productos'}>
+        {categorias.length > 1 ? (
+          <GrupoChips etiqueta="Filtrar por categoría">
+            <Chip texto="Todos" seleccionado={categoriaElegida === null} onPress={() => setCategoriaElegida(null)} />
+            {categorias.map((c) => (
+              <Chip key={c} texto={c} seleccionado={categoriaElegida === c} onPress={() => setCategoriaElegida(c)} />
+            ))}
+          </GrupoChips>
+        ) : null}
         <View style={{ gap: espacio[3] }}>
-          {local.menu.map((m) => (
+          {local.menu.filter((m) => categoriaElegida === null || m.categoria === categoriaElegida).map((m) => (
             <TarjetaPlato
               key={m.id}
               item={m}

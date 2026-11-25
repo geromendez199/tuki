@@ -101,3 +101,9 @@
 - `/admin/negocio` (vecino): cualquier persona con sesión pide el alta de su comercio con el mismo formulario de la app comercio (`FormularioDeAlta` en `packages/core/src/ui/FormularioAlta.tsx`) y ve el estado de sus solicitudes.
 - Verificado: typecheck limpio, `npm test` 0 fallos, render en iPhone 13 emulado sin errores de consola. Pendiente: probar el flujo de Atención y de Precios con un operador real (no hay código de prueba cargado en esta sesión).
 - Pendiente: carga de fotos a Supabase Storage, edición de datos del local por su dueño, y el resto del paso a 50 locales.
+
+## Categorías de productos (veterinarias)
+
+- Nueva columna `menu_items.categoria` (migración `20261127000000_menu_items_categoria.sql`), con valores fijos: Medicamentos, Antiparasitarios, Alimento, Higiene y cuidado, Accesorios y juguetes, Suplementos, Otros.
+- El Yagua: 347 productos clasificados por nombre. Quedan 23 en "Otros" (por ejemplo BRO-K, Bonzo, Tiu, Sacanudos, Galmetrin, Fit, Formula Macdonald, Cardina Con Boton) porque no pude identificarlos con certeza. Corregir desde la base o desde admin cuando esté el editor de categorías.
+- La ficha del local muestra un filtro por categoría cuando hay más de una. Verificado en iPhone 13 emulado con datos reales.
