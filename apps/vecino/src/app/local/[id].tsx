@@ -26,7 +26,7 @@ import { formatPesos } from '@tuki/core/src/domain/money';
 import { horarioLineas } from '@tuki/core/src/domain/horario';
 import { esGastronomia } from '@tuki/core/src/domain/rubros';
 import { enlaceContacto } from '@tuki/core/src/domain/contacto';
-import type { MenuItem } from '@tuki/core/src/domain/types';
+import type { Local, MenuItem } from '@tuki/core/src/domain/types';
 
 const POR_PAGINA = 24;
 const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -176,52 +176,7 @@ export default function FichaLocal() {
           ) : null}
           <Accion icono="reloj" texto={infoAbierta ? 'Ocultar info' : 'Horario e info'} onPress={() => setInfoAbierta(!infoAbierta)} />
         </ScrollView>
-        {infoAbierta ? (
-          <>
-            <Seccion titulo="Horario de atención">
-              <Grupo>
-                {lineasHorario.map((l) => (
-                  <Fila key={`${l.dias}-${l.horas}`} icono="reloj" titulo={l.dias} valor={l.horas} />
-                ))}
-              </Grupo>
-            </Seccion>
-            <Seccion titulo="Envío y pago">
-              <Grupo>
-                <Fila
-                  icono="reparto"
-                  titulo={local.barriosEnvio.length ? `Envío a ${local.barriosEnvio.length} barrios` : 'Sin envío'}
-                  detalle={local.barriosEnvio.length ? `${formatPesos(local.envio)} · llega en ${local.demora.min} a ${local.demora.max} min` : undefined}
-                />
-                <Fila icono="retiro" titulo="Retiro en el local" detalle={local.puntoRetiro} />
-                <Fila icono="pago" titulo="Pago en efectivo" detalle="Pagás al recibir o al retirar. Todavía no hay pago con tarjeta." />
-              </Grupo>
-            </Seccion>
-            {local.contactos && local.contactos.length > 0 ? (
-              <Seccion titulo="Teléfonos y web">
-                <Grupo>
-                  {local.contactos.map((ct) => (
-                    <Fila
-                      key={ct.titulo}
-                      icono={ct.tipo === 'telefono' ? 'telefono' : ct.tipo === 'whatsapp' ? 'whatsapp' : 'web'}
-                      titulo={ct.titulo}
-                      detalle={ct.texto}
-                      etiquetaAccesible={`${ct.titulo}: ${ct.texto}`}
-                      onPress={() => Linking.openURL(enlaceContacto(ct))}
-                    />
-                  ))}
-                </Grupo>
-              </Seccion>
-            ) : null}
-            {local.ubicacion ? (
-              <Seccion titulo="Ubicación">
-                <MapaLocal lat={local.ubicacion.lat} lng={local.ubicacion.lng} nombre={local.nombre} alto={160} />
-              </Seccion>
-            ) : null}
-            <Texto variante="nota" tono="terciario">
-              Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
-            </Texto>
-          </>
-        ) : null}
+        {infoAbierta ? <InfoLocal local={local} lineasHorario={lineasHorario} /> : null}
         {avisoCompartir ? <Aviso tono="info" texto={avisoCompartir} /> : null}
         {alternarFav.isError ? <Aviso tono="error" texto={mensajeDeError(alternarFav.error)} /> : null}
       </View>
@@ -342,3 +297,62 @@ function Accion({ icono, texto, onPress, principal }: { icono: IconName; texto: 
     </Pressable>
   );
 }
+
+// Panel de información compacto: horario, envío/retiro/pago, contactos y mapa en un solo bloque, sin tarjetas apiladas.
+function InfoLocal({ local, lineasHorario }: { local: Local; lineasHorario: { dias: string; horas: string }[] }) {
+  const { c } = useTema();
+  const datos: { icono: IconName; texto: string }[] = [
+    local.barriosEnvio.length
+      ? { icono: 'reparto', texto: `Envío ${formatPesos(local.envio)} · ${local.demora.min}–${local.demora.max} min · ${local.barriosEnvio.length === 39 ? 'toda la ciudad' : `${local.barriosEnvio.length} barrios`}` }
+      : { icono: 'reparto', texto: 'Sin envío: solo retiro' },
+    { icono: 'retiro', texto: `Retiro: ${local.puntoRetiro}` },
+    { icono: 'pago', texto: 'Pago en efectivo al recibir o retirar' },
+  ];
+  return (
+    <View style={{ borderWidth: 1, borderColor: c.linea, borderRadius: radio.lg, backgroundColor: c.superficie, padding: espacio[4], gap: espacio[4] }}>
+      <View style={{ gap: espacio[1] }}>
+        <Texto variante="etiqueta">Horario</Texto>
+        {lineasHorario.map((l) => (
+          <View key={`${l.dias}-${l.horas}`} style={{ flexDirection: 'row', justifyContent: 'space-between', gap: espacio[3] }}>
+            <Texto variante="nota" tono="secundario" style={{ flexShrink: 1 }}>{l.dias}</Texto>
+            <Texto variante="nota" tabular>{l.horas}</Texto>
+          </View>
+        ))}
+      </View>
+
+      <View style={{ gap: espacio[2] }}>
+        {datos.map((d) => (
+          <View key={d.texto} style={{ flexDirection: 'row', alignItems: 'center', gap: espacio[2] }}>
+            <Icon name={d.icono} size={16} color={c.texto2} />
+            <Texto variante="nota" style={{ flex: 1 }}>{d.texto}</Texto>
+          </View>
+        ))}
+      </View>
+
+      {local.contactos && local.contactos.length > 0 ? (
+        <View>
+          <Texto variante="etiqueta">Contacto</Texto>
+          {local.contactos.map((ct) => (
+            <Pressable
+              key={ct.titulo}
+              onPress={() => Linking.openURL(enlaceContacto(ct))}
+              accessibilityRole="link"
+              accessibilityLabel={`${ct.titulo}: ${ct.texto}`}
+              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: espacio[2], minHeight: TOQUE_MIN, borderBottomWidth: 1, borderColor: c.linea }, pressed && { opacity: 0.7 }]}
+            >
+              <Icon name={ct.tipo === 'telefono' ? 'telefono' : ct.tipo === 'whatsapp' ? 'whatsapp' : 'web'} size={16} color={c.marca} />
+              <Texto variante="nota" style={{ flex: 1 }} numberOfLines={1}>{ct.titulo}</Texto>
+              <Texto variante="nota" tono="secundario" tabular numberOfLines={1} style={{ flexShrink: 1 }}>{ct.texto}</Texto>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
+      {local.ubicacion ? <MapaLocal lat={local.ubicacion.lat} lng={local.ubicacion.lng} nombre={local.nombre} alto={140} /> : null}
+      <Texto variante="nota" tono="terciario">
+        Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
+      </Texto>
+    </View>
+  );
+}
+
