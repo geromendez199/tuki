@@ -1,4 +1,4 @@
-// Mapa del local con teselas de OpenStreetMap (© OpenStreetMap contributors, ODbL).
+// Mapa del local con teselas OpenStreetMap HOT (© OpenStreetMap contributors, estilo de la comunidad humanitaria).
 // Sin dependencias nativas: son imágenes de teselas sobre un contenedor. Decorativo: la dirección se lee en el texto.
 import React, { useState } from 'react';
 import { Image, View, type LayoutChangeEvent } from 'react-native';
@@ -8,6 +8,7 @@ import { espacio, radio } from './tokens';
 
 const TESELA = 256;
 const ZOOM = 17;
+const BASE = 'https://tile-a.openstreetmap.fr/hot';
 
 // Proyección Web Mercator: coordenadas en píxeles del mundo para un zoom dado.
 export function proyectar(lat: number, lng: number, z: number): { x: number; y: number } {
@@ -30,7 +31,7 @@ export function teselasPara(lat: number, lng: number, ancho: number, alto: numbe
     for (let ty = Math.floor(arr / TESELA); ty <= Math.floor((arr + alto) / TESELA); ty++) {
       if (ty < 0 || ty >= n) continue;
       const x = ((tx % n) + n) % n;
-      out.push({ x, y: ty, url: `https://tile.openstreetmap.org/${z}/${x}/${ty}.png`, left: tx * TESELA - izq, top: ty * TESELA - arr });
+      out.push({ x, y: ty, url: `${BASE}/${z}/${x}/${ty}.png`, left: tx * TESELA - izq, top: ty * TESELA - arr });
     }
   }
   return out;
@@ -76,7 +77,7 @@ export function MapaLocal({ lat, lng, nombre, alto = 180 }: { lat: number; lng: 
       />
       <View style={{ position: 'absolute', right: espacio[2], bottom: espacio[2], backgroundColor: c.fondo, borderRadius: radio.sm, paddingHorizontal: espacio[2], paddingVertical: 2 }}>
         <Texto variante="nota" tono="secundario">
-          © OpenStreetMap
+          © OpenStreetMap contributors · HOT
         </Texto>
       </View>
     </View>
