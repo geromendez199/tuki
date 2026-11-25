@@ -9,6 +9,7 @@ import type { ConfigPedido, DespachoObtenido, EventoWebhook, Flag, Tarifas, Zona
 import type { AsientoMayor, ColaKyb, DatosFiscales, DocumentoComercio, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import type { GrupoPedidosLocal, PaginaPedidosLocal, ReporteComercio, ResumenComercio } from '../domain/comercio';
 import type { CalificacionMia, ResumenCalificaciones } from '../domain/calificaciones';
+import type { BorradorDireccion, DireccionGuardada } from '../domain/direcciones';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -1018,4 +1019,21 @@ export async function misCalificaciones(): Promise<CalificacionMia[]> {
 }
 export async function comercioCalificaciones(local: string, desde: string, hasta: string): Promise<ResumenCalificaciones> {
   return ejecutar<ResumenCalificaciones>(supabase.rpc('comercio_calificaciones', { p_local: local, p_desde: desde, p_hasta: hasta }));
+}
+
+// ---------------------------------------------------------------- direcciones guardadas
+export async function misDirecciones(): Promise<DireccionGuardada[]> {
+  return (
+    await ejecutar<DireccionGuardada[]>(
+      supabase.from('direcciones').select('id, etiqueta, barrio, direccion, referencia, predeterminada').order('predeterminada', { ascending: false }).order('creada_en', { ascending: false }),
+    )
+  ).map((d) => ({ ...d }));
+}
+export async function guardarDireccion(v: { id: string | null; borrador: BorradorDireccion; predeterminada: boolean }): Promise<void> {
+  await ejecutar(
+    supabase.rpc('guardar_direccion', { p_id: v.id ?? undefined, p_etiqueta: v.borrador.etiqueta, p_barrio: v.borrador.barrio, p_direccion: v.borrador.direccion, p_referencia: v.borrador.referencia || undefined, p_predeterminada: v.predeterminada }),
+  );
+}
+export async function borrarDireccion(id: string): Promise<void> {
+  await ejecutar(supabase.rpc('borrar_direccion', { p_id: id }));
 }

@@ -706,3 +706,17 @@ export function useCalificarPedido() {
 export function useComercioCalificaciones(localId: string | null, desde: string, hasta: string) {
   return useQuery({ queryKey: ['comercio-calificaciones', localId, desde, hasta], queryFn: () => api.comercioCalificaciones(localId!, desde, hasta), enabled: !!localId });
 }
+
+// ---------------------------------------------------------------- direcciones guardadas
+export function useMisDirecciones() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['direcciones', userId], queryFn: api.misDirecciones, enabled: !!userId });
+}
+export function useGuardarDireccion() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.guardarDireccion, onSuccess: () => qc.invalidateQueries({ queryKey: ['direcciones'] }) });
+}
+export function useBorrarDireccion() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: api.borrarDireccion, onSuccess: () => qc.invalidateQueries({ queryKey: ['direcciones'] }) });
+}

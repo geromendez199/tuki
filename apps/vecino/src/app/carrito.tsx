@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
-import { Campo, Contador, Segmentado } from '@tuki/core/src/ui/Controles';
+import { Campo, Chip, Contador, GrupoChips, Segmentado } from '@tuki/core/src/ui/Controles';
 import { SelectorBarrio } from '@tuki/core/src/ui/SelectorBarrio';
+import { cubreBarrio, guardadaIgual, paraCarrito, predeterminada } from '@tuki/core/src/domain/direcciones';
 import { Aviso, EstadoCarga, EstadoVacio, Precio } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
@@ -11,7 +12,7 @@ import { FilaImporte } from '@tuki/core/src/ui/pedidos';
 import { tactil } from '@tuki/core/src/ui/tactil';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo, useConfigPedido, useCrearPedido, useValidarCupon } from '@tuki/core/src/backend/consultas';
+import { useCatalogo, useConfigPedido, useCrearPedido, useGuardarDireccion, useMisDirecciones, useValidarCupon } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useCarrito } from '@tuki/core/src/state/carrito';
@@ -29,6 +30,11 @@ export default function CarritoPantalla() {
   const { estado: sesion, reintentar } = useSesion();
   const crear = useCrearPedido();
   const validar = useValidarCupon();
+  const guardadas = useMisDirecciones().data ?? [];
+  const guardarDir = useGuardarDireccion();
+  const [nombreDir, setNombreDir] = useState<string | null>(null);
+  const [avisoDir, setAvisoDir] = useState<string | null>(null);
+  const precargada = useRef(false);
   const [intentado, setIntentado] = useState(false);
   const [codigo, setCodigo] = useState('');
   // El descuento depende de lo que hay en el carrito: si cambia, hay que volver a validarlo.
@@ -51,6 +57,15 @@ export default function CarritoPantalla() {
       actualizar({ barrio: cubre ? carrito.barrio : unico, propina: 0 });
     }
   }, [carrito, local, actualizar]);
+
+  // Si no escribió nada todavía, se propone la dirección predeterminada (una sola vez por carrito).
+  useEffect(() => {
+    if (precargada.current || !carrito || !local || carrito.entrega !== 'envio' || carrito.direccion.trim() !== '') return;
+    const d = predeterminada(guardadas);
+    if (!d) return;
+    precargada.current = true;
+    if (cubreBarrio(local.barriosEnvio, d.barrio)) actualizar(paraCarrito(d));
+  }, [guardadas, carrito, local, actualizar]);
 
   if (isLoading) {
     return (
@@ -176,6 +191,25 @@ export default function CarritoPantalla() {
         />
         {carrito.entrega === 'envio' ? (
           <View style={{ gap: espacio[4] }}>
+            {guardadas.length > 0 ? (
+              <View style={{ gap: espacio[2] }}>
+                <GrupoChips etiqueta="Tus direcciones">
+                  {guardadas.map((d) => (
+                    <Chip
+                      key={d.id}
+                      texto={d.etiqueta}
+                      seleccionado={!!guardadaIgual([d], carrito.direccion, carrito.barrio)}
+                      onPress={() => {
+                        if (!cubreBarrio(local.barriosEnvio, d.barrio)) { setAvisoDir(`${local.nombre} no entrega en ${d.barrio}. Podés retirar en el local o elegir otra dirección.`); return; }
+                        setAvisoDir(null);
+                        actualizar(paraCarrito(d));
+                      }}
+                    />
+                  ))}
+                </GrupoChips>
+                {avisoDir ? <Aviso tono="alerta" texto={avisoDir} /> : null}
+              </View>
+            ) : null}
             <SelectorBarrio
               valor={carrito.barrio}
               onCambio={(b) => actualizar({ barrio: b })}
@@ -200,6 +234,26 @@ export default function CarritoPantalla() {
               placeholder="Ej.: casa con rejas verdes"
               maxLength={120}
             />
+            {carrito.direccion.trim().length >= 5 && carrito.barrio && !guardadaIgual(guardadas, carrito.direccion, carrito.barrio) && guardadas.length < 10 ? (
+              nombreDir === null ? (
+                <Boton texto="Guardar esta dirección" variante="fantasma" onPress={() => setNombreDir(guardadas.length === 0 ? 'Casa' : '')} />
+              ) : (
+                <View style={{ gap: espacio[2] }}>
+                  <Campo etiqueta="Nombre para guardarla" valor={nombreDir} onCambio={setNombreDir} maxLength={30} placeholder="Ej.: Casa" />
+                  {guardarDir.isError ? <Aviso tono="error" texto={mensajeDeError(guardarDir.error)} /> : null}
+                  <View style={{ flexDirection: 'row', gap: espacio[2] }}>
+                    <Boton
+                      texto="Guardar"
+                      cargando={guardarDir.isPending}
+                      deshabilitado={nombreDir.trim().length === 0}
+                      onPress={() => guardarDir.mutate({ id: null, borrador: { etiqueta: nombreDir.trim(), barrio: carrito.barrio, direccion: carrito.direccion.trim(), referencia: carrito.referencia.trim() }, predeterminada: guardadas.length === 0 }, { onSuccess: () => setNombreDir(null) })}
+                    />
+                    <Boton texto="Ahora no" variante="fantasma" onPress={() => setNombreDir(null)} />
+                  </View>
+                </View>
+              )
+            ) : null}
+            {guardadas.length > 0 ? <Boton texto="Administrar mis direcciones" variante="fantasma" onPress={() => router.push('/direcciones')} /> : null}
           </View>
         ) : (
           <Fila icono="retiro" titulo="Retirás en el local" detalle={local.puntoRetiro} />

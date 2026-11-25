@@ -56,6 +56,14 @@ export default function CuentaPantalla() {
       {cuenta.isLoading || !userId ? <EstadoCarga filas={2} etiqueta="Cargando tu cuenta" /> : null}
       {cuenta.error ? <Aviso tono="error" texto={mensajeDeError(cuenta.error)} /> : null}
 
+      {cuenta.data ? (
+        <Seccion titulo="Tus datos">
+          <Grupo>
+            <Fila icono="lugar" titulo="Mis direcciones" detalle="Guardá tu casa o tu trabajo para pedir más rápido" onPress={() => router.push('/direcciones')} />
+          </Grupo>
+        </Seccion>
+      ) : null}
+
       {cuenta.data && !cuenta.data.anonima ? (
         <>
           <Seccion titulo="Sesión iniciada">

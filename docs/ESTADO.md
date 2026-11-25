@@ -409,3 +409,12 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - Comercio: sección "Calificaciones, 30 días" en el Resumen.
 - Verificado: prueba SQL revertida (antes de entregar, 0 estrellas, repartidor en retiro, duplicado, cliente ajeno y comercio ajeno rechazados; el comercio ve el promedio), 76 tests, typecheck, e2e 29/29, y el flujo con red simulada (la tarjeta aparece, el envío manda `p_comercio`, `p_repartidor` y comentario, el Resumen muestra el promedio) sin errores de JavaScript.
 - **No verificado:** con una sesión real y un pedido real entregado, con lector de pantalla ni en nativo. El repartidor todavía no ve su propia calificación.
+
+## Repetí tu pedido y direcciones guardadas (2026-11-25)
+
+- Migración `direcciones_guardadas` (**aplicada**): tabla `public.direcciones` con RLS (cada persona lee solo las suyas), sin escritura directa; `guardar_direccion` (valida, máximo 10, una sola predeterminada) y `borrar_direccion`.
+- **Mis direcciones** (`/direcciones`, desde Cuenta y desde el carrito): lista, alta, edición, predeterminada y borrado con confirmación. El barrio se elige del selector de Rafaela.
+- **Carrito:** chips con las direcciones guardadas; si el local no entrega en ese barrio, avisa en vez de aplicarla; propone la predeterminada una vez cuando el carrito está vacío de dirección; "Guardar esta dirección" con nombre.
+- **Inicio:** sección "Repetí tu pedido" con el último pedido cerrado de cada local (hasta 6), solo con productos que siguen disponibles; avisa cuántos ya no están. Vuelven productos y cantidades: el servidor recalcula precios y totales al confirmar.
+- Verificado: prueba SQL revertida (predeterminada única, límite de 10, validaciones, aislamiento entre personas, alta directa bloqueada), 81 tests de dominio, typecheck, e2e 29/29 y el flujo completo con red simulada (repetir, chips, aviso fuera de zona, alta con errores y guardado) sin errores de JavaScript.
+- **No verificado:** con una sesión real, con lector de pantalla ni en nativo. Falta mostrar la dirección activa en el encabezado de Inicio (no se hizo: el carrito es por local y no hay una dirección "actual" global).

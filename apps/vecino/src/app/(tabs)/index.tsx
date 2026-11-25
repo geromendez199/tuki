@@ -13,6 +13,8 @@ import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { useAnuncios, useCatalogo, useFavoritos, useMisCalificaciones, useMisPedidos } from '@tuki/core/src/backend/consultas';
 import { anuncioEvento } from '@tuki/core/src/backend/api';
 import { pedidoParaCalificar } from '@tuki/core/src/domain/calificaciones';
+import { pedidosParaRepetir, textoHace } from '@tuki/core/src/domain/repetir';
+import { useCarrito } from '@tuki/core/src/state/carrito';
 import { buscarOfertas } from '@tuki/core/src/domain/buscarOfertas';
 import { textoHorario } from '@tuki/core/src/domain/clock';
 import { CATEGORIAS, categoriaDeRubro, esGastronomia } from '@tuki/core/src/domain/rubros';
@@ -31,6 +33,8 @@ export default function Inicio() {
   const anuncios = useAnuncios().data;
   const misPedidos = useMisPedidos().data;
   const misCalificaciones = useMisCalificaciones().data;
+  const { elegir } = useCarrito();
+  const paraRepetir = misPedidos && locales ? pedidosParaRepetir(misPedidos, locales) : [];
   const porCalificar = misPedidos && misCalificaciones ? pedidoParaCalificar(misPedidos, misCalificaciones) : null;
   const vistos = useRef(new Set<string>());
   useEffect(() => {
@@ -114,6 +118,30 @@ export default function Inicio() {
 
       {!buscando ? (
         <>
+          {paraRepetir.length > 0 ? (
+            <Seccion titulo="Repetí tu pedido">
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio[3] }}>
+                {paraRepetir.map((o) => (
+                  <Pressable
+                    key={o.pedidoId}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Repetir tu pedido de ${o.localNombre}, ${textoHace(o.actualizadoEn).toLowerCase()}, ${o.lineas.length} ${o.lineas.length === 1 ? 'producto' : 'productos'}`}
+                    onPress={() => {
+                      // Solo vuelven productos y cantidades; los precios y totales los recalcula el servidor al confirmar.
+                      elegir({ localId: o.localId, lineas: o.lineas, entrega: o.entrega, barrio: o.barrio, direccion: o.direccion ?? '', referencia: o.referencia ?? '', propina: 0 });
+                      router.push('/carrito');
+                    }}
+                    style={({ pressed }) => [{ width: 220, minHeight: 48, borderRadius: radio.lg, padding: espacio[4], gap: espacio[1], borderWidth: 1, borderColor: c.lineaFuerte, backgroundColor: c.superficie }, pressed && { opacity: 0.92 }]}
+                  >
+                    <Texto variante="enfasis" numberOfLines={1}>{o.localNombre}</Texto>
+                    <Texto variante="nota" tono="secundario">{textoHace(o.actualizadoEn)} · {o.lineas.length} {o.lineas.length === 1 ? 'producto' : 'productos'}</Texto>
+                    {o.faltantes.length > 0 ? <Texto variante="nota" tono="alerta">{o.faltantes.length} {o.faltantes.length === 1 ? 'producto ya no está' : 'productos ya no están'}</Texto> : <Texto variante="nota" tono="marca">Repetir</Texto>}
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </Seccion>
+          ) : null}
+
           {porCalificar ? (
             <Pressable
               onPress={() => router.push(`/pedido/${porCalificar.id}`)}
