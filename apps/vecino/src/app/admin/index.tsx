@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
 import { Campo, Chip, GrupoChips, Segmentado } from '@tuki/core/src/ui/Controles';
@@ -21,21 +21,9 @@ import {
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { formatPesos } from '@tuki/core/src/domain/money';
 
-// La administración se usa desde una computadora (decisión del dueño). Es solo una restricción de interfaz:
-// los permisos los verifica el servidor en cada función.
-const ANCHO_MINIMO_ADMIN = 1024;
-
 export default function Administracion() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  if (width < ANCHO_MINIMO_ADMIN) {
-    return (
-      <Pantalla barra={<BarraSuperior titulo="Administración" onVolver={volver} />}>
-        <EstadoVacio icono="info" titulo="Abrila desde una computadora" texto="La administración de Tuki se usa en una pantalla de al menos 1024 px: una PC con Windows o una Mac." />
-      </Pantalla>
-    );
-  }
   return (
     <PuertaSesion que="la administración" barra={<BarraSuperior titulo="Administración" onVolver={volver} />}>
       <Panel />

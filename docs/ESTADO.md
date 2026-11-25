@@ -222,3 +222,9 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Inicio Cliente: filas de comercio con logo, rubro, envío, estado escrito y demora (`TarjetaComercio`), también en "Tus favoritos". Inicios de Repartidor y Comercio revisados: estados vacíos claros, sin cambios.
 - Seguridad: advisors de Supabase sin hallazgos nuevos. Advertencias de acceso anónimo = sesiones sin cuenta que solo ven sus filas (cubierto por pruebas SQL de aislamiento). Pendiente manual: protección de contraseñas filtradas.
 - Pruebas: 33 de dominio en verde; Safari (WebKit) sin probar en este entorno.
+
+## Etapa 4: pruebas por modo y admin en iPhone
+
+- Administración vuelve a abrirse desde el celular (pedido del dueño para aprobar comercios desde el iPhone). Permisos siguen en el servidor.
+- `apps/vecino/e2e/modos.mjs` (`npm run e2e` con el build servido): 17 pruebas de humo en iPhone, Android y PC — cliente (inicio, ficha, agregar), bienvenida y enlace directo, repartidor, comercio, admin en iPhone y PC, sin overflow ni errores de JS. Resultado: 17/17. No envía formularios.
+- Se generó un código de Atención de un solo uso, 24 h, para el dueño (solo se guarda el hash).
