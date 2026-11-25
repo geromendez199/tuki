@@ -1,6 +1,7 @@
 // Entrega: costo, demora y barrios que cubre el envío (la lista oficial de Rafaela).
 import { useState } from 'react';
 import { View } from 'react-native';
+import { Grilla } from '../Grilla';
 import { Campo, Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
 import { Aviso } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
@@ -25,11 +26,11 @@ export function Entrega({ local }: { local: Local }) {
   const alternar = (b: string) => setBarrios(barrios.includes(b) ? barrios.filter((x) => x !== b) : [...barrios, b]);
   return (
     <View style={{ gap: espacio[4] }}>
-      <Campo etiqueta="Costo del envío ($)" valor={envio} onCambio={setEnvio} teclado="numeric" />
-      <View style={{ flexDirection: 'row', gap: espacio[3] }}>
-        <View style={{ flex: 1 }}><Campo etiqueta="Demora mínima (min)" valor={demoraMin} onCambio={setDemoraMin} teclado="numeric" /></View>
-        <View style={{ flex: 1 }}><Campo etiqueta="Demora máxima (min)" valor={demoraMax} onCambio={setDemoraMax} teclado="numeric" error={errorDemora} /></View>
-      </View>
+      <Grilla>
+        <Campo etiqueta="Costo del envío ($)" valor={envio} onCambio={setEnvio} teclado="numeric" />
+        <Campo etiqueta="Demora mínima (min)" valor={demoraMin} onCambio={setDemoraMin} teclado="numeric" />
+        <Campo etiqueta="Demora máxima (min)" valor={demoraMax} onCambio={setDemoraMax} teclado="numeric" error={errorDemora} />
+      </Grilla>
       <Texto variante="etiqueta">Barrios que cubre el envío · {barrios.length} de {BARRIOS_RAFAELA.length}</Texto>
       <Campo etiqueta="Buscar barrio" valor={busqueda} onCambio={setBusqueda} autoCapitalize="none" placeholder="Ej.: Fátima" />
       <GrupoChips etiqueta="Barrios de envío">

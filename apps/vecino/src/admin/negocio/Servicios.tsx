@@ -1,6 +1,7 @@
 // Servicios con turno (consultas, peluquería, etc.). Un servicio con turnos no se borra: se desactiva.
 import { useState } from 'react';
 import { View } from 'react-native';
+import { Grilla } from '../Grilla';
 import { Campo, Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
 import { Aviso, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
@@ -60,10 +61,12 @@ export function Servicios({ local }: { local: Local }) {
       {editando !== null ? (
         <View style={{ gap: espacio[4] }}>
           <Texto variante="enfasis">{editando.id ? 'Editar servicio' : 'Servicio nuevo'}</Texto>
-          <Campo etiqueta="Nombre del servicio" valor={f.nombre} onCambio={(v) => setF({ ...f, nombre: v })} maxLength={80} />
+          <Grilla>
+            <Campo etiqueta="Nombre del servicio" valor={f.nombre} onCambio={(v) => setF({ ...f, nombre: v })} maxLength={80} />
+            <Campo etiqueta="Duración (minutos, 5 a 240)" valor={f.duracion} onCambio={(v) => setF({ ...f, duracion: v })} teclado="numeric" error={f.duracion && (duracion < 5 || duracion > 240) ? 'Entre 5 y 240 minutos.' : null} />
+            <Campo etiqueta="Precio ($, vacío = consultar)" valor={f.precio} onCambio={(v) => setF({ ...f, precio: v })} teclado="numeric" />
+          </Grilla>
           <Campo etiqueta="Descripción (opcional)" valor={f.descripcion} onCambio={(v) => setF({ ...f, descripcion: v })} multilinea maxLength={500} />
-          <Campo etiqueta="Duración (minutos, 5 a 240)" valor={f.duracion} onCambio={(v) => setF({ ...f, duracion: v })} teclado="numeric" error={f.duracion && (duracion < 5 || duracion > 240) ? 'Entre 5 y 240 minutos.' : null} />
-          <Campo etiqueta="Precio ($, vacío = consultar)" valor={f.precio} onCambio={(v) => setF({ ...f, precio: v })} teclado="numeric" />
           <GrupoChips etiqueta="Estado">
             <Chip texto="Reservable" seleccionado={f.activo} onPress={() => setF({ ...f, activo: true })} />
             <Chip texto="Pausado" seleccionado={!f.activo} onPress={() => setF({ ...f, activo: false })} />

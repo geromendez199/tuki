@@ -1,6 +1,7 @@
 // Carta del negocio: alta, edición, precio, disponibilidad y categoría. Un producto con pedidos no se borra: se oculta.
 import { useState } from 'react';
 import { View } from 'react-native';
+import { Grilla } from '../Grilla';
 import { Campo, Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
 import { Aviso, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
@@ -71,9 +72,11 @@ export function Productos({ local }: { local: Local }) {
       {editando !== null ? (
         <View style={{ gap: espacio[4] }}>
           <Texto variante="enfasis">{editando.id ? 'Editar producto' : 'Producto nuevo'}</Texto>
-          <Campo etiqueta="Nombre" valor={f.nombre} onCambio={(v) => setF({ ...f, nombre: v })} maxLength={80} />
+          <Grilla>
+            <Campo etiqueta="Nombre" valor={f.nombre} onCambio={(v) => setF({ ...f, nombre: v })} maxLength={80} />
+            <Campo etiqueta="Precio ($)" valor={f.precio} onCambio={(v) => setF({ ...f, precio: v })} teclado="numeric" error={f.precio && !valido ? 'Revisá el precio.' : null} />
+          </Grilla>
           <Campo etiqueta="Descripción (opcional)" valor={f.descripcion} onCambio={(v) => setF({ ...f, descripcion: v })} multilinea maxLength={500} />
-          <Campo etiqueta="Precio ($)" valor={f.precio} onCambio={(v) => setF({ ...f, precio: v })} teclado="numeric" error={f.precio && !valido ? 'Revisá el precio.' : null} />
           <GrupoChips etiqueta="Disponibilidad">
             <Chip texto="Disponible" seleccionado={f.disponible} onPress={() => setF({ ...f, disponible: true })} />
             <Chip texto="Agotado por ahora" seleccionado={!f.disponible} onPress={() => setF({ ...f, disponible: false })} />
@@ -86,8 +89,10 @@ export function Productos({ local }: { local: Local }) {
           <GrupoChips etiqueta="Opciones">
             <Chip texto="Vegetariano" seleccionado={f.vegetariano} onPress={() => setF({ ...f, vegetariano: !f.vegetariano })} />
           </GrupoChips>
-          <Campo etiqueta="Porciones que rinde (0 si no aplica)" valor={f.porciones} onCambio={(v) => setF({ ...f, porciones: v })} teclado="numeric" />
-          <Campo etiqueta="Foto (dirección https)" valor={f.imagen} onCambio={(v) => setF({ ...f, imagen: v })} autoCapitalize="none" placeholder="https://…" />
+          <Grilla>
+            <Campo etiqueta="Porciones que rinde (0 si no aplica)" valor={f.porciones} onCambio={(v) => setF({ ...f, porciones: v })} teclado="numeric" />
+            <Campo etiqueta="Foto (dirección https)" valor={f.imagen} onCambio={(v) => setF({ ...f, imagen: v })} autoCapitalize="none" placeholder="https://…" />
+          </Grilla>
           <Boton texto="Guardar producto" ancho deshabilitado={!valido} cargando={guardar.isPending} onPress={enviar} />
           {editando.id ? (
             confirmar === editando.id ? (

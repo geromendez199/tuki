@@ -83,7 +83,7 @@ function PanelAtencion() {
     auditoria: <Auditoria />,
   }[seccion];
   return (
-    <Pantalla conTabs={false} barra={<BarraSuperior titulo="Administración" />}>
+    <Pantalla conTabs={false} anchoMaximo={lateral ? 1180 : undefined} barra={<BarraSuperior titulo="Administración" />}>
       <View style={{ flexDirection: lateral ? 'row' : 'column', gap: espacio[5], paddingTop: espacio[3] }}>
         {lateral ? <MenuLateral actual={seccion} onIr={setSeccion} /> : null}
         <View style={{ flex: 1, gap: espacio[2] }}>

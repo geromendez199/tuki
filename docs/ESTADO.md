@@ -260,3 +260,5 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Verificado en transacción de base (revertida): usuario común bloqueado; Atención edita, crea, borra, rechaza un producto ajeno y una URL de logo insegura.
 - Build, e2e 17/17, axe sin violaciones. **No verificado visualmente con sesión de Atención**: Gero puede revisarlo entrando a `/admin`.
 - Pendiente: subida de fotos a Storage (hoy se pega una URL https); alta de un negocio nuevo desde el panel (hoy solo edición).
+- Editor de negocios: formularios en dos columnas en escritorio (≥ 900 px) y el panel usa hasta 1180 px de ancho en pantallas de 1024 px o más. Build, e2e 17/17, axe sin violaciones y pruebas de dominio en verde.
+- No se pudo capturar el panel logueado desde este entorno: la revisión visual la hace el dueño en producción.

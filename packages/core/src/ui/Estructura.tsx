@@ -29,6 +29,7 @@ export function Pantalla({
   children,
   barra,
   pie,
+  anchoMaximo,
   sinScroll,
   conTabs,
   refrescando,
@@ -37,13 +38,15 @@ export function Pantalla({
   children: React.ReactNode;
   barra?: React.ReactNode;
   pie?: React.ReactNode;
+  anchoMaximo?: number;
   sinScroll?: boolean;
   conTabs?: boolean;
   refrescando?: boolean;
   onRefrescar?: () => void;
 }) {
   const { c } = useTema();
-  const anchoMax = useAnchoLectura();
+  const anchoPorDefecto = useAnchoLectura();
+  const anchoMax = anchoMaximo ?? anchoPorDefecto;
   const contenido = (
     <View style={s.columna}>
       <View style={[s.lectura, { maxWidth: anchoMax }]}>{children}</View>
