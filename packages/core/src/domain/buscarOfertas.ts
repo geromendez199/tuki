@@ -14,7 +14,7 @@ export function buscarOfertas(consulta: string, locales: Local[]): Hallazgo[] {
   if (!q) return [];
   const out: Hallazgo[] = [];
   for (const local of locales) {
-    if (coincide(q, `${local.nombre} ${local.rubro}`)) out.push({ clave: `local-${local.id}`, tipo: 'local', local });
+    if (coincide(q, `${local.nombre} ${local.rubro} ${(local.servicios ?? []).map((sv) => `${sv.nombre} ${sv.descripcion}`).join(' ')}`)) out.push({ clave: `local-${local.id}`, tipo: 'local', local });
     for (const plato of local.menu) {
       if (coincide(q, `${plato.nombre} ${plato.descripcion}`)) {
         out.push({ clave: `plato-${plato.id}`, tipo: 'plato', local, plato });

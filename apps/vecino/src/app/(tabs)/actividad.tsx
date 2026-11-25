@@ -5,12 +5,17 @@ import { EstadoCarga, EstadoError, EstadoVacio } from '@tuki/core/src/ui/Estados
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { BloqueoSesion } from '@tuki/core/src/ui/ConSesion';
 import { InsigniaPedido } from '@tuki/core/src/ui/pedidos';
-import { useMisPedidos } from '@tuki/core/src/backend/consultas';
+import { useCancelarTurno, useMisPedidos, useMisTurnos } from '@tuki/core/src/backend/consultas';
+import { mensajeDeError } from '@tuki/core/src/backend/errores';
+import { Aviso } from '@tuki/core/src/ui/Estados';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { pedidoCerrado } from '@tuki/core/src/domain/estados';
 import { formatRelativo } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
+
+const ZONA = 'America/Argentina/Buenos_Aires';
+const fTurno = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: ZONA });
 
 export default function Actividad() {
   const router = useRouter();
@@ -20,6 +25,11 @@ export default function Actividad() {
   const enCurso = pedidos?.filter((p) => !pedidoCerrado(p)) ?? [];
   const anteriores = pedidos?.filter((p) => pedidoCerrado(p)) ?? [];
   const borrador = carrito && carrito.lineas.some((l) => l.cantidad > 0);
+  const turnos = useMisTurnos();
+  const cancelar = useCancelarTurno();
+  const ahora = Date.now();
+  const turnosProximos = (turnos.data ?? []).filter((t) => t.estado === 'reservado' && new Date(t.inicio).getTime() > ahora);
+  const turnosPasados = (turnos.data ?? []).filter((t) => !(t.estado === 'reservado' && new Date(t.inicio).getTime() > ahora));
 
   return (
     <Pantalla conTabs refrescando={isRefetching} onRefrescar={() => refetch()}>
@@ -37,7 +47,34 @@ export default function Actividad() {
       {estado.tipo === 'lista' && isLoading ? <EstadoCarga etiqueta="Cargando tus pedidos" /> : null}
       {error && !pedidos ? <EstadoError error={error} onReintentar={() => refetch()} /> : null}
 
-      {pedidos && pedidos.length === 0 && !borrador ? (
+      {turnosProximos.length > 0 ? (
+        <Seccion titulo="Turnos">
+          <Grupo>
+            {turnosProximos.map((t) => (
+              <Fila
+                key={t.id}
+                icono="persona"
+                titulo={`${t.servicioNombre} · ${t.localNombre}`}
+                detalle={fTurno.format(new Date(t.inicio))}
+                destacado
+                etiquetaAccesible={`${t.servicioNombre} el ${fTurno.format(new Date(t.inicio))}`}
+              />
+            ))}
+          </Grupo>
+          {cancelar.isError ? <Aviso tono="error" texto={mensajeDeError(cancelar.error)} /> : null}
+          {turnosProximos.map((t) => (
+            <Boton
+              key={`c-${t.id}`}
+              texto={`Cancelar ${fTurno.format(new Date(t.inicio))}`}
+              variante="fantasma"
+              cargando={cancelar.isPending && cancelar.variables === t.id}
+              onPress={() => cancelar.mutate(t.id)}
+            />
+          ))}
+        </Seccion>
+      ) : null}
+
+      {pedidos && pedidos.length === 0 && !borrador && (turnos.data ?? []).length === 0 ? (
         <EstadoVacio
           icono="actividad"
           titulo="Todavía no pediste nada"
@@ -58,6 +95,21 @@ export default function Actividad() {
                 derecha={<InsigniaPedido estado={p.estado} />}
                 destacado
                 onPress={() => router.push(`/pedido/${p.id}`)}
+              />
+            ))}
+          </Grupo>
+        </Seccion>
+      ) : null}
+
+      {turnosPasados.length > 0 ? (
+        <Seccion titulo="Turnos anteriores">
+          <Grupo>
+            {turnosPasados.map((t) => (
+              <Fila
+                key={t.id}
+                icono="persona"
+                titulo={`${t.servicioNombre} · ${t.localNombre}`}
+                detalle={`${fTurno.format(new Date(t.inicio))}${t.estado === 'cancelado' ? ' · Cancelado' : ''}`}
               />
             ))}
           </Grupo>

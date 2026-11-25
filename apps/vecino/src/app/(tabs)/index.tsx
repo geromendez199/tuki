@@ -120,7 +120,7 @@ export default function Inicio() {
                 <Chip key={c.id} texto={c.nombre} seleccionado={categoriaElegida?.id === c.id} onPress={() => setCategoriaId(c.id)} />
               ))}
             </ScrollView>
-            <Seccion titulo={categoriaElegida ? categoriaElegida.nombre : 'Lugares en Rafaela'}>
+            <Seccion titulo={categoriaElegida ? categoriaElegida.nombre : 'Comercios y servicios'}>
               <Grupo>
                 {localesFiltrados.map((l) => (
                   <Fila

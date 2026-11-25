@@ -27,6 +27,25 @@ export interface Contacto {
   texto: string;
 }
 
+export interface Servicio {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  duracionMin: number;
+  precio: Centavos | null;
+}
+
+export interface Turno {
+  id: string;
+  servicioId: string;
+  localId: string;
+  inicio: string; // ISO
+  fin: string; // ISO
+  estado: 'reservado' | 'cancelado';
+  servicioNombre: string;
+  localNombre: string;
+}
+
 export interface Local {
   id: string;
   nombre: string;
@@ -42,6 +61,7 @@ export interface Local {
   ubicacion?: { lat: number; lng: number } | null;
   logo?: string | null;
   contactos?: Contacto[];
+  servicios?: Servicio[];
   menu: MenuItem[];
   fuente: string;
   verificadoEl: string;

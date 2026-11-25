@@ -274,3 +274,41 @@ export function useActualizarProducto() {
 export function useBorrarMisDatos() {
   return useMutation({ mutationFn: () => api.borrarMisDatos() });
 }
+
+// ---------------------------------------------------------------- turnos
+export function useTurnosLibres(servicioId: string | undefined) {
+  const { userId } = useSesion();
+  return useQuery({
+    queryKey: ['turnos-libres', servicioId],
+    queryFn: () => api.turnosLibres(servicioId!),
+    enabled: !!servicioId && !!userId,
+    staleTime: 15_000,
+  });
+}
+
+export function useReservarTurno() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { servicioId: string; inicio: string }) => api.reservarTurno(v.servicioId, v.inicio),
+    onSettled: (_r, _e, v) => {
+      qc.invalidateQueries({ queryKey: ['turnos-libres', v.servicioId] });
+      qc.invalidateQueries({ queryKey: ['mis-turnos'] });
+    },
+  });
+}
+
+export function useCancelarTurno() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.cancelarTurno(id),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ['mis-turnos'] });
+      qc.invalidateQueries({ queryKey: ['turnos-libres'] });
+    },
+  });
+}
+
+export function useMisTurnos() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['mis-turnos', userId], queryFn: api.misTurnos, enabled: !!userId });
+}

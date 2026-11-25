@@ -100,6 +100,9 @@ export default function FichaLocal() {
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
+          {local.servicios && local.servicios.length > 0 ? (
+            <Boton texto="Pedir turno" icono="persona" onPress={() => router.push(`/turno/${local.servicios![0].id}`)} />
+          ) : null}
           {llamar ? <Boton texto="Llamar" icono="telefono" variante="secundario" onPress={() => Linking.openURL(enlaceContacto(llamar))} /> : null}
           {whatsapp ? <Boton texto="WhatsApp" icono="whatsapp" variante="secundario" onPress={() => Linking.openURL(enlaceContacto(whatsapp))} /> : null}
           {local.ubicacion ? (
@@ -151,6 +154,23 @@ export default function FichaLocal() {
                 detalle={ct.texto}
                 etiquetaAccesible={`${ct.titulo}: ${ct.texto}`}
                 onPress={() => Linking.openURL(enlaceContacto(ct))}
+              />
+            ))}
+          </Grupo>
+        </Seccion>
+      ) : null}
+
+      {local.servicios && local.servicios.length > 0 ? (
+        <Seccion titulo="Turnos">
+          <Grupo>
+            {local.servicios.map((sv) => (
+              <Fila
+                key={sv.id}
+                icono="persona"
+                titulo={sv.nombre}
+                detalle={`${sv.duracionMin} min · ${sv.precio != null ? formatPesos(sv.precio) : 'Consultar precio'}${sv.descripcion ? `\n${sv.descripcion}` : ''}`}
+                etiquetaAccesible={`Reservar turno: ${sv.nombre}`}
+                onPress={() => router.push(`/turno/${sv.id}`)}
               />
             ))}
           </Grupo>

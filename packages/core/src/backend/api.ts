@@ -7,6 +7,7 @@ import type {
   Carrito,
   Caso,
   Contacto,
+  Turno,
   EstadoCaso,
   EstadoPedido,
   Evento,
@@ -28,6 +29,23 @@ interface FilaMenu {
   disponible: boolean;
   imagen_url: string | null;
 }
+interface FilaServicio {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  duracion_min: number;
+  precio_centavos: number | null;
+}
+interface FilaTurno {
+  id: string;
+  servicio_id: string;
+  local_id: string;
+  inicio: string;
+  fin: string;
+  estado: 'reservado' | 'cancelado';
+  servicios: { nombre: string }[] | { nombre: string } | null;
+  locales: { nombre: string }[] | { nombre: string } | null;
+}
 interface FilaLocal {
   id: string;
   nombre: string;
@@ -47,6 +65,7 @@ interface FilaLocal {
   lng: number | null;
   logo_url: string | null;
   contactos?: Contacto[] | null;
+  servicios?: FilaServicio[];
   menu_items?: FilaMenu[];
 }
 interface FilaEvento {
@@ -128,6 +147,13 @@ export function mapLocal(f: FilaLocal): Local {
     ubicacion: f.lat != null && f.lng != null ? { lat: f.lat, lng: f.lng } : null,
     logo: f.logo_url,
     contactos: Array.isArray(f.contactos) ? f.contactos : [],
+    servicios: (f.servicios ?? []).map((s) => ({
+      id: s.id,
+      nombre: s.nombre,
+      descripcion: s.descripcion,
+      duracionMin: s.duracion_min,
+      precio: s.precio_centavos,
+    })),
     fuente: f.fuente,
     verificadoEl: f.verificado_el,
     menu: (f.menu_items ?? [])
@@ -230,7 +256,7 @@ const SELECT_CASO = '*, caso_items(*), caso_eventos(ocurrido_en, autor, texto)';
 
 // ---------------------------------------------------------------- catálogo (público)
 export async function obtenerCatalogo(): Promise<Local[]> {
-  const filas = await ejecutar<FilaLocal[]>(supabase.from('locales').select('*, menu_items(*)').order('nombre'));
+  const filas = await ejecutar<FilaLocal[]>(supabase.from('locales').select('*, menu_items(*), servicios(*)').order('nombre'));
   return filas.map(mapLocal);
 }
 
@@ -297,6 +323,40 @@ export async function obtenerCaso(id: string): Promise<Caso> {
   const fila = await ejecutar<FilaCaso | null>(supabase.from('casos').select(SELECT_CASO).eq('id', id).maybeSingle());
   if (!fila) throw aErrorTuki({ code: 'P0002', message: 'No encontramos ese reclamo.' });
   return mapCaso(fila);
+}
+
+// ---------------------------------------------------------------- turnos
+function mapTurno(f: FilaTurno): Turno {
+  return {
+    id: f.id,
+    servicioId: f.servicio_id,
+    localId: f.local_id,
+    inicio: f.inicio,
+    fin: f.fin,
+    estado: f.estado,
+    servicioNombre: (Array.isArray(f.servicios) ? f.servicios[0]?.nombre : f.servicios?.nombre) ?? 'Servicio',
+    localNombre: (Array.isArray(f.locales) ? f.locales[0]?.nombre : f.locales?.nombre) ?? 'Local',
+  };
+}
+
+export async function turnosLibres(servicioId: string): Promise<{ inicio: string; fin: string }[]> {
+  return ejecutar<{ inicio: string; fin: string }[]>(supabase.rpc('turnos_libres', { p_servicio: servicioId, p_dias: 7 }));
+}
+
+export async function reservarTurno(servicioId: string, inicio: string): Promise<Turno> {
+  const fila = await ejecutar<FilaTurno>(supabase.rpc('reservar_turno', { p_servicio: servicioId, p_inicio: inicio }));
+  return mapTurno({ ...fila, servicios: null, locales: null });
+}
+
+export async function cancelarTurno(id: string): Promise<void> {
+  await ejecutar(supabase.rpc('cancelar_turno', { p_id: id }));
+}
+
+export async function misTurnos(): Promise<Turno[]> {
+  const filas = await ejecutar<FilaTurno[]>(
+    supabase.from('turnos').select('id, servicio_id, local_id, inicio, fin, estado, servicios(nombre), locales(nombre)').order('inicio', { ascending: false }).limit(50),
+  );
+  return filas.map(mapTurno);
 }
 
 export async function misCasos(userId: string): Promise<Caso[]> {
