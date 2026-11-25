@@ -94,3 +94,10 @@
 | Funcionalidad | 70 | Todo conectado al servidor, sin simulaciones | Bloqueado por la sesión anónima; pagos con tarjeta |
 | Mantenibilidad | 85 | Monorepo, dominio puro probado, design system centralizado, docs | CI con typecheck, tests y doctor en cada push |
 | Preparación para producción | 50 | Backend listo, apps compilan | Builds firmadas, tiendas, monitoreo, política de privacidad |
+
+## Administración (primera versión)
+
+- `/admin` (vecino): entra con código de Atención (`canjear_invitacion`). Pestañas: **Altas** (lista `listar_altas`, verificar / documentos recibidos / rechazar con motivo) y **Precios** (catálogo de todos los locales con `catalogo_editable`, precio y disponibilidad con `actualizar_producto`).
+- `/admin/negocio` (vecino): cualquier persona con sesión pide el alta de su comercio con el mismo formulario de la app comercio (`FormularioDeAlta` en `packages/core/src/ui/FormularioAlta.tsx`) y ve el estado de sus solicitudes.
+- Verificado: typecheck limpio, `npm test` 0 fallos, render en iPhone 13 emulado sin errores de consola. Pendiente: probar el flujo de Atención y de Precios con un operador real (no hay código de prueba cargado en esta sesión).
+- Pendiente: carga de fotos a Supabase Storage, edición de datos del local por su dueño, y el resto del paso a 50 locales.
