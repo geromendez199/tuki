@@ -171,6 +171,17 @@ export function useActualizarLiquidacion() {
   return useMutation({ mutationFn: (v: { id: string; estado: string; referencia: string }) => api.opsActualizarLiquidacion(v.id, v.estado, v.referencia), onSuccess: inv });
 }
 
+export function useDatosFiscales(local: string) {
+  return useQuery({ queryKey: ['ops-fiscal', local], queryFn: () => api.opsObtenerFiscal(local) });
+}
+export function useGuardarFiscal(local: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { razonSocial: string; cuit: string; comision: number }) => api.opsGuardarFiscal(local, v.razonSocial, v.cuit, v.comision),
+    onSuccess: (d) => { qc.setQueryData(['ops-fiscal', local], d); },
+  });
+}
+
 export function useCancelarPedido() {
   const qc = useQueryClient();
   return useMutation({

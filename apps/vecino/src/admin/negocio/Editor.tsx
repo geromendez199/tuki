@@ -17,8 +17,9 @@ import { Horario } from './Horario';
 import { Contactos } from './Contactos';
 import { Productos } from './Productos';
 import { Servicios } from './Servicios';
+import { Fiscal } from './Fiscal';
 
-type Seccion = 'datos' | 'entrega' | 'horario' | 'contactos' | 'productos' | 'servicios';
+type Seccion = 'datos' | 'entrega' | 'horario' | 'contactos' | 'productos' | 'servicios' | 'fiscal';
 const SECCIONES: { id: Seccion; texto: string }[] = [
   { id: 'datos', texto: 'Datos' },
   { id: 'entrega', texto: 'Entrega' },
@@ -26,6 +27,7 @@ const SECCIONES: { id: Seccion; texto: string }[] = [
   { id: 'contactos', texto: 'Contacto' },
   { id: 'productos', texto: 'Productos' },
   { id: 'servicios', texto: 'Servicios' },
+  { id: 'fiscal', texto: 'Fiscal y comisión' },
 ];
 
 export function EditorNegocios() {
@@ -102,6 +104,7 @@ function DetalleNegocio({ id, onVolver }: { id: string; onVolver: () => void }) 
         {seccion === 'contactos' ? <Contactos local={local} /> : null}
         {seccion === 'productos' ? <Productos local={local} /> : null}
         {seccion === 'servicios' ? <Servicios local={local} /> : null}
+        {seccion === 'fiscal' ? <Fiscal local={local} /> : null}
       </View>
     </View>
   );

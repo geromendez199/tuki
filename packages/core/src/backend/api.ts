@@ -2,7 +2,7 @@
 // las lecturas respetan la RLS (cada persona ve solo lo suyo o lo de su local).
 import type { PermisosAdmin } from '../domain/admin';
 import type { LiveSnapshot } from '../domain/live';
-import type { AsientoMayor, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
+import type { AsientoMayor, DatosFiscales, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -455,6 +455,13 @@ export async function opsActualizarLiquidacion(id: string, estado: string, refer
 }
 export async function opsLibroMayor(pedido: string | null): Promise<AsientoMayor[]> {
   return ejecutar<AsientoMayor[]>(supabase.rpc('ops_libro_mayor', { p_pedido: pedido ?? undefined, p_limite: 100 }));
+}
+
+export async function opsObtenerFiscal(local: string): Promise<DatosFiscales | null> {
+  return ejecutar<DatosFiscales | null>(supabase.rpc('ops_obtener_fiscal', { p_local: local }));
+}
+export async function opsGuardarFiscal(local: string, razonSocial: string, cuit: string, comision: number): Promise<DatosFiscales> {
+  return ejecutar<DatosFiscales>(supabase.rpc('ops_guardar_fiscal', { p_local: local, p_razon_social: razonSocial, p_cuit: cuit, p_comision: comision }));
 }
 
 export async function opsCancelarPedido(pedido: string, motivo: string, responsable: string, nota: string): Promise<void> {

@@ -59,3 +59,26 @@ export function csvLiquidacion(lineas: LineaLiquidacion[]): string {
   const filas = lineas.map((l) => [l.nombre, l.razon_social, l.cuit, l.cbu, l.alias, l.pedidos, l.neto.toFixed(2).replace('.', ',')]);
   return '﻿' + [cab, ...filas].map((f) => f.map(celda).join(';')).join('\r\n') + '\r\n';
 }
+
+export interface DatosFiscales { razon_social: string; cuit: string; comision: number; estado: 'pending_review' | 'approved' | 'rejected' | 'suspended'; creado: string }
+
+/** Solo los dígitos de un CUIT escrito con o sin guiones. */
+export const soloDigitos = (t: string) => t.replace(/\D/g, '');
+
+/** CUIT/CUIL argentino: 11 dígitos con dígito verificador (módulo 11). Misma regla que valida el servidor. */
+export function cuitValido(texto: string): boolean {
+  const c = soloDigitos(texto);
+  if (!/^\d{11}$/.test(c)) return false;
+  const pesos = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2];
+  const suma = pesos.reduce((a, p, i) => a + p * Number(c[i]), 0);
+  let v = 11 - (suma % 11);
+  if (v === 11) v = 0;
+  if (v === 10) return false;
+  return v === Number(c[10]);
+}
+/** '20416019615' → '20-41601961-5' (si no tiene 11 dígitos, lo devuelve como está). */
+export function formatearCuit(texto: string): string {
+  const c = soloDigitos(texto);
+  return c.length === 11 ? `${c.slice(0, 2)}-${c.slice(2, 10)}-${c.slice(10)}` : texto;
+}
+export const ETIQUETA_KYB: Record<DatosFiscales['estado'], string> = { pending_review: 'Por revisar', approved: 'Aprobado', rejected: 'Rechazado', suspended: 'Suspendido' };

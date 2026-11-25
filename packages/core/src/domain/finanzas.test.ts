@@ -31,3 +31,14 @@ test('csv: separador ;, coma decimal, comillas escapadas y BOM', () => {
   assert.ok(csv.startsWith('﻿Comercio;'));
   assert.ok(csv.includes('"El ""Gaucho""; Bar";;20416019615;;gaucho.bar;3;1234,50'));
 });
+
+import { cuitValido, formatearCuit } from './finanzas';
+test('CUIT: dígito verificador, con o sin guiones', () => {
+  assert.equal(cuitValido('20416019615'), true);
+  assert.equal(cuitValido('20-41601961-5'), true);
+  assert.equal(cuitValido('20416019616'), false);
+  assert.equal(cuitValido('2041601961'), false);
+  assert.equal(cuitValido(''), false);
+  assert.equal(formatearCuit('20416019615'), '20-41601961-5');
+  assert.equal(formatearCuit('123'), '123');
+});
