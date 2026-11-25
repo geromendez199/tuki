@@ -21,6 +21,8 @@
 
 - **Fotos y limpieza de demos (25/11).** Se borraron los 4 negocios demo (Pizzería, Cocina Yrigoyen, Rotisería Oeste y Librería Roca) con sus productos e invitaciones; no tenían pedidos ni personal. Respaldo en `/tmp/claude-0/-home-user-tuki/4385afdf-1eba-51de-b205-13df4910752c/scratchpad/respaldo-negocios-demo.json`. Tu Forma queda como único local. Cada producto tiene `imagen_url` (migración `menu_imagen_url`): 78 de 81 con foto del catálogo entregado. Las fotos apuntan al CDN de PedidosYa: si se caen, hay que subirlas a Supabase Storage. Los tests SQL `operaciones.sql` y `backoffice.sql` usan los locales borrados y necesitan adaptarse a Tu Forma (pendiente).
 
+- **Mapa del local (25/11).** La ficha muestra un mapa con teselas de OpenStreetMap (© OpenStreetMap contributors) y el punto del local; sin coordenadas, sigue la portada generativa. Coordenadas de Tu Forma tomadas del lugar de Google Maps (-31.2455955, -61.4998467), en `locales.lat/lng` (migración `locales_ubicacion`). Enlace "Cómo llegar" a OpenStreetMap. Pendiente: confirmar el punto con el local y, si el tráfico de teselas crece, usar un proveedor con cuota propia.
+
 ### Backend (Supabase, proyecto `Tuki`)
 - Tablas: locales, menú, pedidos, líneas, eventos, reclamos, ítems, eventos de reclamo, operadores, miembros de local, invitaciones (solo hash), intentos de canje, solicitudes de alta.
 - RLS: el catálogo es público; cada vecino ve solo lo suyo; el personal ve solo su local; Atención ve los reclamos. Funciones auxiliares de permisos en esquema `privado` (no expuesto por la API).

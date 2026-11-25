@@ -32,6 +32,7 @@ export interface Local {
   envio: Centavos;
   demora: { min: number; max: number };
   puntoRetiro: string;
+  ubicacion?: { lat: number; lng: number } | null;
   menu: MenuItem[];
   fuente: string;
   verificadoEl: string;

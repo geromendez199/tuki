@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View } from 'react-native';
+import { Linking, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
 import { Contador } from '@tuki/core/src/ui/Controles';
@@ -8,6 +8,7 @@ import { Boton, BotonIcono } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { PortadaLocal } from '@tuki/core/src/ui/PortadaLocal';
+import { MapaLocal } from '@tuki/core/src/ui/MapaLocal';
 import { espacio } from '@tuki/core/src/ui/tokens';
 import { useCatalogo } from '@tuki/core/src/backend/consultas';
 import { useCarrito } from '@tuki/core/src/state/carrito';
@@ -87,7 +88,11 @@ export default function FichaLocal() {
       }
     >
       <View style={{ paddingTop: espacio[4], gap: espacio[3] }}>
-        <PortadaLocal id={local.id} alto={140} />
+        {local.ubicacion ? (
+          <MapaLocal lat={local.ubicacion.lat} lng={local.ubicacion.lng} nombre={local.nombre} />
+        ) : (
+          <PortadaLocal id={local.id} alto={140} />
+        )}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
           <Insignia texto={abierto ? textoHorario(local.horario, ahora) : 'Cerrado ahora'} tono={abierto ? 'ok' : 'neutro'} />
           {local.ficticio ? <Insignia texto="Comercio de prueba" tono="alerta" /> : null}
@@ -159,6 +164,15 @@ export default function FichaLocal() {
             detalle={local.barriosEnvio.length ? `${formatPesos(local.envio)} · llega en ${local.demora.min} a ${local.demora.max} min` : undefined}
           />
           <Fila icono="retiro" titulo="Retiro en el local" detalle={local.puntoRetiro} />
+          {local.ubicacion ? (
+            <Fila
+              icono="reparto"
+              titulo="Cómo llegar"
+              detalle="Abrir el mapa del local"
+              etiquetaAccesible={`Cómo llegar a ${local.nombre}, abre OpenStreetMap`}
+              onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${local.ubicacion!.lat}&mlon=${local.ubicacion!.lng}#map=17/${local.ubicacion!.lat}/${local.ubicacion!.lng}`)}
+            />
+          ) : null}
           <Fila icono="pago" titulo="Pago en efectivo" detalle="Pagás al recibir o al retirar. Todavía no hay pago con tarjeta." />
         </Grupo>
         <Texto variante="nota" tono="terciario">
