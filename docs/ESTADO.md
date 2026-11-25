@@ -167,3 +167,10 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - La app recuerda el último modo (web) y al reabrir entra a su pantalla: comercio → `/admin/negocio`, administración → `/admin` (que vuelve a verificar el permiso).
 - Verificado en iPhone 13 emulado: bienvenida → comercio → reabrir en `/` entra a `/admin/negocio` → cambiar a cliente → recargar queda en `/`. Cuenta común no ve Administración. Sin errores de consola.
 - No verificado en Android ni iOS. En nativo el modo no persiste todavía.
+
+## Favoritos, compartir y repetir pedido (031, 034, 077)
+
+- Favoritos: tabla `favoritos` con RLS (cada usuario ve solo los suyos) y escritura solo por `alternar_favorito` (máx. 200). Prueba SQL `supabase/tests/favoritos.sql`: agregar, aislamiento entre usuarios, quitar y bloqueo de `anon`, todo correcto. En la ficha: botón Guardar / Guardado en favoritos; en el inicio, sección "Tus favoritos".
+- Compartir: hoja nativa del sistema en Android/iOS; en web, Web Share o copia el enlace al portapapeles con aviso.
+- Repetir pedido: desde un pedido cerrado vuelve al carrito lo que sigue disponible y avisa lo que falta. Los precios los recalcula el servidor al confirmar. Lógica con prueba unitaria; flujo completo no probado en navegador para no crear pedidos reales en producción.
+- Verificado en iPhone 13 emulado: guardar, ver en inicio, compartir con enlace copiado y quitar. Sin errores de consola. No verificado en Android ni iOS.

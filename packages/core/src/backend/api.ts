@@ -536,3 +536,14 @@ export async function borrarMisDatos(): Promise<{ pedidosAnonimizados: number; c
   const r = await ejecutar<{ pedidos_anonimizados: number; casos_anonimizados: number }>(supabase.rpc('borrar_mis_datos'));
   return { pedidosAnonimizados: r.pedidos_anonimizados, casosAnonimizados: r.casos_anonimizados };
 }
+
+// ---------------------------------------------------------------- favoritos (requisito 034)
+export async function misFavoritos(): Promise<string[]> {
+  const filas = await ejecutar<{ local_id: string }[]>(supabase.from('favoritos').select('local_id').order('creado_en', { ascending: false }));
+  return filas.map((f) => f.local_id);
+}
+
+/** Devuelve true si quedó guardado, false si se quitó. */
+export async function alternarFavorito(localId: string): Promise<boolean> {
+  return ejecutar<boolean>(supabase.rpc('alternar_favorito', { p_local_id: localId }));
+}

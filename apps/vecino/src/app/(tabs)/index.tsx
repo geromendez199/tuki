@@ -10,7 +10,7 @@ import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo } from '@tuki/core/src/backend/consultas';
+import { useCatalogo, useFavoritos } from '@tuki/core/src/backend/consultas';
 import { buscarOfertas } from '@tuki/core/src/domain/buscarOfertas';
 import { textoHorario } from '@tuki/core/src/domain/clock';
 import { CATEGORIAS, categoriaDeRubro, esGastronomia } from '@tuki/core/src/domain/rubros';
@@ -23,6 +23,11 @@ export default function Inicio() {
   const { c } = useTema();
   const ahora = useAhora();
   const { data: locales, isLoading, error, refetch, isRefetching } = useCatalogo();
+  const favoritos = useFavoritos();
+  const localesFavoritos = (favoritos.data ?? []).flatMap((id) => {
+    const l = locales?.find((x) => x.id === id);
+    return l ? [l] : [];
+  });
   const [consulta, setConsulta] = useState('');
   const [categoriaId, setCategoriaId] = useState<string | null>(null);
   const categoriaElegida = CATEGORIAS.find((c) => c.id === categoriaId) ?? null;
@@ -114,6 +119,15 @@ export default function Inicio() {
 
           {locales ? (
             <>
+            {localesFavoritos.length > 0 ? (
+              <Seccion titulo="Tus favoritos">
+                <Grupo>
+                  {localesFavoritos.map((l) => (
+                    <Fila key={l.id} icono="favorito" titulo={l.nombre} detalle={`${l.rubro} · ${textoHorario(l.horario, ahora)}`} onPress={() => router.push(`/local/${l.id}`)} />
+                  ))}
+                </Grupo>
+              </Seccion>
+            ) : null}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Rubros" style={{ marginTop: espacio[2] }} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }}>
               <Chip texto="Todos" seleccionado={!categoriaElegida} onPress={() => setCategoriaId(null)} />
               {CATEGORIAS.map((c) => (

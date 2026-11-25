@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
@@ -9,7 +9,10 @@ import { PuertaSesion } from '@tuki/core/src/ui/ConSesion';
 import { LineasPedido, ResumenImportes } from '@tuki/core/src/ui/pedidos';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useMisCasos, usePedido } from '@tuki/core/src/backend/consultas';
+import { useCatalogo, useMisCasos, usePedido } from '@tuki/core/src/backend/consultas';
+import { useCarrito } from '@tuki/core/src/state/carrito';
+import { lineasParaRepetir } from '@tuki/core/src/domain/repetir';
+import type { CartLine } from '@tuki/core/src/domain/types';
 import { ETIQUETA_ESTADO, pasosPedido, pedidoCerrado } from '@tuki/core/src/domain/estados';
 import { formatRelativo } from '@tuki/core/src/domain/clock';
 
@@ -29,6 +32,9 @@ function Detalle({ id }: { id: string }) {
   const { c } = useTema();
   const { data: pedido, isLoading, error, refetch, isRefetching } = usePedido(id);
   const { data: casos } = useMisCasos();
+  const { data: locales } = useCatalogo();
+  const { elegir } = useCarrito();
+  const [repetirPendiente, setRepetirPendiente] = useState<{ lineas: CartLine[]; faltantes: string[] } | null>(null);
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/actividad'));
 
   if (isLoading || (!pedido && !error)) {
@@ -57,6 +63,35 @@ function Detalle({ id }: { id: string }) {
       onRefrescar={() => refetch()}
       pie={
         <Pie>
+          {repetirPendiente ? (
+            <Aviso
+              tono="alerta"
+              texto={
+                repetirPendiente.lineas.length > 0
+                  ? `Ya no están disponibles: ${repetirPendiente.faltantes.join(', ')}. Podés seguir con el resto.`
+                  : `Ninguno de estos productos está disponible ahora: ${repetirPendiente.faltantes.join(', ')}.`
+              }
+            />
+          ) : null}
+          {cerrado && locales?.some((l) => l.id === pedido.localId) && !(repetirPendiente && repetirPendiente.lineas.length === 0) ? (
+            <Boton
+              texto={repetirPendiente ? 'Seguir con lo disponible' : 'Repetir este pedido'}
+              icono="reiniciar"
+              variante="secundario"
+              ancho
+              onPress={() => {
+                const local = locales!.find((l) => l.id === pedido.localId)!;
+                const r = repetirPendiente ?? lineasParaRepetir(pedido.lineas, local.menu);
+                if (!repetirPendiente && r.faltantes.length > 0) {
+                  setRepetirPendiente(r);
+                  return;
+                }
+                // Los precios se recalculan en el servidor al confirmar; acá solo vuelven productos y cantidades.
+                elegir({ localId: local.id, lineas: r.lineas, entrega: pedido.entrega, barrio: pedido.barrio, direccion: pedido.direccion ?? '', referencia: pedido.referencia ?? '', propina: 0 });
+                router.push('/carrito');
+              }}
+            />
+          ) : null}
           {caso ? (
             <Boton texto="Ver mi reclamo" icono="reclamo" ancho onPress={() => router.push(`/caso/${caso.id}`)} />
           ) : cerrado ? (

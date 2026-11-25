@@ -31,6 +31,8 @@ import Undo2 from 'lucide-react-native/icons/undo-2';
 import UserRound from 'lucide-react-native/icons/user-round';
 import WifiOff from 'lucide-react-native/icons/wifi-off';
 import Wrench from 'lucide-react-native/icons/wrench';
+import Heart from 'lucide-react-native/icons/heart';
+import Share2 from 'lucide-react-native/icons/share-2';
 import X from 'lucide-react-native/icons/x';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTema } from './tema';
@@ -41,7 +43,7 @@ export type IconName =
   | 'volver' | 'cerrar' | 'mas' | 'menos' | 'check' | 'lugar' | 'nota' | 'copiar'
   | 'reiniciar' | 'reloj' | 'flecha' | 'reclamo' | 'cocina' | 'reparto' | 'retiro'
   | 'pago' | 'alerta' | 'info' | 'ok' | 'sinConexion' | 'llave' | 'persona' | 'deshacer'
-  | 'telefono' | 'whatsapp' | 'web';
+  | 'telefono' | 'whatsapp' | 'web' | 'favorito' | 'compartir';
 
 const LUCIDE: Record<IconName, LucideIcon> = {
   inicio: House,
@@ -64,6 +66,8 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   telefono: Phone,
   whatsapp: MessageCircle,
   web: Globe,
+  favorito: Heart,
+  compartir: Share2,
   flecha: ChevronRight,
   reclamo: TriangleAlert,
   cocina: ChefHat,

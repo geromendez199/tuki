@@ -12,7 +12,10 @@ import { PortadaLocal } from '@tuki/core/src/ui/PortadaLocal';
 import { MapaLocal } from '@tuki/core/src/ui/MapaLocal';
 import { TarjetaPlato } from '@tuki/core/src/ui/TarjetaPlato';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo } from '@tuki/core/src/backend/consultas';
+import { useAlternarFavorito, useCatalogo, useFavoritos } from '@tuki/core/src/backend/consultas';
+import { useSesion } from '@tuki/core/src/backend/sesion';
+import { mensajeDeError } from '@tuki/core/src/backend/errores';
+import { compartir, urlActual } from '@tuki/core/src/ui/compartir';
 import { usePedidoLocal } from '@tuki/core/src/state/pedidoLocal';
 import { estaAbierto, proximaApertura, textoHorario } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
@@ -26,6 +29,10 @@ export default function FichaLocal() {
   const { c } = useTema();
   const ahora = useAhora();
   const { data: locales, isLoading, error, refetch } = useCatalogo();
+  const { userId } = useSesion();
+  const favoritos = useFavoritos();
+  const alternarFav = useAlternarFavorito();
+  const [avisoCompartir, setAvisoCompartir] = useState<string | null>(null);
   const [pendiente, setPendiente] = useState<string | null>(null);
   const [categoriaElegida, setCategoriaElegida] = useState<string | null>(null);
 
@@ -66,6 +73,7 @@ export default function FichaLocal() {
   const otros = local.contactos?.filter((c) => c.tipo === 'web') ?? [];
   const lineasHorario = horarioLineas(local.horario);
 
+  const esFavorito = (favoritos.data ?? []).includes(local.id);
   const categorias = [...new Set(local.menu.map((m) => m.categoria).filter((c): c is string => !!c))];
 
   return (
@@ -117,7 +125,26 @@ export default function FichaLocal() {
               onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${local.ubicacion!.lat},${local.ubicacion!.lng}`)}
             />
           ) : null}
+          {userId ? (
+            <Boton
+              texto={esFavorito ? 'Guardado en favoritos' : 'Guardar'}
+              icono="favorito"
+              variante="secundario"
+              onPress={() => alternarFav.mutate(local.id)}
+            />
+          ) : null}
+          <Boton
+            texto="Compartir"
+            icono="compartir"
+            variante="secundario"
+            onPress={async () => {
+              const r = await compartir(local.nombre, urlActual());
+              setAvisoCompartir(r === 'copiado' ? 'Copiamos el enlace para que lo pegues donde quieras.' : r === 'no_disponible' ? 'No se pudo compartir desde este dispositivo.' : null);
+            }}
+          />
         </View>
+        {avisoCompartir ? <Aviso tono="info" texto={avisoCompartir} /> : null}
+        {alternarFav.isError ? <Aviso tono="error" texto={mensajeDeError(alternarFav.error)} /> : null}
 
         {local.ubicacion ? (
           <MapaLocal lat={local.ubicacion.lat} lng={local.ubicacion.lng} nombre={local.nombre} />

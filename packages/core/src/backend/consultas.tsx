@@ -312,3 +312,30 @@ export function useMisTurnos() {
   const { userId } = useSesion();
   return useQuery({ queryKey: ['mis-turnos', userId], queryFn: api.misTurnos, enabled: !!userId });
 }
+
+// ---------------------------------------------------------------- favoritos
+export function useFavoritos() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['favoritos', userId], queryFn: api.misFavoritos, enabled: !!userId, staleTime: 5 * 60_000 });
+}
+
+export function useAlternarFavorito() {
+  const qc = useQueryClient();
+  const { userId } = useSesion();
+  return useMutation({
+    mutationFn: (localId: string) => api.alternarFavorito(localId),
+    // Actualización optimista: se revierte si el servidor rechaza.
+    onMutate: async (localId: string) => {
+      const clave = ['favoritos', userId];
+      await qc.cancelQueries({ queryKey: clave });
+      const previo = qc.getQueryData<string[]>(clave);
+      const lista = previo ?? [];
+      qc.setQueryData<string[]>(clave, lista.includes(localId) ? lista.filter((x) => x !== localId) : [localId, ...lista]);
+      return { previo, clave };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx) qc.setQueryData(ctx.clave, ctx.previo);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['favoritos', userId] }),
+  });
+}

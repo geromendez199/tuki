@@ -4,7 +4,7 @@
 
 Estados: NOT_STARTED, IN_PROGRESS, IMPLEMENTED (código y backend en el repo, verificación parcial en web), VERIFIED (ninguno todavía), BLOCKED (depende de proveedor, credenciales o build nativa), REGRESSION.
 
-Resumen: BLOCKED 12, IMPLEMENTED 57, IN_PROGRESS 35, NOT_STARTED 146. Total 250.
+Resumen: BLOCKED 12, IMPLEMENTED 60, IN_PROGRESS 35, NOT_STARTED 143. Total 250.
 
 | ID | Módulo | Requisito | Estado | Clase |
 |---|---|---|---|---|
@@ -38,10 +38,10 @@ Resumen: BLOCKED 12, IMPLEMENTED 57, IN_PROGRESS 35, NOT_STARTED 146. Total 250.
 | 028 | Cliente | Estado del pedido en vivo | IN_PROGRESS | CORE |
 | 029 | Cliente | Historial de pedidos | IMPLEMENTED | CORE |
 | 030 | Cliente | Detalle de pedido | IMPLEMENTED | CORE |
-| 031 | Cliente | Repetir pedido | NOT_STARTED | ADVANCED |
+| 031 | Cliente | Repetir pedido | IMPLEMENTED | CORE |
 | 032 | Cliente | Calificar pedido | NOT_STARTED | ADVANCED |
 | 033 | Cliente | Reseñas de comercio | NOT_STARTED | ADVANCED |
-| 034 | Cliente | Favoritos | NOT_STARTED | ADVANCED |
+| 034 | Cliente | Favoritos | IMPLEMENTED | CORE |
 | 035 | Cliente | Notificaciones de estado del pedido | BLOCKED | EXTERNAL_DEPENDENCY |
 | 036 | Cliente | Reclamo por pedido | IMPLEMENTED | CORE |
 | 037 | Cliente | Seguimiento de reclamo | IMPLEMENTED | CORE |
@@ -84,7 +84,7 @@ Resumen: BLOCKED 12, IMPLEMENTED 57, IN_PROGRESS 35, NOT_STARTED 146. Total 250.
 | 074 | Cliente | Recordar último modo usado | IMPLEMENTED | CORE |
 | 075 | Cliente | Selector de modo (cliente, repartidor, comercio) | IN_PROGRESS | CORE |
 | 076 | Cliente | Carga progresiva de imágenes | IN_PROGRESS | CORE |
-| 077 | Cliente | Compartir comercio (enlace) | NOT_STARTED | ADVANCED |
+| 077 | Cliente | Compartir comercio (enlace) | IMPLEMENTED | CORE |
 | 078 | Cliente | Instalar como app web (PWA) | NOT_STARTED | ADVANCED |
 | 079 | Cliente | Área segura y safe areas | IN_PROGRESS | CORE |
 | 080 | Cliente | Actualización de la app (service worker) | NOT_STARTED | ADVANCED |
