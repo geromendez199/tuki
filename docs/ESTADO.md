@@ -107,3 +107,11 @@
 - Nueva columna `menu_items.categoria` (migración `20261127000000_menu_items_categoria.sql`), con valores fijos: Medicamentos, Antiparasitarios, Alimento, Higiene y cuidado, Accesorios y juguetes, Suplementos, Otros.
 - El Yagua: 347 productos clasificados por nombre. Quedan 23 en "Otros" (por ejemplo BRO-K, Bonzo, Tiu, Sacanudos, Galmetrin, Fit, Formula Macdonald, Cardina Con Boton) porque no pude identificarlos con certeza. Corregir desde la base o desde admin cuando esté el editor de categorías.
 - La ficha del local muestra un filtro por categoría cuando hay más de una. Verificado en iPhone 13 emulado con datos reales.
+
+## Super App · estado de la directiva (bloqueos)
+
+- **Catálogo de 250 requisitos:** no está en el repositorio ni en la conversación. No se pueden conservar sus IDs (001–250) hasta que lo tengamos. No se inventó.
+- **Arquitectura de una sola app con 4 modos:** pendiente de decisión y del catálogo. Hoy existen dos apps (vecino y comercio).
+- **Hosting comercial:** Vercel Hobby no permite uso comercial. Bloqueo para cobrar.
+- **Mediciones de cuota:** sin medir. Ver `docs/FREE_TIER_BUDGET.md`.
+- **Hecho:** Tuki Economy Engine (niveles y umbrales) y feature flags con pruebas (`packages/core/src/config/`).
