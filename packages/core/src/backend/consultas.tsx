@@ -415,6 +415,8 @@ function useInvalidarNegocios() {
   return () => {
     qc.invalidateQueries({ queryKey: ['catalogo'] });
     qc.invalidateQueries({ queryKey: ['catalogo-editable'] });
+    qc.invalidateQueries({ queryKey: ['admin-local'] });
+    qc.invalidateQueries({ queryKey: ['admin-locales'] });
   };
 }
 export function useAdminGuardarLocal() {
@@ -436,4 +438,11 @@ export function useAdminGuardarServicio() {
 export function useAdminEliminarServicio() {
   const invalidar = useInvalidarNegocios();
   return useMutation({ mutationFn: (v: { local: string; servicio: string }) => api.adminEliminarServicio(v.local, v.servicio), onSuccess: invalidar });
+}
+
+export function useAdminLocales(texto: string, pagina: number, activo: boolean) {
+  return useQuery({ queryKey: ['admin-locales', texto, pagina], queryFn: () => api.adminListarLocales(texto, pagina), enabled: activo, placeholderData: (prev) => prev });
+}
+export function useLocalAdmin(id: string | null) {
+  return useQuery({ queryKey: ['admin-local', id], queryFn: () => api.obtenerLocal(id!), enabled: !!id });
 }

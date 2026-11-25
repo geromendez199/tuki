@@ -758,3 +758,18 @@ export async function adminGuardarServicio(local: string, servicio: string | nul
 export async function adminEliminarServicio(local: string, servicio: string): Promise<'eliminado' | 'desactivado'> {
   return ejecutar<'eliminado' | 'desactivado'>(supabase.rpc('admin_eliminar_servicio', { p_local: local, p_servicio: servicio }));
 }
+
+// ---------------------------------------------------------------- lista y detalle de comercios para el panel
+export interface LocalLista { id: string; nombre: string; rubro: string; barrio: string; ficticio: boolean; productos: number; servicios: number; sinCargarEnvio: boolean }
+export async function adminListarLocales(texto: string, pagina: number): Promise<LocalLista[]> {
+  const filas = await ejecutar<{ id: string; nombre: string; rubro: string; barrio: string; ficticio: boolean; productos: number; servicios: number; sin_cargar: boolean }[]>(
+    supabase.rpc('admin_locales_lista', { p_texto: texto, p_pagina: pagina, p_tamano: 20 }),
+  );
+  return filas.map((f) => ({ id: f.id, nombre: f.nombre, rubro: f.rubro, barrio: f.barrio, ficticio: f.ficticio, productos: Number(f.productos), servicios: Number(f.servicios), sinCargarEnvio: f.sin_cargar }));
+}
+
+/** Un comercio completo (con su carta y servicios), por id. */
+export async function obtenerLocal(id: string): Promise<Local | null> {
+  const fila = await ejecutar<FilaLocal | null>(supabase.from('locales').select(COLUMNAS_CATALOGO).eq('id', id).maybeSingle());
+  return fila ? mapLocal(fila) : null;
+}

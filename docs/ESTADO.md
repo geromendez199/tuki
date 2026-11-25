@@ -262,3 +262,5 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Pendiente: subida de fotos a Storage (hoy se pega una URL https); alta de un negocio nuevo desde el panel (hoy solo edición).
 - Editor de negocios: formularios en dos columnas en escritorio (≥ 900 px) y el panel usa hasta 1180 px de ancho en pantallas de 1024 px o más. Build, e2e 17/17, axe sin violaciones y pruebas de dominio en verde.
 - No se pudo capturar el panel logueado desde este entorno: la revisión visual la hace el dueño en producción.
+- Comercios: lista con buscador y paginación de 20 (`admin_locales_lista`, solo Atención). Al elegir uno se abre su editor con secciones. Preparado para cientos de comercios: nunca se cargan todos con sus productos a la vez.
+- Verificado: usuario común bloqueado en la búsqueda del servidor; build, e2e 17/17, axe sin violaciones, pruebas de dominio en verde. Revisión visual con sesión de Atención: pendiente del dueño.
