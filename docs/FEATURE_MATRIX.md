@@ -4,7 +4,7 @@
 
 Estados: NOT_STARTED, IN_PROGRESS, IMPLEMENTED (código y backend en el repo, verificación parcial en web), VERIFIED (ninguno todavía), BLOCKED (depende de proveedor, credenciales o build nativa), REGRESSION.
 
-Resumen: BLOCKED 12, IMPLEMENTED 56, IN_PROGRESS 32, NOT_STARTED 150. Total 250.
+Resumen: BLOCKED 12, IMPLEMENTED 57, IN_PROGRESS 35, NOT_STARTED 146. Total 250.
 
 | ID | Módulo | Requisito | Estado | Clase |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@ Resumen: BLOCKED 12, IMPLEMENTED 56, IN_PROGRESS 32, NOT_STARTED 150. Total 250.
 | 002 | Cliente | Registro con email | NOT_STARTED | ADVANCED |
 | 003 | Cliente | Inicio de sesión | IN_PROGRESS | CORE |
 | 004 | Cliente | Recuperación de contraseña | NOT_STARTED | ADVANCED |
-| 005 | Cliente | Cambio de rol desde perfil | NOT_STARTED | ADVANCED |
+| 005 | Cliente | Cambio de rol desde perfil | IN_PROGRESS | CORE |
 | 006 | Cliente | Perfil personal (datos y barrio) | IN_PROGRESS | CORE |
 | 007 | Cliente | Feed de comercios por barrio | IMPLEMENTED | CORE |
 | 008 | Cliente | Búsqueda de productos, platos y locales | IMPLEMENTED | CORE |
@@ -81,8 +81,8 @@ Resumen: BLOCKED 12, IMPLEMENTED 56, IN_PROGRESS 32, NOT_STARTED 150. Total 250.
 | 071 | Cliente | Soporte dentro de la app | IN_PROGRESS | CORE |
 | 072 | Cliente | Tutorial de primera vez | NOT_STARTED | ADVANCED |
 | 073 | Cliente | Bienvenida y selección de modo | IN_PROGRESS | CORE |
-| 074 | Cliente | Recordar último modo usado | IN_PROGRESS | CORE |
-| 075 | Cliente | Selector de modo (cliente, repartidor, comercio) | NOT_STARTED | ADVANCED |
+| 074 | Cliente | Recordar último modo usado | IMPLEMENTED | CORE |
+| 075 | Cliente | Selector de modo (cliente, repartidor, comercio) | IN_PROGRESS | CORE |
 | 076 | Cliente | Carga progresiva de imágenes | IN_PROGRESS | CORE |
 | 077 | Cliente | Compartir comercio (enlace) | NOT_STARTED | ADVANCED |
 | 078 | Cliente | Instalar como app web (PWA) | NOT_STARTED | ADVANCED |

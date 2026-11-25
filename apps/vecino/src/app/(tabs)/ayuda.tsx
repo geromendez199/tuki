@@ -64,6 +64,11 @@ export default function Ayuda() {
   return (
     <Pantalla conTabs refrescando={isRefetching} onRefrescar={() => refetch()}>
       <Encabezado titulo="Ayuda" bajada="Si algo de un pedido salió mal, lo resolvemos acá." />
+      <Seccion titulo="Tu cuenta">
+        <Grupo>
+          <Fila icono="persona" titulo="Cambiar modo" detalle="Cliente, comercio o administración" onPress={() => router.push('/modo')} />
+        </Grupo>
+      </Seccion>
 
       <Seccion titulo="Atención Tuki">
         <Grupo>

@@ -160,3 +160,10 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - `/bienvenida` (app vecino): tres opciones (pedido, comercio y repartir sin botón, con aviso de no disponible). Primera visita sin modo guardado redirige ahí desde la raíz.
 - El modo se guarda en localStorage solo en web (`packages/core/src/state/modo.ts`). Es preferencia de vista, no permiso. En nativo no persiste todavía.
 - Pendiente: acceso para iniciar sesión, selector de modo dentro de la app, y que el modo recordado defina la pantalla de entrada.
+
+## Selector de modo (requisitos 005, 074, 075)
+
+- `/modo` (acceso desde Ayuda → Tu cuenta): Cliente, Comercio y, solo si `mis_roles()` confirma operador en el servidor, Administración. Repartidor con aviso de no disponible.
+- La app recuerda el último modo (web) y al reabrir entra a su pantalla: comercio → `/admin/negocio`, administración → `/admin` (que vuelve a verificar el permiso).
+- Verificado en iPhone 13 emulado: bienvenida → comercio → reabrir en `/` entra a `/admin/negocio` → cambiar a cliente → recargar queda en `/`. Cuenta común no ve Administración. Sin errores de consola.
+- No verificado en Android ni iOS. En nativo el modo no persiste todavía.
