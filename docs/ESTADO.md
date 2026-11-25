@@ -386,3 +386,16 @@ Sin cuentas ni claves: `pg_cron` + `pg_net` llaman desde la base (migraciones `c
 ## Se quitó "¿Qué pedimos?" (2026-11-25)
 
 A pedido del dueño se retiró la cena armada por presupuesto: banner del inicio, pantalla `/cena`, botones "Armar una cena" (ahora "Ver comercios"), enlace en Revisión, `propuestas.ts`, `resolverCena`/`evaluarPropuesta` y sus tests. El requisito 048 queda como retirado en la matriz. `CriteriosCena` se mantiene porque guarda entrega, barrio y dirección del carrito; sus campos de personas, presupuesto, vegetariano y espera quedaron sin uso y se pueden limpiar más adelante. Verificado: typecheck, 66 tests, e2e 29/29, y la cadena "Qué pedimos" ya no está en el bundle.
+
+## Portal de Comercio: Resumen, Historial y Reportes (2026-11-25)
+
+Referencia: capturas del portal de PedidosYa (Tablero, Reportes, Pedidos). Se tomó la estructura, no la estética ni los textos.
+
+- Migración `comercio_portal` (**aplicada**): `comercio_resumen`, `comercio_pedidos` y `comercio_reporte`, solo lectura, con permiso por local (`privado.puede_ver_local` = miembro del local u operador). Días en hora de Rafaela; rango máximo de un año; páginas de hasta 50.
+- **Resumen** (nueva pestaña): pedidos, ventas, ticket y cancelados de hoy, ayer, 7 y 30 días (hoy se compara con ayer); alertas en vivo (pedidos sin aceptar > 5 min, con demora, reclamos abiertos); pedidos por hora de hoy.
+- **Historial** (`/comercio/historial`): rango (hoy, 7, 30, 90 días), estado, búsqueda por número, paginado, con marcas Cancelado / Con demora / Con reclamo.
+- **Reportes** (`/comercio/reportes`): ventas, pedidos y ticket contra el período anterior de igual largo, serie día por día, envíos / retiros / cancelados y demora media. Sin base de comparación no se inventa un porcentaje.
+- Ventas = importe de los productos, sin envío ni propina (eso no es del comercio). Los cancelados no cuentan.
+- Verificado: prueba SQL revertida (miembro ve datos, ajeno rechazado, rango inválido rechazado), 72 tests de dominio, typecheck, e2e 29/29 y las tres pantallas con red simulada en 390 y 1280 px sin scroll horizontal ni errores de JavaScript.
+- **No verificado:** con una sesión real de comercio (solo hay un pedido cancelado de prueba, sin ventas), con volumen real, con lector de pantalla, ni en nativo.
+- **Pendiente:** calificaciones de 1 estrella (falta confirmar que la app las recolecte), selector de fechas libre, Horarios editables por el comercio, Finanzas y Publicidad del comercio.

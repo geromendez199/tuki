@@ -14,6 +14,7 @@ export default function PestanasComercio() {
   return (
     <Tabs screenOptions={opciones}>
       <Tabs.Screen name="index" options={{ title: 'Pedidos', tabBarIcon: icono('cocina') }} />
+      <Tabs.Screen name="resumen" options={{ title: 'Resumen', tabBarIcon: icono('tarifa') }} />
       <Tabs.Screen name="reclamos" options={{ title: 'Reclamos', tabBarIcon: icono('reclamo') }} />
       <Tabs.Screen name="atencion" options={{ title: roles?.operador ? 'Atención' : 'Catálogo', tabBarIcon: icono('persona'), href: roles?.operador || (roles?.locales.length ?? 0) > 0 ? undefined : null }} />
       <Tabs.Screen name="cuenta" options={{ title: 'Cuenta', tabBarIcon: icono('llave') }} />

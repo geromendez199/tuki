@@ -11,6 +11,7 @@ import {
 } from '@tanstack/react-query';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
+import type { GrupoPedidosLocal } from '../domain/comercio';
 import { SesionProvider, useSesion } from './sesion';
 import * as api from './api';
 import type { Carrito, EstadoPedido, TipoSolucion } from '../domain/types';
@@ -672,4 +673,20 @@ export function useSemanaAdmin(activo: boolean) {
 export function useMiCuenta() {
   const { userId } = useSesion();
   return useQuery({ queryKey: ['cuenta', userId], queryFn: api.miCuenta, enabled: !!userId });
+}
+
+// ---------------------------------------------------------------- portal de Comercio
+export function useComercioResumen(localId: string | null) {
+  return useQuery({ queryKey: ['comercio-resumen', localId], queryFn: () => api.comercioResumen(localId!), enabled: !!localId, refetchInterval: 60_000 });
+}
+export function useComercioPedidos(f: { local: string | null; desde: string; hasta: string; grupo: GrupoPedidosLocal; busqueda: string; pagina: number }) {
+  return useQuery({
+    queryKey: ['comercio-pedidos', f],
+    queryFn: () => api.comercioPedidos({ ...f, local: f.local! }),
+    enabled: !!f.local,
+    placeholderData: (previa) => previa,
+  });
+}
+export function useComercioReporte(localId: string | null, desde: string, hasta: string) {
+  return useQuery({ queryKey: ['comercio-reporte', localId, desde, hasta], queryFn: () => api.comercioReporte(localId!, desde, hasta), enabled: !!localId });
 }

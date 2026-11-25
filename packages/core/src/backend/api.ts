@@ -7,6 +7,7 @@ import type { Promo } from '../domain/marketing';
 import type { Anuncio, AnunciosActivos } from '../domain/publicidad';
 import type { ConfigPedido, DespachoObtenido, EventoWebhook, Flag, Tarifas, ZonasObtenidas } from '../domain/plataforma';
 import type { AsientoMayor, ColaKyb, DatosFiscales, DocumentoComercio, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
+import type { GrupoPedidosLocal, PaginaPedidosLocal, ReporteComercio, ResumenComercio } from '../domain/comercio';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -992,4 +993,17 @@ export interface SemanaAdmin {
 }
 export async function semanaAdmin(): Promise<SemanaAdmin> {
   return ejecutar<SemanaAdmin>(supabase.rpc('admin_semana'));
+}
+
+// ---------------------------------------------------------------- portal de Comercio (solo lectura, por local)
+export async function comercioResumen(local: string): Promise<ResumenComercio> {
+  return ejecutar<ResumenComercio>(supabase.rpc('comercio_resumen', { p_local: local }));
+}
+export async function comercioPedidos(f: { local: string; desde: string; hasta: string; grupo: GrupoPedidosLocal; busqueda: string; pagina: number }): Promise<PaginaPedidosLocal> {
+  return ejecutar<PaginaPedidosLocal>(
+    supabase.rpc('comercio_pedidos', { p_local: f.local, p_desde: f.desde, p_hasta: f.hasta, p_grupo: f.grupo, p_busqueda: f.busqueda || undefined, p_pagina: f.pagina, p_tamano: 25 }),
+  );
+}
+export async function comercioReporte(local: string, desde: string, hasta: string): Promise<ReporteComercio> {
+  return ejecutar<ReporteComercio>(supabase.rpc('comercio_reporte', { p_local: local, p_desde: desde, p_hasta: hasta }));
 }
