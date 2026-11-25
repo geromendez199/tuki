@@ -24,12 +24,8 @@ export interface Modulo {
 export const GRUPOS: { titulo: string; modulos: Modulo[] }[] = [
   { titulo: 'Operación', modulos: [
     { id: 'resumen', ruta: '/admin', texto: 'Resumen', icono: 'inicio', permiso: null, listo: true },
-    { id: 'live-ops', ruta: '/admin/live-ops', texto: 'Operación en vivo', icono: 'mapa', permiso: 'live.view', listo: false,
-      pronto: {
-        resumen: 'Mapa con pedidos, repartidores y comercios en tiempo real, y el panel de excepciones para intervenir.',
-        incluye: ['Pedidos por estado y repartidores libres, ocupados o desconectados', 'Alertas: más de 5 min sin aceptar, más de 10 min sin repartidor, repartidor detenido más de 7 min', 'Reasignar repartidor, cancelar con motivo y responsable, reembolso total o parcial', 'Zonas: habilitar o deshabilitar barrios, recargo por demanda y radio máximo'],
-        bloqueo: 'El mapa usa MapLibre con OpenStreetMap (sin costo). Falta construirlo y que los repartidores informen su ubicación.' } },
-    { id: 'pedidos', ruta: '/admin/pedidos', texto: 'Pedidos', icono: 'cocina', permiso: 'live.view', listo: true, contador: 'pedidos' },
+    { id: 'live-ops', ruta: '/admin/live-ops', texto: 'Operación en vivo', icono: 'mapa', permiso: 'live.view', listo: true },
+    { id: 'pedidos', ruta: '/admin/pedidos', texto: 'Pedidos', icono: 'cocina', permiso: 'live.view', listo: true },
   ] },
   { titulo: 'Red', modulos: [
     { id: 'merchants', ruta: '/admin/merchants', texto: 'Comercios', icono: 'tienda', permiso: 'merchants.view', listo: true },

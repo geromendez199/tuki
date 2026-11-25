@@ -1,6 +1,7 @@
 // API tipada de Tuki sobre Supabase. Toda escritura pasa por funciones del servidor (RPC);
 // las lecturas respetan la RLS (cada persona ve solo lo suyo o lo de su local).
 import type { PermisosAdmin } from '../domain/admin';
+import type { LiveSnapshot } from '../domain/live';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -427,6 +428,20 @@ export async function misRoles(): Promise<Roles> {
 
 export async function permisosAdmin(): Promise<PermisosAdmin | null> {
   return ejecutar<PermisosAdmin | null>(supabase.rpc('admin_mis_permisos'));
+}
+
+export async function opsLiveSnapshot(): Promise<LiveSnapshot> {
+  return ejecutar<LiveSnapshot>(supabase.rpc('ops_live_snapshot'));
+}
+export async function opsReasignarRepartidor(pedido: string, repartidor: string, motivo: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_reasignar_repartidor', { p_pedido: pedido, p_repartidor: repartidor, p_motivo: motivo }));
+}
+/** Posición del repartidor. El servidor solo la guarda si está disponible o con una entrega en curso. */
+export async function reportarUbicacion(u: { lat: number; lng: number; precision?: number; rumbo?: number; velocidad?: number }): Promise<void> {
+  await ejecutar(supabase.rpc('reportar_ubicacion', { p_lat: u.lat, p_lng: u.lng, p_precision: u.precision, p_rumbo: u.rumbo, p_velocidad: u.velocidad }));
+}
+export async function dejarDeCompartirUbicacion(): Promise<void> {
+  await ejecutar(supabase.rpc('dejar_de_compartir_ubicacion'));
 }
 
 export async function canjearInvitacion(codigo: string): Promise<{ tipo: 'local' | 'operador'; nombre: string }> {

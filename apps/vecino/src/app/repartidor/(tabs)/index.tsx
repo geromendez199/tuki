@@ -13,6 +13,7 @@ import { useSesion } from '@tuki/core/src/backend/sesion';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { formatRelativo } from '@tuki/core/src/domain/clock';
 import { entregaActiva, textoEstadoEntrega } from '@tuki/core/src/domain/reparto';
+import { useCompartirUbicacion } from '@tuki/core/src/state/ubicacion';
 
 export default function Entregas() {
   const router = useRouter();
@@ -26,6 +27,7 @@ export default function Entregas() {
   const tomar = useTomarEntrega();
   const activas = (mias.data ?? []).filter((e) => entregaActiva(e.estado));
   const hoy = new Date().toDateString();
+  const ubicacion = useCompartirUbicacion(aprobado && (disponible || activas.length > 0));
   const entregadasHoy = (mias.data ?? []).filter((e) => e.estado === 'entregado' && new Date(e.actualizadoEn).toDateString() === hoy).length;
 
   return (
@@ -61,6 +63,26 @@ export default function Entregas() {
             {disponible ? 'Ves los pedidos para retirar. Se actualizan solos cada 30 segundos.' : 'No recibís pedidos mientras no estés disponible.'}
             {entregadasHoy > 0 ? ` Hoy entregaste ${entregadasHoy}.` : ''}
           </Texto>
+          {ubicacion.estado !== 'no_soportada' ? (
+            <View style={{ gap: espacio[2], paddingTop: espacio[2] }}>
+              <Segmentado
+                etiqueta="Compartir mi ubicación con Atención"
+                valor={ubicacion.quiere ? 'si' : 'no'}
+                onCambio={(v) => ubicacion.cambiar(v === 'si')}
+                opciones={[
+                  { valor: 'si', texto: 'Compartir ubicación' },
+                  { valor: 'no', texto: 'No compartir' },
+                ]}
+              />
+              <Texto variante="nota" tono="secundario">
+                {ubicacion.estado === 'compartiendo' ? 'Atención ve tu posición mientras estés disponible o con una entrega. Apagala cuando quieras.'
+                  : ubicacion.estado === 'activando' ? 'Buscando tu ubicación…'
+                  : ubicacion.estado === 'denegada' ? 'El navegador no nos dejó usar tu ubicación. Habilitala en los permisos del sitio y volvé a intentar.'
+                  : ubicacion.estado === 'error' ? 'No pudimos enviar tu ubicación. Lo reintentamos solos.'
+                  : 'Opcional. Ayuda a Atención a asignarte pedidos cercanos y a asistirte si hay un problema. Solo se comparte mientras estés disponible o con una entrega.'}
+              </Texto>
+            </View>
+          ) : null}
         </View>
       ) : null}
 

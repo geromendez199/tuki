@@ -128,6 +128,18 @@ export function usePermisosAdmin() {
   return useQuery({ queryKey: ['admin-permisos', userId], queryFn: api.permisosAdmin, enabled: !!userId, staleTime: 5 * 60_000 });
 }
 
+/** Operación en vivo: se consulta cada 15 s mientras el tablero está abierto. */
+export function useLiveSnapshot(activo: boolean) {
+  return useQuery({ queryKey: ['ops-live'], queryFn: api.opsLiveSnapshot, enabled: activo, refetchInterval: activo ? 15_000 : false });
+}
+export function useReasignarRepartidor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { pedido: string; repartidor: string; motivo: string }) => api.opsReasignarRepartidor(v.pedido, v.repartidor, v.motivo),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['ops-live'] }), qc.invalidateQueries({ queryKey: ['admin-resumen'] }), qc.invalidateQueries({ queryKey: ['admin-pedidos'] })]),
+  });
+}
+
 export function usePedidosLocal(localId: string | null) {
   const { userId } = useSesion();
   const qc = useQueryClient();
