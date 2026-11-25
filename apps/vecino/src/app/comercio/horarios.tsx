@@ -13,13 +13,15 @@ import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { useCatalogo, useGuardarHorario, usePausarPedidos } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { DIAS_SEMANA, OPCIONES_PAUSA, franjaNueva, pausaActiva, resumenSemana, textoPausa, validarHorario, type FranjaEditable } from '@tuki/core/src/domain/horarios';
+import { puedeGestionar } from '@tuki/core/src/domain/equipo';
 import { useLocal } from '../../comercio/contexto';
 
 export default function Horarios() {
   const router = useRouter();
   const { c } = useTema();
   const ahora = useAhora();
-  const { localId, localNombre } = useLocal();
+  const { roles, localId, localNombre } = useLocal();
+  const gestiona = puedeGestionar(roles, localId);
   const catalogo = useCatalogo();
   const local = catalogo.data?.find((l) => l.id === localId);
   const guardar = useGuardarHorario();
@@ -71,7 +73,9 @@ export default function Horarios() {
         </Grupo>
       </Seccion>
 
-      <Seccion titulo="Cambiar el horario">
+      {!gestiona ? <Aviso titulo="El horario lo cambia el encargado" texto="Podés pausar los pedidos, pero para cambiar los días y horas pedíselo al encargado del local." /> : null}
+
+      {gestiona ? <Seccion titulo="Cambiar el horario">
         <View style={{ gap: espacio[4] }}>
           {franjas.length === 0 ? <Aviso tono="alerta" texto="Sin franjas, el local figura cerrado todos los días." /> : null}
           {franjas.map((f, i) => (
@@ -94,7 +98,7 @@ export default function Horarios() {
           {guardar.isSuccess && sinCambios ? <Aviso tono="ok" texto="Guardado. Los clientes ya ven el nuevo horario." /> : null}
           <Boton texto="Guardar horario" ancho cargando={guardar.isPending} deshabilitado={errores.length > 0 || sinCambios} onPress={() => guardar.mutate({ local: local.id, horario: franjas })} />
         </View>
-      </Seccion>
+      </Seccion> : null}
     </Pantalla>
   );
 }

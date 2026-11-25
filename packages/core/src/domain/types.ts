@@ -213,5 +213,5 @@ export interface Caso {
 
 export interface Roles {
   operador: boolean;
-  locales: { id: string; nombre: string }[];
+  locales: { id: string; nombre: string; rol?: 'encargado' | 'staff' }[];
 }

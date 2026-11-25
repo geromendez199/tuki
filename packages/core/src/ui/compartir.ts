@@ -41,3 +41,22 @@ export function urlActual(): string | null {
     return null;
   }
 }
+
+/** Copia un texto tal cual (por ejemplo, un código de acceso). En nativo abre la hoja de compartir. */
+export async function copiarTexto(texto: string): Promise<'copiado' | 'compartido' | 'no_disponible'> {
+  if (Platform.OS !== 'web') {
+    try {
+      await Share.share({ message: texto });
+      return 'compartido';
+    } catch {
+      return 'no_disponible';
+    }
+  }
+  const nav = (globalThis as { navigator?: Navigator }).navigator;
+  try {
+    await nav?.clipboard?.writeText(texto);
+    return nav?.clipboard ? 'copiado' : 'no_disponible';
+  } catch {
+    return 'no_disponible';
+  }
+}

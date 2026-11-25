@@ -442,3 +442,16 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - **No verificado:** con una sesión real; con liquidaciones reales (todavía no hay); el CSV abierto en Excel; lector de pantalla; nativo.
 - **Decisión pendiente:** los vínculos por código nacen como `staff` y no hay forma de ascender a `encargado`. Por eso hoy cualquier miembro del local puede editar horarios, pausar y ver Finanzas (igual que pedidos y catálogo). Conviene definir quién ve el dinero cuando haya equipos de más de una persona.
 - **Limitación:** no hay cierres excepcionales por fecha (feriados, vacaciones); el horario es semanal fijo y la pausa dura hasta un día.
+
+## Equipo del comercio: encargado y staff (2026-11-25)
+
+- Migraciones `equipo_comercio` y `equipo_comercio_arreglo_canjear` (**aplicadas**). La primera rompió `canjear_invitacion` (mi `on conflict (user_id, local_id)` chocaba con la columna de salida `local_id`); la segunda la arregló usando el nombre de la restricción. Hubo una ventana corta con el canje roto, sin códigos en uso ni miembros cargados.
+- **Roles reales:** `encargado` y `staff`. Las invitaciones llevan rol (`invitaciones.rol`) y quién las creó. Canjear con un código de encargado sube de rol a alguien que ya era staff. `mis_roles` devuelve el rol por local.
+- **Permisos:** Finanzas, cambiar el horario y el equipo son del encargado (o de Atención). Pausar pedidos, ver pedidos, resumen, reportes y catálogo siguen abiertos a todo el equipo. El servidor lo exige (`privado.puede_gestionar_local`); la pantalla además oculta lo que no corresponde.
+- **Equipo** (`/comercio/equipo`): personas con su rol (email o "Cuenta sin email"), hacer encargado / pasar a staff, sacar del equipo (con confirmación) o salirse; siempre queda al menos un encargado. Códigos de acceso de staff (vale 7 días, un solo uso, máximo 5 sin usar, equipo de hasta 10): se muestran una sola vez y en el servidor solo queda el hash. Se pueden anular. El staff ve su rol y puede salirse.
+- **Panel (Administración → Comercios → "Equipo y acceso"):** Atención ve el equipo y genera códigos de encargado o de staff (14 días) con el permiso `merchants.approve`. Es la forma de dar el primer acceso a un comercio.
+- Todo cambio queda en `ops.audit_logs` (sin guardar nunca el código).
+- Verificado: prueba SQL revertida de todo el ciclo (código de Atención → encargado → invita staff → permisos del staff rechazados → ascender y degradar → el único encargado no baja ni se va → anular invitación → código anulado no canjea → salirse), 100 tests de dominio, typecheck, e2e 29/29 y los flujos del encargado y del staff con red simulada sin errores de JavaScript.
+- **No verificado:** la pestaña "Equipo y acceso" del panel con una sesión real (solo typecheck y el servidor); con personas reales; lector de pantalla.
+- **Pendiente para que alguien use esto:** hoy ningún local tiene miembros. El primer código de encargado de El Yagua hay que generarlo desde el panel y pasárselo a la persona; después ella invita al resto.
+- **Límites:** Atención no cambia roles ni saca gente desde el panel (si un encargado se va sin dejar reemplazo, se genera un código de encargado nuevo). No hay aviso a la persona sacada.

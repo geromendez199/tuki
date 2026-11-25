@@ -15,6 +15,7 @@ import { aPesosEnteros, frasesAlertas, rangoPreset, textoDemora, type MetricasLo
 import { ETIQUETA_ESTRELLAS, textoPromedio } from '@tuki/core/src/domain/calificaciones';
 import { formatRelativo } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
+import { puedeGestionar } from '@tuki/core/src/domain/equipo';
 import { Cifra } from '../../../comercio/Cifra';
 import { SelectorLocal, useLocal } from '../../../comercio/contexto';
 
@@ -26,7 +27,8 @@ const COMPARA: Partial<Record<Ventana, 'ayer'>> = { hoy: 'ayer' };
 export default function Resumen() {
   const router = useRouter();
   const { estado } = useSesion();
-  const { cargandoRoles, localId, localNombre } = useLocal();
+  const { roles, cargandoRoles, localId, localNombre } = useLocal();
+  const gestiona = puedeGestionar(roles, localId);
   const q = useComercioResumen(localId);
   const [ventana, setVentana] = useState<Ventana>('hoy');
   const rango30 = rangoPreset('30');
@@ -108,8 +110,9 @@ export default function Resumen() {
 
           <Seccion titulo="Más detalle">
             <Grupo>
-              <Fila icono="reloj" titulo="Horarios y pausa" detalle="Cambiá tu horario o pausá los pedidos un rato" onPress={() => router.push('/comercio/horarios')} />
-              <Fila icono="billetera" titulo="Finanzas" detalle="Saldo, comisión, liquidaciones y planilla" onPress={() => router.push('/comercio/finanzas')} />
+              <Fila icono="reloj" titulo={gestiona ? 'Horarios y pausa' : 'Pausar pedidos'} detalle={gestiona ? 'Cambiá tu horario o pausá los pedidos un rato' : 'Cortá los pedidos un rato si estás desbordado'} onPress={() => router.push('/comercio/horarios')} />
+              {gestiona ? <Fila icono="billetera" titulo="Finanzas" detalle="Saldo, comisión, liquidaciones y planilla" onPress={() => router.push('/comercio/finanzas')} /> : null}
+              <Fila icono="persona" titulo="Equipo" detalle={gestiona ? 'Quiénes atienden el local y dar acceso a alguien' : 'Tu rol en el local'} onPress={() => router.push('/comercio/equipo')} />
               <Fila icono="actividad" titulo="Historial de pedidos" detalle="Buscá por número y filtrá por fecha y estado" onPress={() => router.push('/comercio/historial')} />
               <Fila icono="tarifa" titulo="Reportes" detalle="Ventas, pedidos y ticket promedio contra el período anterior" onPress={() => router.push('/comercio/reportes')} />
             </Grupo>

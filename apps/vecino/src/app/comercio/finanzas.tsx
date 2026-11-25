@@ -15,15 +15,17 @@ import { formatFecha } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { descargarTexto } from '../../admin/finanzas/descargar';
 import { Cifra } from '../../comercio/Cifra';
+import { puedeGestionar } from '@tuki/core/src/domain/equipo';
 import { useLocal } from '../../comercio/contexto';
 
 export default function Finanzas() {
   const router = useRouter();
-  const { localId, localNombre } = useLocal();
+  const { roles, localId, localNombre } = useLocal();
+  const gestiona = puedeGestionar(roles, localId);
   const [preset, setPreset] = useState<PresetRango>('30');
   const [aviso, setAviso] = useState<string | null>(null);
   const { desde, hasta } = rangoPreset(preset);
-  const q = useComercioFinanzas(localId, desde, hasta);
+  const q = useComercioFinanzas(gestiona ? localId : null, desde, hasta);
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/comercio/resumen'));
   const f = q.data;
   const saldo = f ? textoSaldo(f.saldo_centavos) : null;
@@ -31,8 +33,9 @@ export default function Finanzas() {
 
   return (
     <Pantalla barra={<BarraSuperior titulo="Finanzas" subtitulo={localNombre ?? undefined} onVolver={volver} />}>
+      {localId && !gestiona ? <EstadoVacio icono="llave" titulo="Finanzas es del encargado" texto="Pedile al encargado del local que te muestre el saldo y las liquidaciones, o que te haga encargado desde Equipo." /> : null}
       {!localId ? <EstadoVacio icono="tienda" titulo="Sin local vinculado" texto="Vinculá tu local desde Cuenta." /> : null}
-      {localId && q.isLoading ? <EstadoCarga etiqueta="Cargando finanzas" /> : null}
+      {localId && gestiona && q.isLoading ? <EstadoCarga etiqueta="Cargando finanzas" /> : null}
       {q.error && !f ? <EstadoError error={q.error} onReintentar={() => q.refetch()} /> : null}
 
       {f && saldo ? (

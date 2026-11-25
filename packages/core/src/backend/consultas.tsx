@@ -757,3 +757,31 @@ export function usePausarPedidos() {
 export function useComercioFinanzas(localId: string | null, desde: string, hasta: string) {
   return useQuery({ queryKey: ['comercio-finanzas', localId, desde, hasta], queryFn: () => api.comercioFinanzas(localId!, desde, hasta), enabled: !!localId });
 }
+
+// ---------------------------------------------------------------- equipo del comercio
+export function useEquipoComercio(localId: string | null, activo: boolean) {
+  return useQuery({ queryKey: ['equipo', localId], queryFn: () => api.comercioEquipo(localId!), enabled: !!localId && activo });
+}
+export function useEquipoAdmin(localId: string | null) {
+  return useQuery({ queryKey: ['equipo-admin', localId], queryFn: () => api.opsEquipoLocal(localId!), enabled: !!localId });
+}
+function useInvalidarEquipo() {
+  const qc = useQueryClient();
+  return () => Promise.all([qc.invalidateQueries({ queryKey: ['equipo'] }), qc.invalidateQueries({ queryKey: ['equipo-admin'] }), qc.invalidateQueries({ queryKey: ['roles'] })]);
+}
+export function useInvitarEquipo() {
+  const inv = useInvalidarEquipo();
+  return useMutation({ mutationFn: (v: { local: string; admin?: { rol: 'encargado' | 'staff' } }) => (v.admin ? api.opsCrearInvitacionLocal(v.local, v.admin.rol) : api.comercioInvitar(v.local)), onSuccess: inv });
+}
+export function useRevocarInvitacion() {
+  const inv = useInvalidarEquipo();
+  return useMutation({ mutationFn: (v: { local: string; ref: string; admin?: boolean }) => (v.admin ? api.opsRevocarInvitacionLocal(v.local, v.ref) : api.comercioRevocarInvitacion(v.local, v.ref)), onSuccess: inv });
+}
+export function useCambiarRol() {
+  const inv = useInvalidarEquipo();
+  return useMutation({ mutationFn: (v: { local: string; usuario: string; rol: 'encargado' | 'staff' }) => api.comercioCambiarRol(v.local, v.usuario, v.rol), onSuccess: inv });
+}
+export function useQuitarMiembro() {
+  const inv = useInvalidarEquipo();
+  return useMutation({ mutationFn: (v: { local: string; usuario: string }) => api.comercioQuitarMiembro(v.local, v.usuario), onSuccess: inv });
+}

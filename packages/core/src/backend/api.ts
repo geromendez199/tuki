@@ -14,6 +14,7 @@ import type { MisCupones } from '../domain/cupones';
 import type { Notificacion } from '../domain/notificaciones';
 import type { FranjaEditable, ModoPausa } from '../domain/horarios';
 import type { FinanzasComercio } from '../domain/comercioFinanzas';
+import type { EquipoLocal } from '../domain/equipo';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -456,7 +457,7 @@ export async function accionCaso(casoId: string, accion: AccionCaso): Promise<vo
 
 // ---------------------------------------------------------------- equipo y alta
 export async function misRoles(): Promise<Roles> {
-  const data = await ejecutar<{ operador: boolean; locales: { id: string; nombre: string }[] }>(supabase.rpc('mis_roles'));
+  const data = await ejecutar<{ operador: boolean; locales: { id: string; nombre: string; rol?: 'encargado' | 'staff' }[] }>(supabase.rpc('mis_roles'));
   return { operador: !!data?.operador, locales: data?.locales ?? [] };
 }
 
@@ -1064,4 +1065,31 @@ export async function comercioPausar(local: string, modo: ModoPausa): Promise<st
 }
 export async function comercioFinanzas(local: string, desde: string, hasta: string): Promise<FinanzasComercio> {
   return ejecutar<FinanzasComercio>(supabase.rpc('comercio_finanzas', { p_local: local, p_desde: desde, p_hasta: hasta }));
+}
+
+// ---------------------------------------------------------------- equipo del comercio
+export async function comercioEquipo(local: string): Promise<EquipoLocal> {
+  return ejecutar<EquipoLocal>(supabase.rpc('comercio_equipo', { p_local: local }));
+}
+/** Devuelve el código en claro: se muestra una sola vez, en el servidor solo queda su hash. */
+export async function comercioInvitar(local: string): Promise<string> {
+  return ejecutar<string>(supabase.rpc('comercio_invitar', { p_local: local }));
+}
+export async function comercioRevocarInvitacion(local: string, ref: string): Promise<void> {
+  await ejecutar(supabase.rpc('comercio_revocar_invitacion', { p_local: local, p_ref: ref }));
+}
+export async function comercioCambiarRol(local: string, usuario: string, rol: 'encargado' | 'staff'): Promise<void> {
+  await ejecutar(supabase.rpc('comercio_cambiar_rol', { p_local: local, p_usuario: usuario, p_rol: rol }));
+}
+export async function comercioQuitarMiembro(local: string, usuario: string): Promise<void> {
+  await ejecutar(supabase.rpc('comercio_quitar_miembro', { p_local: local, p_usuario: usuario }));
+}
+export async function opsEquipoLocal(local: string): Promise<EquipoLocal> {
+  return ejecutar<EquipoLocal>(supabase.rpc('ops_equipo_local', { p_local: local }));
+}
+export async function opsCrearInvitacionLocal(local: string, rol: 'encargado' | 'staff'): Promise<string> {
+  return ejecutar<string>(supabase.rpc('ops_crear_invitacion_local', { p_local: local, p_rol: rol }));
+}
+export async function opsRevocarInvitacionLocal(local: string, ref: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_revocar_invitacion_local', { p_local: local, p_ref: ref }));
 }

@@ -18,10 +18,11 @@ import { Contactos } from './Contactos';
 import { Productos } from './Productos';
 import { Servicios } from './Servicios';
 import { Fiscal } from './Fiscal';
+import { EquipoAdmin } from './EquipoAdmin';
 import { Verificacion } from './Verificacion';
 import { Segmentado } from '@tuki/core/src/ui/Controles';
 
-type Seccion = 'datos' | 'entrega' | 'horario' | 'contactos' | 'productos' | 'servicios' | 'fiscal';
+type Seccion = 'datos' | 'entrega' | 'horario' | 'contactos' | 'productos' | 'servicios' | 'fiscal' | 'equipo';
 const SECCIONES: { id: Seccion; texto: string }[] = [
   { id: 'datos', texto: 'Datos' },
   { id: 'entrega', texto: 'Entrega' },
@@ -30,6 +31,7 @@ const SECCIONES: { id: Seccion; texto: string }[] = [
   { id: 'productos', texto: 'Productos' },
   { id: 'servicios', texto: 'Servicios' },
   { id: 'fiscal', texto: 'Fiscal y comisión' },
+  { id: 'equipo', texto: 'Equipo y acceso' },
 ];
 
 export function EditorNegocios() {
@@ -114,6 +116,7 @@ function DetalleNegocio({ id, inicial, onVolver }: { id: string; inicial: Seccio
         {seccion === 'productos' ? <Productos local={local} /> : null}
         {seccion === 'servicios' ? <Servicios local={local} /> : null}
         {seccion === 'fiscal' ? <Fiscal local={local} /> : null}
+        {seccion === 'equipo' ? <EquipoAdmin local={local} /> : null}
       </View>
     </View>
   );
