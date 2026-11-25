@@ -2,12 +2,19 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build:web -w @tuki/vecino",
   "outputDirectory": "apps/vecino/dist",
+  "cleanUrls": true,
   "build": {
     "env": {
       "EXPO_PUBLIC_REVISION": "1"
     }
   },
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "routes": [
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
   ]
 }
