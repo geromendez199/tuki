@@ -112,6 +112,8 @@ export const espacio = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 
 export const radio = { sm: 8, md: 12, lg: 16, pill: 999 } as const;
 export const TOQUE_MIN = 48;
 export const ANCHO_LECTURA = 640; // contenedor máximo en tablets y escritorio
+export const ANCHO_ESCRITORIO = 960; // desde 1280 px de ventana: más aire para listas y fichas
+export const PUNTO_ESCRITORIO = 1280;
 
 export const FAMILIA = 'Figtree';
 

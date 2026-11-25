@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  useWindowDimensions,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -14,7 +15,12 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Icon, type IconName } from './Icon';
 import { Texto } from './Texto';
 import { useTema } from './tema';
-import { ANCHO_LECTURA, espacio, radio, TOQUE_MIN } from './tokens';
+import { ANCHO_ESCRITORIO, ANCHO_LECTURA, espacio, PUNTO_ESCRITORIO, radio, TOQUE_MIN } from './tokens';
+
+function useAnchoLectura(): number {
+  const { width } = useWindowDimensions();
+  return width >= PUNTO_ESCRITORIO ? ANCHO_ESCRITORIO : ANCHO_LECTURA;
+}
 
 // ---------------------------------------------------------------- Pantalla
 // Contenedor con márgenes del sistema, scroll, ancho de lectura en tablets/escritorio
@@ -37,9 +43,10 @@ export function Pantalla({
   onRefrescar?: () => void;
 }) {
   const { c } = useTema();
+  const anchoMax = useAnchoLectura();
   const contenido = (
     <View style={s.columna}>
-      <View style={s.lectura}>{children}</View>
+      <View style={[s.lectura, { maxWidth: anchoMax }]}>{children}</View>
     </View>
   );
   return (
@@ -82,10 +89,11 @@ export function BarraSuperior({
   derecha?: React.ReactNode;
 }) {
   const { c } = useTema();
+  const anchoMax = useAnchoLectura();
   const [foco, setFoco] = useState(false);
   return (
     <View style={[s.barra, { borderBottomColor: c.linea }]}>
-      <View style={s.barraInterior}>
+      <View style={[s.barraInterior, { maxWidth: anchoMax + espacio[8] }]}>
         {onVolver ? (
           <Pressable
             onPress={onVolver}
@@ -260,10 +268,11 @@ export function Divisor() {
 // ---------------------------------------------------------------- Pie fijo con la acción principal (zona del pulgar)
 export function Pie({ children }: { children: React.ReactNode }) {
   const { c } = useTema();
+  const anchoMax = useAnchoLectura();
   const insets = useSafeAreaInsets();
   return (
     <View style={[s.pie, { backgroundColor: c.fondo, borderTopColor: c.linea, paddingBottom: Math.max(insets.bottom, espacio[3]) }]}>
-      <View style={[s.lectura, { gap: espacio[2] }]}>{children}</View>
+      <View style={[s.lectura, { gap: espacio[2], maxWidth: anchoMax }]}>{children}</View>
     </View>
   );
 }

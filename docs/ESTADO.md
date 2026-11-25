@@ -115,3 +115,28 @@
 - **Hosting comercial:** Vercel Hobby no permite uso comercial. Bloqueo para cobrar.
 - **Mediciones de cuota:** sin medir. Ver `docs/FREE_TIER_BUDGET.md`.
 - **Hecho:** Tuki Economy Engine (niveles y umbrales) y feature flags con pruebas (`packages/core/src/config/`).
+
+## Auditoría de infraestructura y responsive (noviembre 2026)
+
+Medido:
+- Supabase: proyecto `Tuki` en estado ACTIVE_HEALTHY, región us-west-2, Postgres 17.
+- Supabase logs (últimas 24 h, conteo de eventos, no bytes): edge 901, auth 400, postgres 148, postgrest 105, pgbouncer 100, realtime 89, storage 15.
+- Vercel: 5 deployments recientes en estado READY (dos de producción desde `main`).
+- Responsive: sin scroll horizontal en vecino (/, /local, /actividad, /admin, /admin/negocio) en anchos 320, 360, 390, 768, 1024, 1280, 1920 y 2560 px.
+
+No medido:
+- Vercel costos y uso: la API de cargos devuelve 404 `costs_not_found`. Hay que leerlo en el dashboard de facturación.
+- Egress y almacenamiento de Supabase: no se leyeron desde la API en esta sesión.
+
+Hallazgos de seguridad (Supabase advisors, sin cambios aplicados):
+- `turnos_libres` es SECURITY DEFINER y ejecutable por `anon`. Puede ser intencional (disponibilidad pública); confirmar.
+- Protección de contraseñas filtradas (HaveIBeenPwned) desactivada en Auth.
+- Políticas RLS para `anon` en varias tablas (pedidos, turnos, casos…): revisar que sean las previstas.
+- 19 funciones SECURITY DEFINER ejecutables por `authenticated`: cada una debe validar auth.uid() internamente.
+- Tablas `auditoria_admin`, `intentos_codigo` e `invitaciones` con RLS sin políticas (solo accesibles por funciones). Es el diseño previsto.
+- Rendimiento: 6 claves foráneas sin índice cubridor y una política permisiva duplicada en `turnos`.
+
+Cambios de responsive:
+- Contenedor de lectura: 640 px por debajo de 1280 px de ventana, 960 px desde 1280 px (`packages/core/src/ui/tokens.ts`, `Estructura.tsx`).
+
+Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
