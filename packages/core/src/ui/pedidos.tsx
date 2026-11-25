@@ -51,12 +51,13 @@ export function FilaImporte({ etiqueta, valor, fuerte, descuento }: { etiqueta: 
   );
 }
 
-export function ResumenImportes({ pedido }: { pedido: Pick<Pedido, 'comida' | 'envio' | 'propina' | 'total' | 'entrega'> & { descuento?: number } }) {
+export function ResumenImportes({ pedido }: { pedido: Pick<Pedido, 'comida' | 'envio' | 'propina' | 'total' | 'entrega'> & { descuento?: number; servicio?: number; recargoLluvia?: number } }) {
   const { c } = useTema();
   return (
     <View style={{ gap: espacio[2] }}>
       <FilaImporte etiqueta="Comida" valor={pedido.comida} />
-      <FilaImporte etiqueta={pedido.entrega === 'retiro' ? 'Retiro en el local' : 'Envío'} valor={pedido.envio} />
+      <FilaImporte etiqueta={pedido.entrega === 'retiro' ? 'Retiro en el local' : (pedido.recargoLluvia ?? 1) > 1 ? 'Envío (con recargo por lluvia)' : 'Envío'} valor={pedido.envio} />
+      {pedido.servicio ? <FilaImporte etiqueta="Tarifa de servicio" valor={pedido.servicio} /> : null}
       {pedido.propina > 0 ? <FilaImporte etiqueta="Propina" valor={pedido.propina} /> : null}
       {pedido.descuento ? <FilaImporte etiqueta="Descuento por cupón" valor={pedido.descuento} descuento /> : null}
       <View style={{ height: 1, backgroundColor: c.linea, marginVertical: espacio[1] }} />

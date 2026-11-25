@@ -4,6 +4,7 @@ import type { PermisosAdmin } from '../domain/admin';
 import type { LiveSnapshot } from '../domain/live';
 import type { CasoLista, Caso360 } from '../domain/soporte';
 import type { Promo } from '../domain/marketing';
+import type { ConfigPedido, DespachoObtenido, EventoWebhook, Flag, Tarifas } from '../domain/plataforma';
 import type { AsientoMayor, ColaKyb, DatosFiscales, EstadoCobro, LineaLiquidacion, ResumenFinanzas } from '../domain/finanzas';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
@@ -94,6 +95,8 @@ interface FilaPedido {
   envio_centavos: number;
   propina_centavos: number;
   descuento_centavos?: number;
+  service_fee?: number;
+  surge_multiplier?: number;
   total_centavos: number;
   demora_min_min: number;
   demora_max_min: number;
@@ -206,6 +209,8 @@ export function mapPedido(f: FilaPedido): Pedido {
     envio: f.envio_centavos,
     propina: f.propina_centavos,
     descuento: f.descuento_centavos ?? 0,
+    servicio: Math.round(Number(f.service_fee ?? 0) * 100),
+    recargoLluvia: Number(f.surge_multiplier ?? 1),
     total: f.total_centavos,
     demora: { min: f.demora_min_min, max: f.demora_max_min },
     ventana: { desde: hhmm(f.ventana_desde), hasta: hhmm(f.ventana_hasta) },
@@ -511,6 +516,38 @@ export async function opsPromoGuardar(id: string | null, datos: Record<string, u
 }
 export async function opsPromoEstado(id: string, estado: string): Promise<void> {
   await ejecutar(supabase.rpc('ops_promo_estado', { p_id: id, p_estado: estado }));
+}
+
+// ---------------------------------------------------------------- plataforma
+export async function configPedido(local: string): Promise<ConfigPedido> {
+  return ejecutar<ConfigPedido>(supabase.rpc('config_pedido', { p_local: local }));
+}
+export async function opsFlagsLista(): Promise<Flag[]> {
+  return ejecutar<Flag[]>(supabase.rpc('ops_flags_lista'));
+}
+export async function opsFlagSet(clave: string, activo: boolean): Promise<void> {
+  await ejecutar(supabase.rpc('ops_flag_set', { p_clave: clave, p_activo: activo }));
+}
+export async function opsFlagExcepcion(clave: string, comercio: string, activo: boolean | null): Promise<void> {
+  await ejecutar(supabase.rpc('ops_flag_excepcion', { p_clave: clave, p_comercio: comercio, p_activo: activo }));
+}
+export async function opsTarifasObtener(): Promise<Tarifas> {
+  return ejecutar<Tarifas>(supabase.rpc('ops_tarifas_obtener'));
+}
+export async function opsServicioGuardar(pct: number, minimo: number, maximo: number | null): Promise<void> {
+  await ejecutar(supabase.rpc('ops_servicio_guardar', { p_pct: pct, p_minimo: minimo, p_maximo: maximo }));
+}
+export async function opsLluviaGuardar(multiplicador: number): Promise<void> {
+  await ejecutar(supabase.rpc('ops_lluvia_guardar', { p_multiplicador: multiplicador }));
+}
+export async function opsDespachoObtener(): Promise<DespachoObtenido> {
+  return ejecutar<DespachoObtenido>(supabase.rpc('ops_despacho_obtener'));
+}
+export async function opsDespachoGuardar(datos: Record<string, unknown>): Promise<number> {
+  return ejecutar<number>(supabase.rpc('ops_despacho_guardar', { p: datos }));
+}
+export async function opsWebhooksLista(estado: string | null, proveedor: string | null): Promise<{ total: number; filas: EventoWebhook[] }> {
+  return ejecutar<{ total: number; filas: EventoWebhook[] }>(supabase.rpc('ops_webhooks_lista', { p_estado: estado ?? undefined, p_proveedor: proveedor ?? undefined }));
 }
 
 export async function opsCancelarPedido(pedido: string, motivo: string, responsable: string, nota: string): Promise<void> {

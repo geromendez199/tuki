@@ -35,29 +35,15 @@ export const GRUPOS: { titulo: string; modulos: Modulo[] }[] = [
   { titulo: 'Dinero', modulos: [
     { id: 'finance', ruta: '/admin/finance', texto: 'Finanzas', icono: 'billetera', permiso: 'finance.view', listo: true },
     { id: 'marketing', ruta: '/admin/marketing', texto: 'Marketing', icono: 'megafono', permiso: 'marketing.manage', listo: true },
-    { id: 'pricing', ruta: '/admin/pricing', texto: 'Tarifas y clima', icono: 'tarifa', permiso: 'pricing.manage', listo: false,
-      pronto: {
-        resumen: 'Tarifas de envío por tramo de distancia, tarifa de servicio y planes de suscripción.',
-        incluye: ['Matriz de tarifas por kilómetro y por zona', 'Tarifa de servicio para el usuario', 'Planes Plus y One', 'Recargo automático por lluvia'],
-        bloqueo: 'El recargo por lluvia necesita un proveedor de clima y sus credenciales; quedará apagado hasta tenerlas.' } },
+    { id: 'pricing', ruta: '/admin/pricing', texto: 'Tarifas y clima', icono: 'tarifa', permiso: 'pricing.manage', listo: true },
   ] },
   { titulo: 'Atención', modulos: [
     { id: 'support', ruta: '/admin/support', texto: 'Reclamos', icono: 'soporte', permiso: 'support.view', listo: true, contador: 'support' },
   ] },
   { titulo: 'Plataforma', modulos: [
-    { id: 'dispatch-config', ruta: '/admin/dispatch-config', texto: 'Motor de despacho', icono: 'controles', permiso: 'dispatch.manage', listo: false,
-      pronto: {
-        resumen: 'Parámetros de asignación de repartidores, editables sin publicar una versión nueva.',
-        incluye: ['Radio inicial y expansión cada cierta cantidad de segundos', 'Agrupar varios pedidos por repartidor', 'Penalización por rechazos y tiempo de espera'] } },
-    { id: 'webhooks', ruta: '/admin/webhooks', texto: 'Integraciones', icono: 'enlaces', permiso: 'webhooks.view', listo: false,
-      pronto: {
-        resumen: 'Registro de llamadas entrantes y salientes con pasarelas de pago y sistemas externos.',
-        incluye: ['Estado HTTP, contenido JSON y firma', 'Reintento manual de lo que falló'],
-        bloqueo: 'Se llena cuando haya integraciones reales. Hoy no hay ninguna conectada.' } },
-    { id: 'feature-flags', ruta: '/admin/feature-flags', texto: 'Interruptores', icono: 'bandera', permiso: 'flags.manage', listo: false,
-      pronto: {
-        resumen: 'Interruptores para apagar funciones al instante, por zona o por comercio.',
-        incluye: ['Medios de pago, cupones, modo lluvia y envío a domicilio', 'Cambios en vivo, sin publicar una versión nueva'] } },
+    { id: 'dispatch-config', ruta: '/admin/dispatch-config', texto: 'Motor de despacho', icono: 'controles', permiso: 'dispatch.manage', listo: true },
+    { id: 'webhooks', ruta: '/admin/webhooks', texto: 'Integraciones', icono: 'enlaces', permiso: 'webhooks.view', listo: true },
+    { id: 'feature-flags', ruta: '/admin/feature-flags', texto: 'Interruptores', icono: 'bandera', permiso: 'flags.manage', listo: true },
   ] },
   { titulo: 'Sistema', modulos: [
     { id: 'settings', ruta: '/admin/settings', texto: 'Auditoría', icono: 'llave', permiso: 'settings.audit.view', listo: true },

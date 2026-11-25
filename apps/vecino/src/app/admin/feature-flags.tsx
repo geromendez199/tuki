@@ -1,5 +1,4 @@
-import { MODULOS } from '../../admin/modulos';
-import { ModuloPronto } from '../../admin/ModuloPronto';
+import { Interruptores } from '../../admin/plataforma/Interruptores';
 export default function Pantalla() {
-  return <ModuloPronto modulo={MODULOS.find((m) => m.id === 'feature-flags')!} />;
+  return <Interruptores />;
 }

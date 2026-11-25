@@ -176,6 +176,10 @@ export interface Pedido {
   propina: Centavos;
   /** Descuento por cupón ya aplicado en `total`. */
   descuento: Centavos;
+  /** Tarifa de servicio ya incluida en `total`. */
+  servicio: Centavos;
+  /** Multiplicador del envío por lluvia (1 = sin recargo). */
+  recargoLluvia: number;
   total: Centavos;
   demora: { min: number; max: number };
   ventana: { desde: string; hasta: string };

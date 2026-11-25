@@ -218,6 +218,43 @@ export function useAccionCasoOps(id: string) {
   });
 }
 
+// ---- Plataforma: interruptores, tarifas, despacho, integraciones
+export function useConfigPedido(local: string | undefined) {
+  return useQuery({ queryKey: ['config-pedido', local], queryFn: () => api.configPedido(local!), enabled: !!local, staleTime: 30_000 });
+}
+export function useFlags(activo: boolean) {
+  return useQuery({ queryKey: ['ops-flags'], queryFn: api.opsFlagsLista, enabled: activo, refetchInterval: activo ? 30_000 : false });
+}
+export function useFlagSet() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { clave: string; activo: boolean }) => api.opsFlagSet(v.clave, v.activo), onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['ops-flags'] }), qc.invalidateQueries({ queryKey: ['ops-tarifas'] })]) });
+}
+export function useFlagExcepcion() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { clave: string; comercio: string; activo: boolean | null }) => api.opsFlagExcepcion(v.clave, v.comercio, v.activo), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-flags'] }) });
+}
+export function useTarifas(activo: boolean) {
+  return useQuery({ queryKey: ['ops-tarifas'], queryFn: api.opsTarifasObtener, enabled: activo });
+}
+export function useGuardarServicio() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (v: { pct: number; minimo: number; maximo: number | null }) => api.opsServicioGuardar(v.pct, v.minimo, v.maximo), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-tarifas'] }) });
+}
+export function useGuardarLluvia() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (m: number) => api.opsLluviaGuardar(m), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-tarifas'] }) });
+}
+export function useDespacho(activo: boolean) {
+  return useQuery({ queryKey: ['ops-despacho'], queryFn: api.opsDespachoObtener, enabled: activo });
+}
+export function useGuardarDespacho() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (d: Record<string, unknown>) => api.opsDespachoGuardar(d), onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-despacho'] }) });
+}
+export function useWebhooks(estado: string | null, proveedor: string | null, activo: boolean) {
+  return useQuery({ queryKey: ['ops-webhooks', estado, proveedor], queryFn: () => api.opsWebhooksLista(estado, proveedor), enabled: activo, refetchInterval: activo ? 30_000 : false });
+}
+
 // ---- Marketing
 export function usePromos(activo: boolean) {
   return useQuery({ queryKey: ['ops-promos'], queryFn: api.opsPromosLista, enabled: activo, refetchInterval: activo ? 60_000 : false });

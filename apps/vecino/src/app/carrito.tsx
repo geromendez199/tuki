@@ -11,13 +11,14 @@ import { FilaImporte } from '@tuki/core/src/ui/pedidos';
 import { tactil } from '@tuki/core/src/ui/tactil';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo, useCrearPedido, useValidarCupon } from '@tuki/core/src/backend/consultas';
+import { useCatalogo, useConfigPedido, useCrearPedido, useValidarCupon } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { calcularTotales } from '@tuki/core/src/domain/totales';
 import { estaAbierto, proximaApertura } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
+import { envioConRecargo, tarifaServicio } from '@tuki/core/src/domain/plataforma';
 
 
 export default function CarritoPantalla() {
@@ -35,6 +36,7 @@ export default function CarritoPantalla() {
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
   const local = carrito ? locales?.find((l) => l.id === carrito.localId) : undefined;
+  const config = useConfigPedido(local?.id).data;
   const lineas = carrito?.lineas.filter((l) => l.cantidad > 0) ?? [];
   const claveCarrito = JSON.stringify([carrito?.localId, lineas, carrito?.entrega]);
   const aplicado = cupon && cupon.clave === claveCarrito ? cupon : null;
@@ -71,19 +73,26 @@ export default function CarritoPantalla() {
   }
 
   const t = calcularTotales(local, lineas, { entrega: carrito.entrega, barrio: carrito.barrio, propina: carrito.propina });
-  const totalFinal = Math.max(0, t.total - (aplicado?.descuento ?? 0));
+  // Vista previa: tarifa de servicio y recargo por lluvia. El total definitivo lo calcula el servidor al confirmar.
+  const recargo = carrito.entrega === 'envio' ? config?.recargo_lluvia ?? 1 : 1;
+  const envioFinal = envioConRecargo(t.envio, recargo);
+  const servicio = tarifaServicio(t.comida, config?.servicio);
+  const sinEnvio = carrito.entrega === 'envio' && config?.envio_domicilio === false;
+  const sinEfectivo = config?.efectivo === false;
+  const totalFinal = Math.max(0, t.comida + envioFinal + carrito.propina + servicio - (aplicado?.descuento ?? 0));
   const abierto = estaAbierto(local.horario, ahora);
   const sinDireccion = carrito.entrega === 'envio' && carrito.direccion.trim().length < 5;
   const sinBarrio = carrito.entrega === 'envio' && !carrito.barrio;
   const sinSesion = sesion.tipo === 'sin_sesion';
   const bloqueado = !abierto || (!t.cubreBarrio && !sinBarrio) || !t.disponible || sinSesion || sesion.tipo === 'cargando';
+  const bloqueadoConfig = bloqueado || sinEnvio || sinEfectivo;
 
   const cambiarCantidad = (itemId: string, cantidad: number) =>
     actualizar({ lineas: carrito.lineas.map((l) => (l.itemId === itemId ? { ...l, cantidad } : l)).filter((l) => l.cantidad > 0) });
 
   const confirmar = () => {
     setIntentado(true);
-    if (sinDireccion || sinBarrio || bloqueado || !intentoId) return;
+    if (sinDireccion || sinBarrio || bloqueadoConfig || !intentoId) return;
     crear.mutate(
       { carrito: { ...carrito, lineas }, intentoId, cupon: aplicado?.codigo },
       {
@@ -106,7 +115,7 @@ export default function CarritoPantalla() {
           <Boton
             texto={crear.isPending ? 'Enviando pedido…' : `Confirmar pedido · ${formatPesos(totalFinal)}`}
             cargando={crear.isPending}
-            deshabilitado={bloqueado}
+            deshabilitado={bloqueadoConfig}
             ancho
             onPress={confirmar}
             ayuda={`Se envía a ${local.nombre}. Pagás en efectivo.`}
@@ -123,6 +132,16 @@ export default function CarritoPantalla() {
             texto={sesion.error.message}
             accion={<Boton texto="Reintentar" icono="reiniciar" variante="secundario" onPress={reintentar} />}
           />
+        </View>
+      ) : null}
+      {sinEfectivo ? (
+        <View style={{ marginTop: espacio[4] }}>
+          <Aviso tono="alerta" titulo="Pedidos en pausa" texto="Por ahora no estamos tomando pedidos en efectivo. Tu pedido queda guardado: probá de nuevo más tarde." />
+        </View>
+      ) : null}
+      {sinEnvio && !sinEfectivo ? (
+        <View style={{ marginTop: espacio[4] }}>
+          <Aviso tono="alerta" titulo="Sin envío a domicilio por ahora" texto="Podés elegir retirar en el local." accion={<Boton texto="Retirar en el local" variante="secundario" onPress={() => actualizar({ entrega: 'retiro' })} />} />
         </View>
       ) : null}
       {!abierto ? (
@@ -187,7 +206,7 @@ export default function CarritoPantalla() {
         )}
       </Seccion>
 
-      <Seccion titulo="Cupón">
+      {config?.cupones === false ? null : <Seccion titulo="Cupón">
         {aplicado ? (
           <View style={{ gap: espacio[2] }}>
             <Aviso tono="ok" texto={`${aplicado.nombre}: descuenta ${formatPesos(aplicado.descuento)}.`} />
@@ -206,12 +225,13 @@ export default function CarritoPantalla() {
             />
           </View>
         )}
-      </Seccion>
+      </Seccion>}
 
       <Seccion titulo="Total">
         <View style={{ gap: espacio[2] }}>
           <FilaImporte etiqueta="Productos" valor={t.comida} />
-          <FilaImporte etiqueta={carrito.entrega === 'retiro' ? 'Retiro' : 'Envío'} valor={t.envio} />
+          <FilaImporte etiqueta={carrito.entrega === 'retiro' ? 'Retiro' : recargo > 1 ? 'Envío (con recargo por lluvia)' : 'Envío'} valor={envioFinal} />
+          {servicio > 0 ? <FilaImporte etiqueta="Tarifa de servicio" valor={servicio} /> : null}
           {aplicado ? <FilaImporte etiqueta="Descuento por cupón" valor={aplicado.descuento} descuento /> : null}
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: espacio[3] }}>
