@@ -1,5 +1,5 @@
 // Selector de barrio con búsqueda: 39 barrios no entran cómodos en una fila de chips.
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { Campo, Chip, GrupoChips } from './Controles';
 import { Aviso } from './Estados';

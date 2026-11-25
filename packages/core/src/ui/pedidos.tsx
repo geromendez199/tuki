@@ -1,5 +1,4 @@
 // Piezas compartidas para mostrar pedidos y reclamos en ambas apps.
-import React from 'react';
 import { View } from 'react-native';
 import { Insignia } from './Estados';
 import { Texto } from './Texto';

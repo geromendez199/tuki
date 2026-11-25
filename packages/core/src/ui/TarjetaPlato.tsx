@@ -1,5 +1,4 @@
 // Tarjeta de un plato: toda la info en el texto (sin cortes) y un toque para abrir el detalle.
-import React from 'react';
 import { Image, Pressable, View } from 'react-native';
 import { formatPesos } from '../domain/money';
 import type { MenuItem } from '../domain/types';

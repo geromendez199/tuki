@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { Pantalla, Encabezado, Seccion } from '@tuki/core/src/ui/Estructura';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio } from '@tuki/core/src/ui/Estados';

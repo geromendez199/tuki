@@ -1,5 +1,4 @@
 // Pestañas del modo Repartidor.
-import React from 'react';
 import { Tabs } from 'expo-router';
 import { Icon, type IconName } from '@tuki/core/src/ui/Icon';
 import { useOpcionesPestanas } from '@tuki/core/src/ui/navegacion';

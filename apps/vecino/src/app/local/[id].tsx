@@ -1,6 +1,6 @@
 // Ficha del local: encabezado compacto (estado, portada, logo, datos y acciones rápidas), buscador,
 // filtros en una fila y productos en grilla con foto. Horario, envío, contacto y mapa quedan plegados al final.
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';

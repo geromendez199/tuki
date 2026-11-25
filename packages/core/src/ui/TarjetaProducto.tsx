@@ -1,6 +1,6 @@
 // Tarjeta compacta para la grilla de productos (estilo catálogo): foto cuadrada, nombre completo, precio y agregar.
 // El detalle completo (descripción, etiquetas) está en /plato/[id].
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Image, Pressable, View, type ViewStyle } from 'react-native';
 import { formatPesos } from '../domain/money';
 import type { MenuItem } from '../domain/types';

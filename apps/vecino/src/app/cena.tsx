@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion } from '@tuki/core/src/ui/Estructura';

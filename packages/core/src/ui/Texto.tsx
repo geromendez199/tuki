@@ -1,4 +1,3 @@
-import React from 'react';
 import { Text, type TextProps, type TextStyle, type StyleProp } from 'react-native';
 import { useTema } from './tema';
 import { FAMILIA, tipografia, type VarianteTexto } from './tokens';

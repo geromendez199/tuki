@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
-import { Campo, Chip, Contador, GrupoChips, Segmentado } from '@tuki/core/src/ui/Controles';
+import { Campo, Contador, Segmentado } from '@tuki/core/src/ui/Controles';
 import { SelectorBarrio } from '@tuki/core/src/ui/SelectorBarrio';
 import { Aviso, EstadoCarga, EstadoVacio, Precio } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
@@ -17,7 +17,7 @@ import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { calcularTotales } from '@tuki/core/src/domain/totales';
 import { estaAbierto, proximaApertura } from '@tuki/core/src/domain/clock';
-import { formatPesos, pesos } from '@tuki/core/src/domain/money';
+import { formatPesos } from '@tuki/core/src/domain/money';
 
 
 export default function CarritoPantalla() {

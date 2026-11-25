@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import { LOGO_TUKI_RATIO, LOGO_TUKI_XML } from './logoTuki';

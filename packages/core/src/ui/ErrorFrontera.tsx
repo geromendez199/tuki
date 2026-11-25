@@ -1,5 +1,5 @@
-// Si una pantalla falla al renderizar, se muestra una salida clara en vez de una pantalla en blanco.
 import React from 'react';
+// Si una pantalla falla al renderizar, se muestra una salida clara en vez de una pantalla en blanco.
 import { View } from 'react-native';
 import { EstadoVacio } from './Estados';
 import { Boton } from './Boton';

@@ -1,6 +1,6 @@
 // Mapa del local con teselas OpenStreetMap HOT (© OpenStreetMap contributors, estilo de la comunidad humanitaria).
 // Sin dependencias nativas: son imágenes de teselas sobre un contenedor. Decorativo: la dirección se lee en el texto.
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Image, View, type LayoutChangeEvent } from 'react-native';
 import { Texto } from './Texto';
 import { useTema } from './tema';

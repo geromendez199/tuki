@@ -6,7 +6,7 @@ import { Texto } from './Texto';
 import { useTema } from './tema';
 import { espacio, radio } from './tokens';
 import { formatPesos } from '../domain/money';
-import { formatHora, formatRelativo } from '../domain/clock';
+import { formatRelativo } from '../domain/clock';
 import { aErrorTuki } from '../backend/errores';
 import type { Evento } from '../domain/types';
 
@@ -179,10 +179,6 @@ export function LineaTiempo({ eventos }: { eventos: Evento[] }) {
       })}
     </View>
   );
-}
-
-export function horaDe(iso: string): string {
-  return formatHora(new Date(iso));
 }
 
 const s = StyleSheet.create({

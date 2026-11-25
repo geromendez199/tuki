@@ -1,5 +1,4 @@
 // Pie de página con marca, copyright y enlaces legales. Va al final de las pantallas principales.
-import React from 'react';
 import { Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { TukiLogo } from './TukiMark';

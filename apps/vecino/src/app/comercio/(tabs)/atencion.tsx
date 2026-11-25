@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
-import { Pantalla, Encabezado, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
+import { Pantalla, Encabezado, Seccion } from '@tuki/core/src/ui/Estructura';
 import { Campo, Chip, GrupoChips, Segmentado } from '@tuki/core/src/ui/Controles';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';

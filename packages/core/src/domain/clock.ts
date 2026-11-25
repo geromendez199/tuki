@@ -79,10 +79,6 @@ export function proximaApertura(horario: Franja[], d: Date = new Date()): string
   return null;
 }
 
-export function sumarMinutos(d: Date, min: number): Date {
-  return new Date(d.getTime() + min * 60_000);
-}
-
 // "Abierto, cierra 23:30" o "Cerrado, abre mañana a las 12:00".
 export function textoHorario(horario: Franja[], ahora: Date = new Date()): string {
   if (estaAbierto(horario, ahora)) {

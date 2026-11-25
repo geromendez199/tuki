@@ -1,4 +1,3 @@
-import React from 'react';
 import { useRouter } from 'expo-router';
 import { BarraSuperior } from '@tuki/core/src/ui/Estructura';
 import { PuertaSesion } from '@tuki/core/src/ui/ConSesion';

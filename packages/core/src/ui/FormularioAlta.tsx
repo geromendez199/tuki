@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pressable, View, type ViewStyle } from 'react-native';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from './Estructura';
 import { Campo, Chip, GrupoChips } from './Controles';

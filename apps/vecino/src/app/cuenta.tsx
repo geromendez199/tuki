@@ -1,5 +1,5 @@
 // Cuenta con email (requisitos 002–004). Una sola identidad para todos los modos.
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';

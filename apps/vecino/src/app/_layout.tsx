@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { ENTRADA_MODO, leerModoGuardado } from '@tuki/core/src/state/modo';
 import { RaizTuki } from '@tuki/core/src/ui/Raiz';

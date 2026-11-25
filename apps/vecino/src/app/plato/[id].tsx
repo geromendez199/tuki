@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Image, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Pie } from '@tuki/core/src/ui/Estructura';
 import { Aviso, EstadoCarga, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
-import { Boton, BotonIcono } from '@tuki/core/src/ui/Boton';
+import { Boton } from '@tuki/core/src/ui/Boton';
 import { Contador } from '@tuki/core/src/ui/Controles';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { PortadaLocal } from '@tuki/core/src/ui/PortadaLocal';

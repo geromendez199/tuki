@@ -1,6 +1,5 @@
 // Modo Comercio dentro de la app única: pestañas en (tabs); alta y vínculo como pantallas apiladas.
 // El local activo sale de los vínculos reales (mis_roles); el servidor verifica cada acción.
-import React from 'react';
 import { Stack } from 'expo-router';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { LocalProvider } from '../../comercio/contexto';

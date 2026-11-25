@@ -1,5 +1,5 @@
-// Muestra el contenido solo con sesión. Sin sesión, explica qué pasa y ofrece reintentar; nunca finge datos.
 import React from 'react';
+// Muestra el contenido solo con sesión. Sin sesión, explica qué pasa y ofrece reintentar; nunca finge datos.
 import { Boton } from './Boton';
 import { EstadoCarga, EstadoVacio } from './Estados';
 import { Pantalla } from './Estructura';

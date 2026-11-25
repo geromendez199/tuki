@@ -1,4 +1,3 @@
-import React from 'react';
 // Importación por ícono: Metro no descarta código sin usar, y el índice de Lucide suma ~1.500 íconos al bundle.
 import Banknote from 'lucide-react-native/icons/banknote';
 import Bike from 'lucide-react-native/icons/bike';

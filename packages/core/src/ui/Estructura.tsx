@@ -260,11 +260,6 @@ export function Fila({
   );
 }
 
-export function Divisor() {
-  const { c } = useTema();
-  return <View style={{ height: 1, backgroundColor: c.linea, marginVertical: espacio[3] }} />;
-}
-
 // ---------------------------------------------------------------- Pie fijo con la acción principal (zona del pulgar)
 export function Pie({ children }: { children: React.ReactNode }) {
   const { c } = useTema();

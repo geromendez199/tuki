@@ -1,5 +1,5 @@
 // Portada generativa de un local sin foto ("Cuadras"). Decorativa: se oculta a lectores de pantalla.
-import React, { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
 import { generarCuadras, parametrosPara } from '../arte/cuadras';

@@ -1,5 +1,5 @@
 // Fila de comercio para listas del inicio: logo, nombre, datos de entrega y estado escrito (no solo color).
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Image, Pressable, View, type ViewStyle } from 'react-native';
 import type { Local } from '../domain/types';
 import { estaAbierto, proximaApertura } from '../domain/clock';

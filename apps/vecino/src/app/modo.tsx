@@ -1,4 +1,3 @@
-import React from 'react';
 import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Grupo, Fila, Seccion } from '@tuki/core/src/ui/Estructura';
