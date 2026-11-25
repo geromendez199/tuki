@@ -135,9 +135,9 @@ export default function FichaLocal() {
             <Fila
               icono="reparto"
               titulo="Cómo llegar"
-              detalle="Abrir el mapa del local"
-              etiquetaAccesible={`Cómo llegar a ${local.nombre}, abre OpenStreetMap`}
-              onPress={() => Linking.openURL(`https://www.openstreetmap.org/?mlat=${local.ubicacion!.lat}&mlon=${local.ubicacion!.lng}#map=17/${local.ubicacion!.lat}/${local.ubicacion!.lng}`)}
+              detalle="Abrir en Google Maps"
+              etiquetaAccesible={`Cómo llegar a ${local.nombre}, abre Google Maps`}
+              onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${local.ubicacion!.lat},${local.ubicacion!.lng}`)}
             />
           ) : null}
           <Fila icono="pago" titulo="Pago en efectivo" detalle="Pagás al recibir o al retirar. Todavía no hay pago con tarjeta." />
