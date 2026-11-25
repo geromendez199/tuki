@@ -11,7 +11,7 @@ import { useTema } from './tema';
 import { espacio, radio } from './tokens';
 import { useSolicitarAlta } from '../backend/consultas';
 import { mensajeDeError } from '../backend/errores';
-import { ZONAS } from '../domain/catalog';
+import { SelectorBarrio } from './SelectorBarrio';
 import { METODOS_TITULARIDAD, documentosRequeridos, pasosAlta, validarAlta, type FormularioAlta } from '../domain/alta';
 import { CATEGORIAS, categoriaDeRubro } from '../domain/rubros';
 
@@ -125,13 +125,7 @@ export function FormularioDeAlta({ volver, titulo = 'Dar de alta un comercio' }:
           </Texto>
         ) : null}
         {err('rubro') ? <Aviso tono="error" texto={err('rubro')!} /> : null}
-        <Texto variante="etiqueta">Barrio</Texto>
-        <GrupoChips etiqueta="Barrio">
-          {ZONAS.map((z) => (
-            <Chip key={z} texto={z} seleccionado={f.barrio === z} onPress={() => set({ barrio: z })} />
-          ))}
-        </GrupoChips>
-        {err('barrio') ? <Aviso tono="error" texto={err('barrio')!} /> : null}
+        <SelectorBarrio valor={f.barrio} onCambio={(b) => set({ barrio: b })} error={err('barrio')} />
         <Campo etiqueta="Calle y altura" valor={f.direccion} onCambio={(t) => set({ direccion: t })} maxLength={120} error={err('direccion')} autoComplete="street-address" />
         <Campo etiqueta="Referencia (opcional)" valor={f.referencia} onCambio={(t) => set({ referencia: t })} maxLength={120} />
         <Campo

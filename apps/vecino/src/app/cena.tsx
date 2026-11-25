@@ -12,7 +12,7 @@ import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { useCatalogo } from '@tuki/core/src/backend/consultas';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { resolverCena } from '@tuki/core/src/domain/totales';
-import { ZONAS } from '@tuki/core/src/domain/catalog';
+import { SelectorBarrio } from '@tuki/core/src/ui/SelectorBarrio';
 import { estaAbierto, textoHorario } from '@tuki/core/src/domain/clock';
 import { formatPesos, pesos } from '@tuki/core/src/domain/money';
 import type { CriteriosCena, Evaluacion, Local } from '@tuki/core/src/domain/types';
@@ -52,7 +52,7 @@ export default function Cena() {
         <Texto variante="cuerpo" tono="secundario" accessibilityLiveRegion="polite">
           Para <Texto variante="enfasis">{c.personas} {c.personas === 1 ? "persona" : "personas"}</Texto>, hasta{" "}
           <Texto variante="enfasis">{formatPesos(c.presupuesto)}</Texto> entre todos{c.vegetariano ? ", con opción vegetariana" : ""},{" "}
-          {c.entrega === "envio" ? `envío a ${c.barrio}` : "para retirar"} y hasta {c.esperaMax} minutos.
+          {c.entrega === "envio" ? (c.barrio ? `envío a ${c.barrio}` : "envío") : "para retirar"} y hasta {c.esperaMax} minutos.
         </Texto>
         <Boton
           texto={editando ? "Listo, ver opciones" : "Cambiar estos datos"}
@@ -106,11 +106,7 @@ export default function Cena() {
             ]}
           />
           {c.entrega === 'envio' ? (
-            <GrupoChips etiqueta="Barrio">
-              {ZONAS.map((z) => (
-                <Chip key={z} texto={z} seleccionado={c.barrio === z} onPress={() => set({ barrio: z })} />
-              ))}
-            </GrupoChips>
+            <SelectorBarrio valor={c.barrio} onCambio={(b) => set({ barrio: b })} etiqueta="Tu barrio" />
           ) : null}
         </Seccion>
 

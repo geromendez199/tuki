@@ -6,7 +6,7 @@ import { Texto } from '@tuki/core/src/ui/Texto';
 import { BloqueoSesion } from '@tuki/core/src/ui/ConSesion';
 import { useMisAltas } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
-import { useLocal } from '../../comercio/contexto';
+import { useLocal } from '../../../comercio/contexto';
 
 export default function Cuenta() {
   const router = useRouter();

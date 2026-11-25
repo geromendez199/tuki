@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
 import { Campo, Chip, Contador, GrupoChips, Segmentado } from '@tuki/core/src/ui/Controles';
+import { SelectorBarrio } from '@tuki/core/src/ui/SelectorBarrio';
 import { Aviso, EstadoCarga, EstadoVacio, Precio } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
@@ -32,11 +33,14 @@ export default function CarritoPantalla() {
   const local = carrito ? locales?.find((l) => l.id === carrito.localId) : undefined;
   const lineas = carrito?.lineas.filter((l) => l.cantidad > 0) ?? [];
 
-  // La zona de envío es la que cubre el local (no se elige); la propina queda en cero.
+  // El barrio lo elige la persona entre los que cubre el local; si quedó uno viejo que ya no cubre, se limpia.
+  // Si el local cubre un solo barrio, se completa solo. La propina queda en cero.
   useEffect(() => {
-    if (!carrito || !local || local.barriosEnvio.length === 0) return;
-    if (!local.barriosEnvio.includes(carrito.barrio) || carrito.propina !== 0) {
-      actualizar({ barrio: local.barriosEnvio[0], propina: 0 });
+    if (!carrito || !local) return;
+    const cubre = local.barriosEnvio.includes(carrito.barrio);
+    const unico = local.barriosEnvio.length === 1 ? local.barriosEnvio[0] : '';
+    if ((!cubre && carrito.barrio !== unico) || carrito.propina !== 0) {
+      actualizar({ barrio: cubre ? carrito.barrio : unico, propina: 0 });
     }
   }, [carrito, local, actualizar]);
 
@@ -63,15 +67,16 @@ export default function CarritoPantalla() {
   const t = calcularTotales(local, lineas, { entrega: carrito.entrega, barrio: carrito.barrio, propina: carrito.propina });
   const abierto = estaAbierto(local.horario, ahora);
   const sinDireccion = carrito.entrega === 'envio' && carrito.direccion.trim().length < 5;
+  const sinBarrio = carrito.entrega === 'envio' && !carrito.barrio;
   const sinSesion = sesion.tipo === 'sin_sesion';
-  const bloqueado = !abierto || !t.cubreBarrio || !t.disponible || sinSesion || sesion.tipo === 'cargando';
+  const bloqueado = !abierto || (!t.cubreBarrio && !sinBarrio) || !t.disponible || sinSesion || sesion.tipo === 'cargando';
 
   const cambiarCantidad = (itemId: string, cantidad: number) =>
     actualizar({ lineas: carrito.lineas.map((l) => (l.itemId === itemId ? { ...l, cantidad } : l)).filter((l) => l.cantidad > 0) });
 
   const confirmar = () => {
     setIntentado(true);
-    if (sinDireccion || bloqueado || !intentoId) return;
+    if (sinDireccion || sinBarrio || bloqueado || !intentoId) return;
     crear.mutate(
       { carrito: { ...carrito, lineas }, intentoId },
       {
@@ -145,6 +150,13 @@ export default function CarritoPantalla() {
         />
         {carrito.entrega === 'envio' ? (
           <View style={{ gap: espacio[4] }}>
+            <SelectorBarrio
+              valor={carrito.barrio}
+              onCambio={(b) => actualizar({ barrio: b })}
+              opciones={local.barriosEnvio}
+              etiqueta="Barrio de entrega"
+              error={intentado && sinBarrio ? 'Elegí el barrio para que sepamos si llega el envío.' : null}
+            />
             <Campo
               etiqueta="Calle y altura"
               valor={carrito.direccion}

@@ -50,7 +50,7 @@ export function evaluarPropuesta(propuesta: PropuestaBase, c: CriteriosCena, loc
   if (!t.disponible) motivos.push('Algún plato no está disponible');
   if (t.porciones < c.personas) motivos.push(`Alcanza para ${t.porciones} y son ${c.personas}`);
   if (c.vegetariano && !t.tieneVegetariano) motivos.push('No tiene opción vegetariana');
-  if (!t.cubreBarrio) motivos.push(`No entrega en ${c.barrio}`);
+  if (!t.cubreBarrio) motivos.push(c.barrio ? `No entrega en ${c.barrio}` : 'Elegí tu barrio para ver si llega');
   const excedePresupuesto = Math.max(0, t.total - c.presupuesto);
   if (excedePresupuesto > 0) motivos.push(`Se pasa ${formatPesos(excedePresupuesto)} de tu presupuesto`);
   const excedeEspera = Math.max(0, local.demora.max - c.esperaMax);

@@ -25,7 +25,7 @@ import { formatRelativo } from '@tuki/core/src/domain/clock';
 import { formatPesos, pesos } from '@tuki/core/src/domain/money';
 import { METODOS_TITULARIDAD, pasosAlta } from '@tuki/core/src/domain/alta';
 import type { Caso } from '@tuki/core/src/domain/types';
-import { useLocal } from '../../comercio/contexto';
+import { useLocal } from '../../../comercio/contexto';
 
 type Seccion = 'reclamos' | 'altas' | 'catalogo';
 

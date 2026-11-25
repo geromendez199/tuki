@@ -15,7 +15,7 @@ import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { formatRelativo } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import type { Caso } from '@tuki/core/src/domain/types';
-import { SelectorLocal, useLocal } from '../../comercio/contexto';
+import { SelectorLocal, useLocal } from '../../../comercio/contexto';
 
 export default function Reclamos() {
   const { estado } = useSesion();

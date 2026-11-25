@@ -191,3 +191,12 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - **Administración solo en computadora**: debajo de 1024 px muestra "Abrila desde una computadora". Es restricción de interfaz; los permisos siguen en el servidor.
 - Verificado en navegador (iPhone 13 emulado y 1280 px): bienvenida con "Iniciar sesión", solicitud de repartidor en revisión, `/comercio`, `/cuenta`, bloqueo de admin en celular y acceso en PC; sin overflow de 320 a 2560 px en las rutas nuevas; sin errores de consola. Solicitud de prueba borrada.
 - Matriz: 79 IMPLEMENTED, 38 IN_PROGRESS, 121 NOT_STARTED, 12 BLOCKED, 0 VERIFIED.
+
+## Barrios de Rafaela
+
+- Lista oficial de 39 barrios (38 numerados + Microcentro) del plano de la Municipalidad de Rafaela (Obras Públicas y Planeamiento Urbano): `packages/core/src/domain/barrios.ts`, con búsqueda sin acentos y pruebas.
+- Selector con buscador (`packages/core/src/ui/SelectorBarrio.tsx`) en: alta de comercio, "¿Qué pedimos?" y carrito (barrio de entrega obligatorio, entre los que cubre el local; ya no se elige solo).
+- Cobertura de envío de El Yagua y Tu Forma: los 39 barrios (antes figuraba la zona genérica "Centro"). **Confirmar con cada local** si llegan a toda la ciudad; se ajusta en `locales.barrios_envio`.
+- `locales.barrio` sigue diciendo "Centro" para los dos locales: no confirmé a qué barrio oficial corresponde cada dirección.
+- Corrección de navegación: Comercio y Repartidor pasaron a `Stack` + grupo `(tabs)`. Antes `/comercio/alta`, `/comercio/vincular` y `/repartidor/entrega/[id]` no abrían (estaban como pestañas ocultas). Verificado: los enlaces directos y el botón "Todavía no estoy en Tuki" abren el alta.
+- Verificado en iPhone 13 emulado: buscar "guemes" selecciona Martín Güemes en el alta; en el carrito ningún barrio viene elegido y "fatima" selecciona Fátima. Sin errores de consola.

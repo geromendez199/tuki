@@ -17,7 +17,7 @@ import { ACCION_LOCAL, pedidoCerrado, siguientePaso } from '@tuki/core/src/domai
 import { formatHora, formatRelativo } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import type { Pedido } from '@tuki/core/src/domain/types';
-import { SelectorLocal, useLocal } from '../../comercio/contexto';
+import { SelectorLocal, useLocal } from '../../../comercio/contexto';
 
 export default function Cola() {
   const router = useRouter();

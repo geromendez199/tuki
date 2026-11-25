@@ -30,7 +30,7 @@ test('la propuesta se arma desde el menú: tarta vegetariana + pizza para dos', 
 });
 
 test('cena para tres: $28.000 coincide y $31.000 queda fuera por $1.000', () => {
-  const { coincidencias, fueraDeLimite } = resolverCena(CRITERIOS_INICIALES, LOCALES_PRUEBA);
+  const { coincidencias, fueraDeLimite } = resolverCena({ ...CRITERIOS_INICIALES, barrio: 'Centro' }, LOCALES_PRUEBA);
   const roca = coincidencias.find((e) => e.localId === 'loc-roca')!;
   assert.ok(roca, 'Pizzería Demo Roca debería coincidir');
   assert.equal(roca.total, pesos(28000));
@@ -123,4 +123,11 @@ test('búsqueda tolera mayúsculas, tildes y plurales', () => {
   assert.equal(coincide('pizza muzzarélla', 'Pizza muzzarella para dos'), true);
   assert.equal(coincide('botines', 'Tarta individual vegetariana'), false);
   assert.ok(buscarOfertas('cuaderno', LOCALES_PRUEBA).some((h) => h.local.id === 'loc-libreria-roca'));
+});
+
+test('sin barrio elegido, el envío pide elegirlo en vez de suponer uno', () => {
+  const { coincidencias, fueraDeLimite } = resolverCena(CRITERIOS_INICIALES, LOCALES_PRUEBA);
+  assert.equal(CRITERIOS_INICIALES.barrio, '');
+  assert.equal(coincidencias.length, 0);
+  assert.ok(fueraDeLimite.every((e) => e.motivos.includes('Elegí tu barrio para ver si llega')));
 });
