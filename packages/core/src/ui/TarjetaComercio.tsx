@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Image, Pressable, View, type ViewStyle } from 'react-native';
 import type { Local } from '../domain/types';
 import { estaAbierto, proximaApertura } from '../domain/clock';
+import { pausaActiva, recibePedidos } from '../domain/horarios';
 import { formatPesos } from '../domain/money';
 import { esGastronomia } from '../domain/rubros';
 import { Icon } from './Icon';
@@ -13,8 +14,8 @@ import { espacio, radio, TOQUE_MIN } from './tokens';
 export function TarjetaComercio({ local, ahora, onPress }: { local: Local; ahora: Date; onPress: () => void }) {
   const { c } = useTema();
   const [foco, setFoco] = useState(false);
-  const abierto = estaAbierto(local.horario, ahora);
-  const estado = abierto ? 'Abierto' : `Abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
+  const abierto = recibePedidos(local, estaAbierto, ahora);
+  const estado = pausaActiva(local.pausadoHasta, ahora) ? 'Pausado un rato' : abierto ? 'Abierto' : `Abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
   const entrega = local.barriosEnvio.length ? `Envío ${formatPesos(local.envio)} · ${local.demora.min}–${local.demora.max} min` : 'Solo retiro';
   return (
     <Pressable

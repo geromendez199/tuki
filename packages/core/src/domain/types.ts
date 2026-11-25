@@ -56,6 +56,8 @@ export interface Local {
   referencia: string;
   ficticio: boolean;
   horario: Franja[];
+  /** Si el comercio pausó los pedidos, hasta cuándo. */
+  pausadoHasta?: string | null;
   barriosEnvio: string[];
   envio: Centavos;
   demora: { min: number; max: number };

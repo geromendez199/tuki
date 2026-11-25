@@ -429,3 +429,16 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - Verificado: prueba SQL revertida (el cupón privado y el agotado no se listan, el personal lo ve solo su dueño, un cambio de estado genera su aviso, el comercio recibe "Nuevo pedido", aislamiento entre personas, alta directa bloqueada), 88 tests de dominio, typecheck, e2e 29/29 y el flujo con red simulada sin errores de JavaScript.
 - **No verificado:** con una sesión real ni con pedidos reales; la entrega en tiempo real de la campana con un cambio hecho por otra persona; lector de pantalla; nativo.
 - **Límite honesto:** son avisos dentro de la app, no notificaciones push del teléfono. Para push hace falta app nativa o un servicio con cuenta; queda bloqueado.
+
+## Horarios, pausa y Finanzas del comercio (2026-11-25)
+
+- Migración `comercio_horarios_finanzas` (**aplicada**):
+  - `comercio_guardar_horario`: valida franjas del mismo día (desde < hasta, máximo 14, horas `HH:MM`, días 0–6), guarda normalizado y deja registro en `ops.audit_logs`.
+  - `comercio_pausar`: pausa de 30 min, 1 h, 2 h o hasta mañana, o reanudar. Nunca queda pausado para siempre. `crear_pedido` rechaza pedidos durante la pausa; columna `locales.pausado_hasta`.
+  - `comercio_finanzas`: saldo sin liquidar, ventas, descuentos propios, comisión, neto, pedidos del período (hasta 200) y liquidaciones del local, todo desde el libro mayor. Importes en centavos.
+- **Horarios y pausa** (`/comercio/horarios`): semana de lunes a domingo, editor de franjas con días y horas, errores en lenguaje claro, pausa con reanudar. El cliente ve "Pausado un rato" en la tarjeta del comercio, en el local y en el carrito (que explica y guarda el pedido). Pedidos del comercio muestra un aviso con "Reanudar".
+- **Finanzas** (`/comercio/finanzas`): saldo con su explicación según el signo, cifras del período, liquidaciones con estado, pedidos con neto y planilla CSV (web). Avisa qué falta para cobrar (datos fiscales, revisión, cuenta bancaria).
+- Verificado: prueba SQL revertida (horario normalizado, 5 casos inválidos rechazados, ajeno rechazado al editar, pausar y ver finanzas, pausa que bloquea `crear_pedido` y se levanta, finanzas de un retiro de $12.600 con 3 % → comisión $378 y saldo −$378), 97 tests de dominio, typecheck, e2e 29/29 y los flujos con red simulada sin errores de JavaScript ni scroll horizontal.
+- **No verificado:** con una sesión real; con liquidaciones reales (todavía no hay); el CSV abierto en Excel; lector de pantalla; nativo.
+- **Decisión pendiente:** los vínculos por código nacen como `staff` y no hay forma de ascender a `encargado`. Por eso hoy cualquier miembro del local puede editar horarios, pausar y ver Finanzas (igual que pedidos y catálogo). Conviene definir quién ve el dinero cuando haya equipos de más de una persona.
+- **Limitación:** no hay cierres excepcionales por fecha (feriados, vacaciones); el horario es semanal fijo y la pausa dura hasta un día.

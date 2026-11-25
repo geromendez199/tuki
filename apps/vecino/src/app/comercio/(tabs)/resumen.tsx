@@ -108,6 +108,8 @@ export default function Resumen() {
 
           <Seccion titulo="Más detalle">
             <Grupo>
+              <Fila icono="reloj" titulo="Horarios y pausa" detalle="Cambiá tu horario o pausá los pedidos un rato" onPress={() => router.push('/comercio/horarios')} />
+              <Fila icono="billetera" titulo="Finanzas" detalle="Saldo, comisión, liquidaciones y planilla" onPress={() => router.push('/comercio/finanzas')} />
               <Fila icono="actividad" titulo="Historial de pedidos" detalle="Buscá por número y filtrá por fecha y estado" onPress={() => router.push('/comercio/historial')} />
               <Fila icono="tarifa" titulo="Reportes" detalle="Ventas, pedidos y ticket promedio contra el período anterior" onPress={() => router.push('/comercio/reportes')} />
             </Grupo>

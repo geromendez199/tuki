@@ -12,6 +12,7 @@ import {
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import type { GrupoPedidosLocal } from '../domain/comercio';
+import type { FranjaEditable, ModoPausa } from '../domain/horarios';
 import { SesionProvider, useSesion } from './sesion';
 import * as api from './api';
 import type { Carrito, EstadoPedido, TipoSolucion } from '../domain/types';
@@ -736,4 +737,23 @@ export function useMarcarLeidas() {
   const { userId } = useSesion();
   const qc = useQueryClient();
   return useMutation({ mutationFn: api.marcarNotificacionesLeidas, onSuccess: () => qc.invalidateQueries({ queryKey: ['notificaciones', userId] }) });
+}
+
+// ---------------------------------------------------------------- portal de Comercio: horarios, pausa y finanzas
+export function useGuardarHorario() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { local: string; horario: FranjaEditable[] }) => api.comercioGuardarHorario(v.local, v.horario),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['catalogo'] }),
+  });
+}
+export function usePausarPedidos() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { local: string; modo: ModoPausa }) => api.comercioPausar(v.local, v.modo),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['catalogo'] }),
+  });
+}
+export function useComercioFinanzas(localId: string | null, desde: string, hasta: string) {
+  return useQuery({ queryKey: ['comercio-finanzas', localId, desde, hasta], queryFn: () => api.comercioFinanzas(localId!, desde, hasta), enabled: !!localId });
 }

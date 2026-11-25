@@ -12,6 +12,8 @@ import type { CalificacionMia, ResumenCalificaciones } from '../domain/calificac
 import type { BorradorDireccion, DireccionGuardada } from '../domain/direcciones';
 import type { MisCupones } from '../domain/cupones';
 import type { Notificacion } from '../domain/notificaciones';
+import type { FranjaEditable, ModoPausa } from '../domain/horarios';
+import type { FinanzasComercio } from '../domain/comercioFinanzas';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -73,6 +75,7 @@ interface FilaLocal {
   demora_max_min: number;
   punto_retiro: string;
   horario: Franja[];
+  pausado_hasta?: string | null;
   fuente: string;
   verificado_el: string;
   lat: number | null;
@@ -83,7 +86,7 @@ interface FilaLocal {
   menu_items?: FilaMenu[];
 }
 // Solo las columnas que usa la app (menos datos por carga; las inactivas se filtran por RLS).
-const COLUMNAS_CATALOGO = 'id, nombre, rubro, barrio, referencia, ficticio, barrios_envio, envio_centavos, demora_min_min, demora_max_min, punto_retiro, horario, fuente, verificado_el, lat, lng, logo_url, contactos, menu_items(id, nombre, descripcion, precio_centavos, vegetariano, porciones, disponible, imagen_url, categoria), servicios(id, nombre, descripcion, duracion_min, precio_centavos, activo)';
+const COLUMNAS_CATALOGO = 'id, nombre, rubro, barrio, referencia, ficticio, barrios_envio, envio_centavos, demora_min_min, demora_max_min, punto_retiro, horario, pausado_hasta, fuente, verificado_el, lat, lng, logo_url, contactos, menu_items(id, nombre, descripcion, precio_centavos, vegetariano, porciones, disponible, imagen_url, categoria), servicios(id, nombre, descripcion, duracion_min, precio_centavos, activo)';
 interface FilaEvento {
   ocurrido_en: string;
   autor: string;
@@ -159,6 +162,7 @@ export function mapLocal(f: FilaLocal): Local {
     referencia: f.referencia,
     ficticio: f.ficticio,
     horario: Array.isArray(f.horario) ? f.horario : [],
+    pausadoHasta: f.pausado_hasta ?? null,
     barriosEnvio: f.barrios_envio ?? [],
     envio: f.envio_centavos,
     demora: { min: f.demora_min_min, max: f.demora_max_min },
@@ -1049,4 +1053,15 @@ export async function misNotificaciones(): Promise<Notificacion[]> {
 }
 export async function marcarNotificacionesLeidas(): Promise<void> {
   await ejecutar(supabase.rpc('marcar_notificaciones_leidas'));
+}
+
+// ---------------------------------------------------------------- portal de Comercio: horarios, pausa y finanzas
+export async function comercioGuardarHorario(local: string, horario: FranjaEditable[]): Promise<void> {
+  await ejecutar(supabase.rpc('comercio_guardar_horario', { p_local: local, p_horario: horario }));
+}
+export async function comercioPausar(local: string, modo: ModoPausa): Promise<string | null> {
+  return (await ejecutar<string | null>(supabase.rpc('comercio_pausar', { p_local: local, p_modo: modo }))) ?? null;
+}
+export async function comercioFinanzas(local: string, desde: string, hasta: string): Promise<FinanzasComercio> {
+  return ejecutar<FinanzasComercio>(supabase.rpc('comercio_finanzas', { p_local: local, p_desde: desde, p_hasta: hasta }));
 }

@@ -19,6 +19,7 @@ import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { calcularTotales } from '@tuki/core/src/domain/totales';
 import { estaAbierto, proximaApertura } from '@tuki/core/src/domain/clock';
+import { pausaActiva, recibePedidos, textoPausa } from '@tuki/core/src/domain/horarios';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { envioConRecargo, recargoTotal, tarifaServicio } from '@tuki/core/src/domain/plataforma';
 
@@ -98,7 +99,8 @@ export default function CarritoPantalla() {
   const sinEnvio = carrito.entrega === 'envio' && (config?.envio_domicilio === false || config?.barrio_disponible === false);
   const sinEfectivo = config?.efectivo === false;
   const totalFinal = Math.max(0, t.comida + envioFinal + carrito.propina + servicio - (aplicado?.descuento ?? 0));
-  const abierto = estaAbierto(local.horario, ahora);
+  const abierto = recibePedidos(local, estaAbierto, ahora);
+  const pausado = pausaActiva(local.pausadoHasta, ahora);
   const sinDireccion = carrito.entrega === 'envio' && carrito.direccion.trim().length < 5;
   const sinBarrio = carrito.entrega === 'envio' && !carrito.barrio;
   const sinSesion = sesion.tipo === 'sin_sesion';
@@ -164,7 +166,7 @@ export default function CarritoPantalla() {
       ) : null}
       {!abierto ? (
         <View style={{ marginTop: espacio[4] }}>
-          <Aviso tono="alerta" titulo={`${local.nombre} está cerrado`} texto={`Abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}. Tu pedido queda guardado.`} />
+          <Aviso tono="alerta" titulo={pausado ? `${local.nombre} pausó los pedidos` : `${local.nombre} está cerrado`} texto={pausado ? `${textoPausa(local.pausadoHasta!, ahora)}. Tu pedido queda guardado.` : `Abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}. Tu pedido queda guardado.`} />
         </View>
       ) : null}
 

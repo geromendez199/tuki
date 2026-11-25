@@ -10,11 +10,12 @@ import { InsigniaPedido, LineasPedido } from '@tuki/core/src/ui/pedidos';
 import { tactil } from '@tuki/core/src/ui/tactil';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
-import { useAvanzarPedido, usePedidosLocal } from '@tuki/core/src/backend/consultas';
+import { useAvanzarPedido, useCatalogo, usePausarPedidos, usePedidosLocal } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { ACCION_LOCAL, pedidoCerrado, siguientePaso } from '@tuki/core/src/domain/estados';
 import { formatHora, formatRelativo } from '@tuki/core/src/domain/clock';
+import { pausaActiva, textoPausa } from '@tuki/core/src/domain/horarios';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import type { Pedido } from '@tuki/core/src/domain/types';
 import { SelectorLocal, useLocal } from '../../../comercio/contexto';
@@ -24,6 +25,9 @@ export default function Cola() {
   const { estado } = useSesion();
   const { roles, cargandoRoles, localId, localNombre } = useLocal();
   const { data: pedidos, isLoading, error, refetch, isRefetching } = usePedidosLocal(localId);
+  const pausar = usePausarPedidos();
+  const miLocal = useCatalogo().data?.find((l) => l.id === localId);
+  const pausado = !!miLocal && pausaActiva(miLocal.pausadoHasta);
   const enCurso = (pedidos ?? []).filter((p) => !pedidoCerrado(p)).sort((a, b) => a.creadoEn.localeCompare(b.creadoEn));
   const cerrados = (pedidos ?? []).filter((p) => pedidoCerrado(p)).slice(0, 20);
 
@@ -31,6 +35,13 @@ export default function Cola() {
     <Pantalla conTabs refrescando={isRefetching} onRefrescar={() => refetch()}>
       <Encabezado titulo="Pedidos" bajada={localNombre ?? 'Tuki Comercio'} derecha={<Campana />} />
       <SelectorLocal />
+
+      {pausado ? (
+        <View style={{ gap: espacio[2], paddingTop: espacio[3] }}>
+          <Aviso tono="alerta" titulo="Los pedidos están pausados" texto={`${textoPausa(miLocal!.pausadoHasta!)}. Los clientes no pueden pedir.`} />
+          <Boton texto="Reanudar pedidos" variante="secundario" cargando={pausar.isPending} onPress={() => pausar.mutate({ local: miLocal!.id, modo: 'reanudar' })} />
+        </View>
+      ) : null}
 
       {estado.tipo !== 'lista' ? <BloqueoSesion que="los pedidos del local" /> : null}
       {estado.tipo === 'lista' && (cargandoRoles || (localId && isLoading)) ? <EstadoCarga etiqueta="Cargando pedidos" /> : null}

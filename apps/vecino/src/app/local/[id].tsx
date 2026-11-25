@@ -22,6 +22,7 @@ import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { compartir, urlActual } from '@tuki/core/src/ui/compartir';
 import { usePedidoLocal } from '@tuki/core/src/state/pedidoLocal';
 import { estaAbierto, proximaApertura, textoHorario } from '@tuki/core/src/domain/clock';
+import { pausaActiva, recibePedidos, textoPausa } from '@tuki/core/src/domain/horarios';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { horarioLineas } from '@tuki/core/src/domain/horario';
 import { esGastronomia } from '@tuki/core/src/domain/rubros';
@@ -84,7 +85,7 @@ export default function FichaLocal() {
   }
 
   const otroLocal = otroLocalId ? locales?.find((l) => l.id === otroLocalId) : undefined;
-  const abierto = estaAbierto(local.horario, ahora);
+  const abierto = recibePedidos(local, estaAbierto, ahora);
   const unidades = deEsteLocal?.lineas.reduce((a, l) => a + l.cantidad, 0) ?? 0;
   const subtotal = deEsteLocal?.lineas.reduce((a, l) => a + (local.menu.find((m) => m.id === l.itemId)?.precio ?? 0) * l.cantidad, 0) ?? 0;
   const agregar = (itemId: string, cantidad: number) => {
@@ -100,7 +101,7 @@ export default function FichaLocal() {
   const conFotos = local.menu.filter((m) => m.imagen).length >= local.menu.length / 2;
   const columnas = width >= PUNTO_ESCRITORIO ? 4 : width >= 700 ? 3 : 2;
   const mostrados = filtrados.slice(0, visibles);
-  const estado = abierto ? `Abierto · ${textoHorario(local.horario, ahora)}` : `Cerrado · abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
+  const estado = pausaActiva(local.pausadoHasta, ahora) ? textoPausa(local.pausadoHasta!, ahora) : abierto ? `Abierto · ${textoHorario(local.horario, ahora)}` : `Cerrado · abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
   const meta = [
     local.rubro,
     local.barriosEnvio.length ? `Envío ${formatPesos(local.envio)}` : 'Solo retiro',
