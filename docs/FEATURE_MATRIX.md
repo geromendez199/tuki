@@ -80,8 +80,8 @@ Resumen: BLOCKED 12, IMPLEMENTED 56, IN_PROGRESS 32, NOT_STARTED 150. Total 250.
 | 070 | Cliente | Preguntas frecuentes | IN_PROGRESS | CORE |
 | 071 | Cliente | Soporte dentro de la app | IN_PROGRESS | CORE |
 | 072 | Cliente | Tutorial de primera vez | NOT_STARTED | ADVANCED |
-| 073 | Cliente | Bienvenida y selección de modo | NOT_STARTED | ADVANCED |
-| 074 | Cliente | Recordar último modo usado | NOT_STARTED | ADVANCED |
+| 073 | Cliente | Bienvenida y selección de modo | IN_PROGRESS | CORE |
+| 074 | Cliente | Recordar último modo usado | IN_PROGRESS | CORE |
 | 075 | Cliente | Selector de modo (cliente, repartidor, comercio) | NOT_STARTED | ADVANCED |
 | 076 | Cliente | Carga progresiva de imágenes | IN_PROGRESS | CORE |
 | 077 | Cliente | Compartir comercio (enlace) | NOT_STARTED | ADVANCED |
