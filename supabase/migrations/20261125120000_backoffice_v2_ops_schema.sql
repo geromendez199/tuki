@@ -1,7 +1,6 @@
 -- =====================================================================================================================
 -- TUKI · BACKOFFICE v2 · FASE 1 · ESQUEMA DE BASE DE DATOS (PostgreSQL / Supabase)
--- PROPUESTA: no se aplica sola. Vive en supabase/proposals/. Para aplicarla hay que convertirla en migración
--- (supabase/migrations/) después de validarla. Validada contra el proyecto Tuki en una transacción revertida.
+-- APLICADA en producción (proyecto Tuki) el 2026-11-25 con autorización del dueño, como migración backoffice_v2_ops_schema.
 --
 -- Decisiones clave
 --  1. Todo el backoffice vive en el esquema `ops`, no expuesto a la API REST. Se accede por RPC (security definer),

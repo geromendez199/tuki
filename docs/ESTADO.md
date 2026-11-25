@@ -237,3 +237,9 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Verificado: enlaces del pie, documento inexistente con estado vacío, axe sin violaciones, e2e 17/17.
 - Textos legales completos sobre Ley 24.240, CCyC (arts. 328, 1110, 1116), Ley 25.326 (con la leyenda obligatoria de la AAIP) y Res. SCI 424/2020. Nueva página `/legal/arrepentimiento` y enlace "Arrepentimiento" en el pie. Solo faltan razón social, CUIT, domicilio y email del titular ([COMPLETAR]); la app avisa únicamente eso. Recomendado: validación por abogado matriculado.
 - Datos del titular cargados: Tuki, CUIT 20-41601961-5, Rafaela (Santa Fe), contacto geromendez199@gmail.com (publicación autorizada por el dueño). Sin calle por decisión del dueño: recomendable agregar un domicilio para notificaciones antes de operar comercialmente (Ley 24.240).
+
+## Backoffice v2 · Fase 1 (2026-11-25)
+- Esquema `ops` aplicado en Supabase (46 tablas, RLS en todas, auditoría inmutable, libro mayor de partida doble, PostGIS). `pedidos` suma `zone_id`, `surge_multiplier`, `service_fee`, `customer_location`. Operadores actuales → `super_admin`.
+- Decisiones del dueño: seguir con Expo/React Native Web y usar MapLibre + OpenStreetMap.
+- Sin escrituras de cliente todavía: las RPC llegan en la Fase 3. Clima, Mercado Pago/Stripe/POS bloqueados por credenciales.
+- Próximo: Fase 2 (estructura de `/admin`, menú por permisos, componentes compartidos), luego Live Ops y Finanzas.

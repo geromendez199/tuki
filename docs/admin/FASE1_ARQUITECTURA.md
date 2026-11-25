@@ -1,6 +1,6 @@
 # Backoffice v2 · Fase 1 · Arquitectura de datos
 
-Esquema completo: `supabase/proposals/admin_backoffice_schema.sql` (propuesta; **no aplicada** en producción).
+Esquema completo: `supabase/migrations/20261125120000_backoffice_v2_ops_schema.sql` (**aplicada** en producción el 2026-11-25).
 Validación: ejecutado entero contra el proyecto Tuki en una transacción revertida → 46 tablas, 46 con RLS, 46 políticas, CUIT válido/ inválido verificado, sin persistir nada.
 
 ## Decisiones
@@ -80,6 +80,4 @@ Sin relación directa: `dispatch_config` (versionada, una activa), `service_fee_
 
 ## Pendiente para aprobar
 
-1. ¿Se aplica el esquema como migración? (cambia producción; agrega columnas a `pedidos`).
-2. Stack de la Fase 2: seguir en Expo/RN Web (recomendado, cero costo y un solo código) o Next.js separado.
-3. Mapa: MapLibre + OpenStreetMap (gratis) o Mapbox/Google.
+1. ~~Aplicar el esquema~~ Hecho. Decidido: Expo/RN Web + MapLibre (OpenStreetMap).
