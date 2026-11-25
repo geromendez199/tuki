@@ -1,14 +1,14 @@
 // Textos legales de Tuki redactados sobre el marco argentino: Ley 24.240 (Defensa del Consumidor), Código Civil y
 // Comercial (CCyC), Ley 25.326 (Protección de Datos Personales), Res. SCI 424/2020 (botón de arrepentimiento).
-// No reemplazan el asesoramiento de un abogado matriculado. Los datos del titular se marcan con [COMPLETAR].
+// No reemplazan el asesoramiento de un abogado matriculado. Si falta un dato, se marca con [COMPLETAR] y la app lo avisa.
 export type DocLegal = 'terminos' | 'privacidad' | 'seguridad' | 'arrepentimiento';
 
 export interface SeccionLegal { titulo: string; parrafos: string[] }
 export interface Documento { titulo: string; resumen: string; secciones: SeccionLegal[] }
 
 export const ACTUALIZADO = '25/11/2026';
-export const TITULAR = 'Tuki [COMPLETAR: razón social y CUIT], con domicilio en [COMPLETAR: domicilio], Rafaela, Santa Fe';
-export const EMAIL_CONTACTO = '[COMPLETAR: email de contacto]';
+export const TITULAR = 'Tuki (CUIT 20-41601961-5), con domicilio en Rafaela, Santa Fe, Argentina';
+export const EMAIL_CONTACTO = 'geromendez199@gmail.com';
 
 export function faltanDatos(d: Documento): boolean {
   return d.secciones.some((s) => s.parrafos.some((p) => p.includes('[COMPLETAR')));
