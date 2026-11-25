@@ -147,3 +147,10 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - `turnos_libres` queda **público a propósito**: devuelve solo inicio y fin de horarios libres de servicios activos, sin datos de clientes. Aprobado por el dueño.
 - Pendiente manual (dashboard de Supabase, Auth → protección de contraseñas): activar "Leaked password protection". No se puede activar desde esta sesión.
 - Pendiente: el dueño debe pasar egress y almacenamiento medidos del dashboard para `docs/FREE_TIER_BUDGET.md`.
+
+## Matriz de requisitos (250)
+
+- `docs/FEATURE_MATRIX.md` y `packages/core/src/config/requisitos.ts`: 250 entradas con rangos Cliente 001–080, Repartidor 081–145, Comercio 146–210, Administración 211–250.
+- **Aviso:** es una reconstrucción a partir de la directiva V11 y del estado del repo. No es el catálogo original; los nombres deben reemplazarse cuando esté disponible.
+- Resumen actual: 56 IMPLEMENTED, 32 IN_PROGRESS, 150 NOT_STARTED, 12 BLOCKED, 0 VERIFIED.
+- Ningún requisito está VERIFIED: no hubo pruebas en Android ni iOS.
