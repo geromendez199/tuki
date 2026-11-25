@@ -34,6 +34,7 @@ export interface Servicio {
   descripcion: string;
   duracionMin: number;
   precio: Centavos | null;
+  activo: boolean;
 }
 
 export interface Turno {

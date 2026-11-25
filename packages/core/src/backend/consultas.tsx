@@ -408,3 +408,32 @@ export function useReclamosAdmin(activo: boolean) {
 export function useAuditoriaAdmin(activo: boolean) {
   return useQuery({ queryKey: ['admin-auditoria'], queryFn: api.auditoriaAdmin, enabled: activo });
 }
+
+// Cualquier cambio de un negocio invalida el catálogo público y el editable.
+function useInvalidarNegocios() {
+  const qc = useQueryClient();
+  return () => {
+    qc.invalidateQueries({ queryKey: ['catalogo'] });
+    qc.invalidateQueries({ queryKey: ['catalogo-editable'] });
+  };
+}
+export function useAdminGuardarLocal() {
+  const invalidar = useInvalidarNegocios();
+  return useMutation({ mutationFn: (v: { local: string; datos: api.DatosLocal }) => api.adminGuardarLocal(v.local, v.datos), onSuccess: invalidar });
+}
+export function useAdminGuardarProducto() {
+  const invalidar = useInvalidarNegocios();
+  return useMutation({ mutationFn: (v: { local: string; item: string | null; datos: api.DatosProducto }) => api.adminGuardarProducto(v.local, v.item, v.datos), onSuccess: invalidar });
+}
+export function useAdminEliminarProducto() {
+  const invalidar = useInvalidarNegocios();
+  return useMutation({ mutationFn: (v: { local: string; item: string }) => api.adminEliminarProducto(v.local, v.item), onSuccess: invalidar });
+}
+export function useAdminGuardarServicio() {
+  const invalidar = useInvalidarNegocios();
+  return useMutation({ mutationFn: (v: { local: string; servicio: string | null; datos: api.DatosServicio }) => api.adminGuardarServicio(v.local, v.servicio, v.datos), onSuccess: invalidar });
+}
+export function useAdminEliminarServicio() {
+  const invalidar = useInvalidarNegocios();
+  return useMutation({ mutationFn: (v: { local: string; servicio: string }) => api.adminEliminarServicio(v.local, v.servicio), onSuccess: invalidar });
+}

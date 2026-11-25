@@ -5,14 +5,14 @@ import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
 
-export type Seccion = 'resumen' | 'pedidos' | 'comercios' | 'repartidores' | 'reclamos' | 'precios' | 'auditoria';
+export type Seccion = 'resumen' | 'pedidos' | 'comercios' | 'altas' | 'repartidores' | 'reclamos' | 'auditoria';
 export const SECCIONES: { id: Seccion; texto: string; icono: IconName }[] = [
   { id: 'resumen', texto: 'Resumen', icono: 'inicio' },
   { id: 'pedidos', texto: 'Pedidos', icono: 'cocina' },
   { id: 'comercios', texto: 'Comercios', icono: 'tienda' },
+  { id: 'altas', texto: 'Altas', icono: 'nota' },
   { id: 'repartidores', texto: 'Repartidores', icono: 'reparto' },
   { id: 'reclamos', texto: 'Reclamos', icono: 'reclamo' },
-  { id: 'precios', texto: 'Precios', icono: 'pago' },
   { id: 'auditoria', texto: 'Auditoría', icono: 'nota' },
 ];
 

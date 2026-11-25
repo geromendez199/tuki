@@ -16,10 +16,10 @@ import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { MenuLateral, NavAdmin, type Seccion as SeccionAdmin } from '../../admin/Shell';
 import { Resumen } from '../../admin/Resumen';
 import { Pedidos } from '../../admin/Pedidos';
-import { Comercios } from '../../admin/Comercios';
+import { Altas } from '../../admin/Altas';
+import { EditorNegocios } from '../../admin/negocio/Editor';
 import { Repartidores } from '../../admin/Repartidores';
 import { Reclamos } from '../../admin/Reclamos';
-import { Precios } from '../../admin/Precios';
 import { Auditoria } from '../../admin/Auditoria';
 
 export default function Administracion() {
@@ -65,8 +65,8 @@ function IngresoAtencion() {
 }
 
 const TITULO: Record<SeccionAdmin, string> = {
-  resumen: 'Resumen', pedidos: 'Pedidos', comercios: 'Comercios', repartidores: 'Repartidores',
-  reclamos: 'Reclamos', precios: 'Precios y stock', auditoria: 'Auditoría',
+  resumen: 'Resumen', pedidos: 'Pedidos', comercios: 'Comercios', altas: 'Altas de comercio', repartidores: 'Repartidores',
+  reclamos: 'Reclamos', auditoria: 'Auditoría',
 };
 
 function PanelAtencion() {
@@ -76,10 +76,10 @@ function PanelAtencion() {
   const contenido = {
     resumen: <Resumen onIr={(s) => setSeccion(s as SeccionAdmin)} />,
     pedidos: <Pedidos />,
-    comercios: <Comercios />,
+    comercios: <EditorNegocios />,
+    altas: <Altas />,
     repartidores: <Repartidores />,
     reclamos: <Reclamos />,
-    precios: <Precios />,
     auditoria: <Auditoria />,
   }[seccion];
   return (

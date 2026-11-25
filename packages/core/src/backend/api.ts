@@ -36,6 +36,7 @@ interface FilaServicio {
   descripcion: string;
   duracion_min: number;
   precio_centavos: number | null;
+  activo: boolean;
 }
 interface FilaTurno {
   id: string;
@@ -70,7 +71,7 @@ interface FilaLocal {
   menu_items?: FilaMenu[];
 }
 // Solo las columnas que usa la app (menos datos por carga; las inactivas se filtran por RLS).
-const COLUMNAS_CATALOGO = 'id, nombre, rubro, barrio, referencia, ficticio, barrios_envio, envio_centavos, demora_min_min, demora_max_min, punto_retiro, horario, fuente, verificado_el, lat, lng, logo_url, contactos, menu_items(id, nombre, descripcion, precio_centavos, vegetariano, porciones, disponible, imagen_url, categoria), servicios(id, nombre, descripcion, duracion_min, precio_centavos)';
+const COLUMNAS_CATALOGO = 'id, nombre, rubro, barrio, referencia, ficticio, barrios_envio, envio_centavos, demora_min_min, demora_max_min, punto_retiro, horario, fuente, verificado_el, lat, lng, logo_url, contactos, menu_items(id, nombre, descripcion, precio_centavos, vegetariano, porciones, disponible, imagen_url, categoria), servicios(id, nombre, descripcion, duracion_min, precio_centavos, activo)';
 interface FilaEvento {
   ocurrido_en: string;
   autor: string;
@@ -156,6 +157,7 @@ export function mapLocal(f: FilaLocal): Local {
       descripcion: s.descripcion,
       duracionMin: s.duracion_min,
       precio: s.precio_centavos,
+      activo: s.activo,
     })),
     fuente: f.fuente,
     verificadoEl: f.verificado_el,
@@ -726,4 +728,33 @@ export async function auditoriaAdmin(): Promise<AuditoriaAdmin[]> {
     supabase.rpc('admin_auditoria', { p_limite: 50 }),
   );
   return filas.map((f) => ({ id: f.id, autorRol: f.autor_rol, accion: f.accion, detalle: f.detalle ?? {}, creadoEn: f.creado_en }));
+}
+
+// ---------------------------------------------------------------- edición completa de negocios (solo Atención)
+export type DatosLocal = Partial<{
+  nombre: string; rubro: string; barrio: string; referencia: string; punto_retiro: string;
+  envio_centavos: number; demora_min_min: number; demora_max_min: number; barrios_envio: string[];
+  horario: Franja[]; contactos: Contacto[]; logo_url: string | null;
+}>;
+export async function adminGuardarLocal(local: string, datos: DatosLocal): Promise<void> {
+  await ejecutar(supabase.rpc('admin_guardar_local', { p_local: local, p_datos: datos }));
+}
+
+export type DatosProducto = Partial<{
+  nombre: string; descripcion: string; precio_centavos: number; disponible: boolean; vegetariano: boolean;
+  porciones: number; categoria: string | null; imagen_url: string | null;
+}>;
+export async function adminGuardarProducto(local: string, item: string | null, datos: DatosProducto): Promise<void> {
+  await ejecutar(supabase.rpc('admin_guardar_producto', { p_local: local, p_item: item, p_datos: datos }));
+}
+export async function adminEliminarProducto(local: string, item: string): Promise<'eliminado' | 'ocultado'> {
+  return ejecutar<'eliminado' | 'ocultado'>(supabase.rpc('admin_eliminar_producto', { p_local: local, p_item: item }));
+}
+
+export type DatosServicio = Partial<{ nombre: string; descripcion: string; duracion_min: number; precio_centavos: number | null; activo: boolean }>;
+export async function adminGuardarServicio(local: string, servicio: string | null, datos: DatosServicio): Promise<void> {
+  await ejecutar(supabase.rpc('admin_guardar_servicio', { p_local: local, p_servicio: servicio, p_datos: datos }));
+}
+export async function adminEliminarServicio(local: string, servicio: string): Promise<'eliminado' | 'desactivado'> {
+  return ejecutar<'eliminado' | 'desactivado'>(supabase.rpc('admin_eliminar_servicio', { p_local: local, p_servicio: servicio }));
 }

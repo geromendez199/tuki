@@ -252,3 +252,11 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Al probar el panel, el código de Atención de un solo uso se canjeó desde un navegador de prueba y creó un operador "Dueño" asociado a esa sesión anónima. El dueño autorizó quitar ese rol; se quitó el único operador de la tabla `operadores`, que ya no tiene ninguno. El código quedó consumido.
 - Sin operadores activos: nadie puede entrar a `/admin` hasta que se genere un código nuevo (no se generó: el dueño lo pidió así).
 - Sin verificar: el panel con sesión de Atención. Pendiente de revisión por el dueño con un código nuevo.
+
+## Edición completa de cada negocio (panel de Atención)
+
+- Pestaña por negocio, y dentro: **Datos** (nombre, rubro, barrio, referencia, punto de retiro, logo), **Entrega** (costo, demora, barrios que cubre), **Horario** (día por día), **Contacto** (teléfonos, WhatsApp, web), **Productos** (alta, edición, precio, disponible/agotado, categoría, vegetariano, porciones, foto por URL) y **Servicios** con turno.
+- Escritura solo por funciones del servidor (`admin_guardar_local`, `admin_guardar_producto`, `admin_eliminar_producto`, `admin_guardar_servicio`, `admin_eliminar_servicio`). Validan rol, datos y registran auditoría. Un producto o servicio con pedidos o turnos se oculta/desactiva en lugar de borrarse.
+- Verificado en transacción de base (revertida): usuario común bloqueado; Atención edita, crea, borra, rechaza un producto ajeno y una URL de logo insegura.
+- Build, e2e 17/17, axe sin violaciones. **No verificado visualmente con sesión de Atención**: Gero puede revisarlo entrando a `/admin`.
+- Pendiente: subida de fotos a Storage (hoy se pega una URL https); alta de un negocio nuevo desde el panel (hoy solo edición).

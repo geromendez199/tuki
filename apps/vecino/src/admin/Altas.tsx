@@ -13,7 +13,7 @@ import type { EstadoAlta } from '@tuki/core/src/domain/alta';
 
 const ESTADO_TXT: Record<EstadoAlta, string> = { pendiente: 'Pendiente', documentos_recibidos: 'Documentos recibidos', verificada: 'Verificada', rechazada: 'Rechazada' };
 
-export function Comercios() {
+export function Altas() {
   const [estado, setEstado] = useState<EstadoAlta>('pendiente');
   const altas = useAltasAdmin(true, estado);
   const resolver = useResolverAlta();
