@@ -1,5 +1,6 @@
 // API tipada de Tuki sobre Supabase. Toda escritura pasa por funciones del servidor (RPC);
 // las lecturas respetan la RLS (cada persona ve solo lo suyo o lo de su local).
+import type { PermisosAdmin } from '../domain/admin';
 import { supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
@@ -422,6 +423,10 @@ export async function accionCaso(casoId: string, accion: AccionCaso): Promise<vo
 export async function misRoles(): Promise<Roles> {
   const data = await ejecutar<{ operador: boolean; locales: { id: string; nombre: string }[] }>(supabase.rpc('mis_roles'));
   return { operador: !!data?.operador, locales: data?.locales ?? [] };
+}
+
+export async function permisosAdmin(): Promise<PermisosAdmin | null> {
+  return ejecutar<PermisosAdmin | null>(supabase.rpc('admin_mis_permisos'));
 }
 
 export async function canjearInvitacion(codigo: string): Promise<{ tipo: 'local' | 'operador'; nombre: string }> {

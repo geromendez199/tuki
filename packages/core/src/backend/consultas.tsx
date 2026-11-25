@@ -123,6 +123,11 @@ export function useRoles() {
   return useQuery({ queryKey: ['roles', userId], queryFn: api.misRoles, enabled: !!userId });
 }
 
+export function usePermisosAdmin() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['admin-permisos', userId], queryFn: api.permisosAdmin, enabled: !!userId, staleTime: 5 * 60_000 });
+}
+
 export function usePedidosLocal(localId: string | null) {
   const { userId } = useSesion();
   const qc = useQueryClient();

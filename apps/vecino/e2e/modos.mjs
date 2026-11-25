@@ -67,6 +67,11 @@ for (const [nombre, disp] of [['iPhone', iphone], ['PC', { viewport: { width: 12
   await ir(p, '/admin');
   ok(`Admin ${nombre}: pide el código de Atención`, await p.getByLabel('Código de Atención').count());
   ok(`Admin ${nombre}: sin scroll horizontal`, (await overflow(p)) === 0);
+  // Cada módulo es una ruta propia: un enlace directo sin sesión de Atención cae en el mismo acceso, no en un 404.
+  for (const ruta of ['pedidos', 'merchants', 'riders', 'live-ops', 'finance', 'settings']) {
+    await ir(p, `/admin/${ruta}`);
+    ok(`Admin ${nombre}: /admin/${ruta} pide el código`, await p.getByLabel('Código de Atención').count());
+  }
 }
 
 await b.close();

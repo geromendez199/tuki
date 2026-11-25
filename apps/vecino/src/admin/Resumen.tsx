@@ -10,21 +10,23 @@ import { formatPesos } from '@tuki/core/src/domain/money';
 import { Metrica } from './Metrica';
 import { Panel } from './Panel';
 import { GraficoVentas } from './Grafico';
-import type { Seccion } from './Shell';
+import { useRouter } from 'expo-router';
 
-export function Resumen({ onIr }: { onIr: (sec: Seccion) => void }) {
+export function Resumen() {
   const { c } = useTema();
+  const router = useRouter();
+  const onIr = (ruta: string) => router.push(ruta as never);
   const r = useResumenAdmin(true);
   const semana = useSemanaAdmin(true);
   if (r.isLoading) return <EstadoCarga etiqueta="Cargando el resumen" />;
   if (r.error) return <Aviso tono="error" texto={mensajeDeError(r.error)} />;
   const d = r.data!;
   const hoy = new Date().toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
-  const candidatos: { texto: string; n: number; ir: Seccion }[] = [
-    { texto: 'Envíos sin repartidor', n: d.pedidos_sin_repartidor, ir: 'pedidos' },
-    { texto: 'Reclamos abiertos', n: d.reclamos_abiertos, ir: 'reclamos' },
-    { texto: 'Altas de comercio por revisar', n: d.altas_pendientes, ir: 'altas' },
-    { texto: 'Solicitudes de repartidor', n: d.repartidores_pendientes, ir: 'repartidores' },
+  const candidatos: { texto: string; n: number; ir: string }[] = [
+    { texto: 'Envíos sin repartidor', n: d.pedidos_sin_repartidor, ir: '/admin/pedidos' },
+    { texto: 'Reclamos abiertos', n: d.reclamos_abiertos, ir: '/admin/support' },
+    { texto: 'Altas de comercio por revisar', n: d.altas_pendientes, ir: '/admin/altas' },
+    { texto: 'Solicitudes de repartidor', n: d.repartidores_pendientes, ir: '/admin/riders' },
   ];
   const pendientes = candidatos.filter((p) => p.n > 0);
   return (

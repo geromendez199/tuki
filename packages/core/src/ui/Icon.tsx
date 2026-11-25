@@ -33,6 +33,16 @@ import Wrench from 'lucide-react-native/icons/wrench';
 import Heart from 'lucide-react-native/icons/heart';
 import Share2 from 'lucide-react-native/icons/share-2';
 import X from 'lucide-react-native/icons/x';
+import ArrowUpDown from 'lucide-react-native/icons/arrow-up-down';
+import Flag from 'lucide-react-native/icons/flag';
+import Headset from 'lucide-react-native/icons/headset';
+import Map from 'lucide-react-native/icons/map';
+import Megaphone from 'lucide-react-native/icons/megaphone';
+import Settings from 'lucide-react-native/icons/settings';
+import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
+import Tag from 'lucide-react-native/icons/tag';
+import Wallet from 'lucide-react-native/icons/wallet';
+import Webhook from 'lucide-react-native/icons/webhook';
 import type { LucideIcon } from 'lucide-react-native';
 import { useTema } from './tema';
 
@@ -42,7 +52,8 @@ export type IconName =
   | 'volver' | 'cerrar' | 'mas' | 'menos' | 'check' | 'lugar' | 'nota' | 'copiar'
   | 'reiniciar' | 'reloj' | 'flecha' | 'reclamo' | 'cocina' | 'reparto' | 'retiro'
   | 'pago' | 'alerta' | 'info' | 'ok' | 'sinConexion' | 'llave' | 'persona' | 'deshacer'
-  | 'telefono' | 'whatsapp' | 'web' | 'favorito' | 'compartir';
+  | 'telefono' | 'whatsapp' | 'web' | 'favorito' | 'compartir'
+  | 'ordenar' | 'bandera' | 'soporte' | 'mapa' | 'megafono' | 'ajustes' | 'controles' | 'tarifa' | 'billetera' | 'enlaces';
 
 const LUCIDE: Record<IconName, LucideIcon> = {
   inicio: House,
@@ -80,6 +91,16 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   llave: KeyRound,
   persona: UserRound,
   deshacer: Undo2,
+  ordenar: ArrowUpDown,
+  bandera: Flag,
+  soporte: Headset,
+  mapa: Map,
+  megafono: Megaphone,
+  ajustes: Settings,
+  controles: SlidersHorizontal,
+  tarifa: Tag,
+  billetera: Wallet,
+  enlaces: Webhook,
 };
 
 interface Props {

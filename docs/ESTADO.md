@@ -277,3 +277,10 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Decisiones del dueño: seguir con Expo/React Native Web y usar MapLibre + OpenStreetMap.
 - Sin escrituras de cliente todavía: las RPC llegan en la Fase 3. Clima, Mercado Pago/Stripe/POS bloqueados por credenciales.
 - Próximo: Fase 2 (estructura de `/admin`, menú por permisos, componentes compartidos), luego Live Ops y Finanzas.
+
+## Backoffice v2 · Fase 2 (2026-11-25)
+- `/admin` ahora tiene una ruta por módulo (marco común en `app/admin/_layout.tsx`): `/admin`, `pedidos`, `merchants`, `altas`, `riders`, `support`, `settings` (funcionan con datos reales) y `live-ops`, `finance`, `marketing`, `pricing`, `dispatch-config`, `webhooks`, `feature-flags` (pantalla honesta "Pronto", sin datos inventados).
+- Menú por permisos: RPC `admin_mis_permisos` (aplicada) + `domain/admin.ts` (con pruebas). El servidor sigue validando cada acción; ocultar un menú es solo comodidad. Un operador histórico sin fila en `ops.staff` se trata como `super_admin`.
+- Componentes compartidos nuevos en `apps/vecino/src/admin/ui/`: `TablaDatos` (tabla ordenable en pantalla ancha, fichas en celular, con carga, error, vacío y paginación) e `InsigniaEstado` (pedido, KYB, presencia, liquidación). `Metrica` hace de tarjeta de KPI. `Pedidos` ya usa la tabla.
+- Verificación: typecheck 0 errores, 37 pruebas de dominio, e2e 29/29 (incluye acceso directo a cada ruta sin sesión). Consola con sesión: verificada con red simulada en el navegador (sin tocar la base) en 1280 y 390 px, como superadministración y como soporte: sin desborde horizontal ni errores de JavaScript. **No** verificada con una sesión de Atención real.
+- Límite conocido: los roles que no son `super_admin` ven su menú, pero las consultas heredadas (`admin_resumen`, `admin_pedidos`…) siguen exigiendo ser operador; se abren por permiso en la Fase 3 junto con cada módulo.
