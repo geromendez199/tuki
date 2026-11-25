@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
 import { Campo, Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
@@ -114,12 +114,12 @@ export default function Inicio() {
 
           {locales ? (
             <>
-            <GrupoChips etiqueta="Rubros">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Rubros" style={{ marginTop: espacio[2] }} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }}>
               <Chip texto="Todos" seleccionado={!categoriaElegida} onPress={() => setCategoriaId(null)} />
               {CATEGORIAS.map((c) => (
                 <Chip key={c.id} texto={c.nombre} seleccionado={categoriaElegida?.id === c.id} onPress={() => setCategoriaId(c.id)} />
               ))}
-            </GrupoChips>
+            </ScrollView>
             <Seccion titulo={categoriaElegida ? categoriaElegida.nombre : 'Lugares en Rafaela'}>
               <Grupo>
                 {localesFiltrados.map((l) => (

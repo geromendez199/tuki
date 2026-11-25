@@ -297,6 +297,6 @@ const s = StyleSheet.create({
     gap: espacio[3],
   },
   iconoFila: { width: 40, height: 40, borderRadius: radio.md, alignItems: 'center', justifyContent: 'center' },
-  imagenFila: { width: 56, height: 56, borderRadius: radio.md, backgroundColor: '#E9E2D2' },
+  imagenFila: { width: 80, height: 80, borderRadius: radio.lg, backgroundColor: '#E9E2D2' },
   pie: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: espacio[3], alignItems: 'center' },
 });
