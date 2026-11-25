@@ -13,7 +13,7 @@ import { useCatalogo, useMisCasos, usePedido } from '@tuki/core/src/backend/cons
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { lineasParaRepetir } from '@tuki/core/src/domain/repetir';
 import type { CartLine } from '@tuki/core/src/domain/types';
-import { ETIQUETA_ESTADO, pasosPedido, pedidoCerrado } from '@tuki/core/src/domain/estados';
+import { ETIQUETA_ESTADO, pasosPedido, pedidoCancelado, pedidoCerrado, pedidoEntregado } from '@tuki/core/src/domain/estados';
 import { formatRelativo } from '@tuki/core/src/domain/clock';
 
 export default function PedidoPantalla() {
@@ -54,6 +54,8 @@ function Detalle({ id }: { id: string }) {
 
   const pasos = pasosPedido(pedido.entrega);
   const cerrado = pedidoCerrado(pedido);
+  const cancelado = pedidoCancelado(pedido);
+  const entregado = pedidoEntregado(pedido);
   const caso = casos?.find((x) => x.pedidoId === pedido.id && x.estado !== 'resuelto') ?? casos?.find((x) => x.pedidoId === pedido.id);
 
   return (
@@ -94,7 +96,7 @@ function Detalle({ id }: { id: string }) {
           ) : null}
           {caso ? (
             <Boton texto="Ver mi reclamo" icono="reclamo" ancho onPress={() => router.push(`/caso/${caso.id}`)} />
-          ) : cerrado ? (
+          ) : entregado ? (
             <Boton texto="Falta algo o llegó mal" icono="reclamo" variante="secundario" ancho onPress={() => router.push(`/ayuda/${pedido.id}`)} />
           ) : null}
         </Pie>
@@ -102,7 +104,7 @@ function Detalle({ id }: { id: string }) {
     >
       <View style={{ paddingTop: espacio[6], gap: espacio[3] }} accessibilityLiveRegion="polite">
         <Texto variante="display">{ETIQUETA_ESTADO[pedido.estado]}</Texto>
-        <ProgresoPasos total={pasos.length} actual={Math.max(0, pasos.indexOf(pedido.estado))} etiqueta={`Paso ${pasos.indexOf(pedido.estado) + 1} de ${pasos.length}`} />
+        {!cancelado ? <ProgresoPasos total={pasos.length} actual={Math.max(0, pasos.indexOf(pedido.estado))} etiqueta={`Paso ${pasos.indexOf(pedido.estado) + 1} de ${pasos.length}`} /> : null}
         {!cerrado ? (
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: espacio[2], flexWrap: 'wrap' }}>
             <Texto variante="cuerpo" tono="secundario">
@@ -115,6 +117,10 @@ function Detalle({ id }: { id: string }) {
               </Texto>
             </View>
           </View>
+        ) : cancelado ? (
+          <Texto variante="cuerpo" tono="secundario">
+            No se cobró nada. Podés pedir de nuevo cuando quieras · {formatRelativo(new Date(pedido.actualizadoEn))}
+          </Texto>
         ) : (
           <Texto variante="cuerpo" tono="secundario">
             {pedido.entrega === 'retiro' ? 'Lo retiraste' : 'Te lo entregaron'} · {formatRelativo(new Date(pedido.actualizadoEn))}
@@ -137,7 +143,7 @@ function Detalle({ id }: { id: string }) {
           )}
           <Fila
             icono="pago"
-            titulo={pedido.pago.estado === 'cobrado' ? 'Pagado en efectivo' : 'Pago en efectivo pendiente'}
+            titulo={cancelado ? 'No se cobró nada' : pedido.pago.estado === 'cobrado' ? 'Pagado en efectivo' : 'Pago en efectivo pendiente'}
             detalle={`Comprobante ${pedido.pago.id}`}
           />
         </Grupo>

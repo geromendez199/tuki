@@ -33,6 +33,27 @@ export function candidatosReasignacion(flota: LiveFlota[], actual: string | null
     .sort((a, b) => Number(b.disponible) - Number(a.disponible) || a.activas - b.activas || a.nombre.localeCompare(b.nombre, 'es'));
 }
 
+export type Responsable = 'merchant' | 'rider' | 'customer' | 'platform';
+export const RESPONSABLES: { valor: Responsable; texto: string }[] = [
+  { valor: 'merchant', texto: 'Comercio' }, { valor: 'rider', texto: 'Repartidor' }, { valor: 'customer', texto: 'Cliente' }, { valor: 'platform', texto: 'Plataforma' },
+];
+/** Motivos de cancelación (los mismos códigos que valida el servidor) y el responsable que más se asocia a cada uno. */
+export const MOTIVOS_CANCELACION: { codigo: string; texto: string; responsable: Responsable }[] = [
+  { codigo: 'merchant_rejected', texto: 'El comercio no pudo tomarlo', responsable: 'merchant' },
+  { codigo: 'merchant_closed', texto: 'El comercio está cerrado', responsable: 'merchant' },
+  { codigo: 'no_rider', texto: 'No hay repartidor', responsable: 'platform' },
+  { codigo: 'rider_unreachable', texto: 'El repartidor no puede completarlo', responsable: 'rider' },
+  { codigo: 'customer_request', texto: 'Lo pidió el cliente', responsable: 'customer' },
+  { codigo: 'platform_error', texto: 'Error de la plataforma', responsable: 'platform' },
+  { codigo: 'fraud', texto: 'Sospecha de fraude', responsable: 'customer' },
+  { codigo: 'other', texto: 'Otro motivo (con nota)', responsable: 'platform' },
+];
+/** Se puede cancelar con motivo y responsable; "otro" exige una nota. */
+export function cancelacionValida(codigo: string | null, responsable: Responsable | null, nota: string): boolean {
+  if (!codigo || !responsable) return false;
+  return codigo !== 'other' || nota.trim().length >= 3;
+}
+
 /** Centro del mapa: promedio de los puntos conocidos; Rafaela si no hay ninguno. */
 export const CENTRO_RAFAELA: [number, number] = [-61.4867, -31.2503];
 export function centroDe(puntos: [number, number][]): [number, number] {

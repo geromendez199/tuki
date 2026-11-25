@@ -140,6 +140,14 @@ export function useReasignarRepartidor() {
   });
 }
 
+export function useCancelarPedido() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { pedido: string; motivo: string; responsable: string; nota: string }) => api.opsCancelarPedido(v.pedido, v.motivo, v.responsable, v.nota),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['ops-live'] }), qc.invalidateQueries({ queryKey: ['admin-resumen'] }), qc.invalidateQueries({ queryKey: ['admin-pedidos'] })]),
+  });
+}
+
 export function usePedidosLocal(localId: string | null) {
   const { userId } = useSesion();
   const qc = useQueryClient();

@@ -16,6 +16,8 @@ export function textoEstadoEntrega(estado: string): string {
       return 'En camino al cliente';
     case 'entregado':
       return 'Entregado';
+    case 'cancelado':
+      return 'Cancelado por Atención';
     default:
       return estado;
   }

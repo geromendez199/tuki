@@ -14,6 +14,7 @@ const MAPA: Record<TipoEstado, Record<string, { texto: string; tono: Tono }>> = 
     entregado: { texto: 'Entregado', tono: 'ok' },
     listo_retiro: { texto: 'Listo para retirar', tono: 'marca' },
     retirado: { texto: 'Retirado', tono: 'ok' },
+    cancelado: { texto: 'Cancelado', tono: 'error' },
   },
   kyb: {
     pending_review: { texto: 'Por revisar', tono: 'alerta' },

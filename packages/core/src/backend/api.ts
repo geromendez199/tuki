@@ -433,6 +433,9 @@ export async function permisosAdmin(): Promise<PermisosAdmin | null> {
 export async function opsLiveSnapshot(): Promise<LiveSnapshot> {
   return ejecutar<LiveSnapshot>(supabase.rpc('ops_live_snapshot'));
 }
+export async function opsCancelarPedido(pedido: string, motivo: string, responsable: string, nota: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_cancelar_pedido', { p_pedido: pedido, p_motivo: motivo, p_responsable: responsable, p_nota: nota || undefined }));
+}
 export async function opsReasignarRepartidor(pedido: string, repartidor: string, motivo: string): Promise<void> {
   await ejecutar(supabase.rpc('ops_reasignar_repartidor', { p_pedido: pedido, p_repartidor: repartidor, p_motivo: motivo }));
 }

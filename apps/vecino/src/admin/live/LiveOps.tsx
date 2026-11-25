@@ -8,11 +8,11 @@ import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
-import { useLiveSnapshot, usePermisosAdmin, useReasignarRepartidor } from '@tuki/core/src/backend/consultas';
+import { useLiveSnapshot, usePermisosAdmin, useCancelarPedido, useReasignarRepartidor } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { tienePermiso } from '@tuki/core/src/domain/admin';
 import { formatPesos } from '@tuki/core/src/domain/money';
-import { candidatosReasignacion, contarPorEstado, ETIQUETA_FUEGO, type LiveFuego, type LivePedido } from '@tuki/core/src/domain/live';
+import { candidatosReasignacion, cancelacionValida, contarPorEstado, ETIQUETA_FUEGO, MOTIVOS_CANCELACION, RESPONSABLES, type LiveFlota, type LiveFuego, type LivePedido, type Responsable } from '@tuki/core/src/domain/live';
 import { Metrica } from '../Metrica';
 import { Panel } from '../Panel';
 import { InsigniaEstado } from '../ui/InsigniaEstado';
@@ -32,6 +32,10 @@ export function LiveOps() {
   const permisos = usePermisosAdmin().data;
   const puedeIntervenir = tienePermiso(permisos, 'live.intervene');
   const [reasignando, setReasignando] = useState<string | null>(null);
+  const [cancelando, setCancelando] = useState<string | null>(null);
+  const reasignar = (id: string) => { setCancelando(null); setReasignando(id); };
+  const cancelar = (id: string) => { setReasignando(null); setCancelando(id); };
+  const puedeCancelar = tienePermiso(permisos, 'orders.cancel');
   const [foco, setFoco] = useState<{ lat: number; lng: number; clave: string } | null>(null);
   const snap = q.data;
 
@@ -89,8 +93,9 @@ export function LiveOps() {
     {
       id: 'acc', titulo: 'Acción', peso: 1.6, alinear: 'der',
       celda: (p) => (
-        <View style={{ flexDirection: 'row', gap: espacio[2] }}>
-          {puedeIntervenir && p.entrega === 'envio' && p.estado !== 'confirmado' ? <Boton texto="Reasignar" variante="secundario" onPress={() => setReasignando(p.id)} /> : null}
+        <View style={{ flexDirection: 'row', gap: espacio[2], flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+          {puedeIntervenir && p.entrega === 'envio' && p.estado !== 'confirmado' ? <Boton texto="Reasignar" variante="secundario" onPress={() => reasignar(p.id)} /> : null}
+          {puedeCancelar ? <Boton texto="Cancelar" variante="fantasma" onPress={() => cancelar(p.id)} /> : null}
         </View>
       ),
     },
@@ -136,7 +141,8 @@ export function LiveOps() {
                 <Texto variante="cuerpo" numberOfLines={2}>{descripcion(f)}</Texto>
                 <View style={{ flexDirection: 'row', gap: espacio[2], flexWrap: 'wrap' }}>
                   {p?.lat != null ? <Boton texto="Ver en el mapa" variante="fantasma" onPress={() => irAlMapa(p)} /> : null}
-                  {puedeIntervenir && p && p.entrega === 'envio' && f.tipo === 'order_no_rider_10m' ? <Boton texto="Asignar repartidor" variante="secundario" onPress={() => setReasignando(p.id)} /> : null}
+                  {puedeIntervenir && p && p.entrega === 'envio' && f.tipo === 'order_no_rider_10m' ? <Boton texto="Asignar repartidor" variante="secundario" onPress={() => reasignar(p.id)} /> : null}
+                  {puedeCancelar && p ? <Boton texto="Cancelar pedido" variante="fantasma" onPress={() => cancelar(p.id)} /> : null}
                 </View>
               </View>
             );
@@ -144,6 +150,7 @@ export function LiveOps() {
         </Panel>
       </View>
 
+      {cancelando && pedidoPorId.get(cancelando) ? <PanelCancelar pedido={pedidoPorId.get(cancelando)!} onCerrar={() => setCancelando(null)} /> : null}
       {reasignando && pedidoPorId.get(reasignando) ? <PanelReasignar pedido={pedidoPorId.get(reasignando)!} onCerrar={() => setReasignando(null)} flota={snap.flota} /> : null}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -177,7 +184,7 @@ export function LiveOps() {
   );
 }
 
-function PanelReasignar({ pedido, flota, onCerrar }: { pedido: LivePedido; flota: import('@tuki/core/src/domain/live').LiveFlota[]; onCerrar: () => void }) {
+function PanelReasignar({ pedido, flota, onCerrar }: { pedido: LivePedido; flota: LiveFlota[]; onCerrar: () => void }) {
   const reasignar = useReasignarRepartidor();
   const [elegido, setElegido] = useState<string | null>(null);
   const [motivo, setMotivo] = useState('');
@@ -201,6 +208,36 @@ function PanelReasignar({ pedido, flota, onCerrar }: { pedido: LivePedido; flota
         <Boton texto="Cancelar" variante="fantasma" onPress={onCerrar} />
       </View>
     </Panel>
+    </View>
+  );
+}
+
+function PanelCancelar({ pedido, onCerrar }: { pedido: LivePedido; onCerrar: () => void }) {
+  const cancelar = useCancelarPedido();
+  const [motivo, setMotivo] = useState<string | null>(null);
+  const [responsable, setResponsable] = useState<Responsable | null>(null);
+  const [nota, setNota] = useState('');
+  const elegirMotivo = (codigo: string) => {
+    setMotivo(codigo);
+    setResponsable(MOTIVOS_CANCELACION.find((m) => m.codigo === codigo)?.responsable ?? null);
+  };
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      <Panel titulo={`Cancelar el pedido de ${pedido.local_nombre}`} bajada={`${pedido.entrega === 'retiro' ? 'Retiro' : `Envío a ${pedido.barrio}`} · ${formatPesos(pedido.total_centavos)}. Se avisa al cliente en su pedido y no se cobra nada: el pago es en efectivo al entregar.`} ancho={600}>
+        <GrupoChips etiqueta="Motivo">
+          {MOTIVOS_CANCELACION.map((m) => <Chip key={m.codigo} texto={m.texto} seleccionado={motivo === m.codigo} onPress={() => elegirMotivo(m.codigo)} />)}
+        </GrupoChips>
+        <GrupoChips etiqueta="Responsable">
+          {RESPONSABLES.map((r) => <Chip key={r.valor} texto={r.texto} seleccionado={responsable === r.valor} onPress={() => setResponsable(r.valor)} />)}
+        </GrupoChips>
+        <Campo etiqueta={motivo === 'other' ? 'Nota (obligatoria)' : 'Nota (opcional)'} valor={nota} onCambio={setNota} maxLength={500} multilinea />
+        {cancelar.isError ? <Aviso tono="error" texto={mensajeDeError(cancelar.error)} /> : null}
+        <View style={{ flexDirection: 'row', gap: espacio[2] }}>
+          <Boton texto="Cancelar el pedido" variante="peligro" cargando={cancelar.isPending} deshabilitado={!cancelacionValida(motivo, responsable, nota)}
+            onPress={() => motivo && responsable && cancelar.mutate({ pedido: pedido.id, motivo, responsable, nota: nota.trim() }, { onSuccess: onCerrar })} />
+          <Boton texto="Volver" variante="fantasma" onPress={onCerrar} />
+        </View>
+      </Panel>
     </View>
   );
 }

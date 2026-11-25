@@ -19,3 +19,12 @@ test('centro: Rafaela sin puntos, promedio con puntos', () => {
   assert.deepEqual(centroDe([]), CENTRO_RAFAELA);
   assert.deepEqual(centroDe([[0, 0], [2, 4]]), [1, 2]);
 });
+
+import { cancelacionValida } from './live';
+test('cancelación: exige motivo y responsable; "otro" exige nota', () => {
+  assert.equal(cancelacionValida(null, 'rider', ''), false);
+  assert.equal(cancelacionValida('no_rider', null, ''), false);
+  assert.equal(cancelacionValida('no_rider', 'platform', ''), true);
+  assert.equal(cancelacionValida('other', 'platform', '  '), false);
+  assert.equal(cancelacionValida('other', 'platform', 'Se rompió la moto'), true);
+});

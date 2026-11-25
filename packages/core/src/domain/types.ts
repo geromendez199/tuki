@@ -148,7 +148,8 @@ export type EstadoPedido =
   | 'en_camino'
   | 'entregado'
   | 'listo_retiro'
-  | 'retirado';
+  | 'retirado'
+  | 'cancelado';
 
 export interface LineaPedido {
   itemId: string;

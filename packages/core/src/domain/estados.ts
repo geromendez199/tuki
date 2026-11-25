@@ -13,6 +13,7 @@ export const ETIQUETA_ESTADO: Record<EstadoPedido, string> = {
   entregado: 'Entregado',
   listo_retiro: 'Listo para retirar',
   retirado: 'Retirado',
+  cancelado: 'Pedido cancelado',
 };
 
 // Verbo para el botón del local: "Empezar a preparar", "Marcar listo"…
@@ -24,6 +25,7 @@ export const ACCION_LOCAL: Record<EstadoPedido, string> = {
   entregado: 'Marcar entregado',
   listo_retiro: 'Marcar listo para retirar',
   retirado: 'Marcar retirado',
+  cancelado: '',
 };
 
 export const ETIQUETA_CASO: Record<EstadoCaso, string> = {
@@ -44,7 +46,17 @@ export function siguientePaso(p: Pick<Pedido, 'estado' | 'entrega'>): EstadoPedi
   return i >= 0 && i < pasos.length - 1 ? pasos[i + 1] : null;
 }
 
+/** Terminó su recorrido: entregado, retirado o cancelado. */
 export function pedidoCerrado(p: Pick<Pedido, 'estado'>): boolean {
+  return p.estado === 'entregado' || p.estado === 'retirado' || p.estado === 'cancelado';
+}
+
+export function pedidoCancelado(p: Pick<Pedido, 'estado'>): boolean {
+  return p.estado === 'cancelado';
+}
+
+/** Llegó a manos del cliente: es lo que habilita a reclamar un faltante. */
+export function pedidoEntregado(p: Pick<Pedido, 'estado'>): boolean {
   return p.estado === 'entregado' || p.estado === 'retirado';
 }
 

@@ -9,7 +9,7 @@ import { formatPesos } from '../domain/money';
 import type { Caso, EstadoCaso, EstadoPedido, Pedido } from '../domain/types';
 
 export function InsigniaPedido({ estado }: { estado: EstadoPedido }) {
-  const tono = estado === 'entregado' || estado === 'retirado' ? 'ok' : estado === 'listo_reparto' || estado === 'listo_retiro' ? 'alerta' : 'marca';
+  const tono = estado === 'cancelado' ? 'error' : estado === 'entregado' || estado === 'retirado' ? 'ok' : estado === 'listo_reparto' || estado === 'listo_retiro' ? 'alerta' : 'marca';
   return <Insignia texto={ETIQUETA_ESTADO[estado]} tono={tono} />;
 }
 

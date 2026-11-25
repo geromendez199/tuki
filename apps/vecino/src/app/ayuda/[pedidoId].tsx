@@ -16,7 +16,7 @@ import { useAbrirCaso, useMisCasos, usePedido } from '@tuki/core/src/backend/con
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { ATENCION_HORARIO } from '@tuki/core/src/domain/catalog';
 import { estaAbierto } from '@tuki/core/src/domain/clock';
-import { pedidoCerrado } from '@tuki/core/src/domain/estados';
+import { pedidoEntregado } from '@tuki/core/src/domain/estados';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import type { TipoSolucion } from '@tuki/core/src/domain/types';
 
@@ -90,7 +90,7 @@ function Formulario({ pedidoId }: { pedidoId: string }) {
             <Boton
               texto={abrir.isPending ? 'Enviando…' : seleccion.length ? `Enviar reclamo${solicitud === 'reintegro' ? ` · ${formatPesos(monto)}` : ''}` : 'Enviar reclamo'}
               cargando={abrir.isPending}
-              deshabilitado={!pedidoCerrado(pedido)}
+              deshabilitado={!pedidoEntregado(pedido)}
               ancho
               onPress={enviar}
             />
@@ -107,7 +107,7 @@ function Formulario({ pedidoId }: { pedidoId: string }) {
           />
         </View>
       ) : null}
-      {!pedidoCerrado(pedido) ? (
+      {!pedidoEntregado(pedido) ? (
         <View style={{ marginTop: espacio[5] }}>
           <Aviso tono="alerta" texto="Vas a poder reclamar un faltante cuando el pedido figure como entregado." />
         </View>
