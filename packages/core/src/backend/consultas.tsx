@@ -140,6 +140,14 @@ export function useReasignarRepartidor() {
   });
 }
 
+export function useForzarEntrega() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { pedido: string; motivo: string }) => api.opsForzarEntrega(v.pedido, v.motivo),
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['ops-live'] }), qc.invalidateQueries({ queryKey: ['admin-resumen'] }), qc.invalidateQueries({ queryKey: ['admin-pedidos'] })]),
+  });
+}
+
 // ---- Finanzas
 export function useFinanzasResumen(desde: string, hasta: string, activo: boolean) {
   return useQuery({ queryKey: ['ops-finanzas', desde, hasta], queryFn: () => api.opsFinanzasResumen(desde, hasta), enabled: activo, refetchInterval: activo ? 60_000 : false });
@@ -585,6 +593,14 @@ export function useLiberarEntrega() {
 export function useAvanzarEntrega() {
   const invalidar = useInvalidarReparto();
   return useMutation({ mutationFn: (v: { id: string; desde: string }) => api.avanzarEntrega(v.id, v.desde), onSettled: invalidar });
+}
+export function useEntregarConCodigo() {
+  const invalidar = useInvalidarReparto();
+  return useMutation({ mutationFn: (v: { id: string; codigo: string }) => api.entregarConCodigo(v.id, v.codigo), onSettled: invalidar });
+}
+export function useCodigoEntrega(id: string | undefined, activo: boolean) {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['codigo-entrega', id], queryFn: () => api.miCodigoEntrega(id!), enabled: !!id && !!userId && activo });
 }
 export function useRepartidoresAdmin(activo: boolean) {
   return useQuery({ queryKey: ['repartidores-admin'], queryFn: () => api.listarRepartidores(null), enabled: activo });

@@ -861,6 +861,23 @@ export async function liberarEntrega(id: string): Promise<void> {
 export async function avanzarEntrega(id: string, desde: string): Promise<void> {
   await ejecutar(supabase.rpc('avanzar_entrega', { p_pedido_id: id, p_desde: desde }));
 }
+export interface ResultadoCodigo {
+  ok: boolean;
+  bloqueado: boolean;
+  restantes: number | null;
+}
+/** El repartidor confirma la entrega con el código de 4 dígitos que tiene el cliente. */
+export async function entregarConCodigo(id: string, codigo: string): Promise<ResultadoCodigo> {
+  const r = await ejecutar<{ ok: boolean; bloqueado?: boolean; restantes?: number }>(supabase.rpc('entregar_con_codigo', { p_pedido: id, p_codigo: codigo }));
+  return { ok: !!r.ok, bloqueado: !!r.bloqueado, restantes: r.restantes ?? null };
+}
+/** Código de entrega del pedido: solo lo devuelve el servidor al cliente dueño, mientras el envío está en marcha. */
+export async function miCodigoEntrega(id: string): Promise<string | null> {
+  return (await ejecutar<string | null>(supabase.rpc('mi_codigo_entrega', { p_pedido: id }))) ?? null;
+}
+export async function opsForzarEntrega(pedido: string, motivo: string): Promise<void> {
+  await ejecutar(supabase.rpc('ops_forzar_entrega', { p_pedido: pedido, p_motivo: motivo }));
+}
 
 export async function listarRepartidores(estado: EstadoRepartidor | null): Promise<Repartidor[]> {
   return (await ejecutar<FilaRepartidor[]>(supabase.rpc('listar_repartidores', { p_estado: estado }))).map(mapRepartidor);

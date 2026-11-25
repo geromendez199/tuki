@@ -9,7 +9,7 @@ import { PuertaSesion } from '@tuki/core/src/ui/ConSesion';
 import { LineasPedido, ResumenImportes } from '@tuki/core/src/ui/pedidos';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo, useMisCasos, usePedido } from '@tuki/core/src/backend/consultas';
+import { useCatalogo, useCodigoEntrega, useMisCasos, usePedido } from '@tuki/core/src/backend/consultas';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { lineasParaRepetir } from '@tuki/core/src/domain/repetir';
 import type { CartLine } from '@tuki/core/src/domain/types';
@@ -31,6 +31,7 @@ function Detalle({ id }: { id: string }) {
   const router = useRouter();
   const { c } = useTema();
   const { data: pedido, isLoading, error, refetch, isRefetching } = usePedido(id);
+  const codigoEntrega = useCodigoEntrega(id, !!pedido && pedido.entrega === 'envio' && ['preparacion', 'listo_reparto', 'en_camino'].includes(pedido.estado));
   const { data: casos } = useMisCasos();
   const { data: locales } = useCatalogo();
   const { elegir } = useCarrito();
@@ -132,6 +133,17 @@ function Detalle({ id }: { id: string }) {
         <View style={{ marginTop: espacio[4] }}>
           <Aviso texto="El local ya lo tiene listo y está esperando que salga el reparto." />
         </View>
+      ) : null}
+
+      {codigoEntrega.data ? (
+        <Seccion titulo="Código de entrega">
+          <Grupo>
+            <View style={{ padding: espacio[4], gap: espacio[2] }} accessible accessibilityLabel={`Código de entrega: ${codigoEntrega.data.split('').join(' ')}`}>
+              <Texto variante="display" tabular>{codigoEntrega.data}</Texto>
+              <Texto variante="cuerpo" tono="secundario">Dáselo al repartidor solo cuando tengas tu pedido en la mano.</Texto>
+            </View>
+          </Grupo>
+        </Seccion>
       ) : null}
 
       <Seccion titulo={pedido.entrega === 'retiro' ? 'Dónde retirar' : 'Dónde llega'}>

@@ -1,14 +1,16 @@
 import { Linking, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Campo } from '@tuki/core/src/ui/Controles';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
 import { Aviso, EstadoCarga, EstadoVacio } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useAvanzarEntrega, useLiberarEntrega, useMisEntregas } from '@tuki/core/src/backend/consultas';
+import { useAvanzarEntrega, useEntregarConCodigo, useLiberarEntrega, useMisEntregas } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { formatPesos } from '@tuki/core/src/domain/money';
-import { accionEntrega, enlaceNavegacion, puedeLiberar, textoEstadoEntrega } from '@tuki/core/src/domain/reparto';
+import { accionEntrega, codigoValido, enlaceNavegacion, mensajeCodigoIncorrecto, puedeLiberar, soloDigitos, textoEstadoEntrega } from '@tuki/core/src/domain/reparto';
 
 export default function DetalleEntrega() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -16,6 +18,10 @@ export default function DetalleEntrega() {
   const mias = useMisEntregas(true);
   const avanzar = useAvanzarEntrega();
   const liberar = useLiberarEntrega();
+  const confirmar = useEntregarConCodigo();
+  const [codigo, setCodigo] = useState('');
+  const [rechazo, setRechazo] = useState<string | null>(null);
+  const [bloqueado, setBloqueado] = useState(false);
   const e = mias.data?.find((x) => x.id === id);
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/repartidor'));
   const barra = <BarraSuperior titulo={e ? e.local.nombre : 'Entrega'} subtitulo={e ? `Pedido ${e.id}` : undefined} onVolver={volver} />;
@@ -29,6 +35,19 @@ export default function DetalleEntrega() {
     );
   }
   const accion = accionEntrega(e.estado);
+  const pideCodigo = e.estado === 'en_camino';
+  const enviarCodigo = () =>
+    confirmar.mutate(
+      { id: e.id, codigo: codigo.trim() },
+      {
+        onSuccess: (r) => {
+          if (r.ok) return;
+          setCodigo('');
+          setBloqueado(r.bloqueado);
+          setRechazo(mensajeCodigoIncorrecto(r.restantes, r.bloqueado));
+        },
+      },
+    );
 
   return (
     <Pantalla
@@ -38,9 +57,13 @@ export default function DetalleEntrega() {
       pie={
         accion || puedeLiberar(e.estado) ? (
           <Pie>
+            {confirmar.isError ? <Aviso tono="error" texto={mensajeDeError(confirmar.error)} /> : null}
+            {rechazo && pideCodigo ? <Aviso tono="error" texto={rechazo} /> : null}
             {avanzar.isError ? <Aviso tono="error" texto={mensajeDeError(avanzar.error)} /> : null}
             {liberar.isError ? <Aviso tono="error" texto={mensajeDeError(liberar.error)} /> : null}
-            {accion ? <Boton texto={accion.texto} ancho cargando={avanzar.isPending} onPress={() => avanzar.mutate({ id: e.id, desde: accion.desde })} /> : null}
+            {pideCodigo ? (
+              <Boton texto="Confirmar entrega" ancho cargando={confirmar.isPending} deshabilitado={!codigoValido(codigo) || bloqueado} onPress={enviarCodigo} />
+            ) : accion ? <Boton texto={accion.texto} ancho cargando={avanzar.isPending} onPress={() => avanzar.mutate({ id: e.id, desde: accion.desde })} /> : null}
             {puedeLiberar(e.estado) ? (
               <Boton texto="Liberar entrega" variante="fantasma" ancho cargando={liberar.isPending} onPress={() => liberar.mutate(e.id, { onSuccess: () => router.replace('/repartidor') })} />
             ) : null}
@@ -61,6 +84,22 @@ export default function DetalleEntrega() {
           <Boton texto="Cómo llegar al comercio" icono="lugar" variante="secundario" onPress={() => Linking.openURL(enlaceNavegacion({ lat: e.local.lat, lng: e.local.lng }))} />
         ) : null}
       </Seccion>
+
+      {pideCodigo ? (
+        <Seccion titulo="Código de entrega">
+          <Campo
+            etiqueta="Código del cliente (4 dígitos)"
+            ayuda="Pedíselo al cliente cuando le entregues el pedido. Lo ve en su pantalla."
+            valor={codigo}
+            onCambio={(t) => setCodigo(soloDigitos(t))}
+            teclado="numeric"
+            maxLength={4}
+            autoComplete="off"
+            onEnviar={() => codigoValido(codigo) && !bloqueado && enviarCodigo()}
+            testID="codigo-entrega"
+          />
+        </Seccion>
+      ) : null}
 
       <Seccion titulo="Entrega">
         <Grupo>

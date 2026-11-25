@@ -360,3 +360,14 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
 - Migraciones `cupones_avanzados`, `publicidad`, `documentos_comercio` (aplicadas). Probadas en transacción revertida: días y horarios (hoy, mañana, otro horario, validaciones), compensación (finanzas sin permiso, monto alto rechazado, ajeno no la usa, el dueño la aplica una vez), publicidad (soporte sin acceso, http rechazado, destacado sin comercio rechazado, vencido sin estadísticas, suspendido oculto, contadores) y documentos (finanzas no sube ni ve, onboarding sí, archivo inexistente o de otra carpeta rechazado).
 - Verificado: typecheck 0, 70 pruebas de dominio, e2e 29/29; inicio con banner y destacado con red simulada (vistas y toque contados). No verificado en pantalla con sesión real: la subida real de archivos desde el navegador (solo probé las reglas y el servidor).
 - Sigue sin existir: pasarela de pago y todo lo que depende de ella (reembolsos a billetera o tarjeta, Mercado Pago, Stripe), cajas POS, clima automático, tarifa por kilómetro (direcciones sin geolocalizar), planes Plus/One, motor automático de despacho, foto de entrega, alertas por varias cuentas en un dispositivo.
+
+## Código de entrega (2026-11-25)
+
+Decisión del dueño: sin foto de entrega; el cliente recibe un código y el repartidor se lo pide.
+
+- Migración `20261125260000_codigo_entrega` (**aplicada**): tabla privada `ops.delivery_codes` (sin acceso desde la API), código de 4 dígitos generado en `crear_pedido` solo para envíos.
+- `mi_codigo_entrega`: solo el cliente dueño lo ve, mientras el pedido está en preparación, listo o en camino.
+- `entregar_con_codigo`: el repartidor confirma con el código; un código incorrecto devuelve `ok: false` (el intento queda contado); a los 5 fallos se bloquea. `avanzar_entrega` ya no permite pasar de "en camino" a "entregado".
+- `ops_forzar_entrega` (permiso `live.intervene`): Atención confirma la entrega sin código, con motivo, en `auditoria_admin` y `ops.audit_logs`. Botón "Entregar sin código" en Operación en vivo.
+- Verificado: prueba SQL revertida (código oculto en `confirmado` y para el repartidor, `avanzar_entrega` bloquea, 5 intentos y bloqueo, entrega correcta → `entregado/cobrado`), typecheck, 72 tests de dominio, e2e 29/29.
+- **No verificado:** pantallas nuevas (campo del repartidor, código del cliente, panel de Atención) con una sesión real; `ops_forzar_entrega` no se probó en SQL. Los pedidos en curso creados antes de esta migración no tienen código: el repartidor debe pedir ayuda a Atención.

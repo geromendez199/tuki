@@ -30,6 +30,20 @@ export function accionEntrega(estado: string): { texto: string; desde: string } 
   return null;
 }
 
+/** El código de entrega son exactamente 4 dígitos. */
+export function codigoValido(texto: string): boolean {
+  return /^\d{4}$/.test(texto.trim());
+}
+export function soloDigitos(texto: string): string {
+  return texto.replace(/\D/g, '').slice(0, 4);
+}
+/** Mensaje tras un código equivocado. */
+export function mensajeCodigoIncorrecto(restantes: number | null, bloqueado: boolean): string {
+  if (bloqueado) return 'Superaste los intentos. Pedí ayuda a Atención para cerrar esta entrega.';
+  if (restantes === null) return 'Ese código no es el del cliente.';
+  return `Ese código no es el del cliente. Te ${restantes === 1 ? 'queda 1 intento' : `quedan ${restantes} intentos`}.`;
+}
+
 export function puedeLiberar(estado: string): boolean {
   return estado === 'preparacion' || estado === 'listo_reparto';
 }

@@ -8,7 +8,7 @@ import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
-import { useLiveSnapshot, usePermisosAdmin, useCancelarPedido, useReasignarRepartidor } from '@tuki/core/src/backend/consultas';
+import { useLiveSnapshot, usePermisosAdmin, useCancelarPedido, useReasignarRepartidor, useForzarEntrega } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { tienePermiso } from '@tuki/core/src/domain/admin';
 import { formatPesos } from '@tuki/core/src/domain/money';
@@ -33,8 +33,10 @@ export function LiveOps() {
   const puedeIntervenir = tienePermiso(permisos, 'live.intervene');
   const [reasignando, setReasignando] = useState<string | null>(null);
   const [cancelando, setCancelando] = useState<string | null>(null);
-  const reasignar = (id: string) => { setCancelando(null); setReasignando(id); };
-  const cancelar = (id: string) => { setReasignando(null); setCancelando(id); };
+  const [forzando, setForzando] = useState<string | null>(null);
+  const reasignar = (id: string) => { setCancelando(null); setForzando(null); setReasignando(id); };
+  const cancelar = (id: string) => { setReasignando(null); setForzando(null); setCancelando(id); };
+  const forzar = (id: string) => { setReasignando(null); setCancelando(null); setForzando(id); };
   const puedeCancelar = tienePermiso(permisos, 'orders.cancel');
   const [foco, setFoco] = useState<{ lat: number; lng: number; clave: string } | null>(null);
   const snap = q.data;
@@ -95,6 +97,7 @@ export function LiveOps() {
       celda: (p) => (
         <View style={{ flexDirection: 'row', gap: espacio[2], flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           {puedeIntervenir && p.entrega === 'envio' && p.estado !== 'confirmado' ? <Boton texto="Reasignar" variante="secundario" onPress={() => reasignar(p.id)} /> : null}
+          {puedeIntervenir && p.entrega === 'envio' && p.estado === 'en_camino' && p.repartidor_id ? <Boton texto="Entregar sin código" variante="secundario" onPress={() => forzar(p.id)} /> : null}
           {puedeCancelar ? <Boton texto="Cancelar" variante="fantasma" onPress={() => cancelar(p.id)} /> : null}
         </View>
       ),
@@ -151,6 +154,7 @@ export function LiveOps() {
       </View>
 
       {cancelando && pedidoPorId.get(cancelando) ? <PanelCancelar pedido={pedidoPorId.get(cancelando)!} onCerrar={() => setCancelando(null)} /> : null}
+      {forzando && pedidoPorId.get(forzando) ? <PanelForzar pedido={pedidoPorId.get(forzando)!} onCerrar={() => setForzando(null)} /> : null}
       {reasignando && pedidoPorId.get(reasignando) ? <PanelReasignar pedido={pedidoPorId.get(reasignando)!} onCerrar={() => setReasignando(null)} flota={snap.flota} /> : null}
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -208,6 +212,23 @@ function PanelReasignar({ pedido, flota, onCerrar }: { pedido: LivePedido; flota
         <Boton texto="Cancelar" variante="fantasma" onPress={onCerrar} />
       </View>
     </Panel>
+    </View>
+  );
+}
+
+function PanelForzar({ pedido, onCerrar }: { pedido: LivePedido; onCerrar: () => void }) {
+  const forzar = useForzarEntrega();
+  const [motivo, setMotivo] = useState('');
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+      <Panel titulo={`Confirmar la entrega del pedido de ${pedido.local_nombre}`} bajada={`Envío a ${pedido.barrio}. Se marca como entregado sin el código del cliente. Queda el motivo en el pedido y en Auditoría.`} ancho={600}>
+        <Campo etiqueta="Motivo (obligatorio)" valor={motivo} onCambio={setMotivo} maxLength={200} placeholder="Ej.: el cliente confirmó por teléfono que lo recibió" />
+        {forzar.isError ? <Aviso tono="error" texto={mensajeDeError(forzar.error)} /> : null}
+        <View style={{ flexDirection: 'row', gap: espacio[2] }}>
+          <Boton texto="Confirmar entrega" cargando={forzar.isPending} deshabilitado={motivo.trim().length < 3} onPress={() => forzar.mutate({ pedido: pedido.id, motivo: motivo.trim() }, { onSuccess: onCerrar })} />
+          <Boton texto="Volver" variante="fantasma" onPress={onCerrar} />
+        </View>
+      </Panel>
     </View>
   );
 }
