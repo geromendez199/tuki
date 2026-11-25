@@ -9,6 +9,7 @@ import { buscarOfertas } from './buscarOfertas';
 import { estaAbierto, proximaApertura, cierreActual, formatHora } from './clock';
 import { siguientePaso, pedidoCerrado, progresoPedido } from './estados';
 import { LOCALES_PRUEBA } from './fixtures.test-data';
+import { horarioLineas, nombreDias } from './horario';
 
 // 2026-11-27 20:30 en Rafaela (viernes) = 23:30 UTC.
 const VIERNES_2030 = new Date('2026-11-27T23:30:00Z');
@@ -53,6 +54,13 @@ test('al pasar a retiro el envío es cero y la propuesta de Roca vale $26.000', 
   const roca = coincidencias.find((e) => e.localId === 'loc-roca')!;
   assert.equal(roca.total, pesos(26000));
   assert.equal(roca.envio, 0);
+});
+
+test('horario en lenguaje claro: días agrupados y franjas', () => {
+  assert.equal(nombreDias([1, 2, 3, 4, 5]), 'Lunes a viernes');
+  assert.equal(nombreDias([6]), 'Sábados');
+  assert.equal(nombreDias([0, 1, 2, 3, 4, 5, 6]), 'Todos los días');
+  assert.deepEqual(horarioLineas([{ dias: [1, 2, 3, 4, 5], desde: '08:00', hasta: '20:00' }]), [{ dias: 'Lunes a viernes', horas: '08:00 a 20:00' }]);
 });
 
 test('solo los locales gastronómicos generan propuestas de cena', () => {

@@ -13,8 +13,9 @@ import { TarjetaPlato } from '@tuki/core/src/ui/TarjetaPlato';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { useCatalogo } from '@tuki/core/src/backend/consultas';
 import { usePedidoLocal } from '@tuki/core/src/state/pedidoLocal';
-import { estaAbierto, textoHorario } from '@tuki/core/src/domain/clock';
+import { estaAbierto, proximaApertura, textoHorario } from '@tuki/core/src/domain/clock';
 import { formatPesos } from '@tuki/core/src/domain/money';
+import { horarioLineas } from '@tuki/core/src/domain/horario';
 import { esGastronomia } from '@tuki/core/src/domain/rubros';
 import { enlaceContacto } from '@tuki/core/src/domain/contacto';
 
@@ -58,6 +59,11 @@ export default function FichaLocal() {
     if (fijar(itemId, cantidad) === 'otro_local') setPendiente(itemId);
   };
 
+  const llamar = local.contactos?.find((c) => c.tipo === 'telefono');
+  const whatsapp = local.contactos?.find((c) => c.tipo === 'whatsapp');
+  const otros = local.contactos?.filter((c) => c.tipo === 'web') ?? [];
+  const lineasHorario = horarioLineas(local.horario);
+
   return (
     <Pantalla
       barra={<BarraSuperior titulo={local.nombre} subtitulo={local.rubro} onVolver={volver} />}
@@ -74,7 +80,7 @@ export default function FichaLocal() {
         ) : undefined
       }
     >
-      <View style={{ paddingTop: espacio[4], gap: espacio[3] }}>
+      <View style={{ paddingTop: espacio[4], gap: espacio[4] }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio[3] }}>
           {local.logo ? (
             <Image
@@ -86,29 +92,43 @@ export default function FichaLocal() {
             />
           ) : null}
           <View style={{ flex: 1, gap: espacio[2] }}>
-            <Texto variante="enfasis">{local.nombre}</Texto>
+            <Insignia texto={abierto ? 'Abierto ahora' : 'Cerrado ahora'} tono={abierto ? 'ok' : 'neutro'} />
             <Texto variante="nota" tono="secundario">
-              {local.rubro}
+              {abierto ? textoHorario(local.horario, ahora) : proximaApertura(local.horario, ahora) ?? 'Cerrado por ahora'}
             </Texto>
           </View>
         </View>
+
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
+          {llamar ? <Boton texto="Llamar" icono="telefono" variante="secundario" onPress={() => Linking.openURL(enlaceContacto(llamar))} /> : null}
+          {whatsapp ? <Boton texto="WhatsApp" icono="whatsapp" variante="secundario" onPress={() => Linking.openURL(enlaceContacto(whatsapp))} /> : null}
+          {local.ubicacion ? (
+            <Boton
+              texto="Cómo llegar"
+              icono="lugar"
+              variante="secundario"
+              onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${local.ubicacion!.lat},${local.ubicacion!.lng}`)}
+            />
+          ) : null}
+        </View>
+
         {local.ubicacion ? (
           <MapaLocal lat={local.ubicacion.lat} lng={local.ubicacion.lng} nombre={local.nombre} />
         ) : (
           <PortadaLocal id={local.id} alto={140} />
         )}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
-          <Insignia texto={abierto ? textoHorario(local.horario, ahora) : 'Cerrado ahora'} tono={abierto ? 'ok' : 'neutro'} />
-          {local.ficticio ? <Insignia texto="Comercio de prueba" tono="alerta" /> : null}
-        </View>
-        {!abierto ? (
-          <Texto variante="cuerpo" tono="secundario">
-            {textoHorario(local.horario, ahora)}
-          </Texto>
-        ) : null}
       </View>
 
-      <Seccion titulo="Entrega">
+      <Seccion titulo="Horario de atención">
+        <Grupo>
+          {lineasHorario.map((l) => (
+            <Fila key={`${l.dias}-${l.horas}`} icono="reloj" titulo={l.dias} valor={l.horas} />
+          ))}
+        </Grupo>
+        {local.ficticio ? <Insignia texto="Comercio de prueba" tono="alerta" /> : null}
+      </Seccion>
+
+      <Seccion titulo="Envío y pago">
         <Grupo>
           <Fila
             icono="reparto"
@@ -116,29 +136,17 @@ export default function FichaLocal() {
             detalle={local.barriosEnvio.length ? `${formatPesos(local.envio)} · llega en ${local.demora.min} a ${local.demora.max} min` : undefined}
           />
           <Fila icono="retiro" titulo="Retiro en el local" detalle={local.puntoRetiro} />
-          {local.ubicacion ? (
-            <Fila
-              icono="reparto"
-              titulo="Cómo llegar"
-              detalle="Abrir en Google Maps"
-              etiquetaAccesible={`Cómo llegar a ${local.nombre}, abre Google Maps`}
-              onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${local.ubicacion!.lat},${local.ubicacion!.lng}`)}
-            />
-          ) : null}
           <Fila icono="pago" titulo="Pago en efectivo" detalle="Pagás al recibir o al retirar. Todavía no hay pago con tarjeta." />
         </Grupo>
-        <Texto variante="nota" tono="terciario">
-          Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
-        </Texto>
       </Seccion>
 
       {local.contactos && local.contactos.length > 0 ? (
-        <Seccion titulo="Servicios y contacto">
+        <Seccion titulo="Teléfonos y web">
           <Grupo>
             {local.contactos.map((ct) => (
               <Fila
                 key={ct.titulo}
-                icono={ct.tipo === 'telefono' ? 'persona' : ct.tipo === 'whatsapp' ? 'tienda' : 'lugar'}
+                icono={ct.tipo === 'telefono' ? 'telefono' : ct.tipo === 'whatsapp' ? 'whatsapp' : 'web'}
                 titulo={ct.titulo}
                 detalle={ct.texto}
                 etiquetaAccesible={`${ct.titulo}: ${ct.texto}`}
@@ -184,6 +192,10 @@ export default function FichaLocal() {
           ))}
         </View>
       </Seccion>
+
+      <Texto variante="nota" tono="terciario">
+        Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
+      </Texto>
     </Pantalla>
   );
 }

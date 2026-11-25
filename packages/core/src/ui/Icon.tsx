@@ -9,6 +9,9 @@ import ChevronRight from 'lucide-react-native/icons/chevron-right';
 import CircleCheck from 'lucide-react-native/icons/circle-check';
 import CircleQuestionMark from 'lucide-react-native/icons/circle-question-mark';
 import Clock from 'lucide-react-native/icons/clock';
+import Globe from 'lucide-react-native/icons/globe';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import Phone from 'lucide-react-native/icons/phone';
 import Copy from 'lucide-react-native/icons/copy';
 import House from 'lucide-react-native/icons/house';
 import Info from 'lucide-react-native/icons/info';
@@ -37,7 +40,8 @@ export type IconName =
   | 'inicio' | 'actividad' | 'ayuda' | 'buscar' | 'comida' | 'tienda' | 'servicio'
   | 'volver' | 'cerrar' | 'mas' | 'menos' | 'check' | 'lugar' | 'nota' | 'copiar'
   | 'reiniciar' | 'reloj' | 'flecha' | 'reclamo' | 'cocina' | 'reparto' | 'retiro'
-  | 'pago' | 'alerta' | 'info' | 'ok' | 'sinConexion' | 'llave' | 'persona' | 'deshacer';
+  | 'pago' | 'alerta' | 'info' | 'ok' | 'sinConexion' | 'llave' | 'persona' | 'deshacer'
+  | 'telefono' | 'whatsapp' | 'web';
 
 const LUCIDE: Record<IconName, LucideIcon> = {
   inicio: House,
@@ -57,6 +61,9 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   copiar: Copy,
   reiniciar: RotateCcw,
   reloj: Clock,
+  telefono: Phone,
+  whatsapp: MessageCircle,
+  web: Globe,
   flecha: ChevronRight,
   reclamo: TriangleAlert,
   cocina: ChefHat,
