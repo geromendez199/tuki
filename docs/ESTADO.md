@@ -140,3 +140,10 @@ Cambios de responsive:
 - Contenedor de lectura: 640 px por debajo de 1280 px de ventana, 960 px desde 1280 px (`packages/core/src/ui/tokens.ts`, `Estructura.tsx`).
 
 Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
+
+## Revisión de funciones SECURITY DEFINER (confirmada)
+
+- Las 23 funciones públicas `SECURITY DEFINER` validan `auth.uid()` o los permisos `es_operador()` / `es_staff()` dentro del cuerpo. Revisado en `pg_proc` el 26/11/2026.
+- `turnos_libres` queda **público a propósito**: devuelve solo inicio y fin de horarios libres de servicios activos, sin datos de clientes. Aprobado por el dueño.
+- Pendiente manual (dashboard de Supabase, Auth → protección de contraseñas): activar "Leaked password protection". No se puede activar desde esta sesión.
+- Pendiente: el dueño debe pasar egress y almacenamiento medidos del dashboard para `docs/FREE_TIER_BUDGET.md`.
