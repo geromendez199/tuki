@@ -215,3 +215,10 @@ Pendiente: layout de dos columnas para escritorio (catálogo y feed) en vecino.
   - `ios-safari`: `index.html` con `lang="es-AR"`, `viewport-fit=cover` (áreas seguras en iPhone) y `theme-color` de marca, vía `apps/vecino/scripts/ajustar-html.mjs` en `build:web`.
   - `responsive-navigation`: un enlace compartido ya no se pierde en la bienvenida; solo se muestra al entrar por `/`.
 - Limitación: en este entorno solo hay Chromium. Safari (WebKit) no se probó; hace falta revisión en un iPhone real.
+
+## Etapas 1–3 (diseño y accesibilidad, inicio por modo, seguridad)
+
+- Accesibilidad: axe-core (WCAG 2.2 AA) sin violaciones en 13 rutas: bienvenida, inicio, ficha, carrito, ¿Qué pedimos?, actividad, ayuda, cuenta, modo, repartidor (entregas y cuenta) y comercio (pedidos y alta).
+- Inicio Cliente: filas de comercio con logo, rubro, envío, estado escrito y demora (`TarjetaComercio`), también en "Tus favoritos". Inicios de Repartidor y Comercio revisados: estados vacíos claros, sin cambios.
+- Seguridad: advisors de Supabase sin hallazgos nuevos. Advertencias de acceso anónimo = sesiones sin cuenta que solo ven sus filas (cubierto por pruebas SQL de aislamiento). Pendiente manual: protección de contraseñas filtradas.
+- Pruebas: 33 de dominio en verde; Safari (WebKit) sin probar en este entorno.

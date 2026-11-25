@@ -15,6 +15,7 @@ import { buscarOfertas } from '@tuki/core/src/domain/buscarOfertas';
 import { textoHorario } from '@tuki/core/src/domain/clock';
 import { CATEGORIAS, categoriaDeRubro, esGastronomia } from '@tuki/core/src/domain/rubros';
 import { formatPesos } from '@tuki/core/src/domain/money';
+import { TarjetaComercio } from '@tuki/core/src/ui/TarjetaComercio';
 
 const SUGERENCIAS = ['Pizza', 'Tarta', 'Ñoquis', 'Cuaderno'];
 
@@ -121,11 +122,11 @@ export default function Inicio() {
             <>
             {localesFavoritos.length > 0 ? (
               <Seccion titulo="Tus favoritos">
-                <Grupo>
+                <View>
                   {localesFavoritos.map((l) => (
-                    <Fila key={l.id} icono="favorito" titulo={l.nombre} detalle={`${l.rubro} · ${textoHorario(l.horario, ahora)}`} onPress={() => router.push(`/local/${l.id}`)} />
+                    <TarjetaComercio key={l.id} local={l} ahora={ahora} onPress={() => router.push(`/local/${l.id}`)} />
                   ))}
-                </Grupo>
+                </View>
               </Seccion>
             ) : null}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityLabel="Rubros" style={{ marginTop: espacio[2] }} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }}>
@@ -135,17 +136,11 @@ export default function Inicio() {
               ))}
             </ScrollView>
             <Seccion titulo={categoriaElegida ? categoriaElegida.nombre : 'Comercios y servicios'}>
-              <Grupo>
+              <View>
                 {localesFiltrados.map((l) => (
-                  <Fila
-                    key={l.id}
-                    icono={esGastronomia(l.rubro) ? 'comida' : 'tienda'}
-                    titulo={l.nombre}
-                    detalle={`${l.rubro} · ${textoHorario(l.horario, ahora)}`}
-                    onPress={() => router.push(`/local/${l.id}`)}
-                  />
+                  <TarjetaComercio key={l.id} local={l} ahora={ahora} onPress={() => router.push(`/local/${l.id}`)} />
                 ))}
-              </Grupo>
+              </View>
               {localesFiltrados.length === 0 ? (
               <EstadoVacio icono="buscar" titulo={`Todavía no hay comercios de ${categoriaElegida?.nombre ?? 'este rubro'}`} texto="Estamos sumando los primeros locales de la ciudad. Mientras tanto, mirá los otros rubros." />
             ) : null}
