@@ -15,6 +15,9 @@
 
 ## Qué está hecho y verificado
 
+- **Compra web (26/11).** Inicio abre el catálogo de Rafaela con dirección predeterminada, acceso al carrito, precio de envío y filtro por comercios abiertos. La búsqueda abre la ficha del producto. La prueba de compra simula recarga, vuelta atrás, stock agotado, corte de red y reintento con el mismo identificador.
+
+
 - **Rubros (24/11):** taxonomía completa de 14 categorías y 75 subcategorías (`packages/core/src/domain/rubros.ts`), espejo en la tabla `public.rubros` con claves foráneas desde `locales.rubro` y `solicitudes_alta.rubro` (migración `20261124080000_rubros.sql`, aplicada). Las pruebas de backoffice (16/16) pasan con el nuevo catálogo. El alta de comercio elige categoría y después subcategoría, con ejemplos.
 
 - **Primer restaurante real: Tu Forma (25/11).** Local `loc-tu-forma` con 61 productos del catálogo entregado por el local (pizzas, box, individuales, combos y pastas). Los 20 productos sin rendimiento (tartas, crema, ravioles, sorrentinos, raviolones) están en la carta con **porciones = 0**: no aparecen en la cena para varios (`porciones > 0`, con prueba de dominio). La restricción de la base pasó a `porciones >= 0` (migración `20261125000000`). Queda **fuera** "Pizza mitad y mitad" (precio $1, a definir). Local: 81 productos en carta, 61 en cena. Pendiente de confirmar con el local: envío ($2.000 provisorio), demora (30–40 min provisorio), barrio (Centro, tomado por defecto), días de atención (se cargaron todos los días con el horario 09:30–13:30 y 16:30–22:30), marcas vegetarianas, rendimiento de las tartas y pastas rellenas, y la restricción "lunes a jueves" y "20 hs" de los boxes y pizzas, que la app todavía no aplica por producto. Las fotos no se importaron: vienen de un CDN de terceros.

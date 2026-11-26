@@ -21,6 +21,9 @@ docs/          estado, arquitectura, diseño, contenido, arte
 ```
 
 ## Flujo de datos
+
+El inicio web abre el catálogo para visitas nuevas y conserva el enrutamiento por modo guardado. El export público de Vercel omite el marco Revisión. La búsqueda usa el catálogo en caché y muestra de a 20 resultados.
+
 1. **Lecturas:** React Query (`backend/consultas.tsx`) con caché (30 s, catálogo 5 min), reintentos solo para errores de red o servidor y revalidación al volver a primer plano.
 2. **Tiempo real:** canales de Supabase sobre `pedidos`, `pedido_eventos`, `casos` y `caso_eventos`; cada cambio invalida la consulta correspondiente. La RLS también filtra los eventos de tiempo real.
 3. **Escrituras:** siempre por RPC. El cliente nunca manda precios ni totales: manda ids y cantidades, y el servidor calcula.

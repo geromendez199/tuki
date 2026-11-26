@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
@@ -6,7 +6,7 @@ import { Campo, Chip, Contador, GrupoChips, Segmentado } from '@tuki/core/src/ui
 import { SelectorBarrio } from '@tuki/core/src/ui/SelectorBarrio';
 import { aplicablesEn } from '@tuki/core/src/domain/cupones';
 import { cubreBarrio, guardadaIgual, paraCarrito, predeterminada } from '@tuki/core/src/domain/direcciones';
-import { Aviso, EstadoCarga, EstadoVacio, Precio } from '@tuki/core/src/ui/Estados';
+import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Precio } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { FilaImporte } from '@tuki/core/src/ui/pedidos';
@@ -28,12 +28,13 @@ export default function CarritoPantalla() {
   const router = useRouter();
   const { cupon: cuponParam } = useLocalSearchParams<{ cupon?: string }>();
   const ahora = useAhora();
-  const { data: locales, isLoading } = useCatalogo();
-  const { carrito, intentoId, actualizar, vaciar } = useCarrito();
+  const { data: locales, isLoading, error, refetch } = useCatalogo();
+  const { carrito, intentoId, listo, actualizar, vaciar } = useCarrito();
   const { estado: sesion, reintentar } = useSesion();
   const crear = useCrearPedido();
   const validar = useValidarCupon();
-  const guardadas = useMisDirecciones().data ?? [];
+  const { data: direcciones } = useMisDirecciones();
+  const guardadas = useMemo(() => direcciones ?? [], [direcciones]);
   const guardarDir = useGuardarDireccion();
   const [nombreDir, setNombreDir] = useState<string | null>(null);
   const [avisoDir, setAvisoDir] = useState<string | null>(null);
@@ -73,10 +74,10 @@ export default function CarritoPantalla() {
     if (cubreBarrio(local.barriosEnvio, d.barrio)) actualizar(paraCarrito(d));
   }, [guardadas, carrito, local, actualizar]);
 
-  if (isLoading) {
+  if (!listo || isLoading || (error && !locales)) {
     return (
       <Pantalla barra={<BarraSuperior titulo="Tu pedido" onVolver={volver} />}>
-        <EstadoCarga />
+        {error && !locales ? <EstadoError error={error} onReintentar={() => refetch()} /> : <EstadoCarga />}
       </Pantalla>
     );
   }

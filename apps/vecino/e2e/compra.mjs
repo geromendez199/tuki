@@ -1,6 +1,7 @@
 // Recorrido de compra en iPhone (emulación de tamaño móvil en Chromium; no es Safari real).
 // Backend simulado con page.route: no escribe en Supabase ni cobra nada.
 // Uso: npm run build:web && BASE=http://localhost:8103 node e2e/compra.mjs
+import { Buffer } from 'node:buffer';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
@@ -25,6 +26,7 @@ const b = await chromium.launch();
 const ctx = await b.newContext(devices['iPhone 13']);
 await ctx.addInitScript(([k, v]) => { localStorage.setItem(k, v); localStorage.setItem('tuki.modo', 'cliente'); }, [`sb-${REF}-auth-token`, JSON.stringify(sesion)]);
 const creaciones = [];
+let fallarConfirmacion = false;
 await ctx.route('**/*.supabase.co/**', async (r) => {
   const u = new URL(r.request().url()); const h = { 'access-control-allow-origin': '*' };
   const json = (o) => r.fulfill({ status: 200, contentType: 'application/json', headers: h, body: JSON.stringify(o) });
@@ -32,7 +34,11 @@ await ctx.route('**/*.supabase.co/**', async (r) => {
   if (u.pathname.startsWith('/auth/v1/user')) return json(user);
   const m = u.pathname.match(/\/rest\/v1\/rpc\/(\w+)/);
   if (m) {
-    if (m[1] === 'crear_pedido') { creaciones.push(JSON.parse(r.request().postData() ?? '{}').p_intento_id); return json({ id: 'PED-PRUEBA-1' }); }
+    if (m[1] === 'crear_pedido') {
+      creaciones.push(JSON.parse(r.request().postData() ?? '{}').p_intento_id);
+      if (fallarConfirmacion) return r.abort('internetdisconnected');
+      return json({ id: 'PED-PRUEBA-1' });
+    }
     if (m[1] === 'config_pedido') return json({ envio_domicilio: true, efectivo: true, cupones: false, barrio_disponible: true, lluvia_multiplicador: 1, servicio: null });
     if (m[1] === 'mis_roles') return json({ operador: false, locales: [] });
     return json([]);
@@ -49,20 +55,43 @@ const p = await ctx.newPage(); const errores = [];
 p.on('pageerror', (e) => errores.push(String(e)));
 const sinDesborde = () => p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
-await p.goto(BASE + '/local/loc-prueba', { waitUntil: 'load' }); await p.waitForTimeout(2000);
-ok('iPhone: el local muestra su producto', await p.getByText('Producto de prueba').count() > 0);
-ok('iPhone: sin scroll horizontal en el local', await sinDesborde());
-await p.getByText('Producto de prueba').first().click(); await p.waitForTimeout(1500);
-await p.getByRole('button', { name: /agregar|sumar|\+/i }).first().click().catch(() => {}); await p.waitForTimeout(600);
-await p.goto(BASE + '/carrito', { waitUntil: 'load' }); await p.waitForTimeout(2000);
+await p.goto(BASE + '/', { waitUntil: 'load' });
+await p.getByTestId('buscar').fill('Producto de prueba');
+await p.getByText('Producto de prueba', { exact: true }).click();
+ok('búsqueda: el producto abre su ficha', new URL(p.url()).pathname === '/plato/p1');
+await p.getByRole('button', { name: /agregar|sumar|\+/i }).first().click();
+await p.goto(BASE + '/carrito', { waitUntil: 'load' });
+await p.getByText('Producto de prueba').waitFor();
 ok('carrito: aparece el producto agregado', await p.getByText('Producto de prueba').count() > 0);
+await p.reload();
+await p.getByText('Producto de prueba').waitFor();
+ok('carrito: el producto sigue después de recargar', await p.getByText('Producto de prueba').count() > 0);
+await p.goto(BASE + '/local/loc-prueba');
+await p.getByText('Producto de prueba').first().waitFor();
+ok('iPhone: el local muestra su producto sin desborde', await sinDesborde());
+await p.goBack();
+await p.getByText('Producto de prueba').waitFor();
+ok('carrito: el producto sigue al volver atrás', await p.getByText('Producto de prueba').count() > 0);
+local.menu_items[0].disponible = false;
+await p.reload();
+await p.getByText('Hay un producto que se agotó. Sacalo para poder confirmar.').waitFor();
+ok('carrito: un producto agotado bloquea la confirmación', await p.getByTestId('confirmar-pedido').isDisabled());
+local.menu_items[0].disponible = true;
+await p.reload();
+await p.getByTestId('falta-envio').waitFor();
 ok('envío: aviso de barrio antes de elegirlo', await p.getByTestId('falta-envio').count() > 0);
 await p.getByText('Microcentro', { exact: true }).first().click(); await p.waitForTimeout(300);
 await p.getByLabel('Calle y altura').fill('Calle de prueba 123'); await p.waitForTimeout(300);
 ok('envío: aviso de barrio desaparece al elegirlo', await p.getByTestId('falta-envio').count() === 0);
+fallarConfirmacion = true;
+await p.getByTestId('confirmar-pedido').click();
+await p.getByText(/Sin conexión. Revisá tu internet/).waitFor();
+ok('conexión interrumpida: muestra el error y conserva el carrito', await p.getByText('Producto de prueba').count() > 0);
+fallarConfirmacion = false;
 await p.evaluate(() => { const el = document.querySelector('[data-testid=confirmar-pedido]'); el.click(); el.click(); });
 await p.waitForTimeout(2500);
-ok('doble toque: se envía un solo pedido', creaciones.length === 1, `envíos=${creaciones.length}`);
+ok('doble toque: se envía un solo reintento', creaciones.length === 2, `intentos totales=${creaciones.length}`);
+ok('reintento: conserva el identificador del pedido', creaciones.length === 2 && !!creaciones[0] && creaciones[0] === creaciones[1]);
 ok('confirmación: llega a la pantalla del pedido', p.url().includes('/pedido/PED-PRUEBA-1'), p.url());
 ok('iPhone: sin scroll horizontal al confirmar', await sinDesborde());
 ok('sin errores de JavaScript', errores.length === 0, errores.slice(0, 2).join(' | '));

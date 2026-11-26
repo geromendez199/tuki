@@ -34,6 +34,11 @@ Damero generativo con semilla en el id del local: bulevares, plaza, parcelas y u
 ## Qué evitar (directiva del proyecto)
 Degradados violetas, glassmorphism, tarjetas dentro de tarjetas, radios exagerados, neón, badges en exceso, textos de relleno. Cuando una skill sugiera algo de esto, manda esta guía.
 
+
+## Inicio de compra web
+
+Portada editorial en azul y amarillo de Tuki con fotografía WebP. El encabezado muestra la dirección predeterminada y el carrito. La grilla muestra el estado por escrito, el rubro, el barrio, la demora estimada y el costo de envío del catálogo. En pantallas angostas se usa una columna.
+
 ## Ficha de local (estilo catálogo)
 
 - Barra superior: nombre del local, favorito y compartir como íconos.
