@@ -31,10 +31,15 @@ import type {
   Pedido,
   Roles,
   TipoSolucion,
+  MenuItem,
 } from '../domain/types';
 
 // ---------------------------------------------------------------- filas de la base
 interface FilaMenu {
+  local_id?: string;
+  talles?: string[] | null;
+  precios_talle?: Record<string, number> | null;
+  talles_agotados?: string[] | null;
   id: string;
   nombre: string;
   descripcion: string;
@@ -86,9 +91,13 @@ interface FilaLocal {
   contactos?: Contacto[] | null;
   servicios?: FilaServicio[];
   menu_items?: FilaMenu[];
+  productos_total?: number | null;
+  foto_destacada?: string | null;
+  guia_talles?: { titulo?: string; columnas: string[]; filas: string[][] } | null;
 }
 // Solo las columnas que usa la app (menos datos por carga; las inactivas se filtran por RLS).
-const COLUMNAS_CATALOGO = 'id, nombre, rubro, barrio, referencia, ficticio, envio_propio, barrios_envio, envio_centavos, demora_min_min, demora_max_min, punto_retiro, horario, pausado_hasta, fuente, verificado_el, lat, lng, logo_url, contactos, menu_items(id, nombre, descripcion, precio_centavos, vegetariano, porciones, disponible, imagen_url, categoria), servicios(id, nombre, descripcion, duracion_min, precio_centavos, activo)';
+// Ficha completa con su carta (solo para pantallas del comercio y administración).
+const COLUMNAS_LOCAL_COMPLETO = 'id, nombre, rubro, barrio, referencia, ficticio, envio_propio, barrios_envio, envio_centavos, demora_min_min, demora_max_min, punto_retiro, horario, pausado_hasta, fuente, verificado_el, lat, lng, logo_url, contactos, menu_items(id, nombre, descripcion, precio_centavos, vegetariano, porciones, disponible, imagen_url, categoria, talles), servicios(id, nombre, descripcion, duracion_min, precio_centavos, activo)';
 interface FilaEvento {
   ocurrido_en: string;
   autor: string;
@@ -120,7 +129,7 @@ interface FilaPedido {
   creado_en: string;
   actualizado_en: string;
   locales?: { nombre: string } | null;
-  pedido_lineas?: { item_id: string; nombre: string; cantidad: number; precio_centavos: number; subtotal_centavos: number }[];
+  pedido_lineas?: { talle?: string | null; item_id: string; nombre: string; cantidad: number; precio_centavos: number; subtotal_centavos: number }[];
   pedido_eventos?: FilaEvento[];
 }
 interface FilaCaso {
@@ -184,19 +193,28 @@ export function mapLocal(f: FilaLocal): Local {
     })),
     fuente: f.fuente,
     verificadoEl: f.verificado_el,
-    menu: (f.menu_items ?? [])
-      .map((m) => ({
-        id: m.id,
-        nombre: m.nombre,
-        descripcion: m.descripcion,
-        precio: m.precio_centavos,
-        vegetariano: m.vegetariano,
-        porciones: m.porciones,
-        disponible: m.disponible,
-        imagen: m.imagen_url,
-        categoria: m.categoria,
-      }))
-      .sort((a, b) => a.precio - b.precio),
+    menu: (f.menu_items ?? []).map(mapMenuItem).sort((a, b) => a.precio - b.precio),
+    productosTotal: f.productos_total != null ? Number(f.productos_total) : (f.menu_items ?? []).length,
+    fotoDestacada: f.foto_destacada ?? null,
+    guiaTalles: f.guia_talles ?? null,
+  };
+}
+
+export function mapMenuItem(m: FilaMenu): MenuItem {
+  return {
+    id: m.id,
+    localId: m.local_id,
+    nombre: m.nombre,
+    descripcion: m.descripcion,
+    precio: m.precio_centavos,
+    vegetariano: m.vegetariano,
+    porciones: m.porciones,
+    disponible: m.disponible,
+    imagen: m.imagen_url,
+    categoria: m.categoria,
+    talles: m.talles ?? [],
+    preciosTalle: m.precios_talle ?? {},
+    tallesAgotados: m.talles_agotados ?? [],
   };
 }
 
@@ -216,6 +234,7 @@ export function mapPedido(f: FilaPedido): Pedido {
     lineas: (f.pedido_lineas ?? []).map((l) => ({
       itemId: l.item_id,
       nombre: l.nombre,
+      talle: l.talle ?? undefined,
       cantidad: l.cantidad,
       precio: l.precio_centavos,
       subtotal: l.subtotal_centavos,
@@ -288,9 +307,59 @@ const SELECT_PEDIDO = '*, locales(nombre), pedido_lineas(*), pedido_eventos(ocur
 const SELECT_CASO = '*, caso_items(*), caso_eventos(ocurrido_en, autor, texto)';
 
 // ---------------------------------------------------------------- catálogo (público)
+// La lista de locales no trae cartas: solo datos del local, cantidad de productos, una foto y turnos.
 export async function obtenerCatalogo(): Promise<Local[]> {
-  const filas = await ejecutar<FilaLocal[]>(supabase.from('locales').select(COLUMNAS_CATALOGO).order('nombre'));
+  const filas = await ejecutar<FilaLocal[]>(supabase.rpc('catalogo_locales'));
   return filas.map(mapLocal);
+}
+
+export interface PaginaMenu {
+  total: number;
+  items: MenuItem[];
+}
+
+/** Una página de la carta de un local. Filtra en el servidor: categoría (con subcategorías), texto y vegetarianos. */
+export async function obtenerMenuLocal(
+  localId: string,
+  opciones: { categoria?: string | null; texto?: string; vegetariano?: boolean; desde?: number; limite?: number } = {},
+): Promise<PaginaMenu> {
+  const r = await ejecutar<{ total: number; items: FilaMenu[] }>(
+    supabase.rpc('menu_de_local', {
+      p_local: localId,
+      p_categoria: opciones.categoria ?? undefined,
+      p_texto: opciones.texto?.trim() || undefined,
+      p_vegetariano: opciones.vegetariano ?? false,
+      p_desde: opciones.desde ?? 0,
+      p_limite: opciones.limite ?? 24,
+    }),
+  );
+  return { total: Number(r.total), items: (r.items ?? []).map(mapMenuItem) };
+}
+
+export interface CategoriaLocal {
+  categoria: string;
+  total: number;
+  vegetarianos: number;
+}
+
+export async function obtenerCategoriasLocal(localId: string): Promise<CategoriaLocal[]> {
+  const filas = await ejecutar<{ categoria: string; total: number; vegetarianos: number }[]>(supabase.rpc('categorias_de_local', { p_local: localId }));
+  return filas.map((f) => ({ categoria: f.categoria, total: Number(f.total), vegetarianos: Number(f.vegetarianos) }));
+}
+
+/** Productos puntuales (carrito, plato, pedido para repetir). */
+export async function obtenerProductos(ids: string[]): Promise<MenuItem[]> {
+  if (ids.length === 0) return [];
+  const filas = await ejecutar<FilaMenu[]>(supabase.rpc('productos_por_id', { p_ids: ids }));
+  return filas.map(mapMenuItem);
+}
+
+/** Productos que coinciden con el texto en todos los locales. Trae solo lo que coincide. */
+export async function buscarProductos(texto: string): Promise<MenuItem[]> {
+  const q = texto.trim();
+  if (q.length < 2) return [];
+  const filas = await ejecutar<FilaMenu[]>(supabase.rpc('buscar_productos', { p_texto: q, p_limite: 60 }));
+  return filas.map(mapMenuItem);
 }
 
 // ---------------------------------------------------------------- pedidos
@@ -299,7 +368,7 @@ export async function crearPedido(carrito: Carrito, intentoId: string, cupon?: s
     supabase.rpc('crear_pedido', {
       p_intento_id: intentoId,
       p_local_id: carrito.localId,
-      p_lineas: carrito.lineas.filter((l) => l.cantidad > 0).map((l) => ({ item_id: l.itemId, cantidad: l.cantidad })),
+      p_lineas: carrito.lineas.filter((l) => l.cantidad > 0).map((l) => ({ item_id: l.itemId, cantidad: l.cantidad, talle: l.talle ?? null })),
       p_entrega: carrito.entrega,
       p_barrio: carrito.entrega === 'envio' ? carrito.barrio : null,
       p_direccion: carrito.entrega === 'envio' ? carrito.direccion.trim() : null,
@@ -317,7 +386,7 @@ export async function validarCupon(codigo: string, carrito: Carrito): Promise<{ 
     supabase.rpc('validar_cupon', {
       p_codigo: codigo,
       p_local_id: carrito.localId,
-      p_lineas: carrito.lineas.filter((l) => l.cantidad > 0).map((l) => ({ item_id: l.itemId, cantidad: l.cantidad })),
+      p_lineas: carrito.lineas.filter((l) => l.cantidad > 0).map((l) => ({ item_id: l.itemId, cantidad: l.cantidad, talle: l.talle ?? null })),
       p_entrega: carrito.entrega,
     }),
   );
@@ -1004,7 +1073,7 @@ export async function adminListarLocales(texto: string, pagina: number): Promise
 
 /** Un comercio completo (con su carta y servicios), por id. */
 export async function obtenerLocal(id: string): Promise<Local | null> {
-  const fila = await ejecutar<FilaLocal | null>(supabase.from('locales').select(COLUMNAS_CATALOGO).eq('id', id).maybeSingle());
+  const fila = await ejecutar<FilaLocal | null>(supabase.from('locales').select(COLUMNAS_LOCAL_COMPLETO).eq('id', id).maybeSingle());
   return fila ? mapLocal(fila) : null;
 }
 

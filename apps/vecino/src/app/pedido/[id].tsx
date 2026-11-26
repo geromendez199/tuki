@@ -10,7 +10,7 @@ import { LineasPedido, ResumenImportes } from '@tuki/core/src/ui/pedidos';
 import { Calificar } from '@tuki/core/src/ui/Calificar';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo, useCodigoEntrega, useMisCasos, usePedido } from '@tuki/core/src/backend/consultas';
+import { useCatalogo, useCodigoEntrega, useMisCasos, usePedido, useProductos } from '@tuki/core/src/backend/consultas';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { lineasParaRepetir } from '@tuki/core/src/domain/repetir';
 import type { CartLine } from '@tuki/core/src/domain/types';
@@ -36,6 +36,8 @@ function Detalle({ id }: { id: string }) {
   const { data: casos } = useMisCasos();
   const { data: locales } = useCatalogo();
   const { elegir } = useCarrito();
+  // Para repetir: solo los productos de este pedido (disponibilidad y precio vigentes).
+  const productosPedido = useProductos((pedido?.lineas ?? []).map((l) => l.itemId));
   const [repetirPendiente, setRepetirPendiente] = useState<{ lineas: CartLine[]; faltantes: string[] } | null>(null);
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/actividad'));
 
@@ -85,7 +87,7 @@ function Detalle({ id }: { id: string }) {
               ancho
               onPress={() => {
                 const local = locales!.find((l) => l.id === pedido.localId)!;
-                const r = repetirPendiente ?? lineasParaRepetir(pedido.lineas, local.menu);
+                const r = repetirPendiente ?? lineasParaRepetir(pedido.lineas, productosPedido.data ?? []);
                 if (!repetirPendiente && r.faltantes.length > 0) {
                   setRepetirPendiente(r);
                   return;

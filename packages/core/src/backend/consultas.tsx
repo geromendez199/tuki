@@ -5,6 +5,7 @@ import {
   QueryClient,
   QueryClientProvider,
   focusManager,
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
@@ -72,6 +73,37 @@ function useTiempoReal(nombre: string | null, subs: Suscripcion[], alCambiar: ()
 // ---------------------------------------------------------------- lecturas
 export function useCatalogo() {
   return useQuery({ queryKey: ['catalogo'], queryFn: api.obtenerCatalogo, staleTime: 5 * 60_000 });
+}
+
+/** Carta de un local, por páginas. Los filtros van al servidor: cada cambio de filtro es una consulta nueva. */
+export function useMenuLocal(localId: string | undefined, filtros: { categoria?: string | null; texto?: string; vegetariano?: boolean; limite?: number }) {
+  return useInfiniteQuery({
+    queryKey: ['menu-local', localId, filtros.categoria ?? null, filtros.texto ?? '', !!filtros.vegetariano],
+    queryFn: ({ pageParam }) => api.obtenerMenuLocal(localId!, { ...filtros, desde: pageParam, limite: filtros.limite ?? 24 }),
+    initialPageParam: 0,
+    getNextPageParam: (ultima, todas) => {
+      const cargados = todas.reduce((a, p) => a + p.items.length, 0);
+      return cargados < ultima.total ? cargados : undefined;
+    },
+    enabled: !!localId,
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useCategoriasLocal(localId: string | undefined) {
+  return useQuery({ queryKey: ['categorias-local', localId], queryFn: () => api.obtenerCategoriasLocal(localId!), enabled: !!localId, staleTime: 5 * 60_000 });
+}
+
+/** Productos puntuales por id: el carrito, un plato, un pedido para repetir. */
+export function useProductos(ids: string[]) {
+  const clave = [...new Set(ids)].sort();
+  return useQuery({ queryKey: ['productos', clave], queryFn: () => api.obtenerProductos(clave), enabled: clave.length > 0, staleTime: 60_000 });
+}
+
+/** Búsqueda de productos en todos los locales. Solo consulta con 2 letras o más. */
+export function useBuscarProductos(texto: string) {
+  const q = texto.trim();
+  return useQuery({ queryKey: ['buscar-productos', q], queryFn: () => api.buscarProductos(q), enabled: q.length >= 2, staleTime: 60_000 });
 }
 
 export function useMisPedidos() {

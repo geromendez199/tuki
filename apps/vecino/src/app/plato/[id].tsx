@@ -4,14 +4,15 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Pie } from '@tuki/core/src/ui/Estructura';
 import { Aviso, EstadoCarga, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
-import { Contador } from '@tuki/core/src/ui/Controles';
+import { Chip, Contador } from '@tuki/core/src/ui/Controles';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { PortadaLocal } from '@tuki/core/src/ui/PortadaLocal';
 import { etiquetasPlato } from '@tuki/core/src/ui/TarjetaPlato';
 import { useTema } from '@tuki/core/src/ui/tema';
-import { espacio, radio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo } from '@tuki/core/src/backend/consultas';
+import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
+import { useCatalogo, useProductos } from '@tuki/core/src/backend/consultas';
 import { usePedidoLocal } from '@tuki/core/src/state/pedidoLocal';
+import { precioDeLinea } from '@tuki/core/src/domain/menuLocal';
 import { formatPesos } from '@tuki/core/src/domain/money';
 
 export default function DetallePlato() {
@@ -19,14 +20,18 @@ export default function DetallePlato() {
   const router = useRouter();
   const { c } = useTema();
   const { data: locales, isLoading } = useCatalogo();
+  const producto = useProductos([id]);
   const [aviso, setAviso] = useState(false);
+  const [talleElegido, setTalleElegido] = useState<string | null>(null);
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const local = locales?.find((l) => l.menu.some((m) => m.id === id));
-  const item = local?.menu.find((m) => m.id === id);
-  const { deEsteLocal, otroLocalId, cantidadDe, fijar, empezarAca } = usePedidoLocal(local);
+  const item = producto.data?.find((m) => m.id === id);
+  const local = item ? locales?.find((l) => l.id === item.localId) : undefined;
+  const { deEsteLocal, otroLocalId, fijar, empezarAca } = usePedidoLocal(local);
+  // Los precios del pedido (para el subtotal) se piden por producto, no con la carta entera.
+  const delPedido = useProductos((deEsteLocal?.lineas ?? []).map((l) => l.itemId));
 
-  if (isLoading) {
+  if (isLoading || producto.isPending) {
     return (
       <Pantalla barra={<BarraSuperior titulo="Cargando" onVolver={volver} />}>
         <EstadoCarga />
@@ -41,14 +46,26 @@ export default function DetallePlato() {
     );
   }
 
-  const cantidad = cantidadDe(item.id);
+  const talles = item.talles ?? [];
+  const requiereTalle = talles.length > 0;
+  const talle = requiereTalle ? talleElegido : null;
+  // Cantidad de este producto en el talle elegido (o total si no tiene talles).
+  const cantidad = deEsteLocal?.lineas.filter((l) => l.itemId === item.id && (!requiereTalle || l.talle === talle)).reduce((a, l) => a + l.cantidad, 0) ?? 0;
   const unidades = deEsteLocal?.lineas.reduce((a, l) => a + l.cantidad, 0) ?? 0;
-  const subtotal = deEsteLocal?.lineas.reduce((a, l) => a + (local.menu.find((m) => m.id === l.itemId)?.precio ?? 0) * l.cantidad, 0) ?? 0;
+  // Cada línea vale según su talle: el mismo producto puede costar distinto en otro talle.
+  const subtotal = deEsteLocal?.lineas.reduce((a, l) => {
+    const p = delPedido.data?.find((m) => m.id === l.itemId);
+    return a + (p ? precioDeLinea(p, l.talle) : 0) * l.cantidad;
+  }, 0) ?? 0;
+  const precioMostrado = requiereTalle && talle ? precioDeLinea(item, talle) : item.precio;
+  const agotados = new Set(item.tallesAgotados ?? []);
+  const guia = local.guiaTalles ?? null;
   const otroLocal = otroLocalId ? locales?.find((l) => l.id === otroLocalId) : undefined;
   const etiquetas = etiquetasPlato(item);
 
   const cambiar = (n: number) => {
-    if (fijar(item.id, n) === 'otro_local') setAviso(true);
+    if (requiereTalle && !talle) return;
+    if (fijar(item.id, n, talle ?? undefined) === 'otro_local') setAviso(true);
   };
 
   return (
@@ -88,7 +105,7 @@ export default function DetallePlato() {
         </View>
 
         <Texto variante="titulo" tabular>
-          {formatPesos(item.precio)}
+          {requiereTalle && !talle ? `Desde ${formatPesos(item.precio)}` : formatPesos(precioMostrado)}
         </Texto>
 
         {item.descripcion ? <Texto variante="cuerpo">{item.descripcion}</Texto> : null}
@@ -111,7 +128,7 @@ export default function DetallePlato() {
                 <Boton
                   texto="Empezar uno nuevo acá"
                   onPress={() => {
-                    empezarAca(item.id);
+                    empezarAca(item.id, talle ?? undefined);
                     setAviso(false);
                   }}
                 />
@@ -120,14 +137,52 @@ export default function DetallePlato() {
             }
           />
         ) : null}
+        {requiereTalle && item.disponible ? (
+          <View style={{ gap: espacio[2] }}>
+            <Texto variante="etiqueta" accessibilityRole="header">Elegí el talle</Texto>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }} accessibilityLabel="Talles">
+              {talles.map((t) => {
+                const sinStock = agotados.has(t);
+                // Un talle sin stock se ve, pero no se puede elegir (no es un botón).
+                if (sinStock) {
+                  return (
+                    <View key={t} accessibilityLabel={`${t}, sin stock`} style={{ minHeight: TOQUE_MIN, justifyContent: 'center', paddingHorizontal: espacio[3], borderRadius: radio.pill, borderWidth: 1, borderStyle: 'dashed', borderColor: c.linea }}>
+                      <Texto variante="nota" tono="terciario">{t} · sin stock</Texto>
+                    </View>
+                  );
+                }
+                return <Chip key={t} texto={t} seleccionado={talle === t} onPress={() => setTalleElegido(t)} />;
+              })}
+            </View>
+            {guia ? (
+              <View accessibilityLabel="Tabla de talles" style={{ borderWidth: 1, borderColor: c.linea, borderRadius: radio.md, overflow: 'hidden' }}>
+                {guia.titulo ? <Texto variante="etiqueta" style={{ padding: espacio[3] }}>{guia.titulo}</Texto> : null}
+                <View style={{ flexDirection: 'row', backgroundColor: c.superficieHundida }}>
+                  {guia.columnas.map((col) => (
+                    <Texto key={col} variante="etiqueta" style={{ flex: 1, padding: espacio[2] }}>{col}</Texto>
+                  ))}
+                </View>
+                {guia.filas.map((fila, i) => (
+                  <View key={i} style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: c.linea }}>
+                    {fila.map((celda, j) => (
+                      <Texto key={j} variante="nota" tabular style={{ flex: 1, padding: espacio[2] }}>{celda}</Texto>
+                    ))}
+                  </View>
+                ))}
+              </View>
+            ) : null}
+          </View>
+        ) : null}
         {item.disponible && !aviso ? (
-          cantidad > 0 ? (
+          requiereTalle && !talle ? (
+            <Texto variante="nota" tono="secundario">Elegí un talle para sumarlo al pedido.</Texto>
+          ) : cantidad > 0 ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-              <Texto variante="enfasis">En tu pedido</Texto>
+              <Texto variante="enfasis">En tu pedido{requiereTalle ? ` · talle ${talle}` : ''}</Texto>
               <Contador etiqueta={item.nombre} valor={cantidad} min={0} max={20} onCambio={cambiar} />
             </View>
           ) : (
-            <Boton texto={`Agregar · ${formatPesos(item.precio)}`} ancho onPress={() => cambiar(1)} />
+            <Boton texto={`Agregar${requiereTalle ? ` talle ${talle}` : ''} · ${formatPesos(precioMostrado)}`} ancho onPress={() => cambiar(1)} />
           )
         ) : null}
       </View>

@@ -3,14 +3,14 @@
 import type { CartLine, MenuItem } from './types';
 
 export function lineasParaRepetir(
-  anteriores: { itemId: string; nombre: string; cantidad: number }[],
+  anteriores: { itemId: string; nombre: string; cantidad: number; talle?: string }[],
   menu: Pick<MenuItem, 'id' | 'disponible'>[],
 ): { lineas: CartLine[]; faltantes: string[] } {
   const lineas: CartLine[] = [];
   const faltantes: string[] = [];
   for (const l of anteriores) {
     const item = menu.find((m) => m.id === l.itemId);
-    if (item && item.disponible && l.cantidad > 0) lineas.push({ itemId: l.itemId, cantidad: l.cantidad });
+    if (item && item.disponible && l.cantidad > 0) lineas.push(l.talle ? { itemId: l.itemId, cantidad: l.cantidad, talle: l.talle } : { itemId: l.itemId, cantidad: l.cantidad });
     else faltantes.push(l.nombre);
   }
   return { lineas, faltantes };

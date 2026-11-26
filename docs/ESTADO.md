@@ -462,3 +462,16 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - **No verificado:** la pestaña "Equipo y acceso" del panel con una sesión real (solo typecheck y el servidor); con personas reales; lector de pantalla.
 - **Pendiente para que alguien use esto:** hoy ningún local tiene miembros. El primer código de encargado de El Yagua hay que generarlo desde el panel y pasárselo a la persona; después ella invita al resto.
 - **Límites:** Atención no cambia roles ni saca gente desde el panel (si un encargado se va sin dejar reemplazo, se genera un código de encargado nuevo). No hay aviso a la persona sacada.
+
+## Catálogo bajo demanda, talles y precio por talle (2026-11-26)
+- **Problema:** cada apertura de la app bajaba la carta de todos los locales (≈1,2 MB con 2969 productos). Con Red Sport (6462 productos) no era viable.
+- **Cambio:** la lista de locales (`catalogo_locales`) va sin carta: solo datos del local, cantidad de productos, una foto y turnos (≈10 KB). La carta se pide por página (`menu_de_local`, 24 por vez) con filtros en el servidor (categoría con subcategorías, texto, vegetarianos). La búsqueda de productos va al servidor (`buscar_productos`, índice trigram). Carrito, plato y pedido para repetir piden solo sus productos (`productos_por_id`).
+- **Talles:** `menu_items.talles`, `precios_talle` (precio por talle) y `talles_agotados`. `pedido_lineas.talle` guarda el talle. `crear_pedido` exige talle si el producto lo tiene, rechaza talles agotados y cobra el precio del talle elegido. El carrito agrupa por producto + talle.
+- **Guía de talles:** `locales.guia_talles` (columnas y filas). Se muestra junto al selector solo si el local tiene una cargada.
+- **Migraciones aplicadas en producción:** `20261202000000_catalogo_bajo_demanda.sql` y `20261202010000_talles_precio_guia.sql`.
+- **Verificado:** 106 tests de dominio (incluye `menuLocal.test.ts`), typecheck, build web, e2e compra 18/18 y modos 29/29 (con el mock actualizado a los RPC nuevos). Contra la base real: inicio 10 KB de catálogo; ficha de Farmacia Dardati pide 24 productos de 2541 (≈11 KB).
+- **No verificado:** flujo de talles en navegador y `crear_pedido` con talle. No hay productos con talles en la base todavía. Las pruebas e2e no cubren talles.
+- **Red Sport: bloqueado.** La carga de 6462 productos no se pudo hacer: pg_net desde la base agota el tiempo de espera en ~85 % de las páginas de la API de VTEX (≈1600 productos llegaron). No se cargó un catálogo parcial. Pendiente: correr la importación desde un equipo con acceso estable (script con la clave de servicio, que no pasa por el chat) o aprobar pegar la carga en lotes.
+- **Red Sport: pendientes de decisión:** logo (no está en el sitio como archivo para descargar), tabla de talles (el sitio no publica una guía por producto; hay que pasarla), y que 980 productos cambian de precio según el talle (ya soportado).
+- **Límite conocido:** la búsqueda del inicio compara sin acentos del lado del cliente; en el servidor es `ilike` (distingue acentos). Se puede agregar `unaccent` si hace falta.
+- **Límite conocido:** la carta del panel de administración (`obtenerLocal`) sigue trayendo toda la carta; con Red Sport hay que paginarla.

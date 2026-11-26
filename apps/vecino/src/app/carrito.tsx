@@ -13,7 +13,8 @@ import { FilaImporte } from '@tuki/core/src/ui/pedidos';
 import { tactil } from '@tuki/core/src/ui/tactil';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useCatalogo, useConfigPedido, useCrearPedido, useGuardarDireccion, useMisCupones, useMisDirecciones, useValidarCupon } from '@tuki/core/src/backend/consultas';
+import { useCatalogo, useConfigPedido, useCrearPedido, useGuardarDireccion, useMisCupones, useMisDirecciones, useProductos, useValidarCupon } from '@tuki/core/src/backend/consultas';
+import { conMenu } from '@tuki/core/src/domain/menuLocal';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useCarrito } from '@tuki/core/src/state/carrito';
@@ -48,7 +49,10 @@ export default function CarritoPantalla() {
   const [cupon, setCupon] = useState<{ codigo: string; nombre: string; descuento: number; clave: string } | null>(null);
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
-  const local = carrito ? locales?.find((l) => l.id === carrito.localId) : undefined;
+  const localBase = carrito ? locales?.find((l) => l.id === carrito.localId) : undefined;
+  // El carrito pide solo sus productos (precio y disponibilidad vigentes); el catálogo llega sin cartas.
+  const productosCarrito = useProductos(carrito?.lineas.map((l) => l.itemId) ?? []);
+  const local = useMemo(() => (localBase ? conMenu(localBase, productosCarrito.data ?? []) : undefined), [localBase, productosCarrito.data]);
   const config = useConfigPedido(local?.id, carrito?.entrega === 'envio' && carrito.barrio ? carrito.barrio : undefined).data;
   const mostrarEnvio = !!local && tieneEnvioPropio(local) && config?.envio_domicilio !== false;
   const retiroForzado = !!local && !mostrarEnvio && carrito?.entrega === 'envio';
@@ -79,7 +83,8 @@ export default function CarritoPantalla() {
     if (cubreBarrio(local.barriosEnvio, d.barrio)) actualizar(paraCarrito(d));
   }, [guardadas, carrito, local, mostrarEnvio, actualizar]);
 
-  if (!listo || isLoading || retiroForzado || (error && !locales)) {
+  const cargandoProductos = lineas.length > 0 && productosCarrito.isPending;
+  if (!listo || isLoading || cargandoProductos || retiroForzado || (error && !locales)) {
     return (
       <Pantalla barra={<BarraSuperior titulo="Tu pedido" onVolver={volver} />}>
         {error && !locales ? <EstadoError error={error} onReintentar={() => refetch()} /> : <EstadoCarga />}
@@ -115,8 +120,8 @@ export default function CarritoPantalla() {
   const bloqueado = !abierto || (!t.cubreBarrio && !sinBarrio) || !t.disponible || sinSesion || sesion.tipo === 'cargando';
   const bloqueadoConfig = bloqueado || sinEnvio || sinEfectivo;
 
-  const cambiarCantidad = (itemId: string, cantidad: number) =>
-    actualizar({ lineas: carrito.lineas.map((l) => (l.itemId === itemId ? { ...l, cantidad } : l)).filter((l) => l.cantidad > 0) });
+  const cambiarCantidad = (itemId: string, talle: string | undefined, cantidad: number) =>
+    actualizar({ lineas: carrito.lineas.map((l) => (l.itemId === itemId && (l.talle ?? '') === (talle ?? '') ? { ...l, cantidad } : l)).filter((l) => l.cantidad > 0) });
 
   const confirmar = () => {
     setIntentado(true);
@@ -192,10 +197,10 @@ export default function CarritoPantalla() {
         <Grupo>
           {t.lineas.map((l) => (
             <Fila
-              key={l.itemId}
+              key={`${l.itemId}|${l.talle ?? ''}`}
               titulo={l.nombre}
-              detalle={`${formatPesos(l.precio)} c/u`}
-              derecha={<Contador etiqueta={l.nombre} valor={l.cantidad} min={0} max={20} onCambio={(n) => cambiarCantidad(l.itemId, n)} />}
+              detalle={`${formatPesos(l.precio)} c/u${l.talle ? ` · talle ${l.talle}` : ''}`}
+              derecha={<Contador etiqueta={`${l.nombre}${l.talle ? ` talle ${l.talle}` : ''}`} valor={l.cantidad} min={0} max={20} onCambio={(n) => cambiarCantidad(l.itemId, l.talle, n)} />}
             />
           ))}
         </Grupo>

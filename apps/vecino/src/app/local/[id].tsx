@@ -1,7 +1,7 @@
 // Ficha del local: encabezado compacto (estado, mapa, logo, datos y acciones rápidas), buscador,
 // filtros en una fila y productos en grilla con foto. Horario, envío y contacto quedan plegados al final.
-import { jerarquiaCategorias, perteneceA, SEPARADOR_CATEGORIA } from '@tuki/core/src/domain/categorias';
-import { useMemo, useState } from 'react';
+import { jerarquiaCategorias, SEPARADOR_CATEGORIA } from '@tuki/core/src/domain/categorias';
+import { useEffect, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/src/ui/Estructura';
@@ -16,7 +16,7 @@ import { MapaLocal } from '@tuki/core/src/ui/MapaLocal';
 import { TarjetaPlato } from '@tuki/core/src/ui/TarjetaPlato';
 import { TarjetaProducto } from '@tuki/core/src/ui/TarjetaProducto';
 import { espacio, PUNTO_ESCRITORIO, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
-import { useAlternarFavorito, useCatalogo, useFavoritos } from '@tuki/core/src/backend/consultas';
+import { useAlternarFavorito, useCatalogo, useCategoriasLocal, useFavoritos, useMenuLocal, useProductos } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { compartir, urlActual } from '@tuki/core/src/ui/compartir';
@@ -30,7 +30,6 @@ import { esGastronomia } from '@tuki/core/src/domain/rubros';
 import { enlaceContacto } from '@tuki/core/src/domain/contacto';
 import type { Local, MenuItem } from '@tuki/core/src/domain/types';
 
-const POR_PAGINA = 24;
 const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export default function FichaLocal() {
@@ -48,23 +47,24 @@ export default function FichaLocal() {
   const [categoriaElegida, setCategoriaElegida] = useState<string | null>(null);
   const [soloVegetariano, setSoloVegetariano] = useState(false);
   const [busqueda, setBusqueda] = useState('');
-  const [visibles, setVisibles] = useState(POR_PAGINA);
+  const [texto, setTexto] = useState('');
   const [infoAbierta, setInfoAbierta] = useState(false);
+
+  // La búsqueda espera a que la persona deje de escribir: cada cambio es una consulta al servidor.
+  useEffect(() => {
+    const t = setTimeout(() => setTexto(normalizar(busqueda.trim())), 300);
+    return () => clearTimeout(t);
+  }, [busqueda]);
 
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
   const local = locales?.find((l) => l.id === id);
   const { deEsteLocal, otroLocalId, cantidadDe, fijar, empezarAca } = usePedidoLocal(local);
-
-  const filtrados = useMemo(() => {
-    if (!local) return [] as MenuItem[];
-    const q = normalizar(busqueda.trim());
-    return local.menu.filter(
-      (m) =>
-        perteneceA(m.categoria ?? null, categoriaElegida) &&
-        (!soloVegetariano || m.vegetariano) &&
-        (!q || normalizar(m.nombre).includes(q) || normalizar(m.descripcion ?? '').includes(q)),
-    );
-  }, [local, categoriaElegida, soloVegetariano, busqueda]);
+  // La carta llega por páginas, filtrada por el servidor. Los productos del pedido se piden aparte.
+  const carta = useMenuLocal(id, { categoria: categoriaElegida, texto, vegetariano: soloVegetariano });
+  const categoriasLocal = useCategoriasLocal(id).data ?? [];
+  const productosCarrito = useProductos((deEsteLocal?.lineas ?? []).map((l) => l.itemId));
+  const mostrados: MenuItem[] = carta.data?.pages.flatMap((p) => p.items) ?? [];
+  const totalFiltrado = carta.data?.pages[0]?.total ?? 0;
 
   if (isLoading) {
     return (
@@ -88,10 +88,13 @@ export default function FichaLocal() {
   const otroLocal = otroLocalId ? locales?.find((l) => l.id === otroLocalId) : undefined;
   const abierto = recibePedidos(local, estaAbierto, ahora);
   const unidades = deEsteLocal?.lineas.reduce((a, l) => a + l.cantidad, 0) ?? 0;
-  const subtotal = deEsteLocal?.lineas.reduce((a, l) => a + (local.menu.find((m) => m.id === l.itemId)?.precio ?? 0) * l.cantidad, 0) ?? 0;
+  const precioDe = (itemId: string) => productosCarrito.data?.find((p) => p.id === itemId)?.precio ?? 0;
+  const subtotal = deEsteLocal?.lineas.reduce((a, l) => a + precioDe(l.itemId) * l.cantidad, 0) ?? 0;
   const agregar = (itemId: string, cantidad: number) => {
     if (fijar(itemId, cantidad) === 'otro_local') setPendiente(itemId);
   };
+  // Con talles, la cantidad se elige en el producto (talle por talle): la tarjeta lleva a la ficha del plato.
+  const cambiarDe = (m: MenuItem) => (m.talles && m.talles.length > 0 ? () => router.push(`/plato/${m.id}`) : (n: number) => agregar(m.id, n));
 
   const llamar = local.contactos?.find((ct) => ct.tipo === 'telefono');
   const whatsapp = local.contactos?.find((ct) => ct.tipo === 'whatsapp');
@@ -99,21 +102,20 @@ export default function FichaLocal() {
   const ubicacion = local.ubicacion;
   const direccion = local.referencia.trim() || local.puntoRetiro.trim();
   const esFavorito = (favoritos.data ?? []).includes(local.id);
-  const categorias = [...new Set(local.menu.map((m) => m.categoria).filter((x): x is string => !!x))];
+  const productosTotal = local.productosTotal ?? 0;
+  const categorias = categoriasLocal.map((x) => x.categoria);
   const jerarquia = jerarquiaCategorias(categorias);
   const principalElegida = categoriaElegida ? categoriaElegida.split(SEPARADOR_CATEGORIA)[0] : null;
   const grupoElegido = jerarquia.find((g) => g.nombre === principalElegida) ?? null;
-  const hayVegetarianos = local.menu.some((m) => m.vegetariano);
-  const conFotos = local.menu.filter((m) => m.imagen).length >= local.menu.length / 2;
+  const hayVegetarianos = categoriasLocal.some((x) => x.vegetarianos > 0);
+  const conFotos = mostrados.filter((m) => m.imagen).length >= mostrados.length / 2;
   const columnas = width >= PUNTO_ESCRITORIO ? 4 : width >= 700 ? 3 : 2;
-  const mostrados = filtrados.slice(0, visibles);
   const estado = pausaActiva(local.pausadoHasta, ahora) ? textoPausa(local.pausadoHasta!, ahora) : abierto ? `Abierto · ${textoHorario(local.horario, ahora)}` : `Cerrado · abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
   const meta = [
     local.rubro,
     tieneEnvioPropio(local) ? `Envío propio ${formatPesos(local.envio)}` : 'Solo retiro',
     tieneEnvioPropio(local) ? `${local.demora.min}–${local.demora.max} min` : null,
   ].filter(Boolean).join(' · ');
-  const reiniciarPagina = () => setVisibles(POR_PAGINA);
 
   const compartirLocal = async () => {
     const r = await compartir(local.nombre, urlActual());
@@ -204,43 +206,47 @@ export default function FichaLocal() {
       ) : null}
 
       <View style={{ marginTop: espacio[5], gap: espacio[3] }}>
-        {local.menu.length > 8 ? (
+        {productosTotal > 8 ? (
           <Campo
             etiqueta={esGastronomia(local.rubro) ? 'Buscar en el menú' : 'Buscar productos'}
             valor={busqueda}
-            onCambio={(v) => { setBusqueda(v); reiniciarPagina(); }}
+            onCambio={setBusqueda}
             placeholder={esGastronomia(local.rubro) ? 'Pizza, empanadas…' : 'Nombre o marca, por ej. Bravecto'}
             autoCapitalize="none"
           />
         ) : null}
         {grupoElegido && grupoElegido.hijos.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }} accessibilityLabel={`Subcategorías de ${grupoElegido.nombre}`}>
-            <Chip texto={`Todo ${grupoElegido.nombre}`} seleccionado={categoriaElegida === grupoElegido.ruta} onPress={() => { setCategoriaElegida(grupoElegido.ruta); reiniciarPagina(); }} />
+            <Chip texto={`Todo ${grupoElegido.nombre}`} seleccionado={categoriaElegida === grupoElegido.ruta} onPress={() => setCategoriaElegida(grupoElegido.ruta)} />
             {grupoElegido.hijos.map((h) => (
-              <Chip key={h.ruta} texto={h.nombre} seleccionado={categoriaElegida === h.ruta} onPress={() => { setCategoriaElegida(h.ruta); reiniciarPagina(); }} />
+              <Chip key={h.ruta} texto={h.nombre} seleccionado={categoriaElegida === h.ruta} onPress={() => setCategoriaElegida(h.ruta)} />
             ))}
           </ScrollView>
         ) : null}
         {categorias.length > 1 || hayVegetarianos ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }} accessibilityLabel="Filtros de productos">
-            {categorias.length > 1 ? <Chip texto="Todos" seleccionado={categoriaElegida === null} onPress={() => { setCategoriaElegida(null); reiniciarPagina(); }} /> : null}
+            {categorias.length > 1 ? <Chip texto="Todos" seleccionado={categoriaElegida === null} onPress={() => setCategoriaElegida(null)} /> : null}
             {jerarquia.map((g) => (
-              <Chip key={g.ruta} texto={g.nombre} seleccionado={principalElegida === g.nombre} onPress={() => { setCategoriaElegida(g.ruta); reiniciarPagina(); }} />
+              <Chip key={g.ruta} texto={g.nombre} seleccionado={principalElegida === g.nombre} onPress={() => setCategoriaElegida(g.ruta)} />
             ))}
-            {hayVegetarianos ? <Chip texto="Solo vegetariano" seleccionado={soloVegetariano} onPress={() => { setSoloVegetariano(!soloVegetariano); reiniciarPagina(); }} /> : null}
+            {hayVegetarianos ? <Chip texto="Solo vegetariano" seleccionado={soloVegetariano} onPress={() => setSoloVegetariano(!soloVegetariano)} /> : null}
           </ScrollView>
         ) : null}
       </View>
 
-      <Seccion titulo={`${esGastronomia(local.rubro) ? 'Menú' : 'Productos'} · ${filtrados.length}`}>
-        {filtrados.length === 0 ? (
+      <Seccion titulo={`${esGastronomia(local.rubro) ? 'Menú' : 'Productos'} · ${totalFiltrado}`}>
+        {carta.isPending ? (
+          <EstadoCarga etiqueta="Cargando productos" />
+        ) : carta.isError ? (
+          <EstadoError error={carta.error} onReintentar={() => carta.refetch()} />
+        ) : totalFiltrado === 0 ? (
           <EstadoVacio icono="buscar" titulo="No encontramos productos" texto="Probá con otra palabra o sacá algún filtro." />
         ) : conFotos ? (
           <View style={{ gap: espacio[5] }}>
             {filas.map((fila, i) => (
               <View key={i} style={{ flexDirection: 'row', gap: espacio[3], alignItems: 'flex-start' }}>
                 {fila.map((m) => (
-                  <TarjetaProducto key={m.id} item={m} recortarFoto={esGastronomia(local.rubro)} cantidad={cantidadDe(m.id)} onAbrir={() => router.push(`/plato/${m.id}`)} onCambiar={(n) => agregar(m.id, n)} />
+                  <TarjetaProducto key={m.id} item={m} recortarFoto={esGastronomia(local.rubro)} cantidad={cantidadDe(m.id)} onAbrir={() => router.push(`/plato/${m.id}`)} onCambiar={cambiarDe(m)} />
                 ))}
                 {Array.from({ length: columnas - fila.length }, (_, k) => <View key={`v${k}`} style={{ flex: 1 }} />)}
               </View>
@@ -249,12 +255,18 @@ export default function FichaLocal() {
         ) : (
           <View style={{ gap: espacio[3] }}>
             {mostrados.map((m) => (
-              <TarjetaPlato key={m.id} item={m} cantidad={cantidadDe(m.id)} onAbrir={() => router.push(`/plato/${m.id}`)} onCambiar={(n) => agregar(m.id, n)} />
+              <TarjetaPlato key={m.id} item={m} cantidad={cantidadDe(m.id)} onAbrir={() => router.push(`/plato/${m.id}`)} onCambiar={cambiarDe(m)} />
             ))}
           </View>
         )}
-        {filtrados.length > visibles ? (
-          <Boton texto={`Ver más productos (${filtrados.length - visibles})`} variante="secundario" ancho onPress={() => setVisibles(visibles + POR_PAGINA)} />
+        {carta.hasNextPage ? (
+          <Boton
+            texto={carta.isFetchingNextPage ? 'Cargando…' : `Ver más productos (${totalFiltrado - mostrados.length})`}
+            variante="secundario"
+            ancho
+            cargando={carta.isFetchingNextPage}
+            onPress={() => carta.fetchNextPage()}
+          />
         ) : null}
       </Seccion>
 

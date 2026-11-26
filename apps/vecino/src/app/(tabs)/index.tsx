@@ -12,7 +12,8 @@ import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
 import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { Campana } from '@tuki/core/src/ui/Campana';
-import { useAnuncios, useCatalogo, useFavoritos, useMisDirecciones, useMisCalificaciones, useMisPedidos } from '@tuki/core/src/backend/consultas';
+import { useAnuncios, useBuscarProductos, useCatalogo, useFavoritos, useMisDirecciones, useMisCalificaciones, useMisPedidos, useProductos } from '@tuki/core/src/backend/consultas';
+import { localesConProductos } from '@tuki/core/src/domain/menuLocal';
 import { anuncioEvento } from '@tuki/core/src/backend/api';
 import { pedidoParaCalificar } from '@tuki/core/src/domain/calificaciones';
 import { pedidosParaRepetir, textoHace } from '@tuki/core/src/domain/repetir';
@@ -42,7 +43,11 @@ export default function Inicio() {
   const { carrito, elegir } = useCarrito();
   const cantidad = carrito?.lineas.reduce((total, linea) => total + linea.cantidad, 0) ?? 0;
   const direccion = predeterminada(useMisDirecciones().data ?? []);
-  const paraRepetir = misPedidos && locales ? pedidosParaRepetir(misPedidos, locales) : [];
+  // Para repetir hace falta saber si cada producto sigue en la carta: se piden solo los de los pedidos recientes.
+  const idsDePedidos = useMemo(() => [...new Set((misPedidos ?? []).flatMap((p) => p.lineas.map((l) => l.itemId)))], [misPedidos]);
+  const productosDePedidos = useProductos(idsDePedidos);
+  const localesRepetir = useMemo(() => localesConProductos(locales ?? [], productosDePedidos.data ?? []), [locales, productosDePedidos.data]);
+  const paraRepetir = misPedidos && locales && productosDePedidos.data ? pedidosParaRepetir(misPedidos, localesRepetir) : [];
   const porCalificar = misPedidos && misCalificaciones ? pedidoParaCalificar(misPedidos, misCalificaciones) : null;
   const vistos = useRef(new Set<string>());
   useEffect(() => {
@@ -66,7 +71,10 @@ export default function Inicio() {
     && (!soloAbiertos || recibePedidos(local, estaAbierto, ahora)),
   );
   const buscando = consulta.trim().length > 0;
-  const resultados = useMemo(() => buscarOfertas(consulta, locales ?? []), [consulta, locales]);
+  // La búsqueda de productos va al servidor: solo llegan los que coinciden, en cualquier local.
+  const hallazgosProductos = useBuscarProductos(consulta).data ?? [];
+  const localesConHallazgos = useMemo(() => localesConProductos(locales ?? [], hallazgosProductos), [locales, hallazgosProductos]);
+  const resultados = useMemo(() => buscarOfertas(consulta, localesConHallazgos), [consulta, localesConHallazgos]);
 
   function cambiarConsulta(valor: string) {
     setConsulta(valor);

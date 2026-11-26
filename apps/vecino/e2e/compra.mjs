@@ -41,9 +41,15 @@ await ctx.route('**/*.supabase.co/**', async (r) => {
     }
     if (m[1] === 'config_pedido') return json({ envio_domicilio: local.envio_propio, efectivo: true, cupones: false, barrio_disponible: true, lluvia_multiplicador: 1, servicio: null });
     if (m[1] === 'mis_roles') return json({ operador: false, locales: [] });
+    // Catálogo bajo demanda: la lista de locales va sin carta; la carta y los productos se piden aparte.
+    const conLocal = (it) => ({ ...it, local_id: local.id });
+    if (m[1] === 'catalogo_locales') { const { menu_items, ...resto } = local; return json([{ ...resto, productos_total: menu_items.length, foto_destacada: null, servicios: [] }]); }
+    if (m[1] === 'menu_de_local') { const items = local.menu_items.map(conLocal); return json({ total: items.length, items }); }
+    if (m[1] === 'categorias_de_local') return json([{ categoria: 'General', total: local.menu_items.length, vegetarianos: 0 }]);
+    if (m[1] === 'productos_por_id') { const ids = JSON.parse(r.request().postData() ?? '{}').p_ids ?? []; return json(local.menu_items.filter((it) => ids.includes(it.id)).map(conLocal)); }
+    if (m[1] === 'buscar_productos') { const q = (JSON.parse(r.request().postData() ?? '{}').p_texto ?? '').toLowerCase(); return json(local.menu_items.filter((it) => it.nombre.toLowerCase().includes(q)).map(conLocal)); }
     return json([]);
   }
-  if (u.pathname.endsWith('/rest/v1/locales')) return json([local]);
   if (u.pathname.endsWith('/rest/v1/pedidos')) {
     const fila = { id: 'PED-PRUEBA-1', local_id: local.id, locales: { nombre: local.nombre }, creado_en: new Date().toISOString(), actualizado_en: new Date().toISOString(), entrega: 'envio', barrio: 'Microcentro', punto_retiro: 'Local', direccion: 'Calle de prueba 123', direccion_referencia: null,
       pedido_lineas: [{ item_id: 'p1', nombre: 'Producto de prueba', cantidad: 1, precio_centavos: 1260000, subtotal_centavos: 1260000 }], comida_centavos: 1260000, envio_centavos: 200000, propina_centavos: 0, descuento_centavos: 0, service_fee: 0, surge_multiplier: 1, total_centavos: 1460000, demora_min_min: 30, demora_max_min: 40, ventana_desde: '00:00:00', ventana_hasta: '23:59:00', pago_id: 'PAG-PRUEBA', pago_estado: 'pendiente', estado: 'confirmado', pedido_eventos: [] };

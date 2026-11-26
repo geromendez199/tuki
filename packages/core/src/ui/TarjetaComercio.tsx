@@ -18,9 +18,10 @@ export function TarjetaComercio({ local, ahora, onPress }: { local: Local; ahora
   const abierto = recibePedidos(local, estaAbierto, ahora);
   const estado = pausaActiva(local.pausadoHasta, ahora) ? 'Pausado un rato' : abierto ? 'Abierto' : `Abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
   const envio = tieneEnvioPropio(local);
-  const entrega = envio ? `${local.demora.min}–${local.demora.max} min · Envío propio ${formatPesos(local.envio)}` : local.menu.length ? 'Solo retiro' : null;
+  const conProductos = (local.productosTotal ?? local.menu.length) > 0;
+  const entrega = envio ? `${local.demora.min}–${local.demora.max} min · Envío propio ${formatPesos(local.envio)}` : conProductos ? 'Solo retiro' : null;
   const gastronomia = esGastronomia(local.rubro);
-  const foto = gastronomia ? local.menu.find((item) => item.disponible && item.imagen)?.imagen : null;
+  const foto = gastronomia ? (local.fotoDestacada ?? local.menu.find((item) => item.disponible && item.imagen)?.imagen ?? null) : null;
   return (
     <Pressable
       onPress={onPress}

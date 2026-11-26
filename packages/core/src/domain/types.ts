@@ -19,6 +19,14 @@ export interface MenuItem {
   disponible: boolean;
   imagen?: string | null;
   categoria?: string | null;
+  /** Talles que se eligen antes de sumar al pedido. Vacío = producto sin talle. */
+  talles?: string[];
+  /** Precio por talle (talle -> centavos). Si falta un talle, vale `precio`. */
+  preciosTalle?: Record<string, Centavos>;
+  /** Talles sin stock: se ven, pero no se pueden elegir. */
+  tallesAgotados?: string[];
+  /** Local al que pertenece (lo llena la búsqueda y las consultas por producto). */
+  localId?: string;
 }
 
 export interface Contacto {
@@ -67,9 +75,21 @@ export interface Local {
   logo?: string | null;
   contactos?: Contacto[];
   servicios?: Servicio[];
+  /** Carta completa solo cuando se pidió (ficha, carrito, plato). En el catálogo viene vacía. */
   menu: MenuItem[];
+  /** Cantidad de productos del local (sin cargar la carta). */
+  productosTotal?: number;
+  fotoDestacada?: string | null;
+  /** Tabla de talles del local (se muestra junto al selector). */
+  guiaTalles?: GuiaTalles | null;
   fuente: string;
   verificadoEl: string;
+}
+
+export interface GuiaTalles {
+  titulo?: string;
+  columnas: string[];
+  filas: string[][];
 }
 
 export interface LineaBase {
@@ -89,6 +109,7 @@ export interface CriteriosCena {
 export interface LineaEvaluada {
   itemId: string;
   nombre: string;
+  talle?: string;
   cantidad: number;
   precio: Centavos;
   subtotal: Centavos;
@@ -109,6 +130,7 @@ export interface Totales {
 export interface CartLine {
   itemId: string;
   cantidad: number;
+  talle?: string;
 }
 
 export interface Carrito {
@@ -140,6 +162,7 @@ export type EstadoPedido =
 export interface LineaPedido {
   itemId: string;
   nombre: string;
+  talle?: string;
   cantidad: number;
   precio: Centavos;
   subtotal: Centavos;

@@ -1,5 +1,6 @@
 // Totales para mostrar antes de confirmar. El servidor recalcula todo al crear el pedido (public.crear_pedido).
 import type { CartLine, Entrega, Local, LineaEvaluada, Totales } from './types';
+import { precioDeLinea } from './menuLocal';
 
 export function calcularTotales(
   local: Local,
@@ -20,7 +21,8 @@ export function calcularTotales(
     if (!item.disponible) disponible = false;
     if (item.vegetariano) tieneVegetariano = true;
     porciones += item.porciones * l.cantidad;
-    detalle.push({ itemId: item.id, nombre: item.nombre, cantidad: l.cantidad, precio: item.precio, subtotal: item.precio * l.cantidad });
+    const precio = precioDeLinea(item, l.talle);
+    detalle.push({ itemId: item.id, nombre: item.nombre, talle: l.talle, cantidad: l.cantidad, precio, subtotal: precio * l.cantidad });
   }
   const comida = detalle.reduce((acc, l) => acc + l.subtotal, 0);
   const envio = opciones.entrega === 'retiro' ? 0 : local.envio;
