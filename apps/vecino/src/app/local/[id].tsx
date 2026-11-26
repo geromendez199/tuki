@@ -211,7 +211,7 @@ export default function FichaLocal() {
             etiqueta={esGastronomia(local.rubro) ? 'Buscar en el menú' : 'Buscar productos'}
             valor={busqueda}
             onCambio={setBusqueda}
-            placeholder={esGastronomia(local.rubro) ? 'Pizza, empanadas…' : 'Nombre o marca, por ej. Bravecto'}
+            placeholder={esGastronomia(local.rubro) ? 'Pizza, empanadas…' : 'Nombre o marca'}
             autoCapitalize="none"
           />
         ) : null}

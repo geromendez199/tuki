@@ -12,7 +12,8 @@ import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
 import { useCatalogo, useProductos } from '@tuki/core/src/backend/consultas';
 import { usePedidoLocal } from '@tuki/core/src/state/pedidoLocal';
-import { precioDeLinea } from '@tuki/core/src/domain/menuLocal';
+import { ordenarTalles, precioDeLinea } from '@tuki/core/src/domain/menuLocal';
+import { esGastronomia } from '@tuki/core/src/domain/rubros';
 import { formatPesos } from '@tuki/core/src/domain/money';
 
 export default function DetallePlato() {
@@ -46,7 +47,7 @@ export default function DetallePlato() {
     );
   }
 
-  const talles = item.talles ?? [];
+  const talles = ordenarTalles(item.talles ?? []);
   const requiereTalle = talles.length > 0;
   const talle = requiereTalle ? talleElegido : null;
   // Cantidad de este producto en el talle elegido (o total si no tiene talles).
@@ -61,7 +62,8 @@ export default function DetallePlato() {
   const agotados = new Set(item.tallesAgotados ?? []);
   const guia = local.guiaTalles ?? null;
   const otroLocal = otroLocalId ? locales?.find((l) => l.id === otroLocalId) : undefined;
-  const etiquetas = etiquetasPlato(item);
+  // "Rinde N porciones" solo tiene sentido en comida.
+  const etiquetas = etiquetasPlato(item).filter((e) => esGastronomia(local.rubro) || !e.startsWith('Rinde'));
 
   const cambiar = (n: number) => {
     if (requiereTalle && !talle) return;
