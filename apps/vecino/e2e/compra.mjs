@@ -56,8 +56,17 @@ p.on('pageerror', (e) => errores.push(String(e)));
 const sinDesborde = () => p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 await p.goto(BASE + '/', { waitUntil: 'load' });
+const mascotas = p.getByRole('button', { name: 'Mascotas, 1 local' });
+await mascotas.click();
+ok('rubros: Mascotas muestra la veterinaria del catálogo', await p.getByRole('button', { name: /^Local de prueba\. Veterinarias/ }).count() === 1);
+await p.getByRole('button', { name: 'Farmacias, Sin locales' }).click();
+ok('rubros: Farmacias muestra su estado vacío', await p.getByText('Todavía no hay locales de farmacias', { exact: true }).count() === 1);
+await p.getByRole('button', { name: 'Ver todos los rubros' }).click();
+ok('rubros: se puede desplegar la taxonomía completa', await p.getByRole('button', { name: 'Hogar, Construcción y Decoración' }).count() === 1);
+await p.getByRole('button', { name: 'Quitar filtro de rubro' }).click();
 await p.getByTestId('buscar').fill('Producto de prueba');
 await p.getByText('Producto de prueba', { exact: true }).click();
+await p.waitForURL('**/plato/p1');
 ok('búsqueda: el producto abre su ficha', new URL(p.url()).pathname === '/plato/p1');
 await p.getByRole('button', { name: /agregar|sumar|\+/i }).first().click();
 await p.goto(BASE + '/carrito', { waitUntil: 'load' });

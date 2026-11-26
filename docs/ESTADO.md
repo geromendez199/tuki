@@ -15,6 +15,8 @@
 
 ## Qué está hecho y verificado
 
+- **Marketplace web (26/11).** Inicio destaca seis rubros con recuentos del catálogo y permite explorar la taxonomía completa. Farmacias, Joyerías y Deportes ya tienen filtros y estados vacíos. Los primeros comercios visibles corresponden a Comidas y Mascotas.
+
 - **Compra web (26/11).** Inicio abre el catálogo de Rafaela con dirección predeterminada, acceso al carrito, precio de envío y filtro por comercios abiertos. La búsqueda abre la ficha del producto. La prueba de compra simula recarga, vuelta atrás, stock agotado, corte de red y reintento con el mismo identificador.
 
 

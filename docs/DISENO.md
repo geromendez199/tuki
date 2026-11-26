@@ -37,7 +37,7 @@ Degradados violetas, glassmorphism, tarjetas dentro de tarjetas, radios exagerad
 
 ## Inicio de compra web
 
-Portada editorial en azul y amarillo de Tuki con fotografía WebP. El encabezado muestra la dirección predeterminada y el carrito. La grilla muestra el estado por escrito, el rubro, el barrio, la demora estimada y el costo de envío del catálogo. En pantallas angostas se usa una columna.
+Portada en azul Tuki con una foto WebP de productos de varios rubros en pantallas amplias. La grilla inicial ofrece accesos a comidas, mascotas, farmacias, joyerías, deportes y almacén. El resto de la taxonomía se puede desplegar desde el mismo lugar. El encabezado muestra la dirección predeterminada y el carrito. La grilla muestra el estado por escrito, el rubro, el barrio, la demora estimada y el costo de envío del catálogo. En pantallas angostas se usa una columna.
 
 ## Ficha de local (estilo catálogo)
 
