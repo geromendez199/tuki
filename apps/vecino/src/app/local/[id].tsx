@@ -1,5 +1,5 @@
-// Ficha del local: encabezado compacto (estado, portada, logo, datos y acciones rápidas), buscador,
-// filtros en una fila y productos en grilla con foto. Horario, envío, contacto y mapa quedan plegados al final.
+// Ficha del local: encabezado compacto (estado, mapa, logo, datos y acciones rápidas), buscador,
+// filtros en una fila y productos en grilla con foto. Horario, envío y contacto quedan plegados al final.
 import { useMemo, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,7 +11,6 @@ import { Icon, type IconName } from '@tuki/core/src/ui/Icon';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
-import { PortadaLocal } from '@tuki/core/src/ui/PortadaLocal';
 import { MapaLocal } from '@tuki/core/src/ui/MapaLocal';
 import { TarjetaPlato } from '@tuki/core/src/ui/TarjetaPlato';
 import { TarjetaProducto } from '@tuki/core/src/ui/TarjetaProducto';
@@ -95,6 +94,8 @@ export default function FichaLocal() {
   const llamar = local.contactos?.find((ct) => ct.tipo === 'telefono');
   const whatsapp = local.contactos?.find((ct) => ct.tipo === 'whatsapp');
   const lineasHorario = horarioLineas(local.horario);
+  const ubicacion = local.ubicacion;
+  const direccion = local.referencia.trim() || local.puntoRetiro.trim();
   const esFavorito = (favoritos.data ?? []).includes(local.id);
   const categorias = [...new Set(local.menu.map((m) => m.categoria).filter((x): x is string => !!x))];
   const hayVegetarianos = local.menu.some((m) => m.vegetariano);
@@ -149,31 +150,30 @@ export default function FichaLocal() {
           <Texto variante="etiqueta" tono={abierto ? 'marca' : 'secundario'}>{estado}</Texto>
         </View>
 
-        <View>
-          <PortadaLocal id={local.id} alto={96} />
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: espacio[3], marginTop: -28, paddingHorizontal: espacio[3] }}>
-            <View style={{ width: 64, height: 64, borderRadius: radio.md, backgroundColor: c.superficie, borderWidth: 1, borderColor: c.linea, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-              {local.logo ? (
-                <Image source={{ uri: local.logo }} accessibilityLabel={`Logo de ${local.nombre}`} accessible resizeMode="contain" style={{ width: 60, height: 60 }} />
-              ) : (
-                <Icon name={esGastronomia(local.rubro) ? 'comida' : 'tienda'} size={28} color={c.marca} />
-              )}
-            </View>
-          </View>
-        </View>
+        {ubicacion ? <MapaLocal lat={ubicacion.lat} lng={ubicacion.lng} nombre={local.nombre} alto={168} /> : null}
 
-        <View style={{ gap: 2 }}>
-          <Texto variante="titulo">{local.nombre}</Texto>
-          <Texto variante="nota" tono="secundario">{meta}</Texto>
-          {local.ficticio ? <Insignia texto="Comercio de prueba" tono="alerta" /> : null}
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio[3] }}>
+          <View style={{ width: 64, height: 64, borderRadius: radio.md, backgroundColor: c.superficie, borderWidth: 1, borderColor: c.linea, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            {local.logo ? (
+              <Image source={{ uri: local.logo }} accessible={false} resizeMode="contain" style={{ width: 60, height: 60 }} />
+            ) : (
+              <Icon name={esGastronomia(local.rubro) ? 'comida' : 'tienda'} size={28} color={c.marca} />
+            )}
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Texto variante="titulo" accessibilityRole="header">{local.nombre}</Texto>
+            <Texto variante="nota" tono="secundario">{meta}</Texto>
+            {direccion ? <Texto variante="nota" tono="secundario">{direccion}</Texto> : null}
+            {local.ficticio ? <Insignia texto="Comercio de prueba" tono="alerta" /> : null}
+          </View>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }} accessibilityLabel="Acciones del local">
           {local.servicios && local.servicios.length > 0 ? <Accion icono="persona" texto="Pedir turno" principal onPress={() => router.push(`/turno/${local.servicios![0].id}`)} /> : null}
           {whatsapp ? <Accion icono="whatsapp" texto="WhatsApp" onPress={() => Linking.openURL(enlaceContacto(whatsapp))} /> : null}
           {llamar ? <Accion icono="telefono" texto="Llamar" onPress={() => Linking.openURL(enlaceContacto(llamar))} /> : null}
-          {local.ubicacion ? (
-            <Accion icono="lugar" texto="Cómo llegar" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${local.ubicacion!.lat},${local.ubicacion!.lng}`)} />
+          {ubicacion ? (
+            <Accion icono="lugar" texto="Cómo llegar" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${ubicacion.lat},${ubicacion.lng}`)} />
           ) : null}
           <Accion icono="reloj" texto={infoAbierta ? 'Ocultar info' : 'Horario e info'} onPress={() => setInfoAbierta(!infoAbierta)} />
         </ScrollView>
@@ -349,7 +349,6 @@ function InfoLocal({ local, lineasHorario }: { local: Local; lineasHorario: { di
         </View>
       ) : null}
 
-      {local.ubicacion ? <MapaLocal lat={local.ubicacion.lat} lng={local.ubicacion.lng} nombre={local.nombre} alto={140} /> : null}
       <Texto variante="nota" tono="terciario">
         Datos de {local.fuente.toLowerCase()} · actualizados el {local.verificadoEl.split('-').reverse().join('/')}
       </Texto>

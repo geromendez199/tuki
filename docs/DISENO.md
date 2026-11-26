@@ -41,9 +41,11 @@ Portada en azul Tuki con una foto WebP de productos de varios rubros en pantalla
 
 ## Ficha de local (estilo catálogo)
 
+El mapa aparece arriba cuando el comercio tiene coordenadas. El pin y «Cómo llegar» usan el mismo punto del catálogo. La dirección queda junto al nombre.
+
 - Barra superior: nombre del local, favorito y compartir como íconos.
-- Encabezado compacto: franja de estado ("Abierto · …" / "Cerrado · abre …"), portada "Cuadras" de 96 px con el logo superpuesto, nombre y una línea de datos (rubro · envío · demora).
-- Acciones rápidas en una fila deslizable (pastillas de 48 px): Pedir turno (principal), WhatsApp, Llamar, Cómo llegar, Horario e info (despliega horario, envío, contacto y mapa debajo).
+- Encabezado compacto: franja de estado ("Abierto · …" / "Cerrado · abre …"), mapa con el punto del comercio, logo junto al nombre y una línea de datos (rubro · envío · demora).
+- Acciones rápidas en una fila deslizable (pastillas de 48 px): Pedir turno (principal), WhatsApp, Llamar, Cómo llegar, Horario e info (despliega horario, envío y contacto).
 - Buscador dentro del local (más de 8 productos) y filtros en una fila deslizable (categorías y "Solo vegetariano").
 - Productos en grilla de 2 columnas con foto cuadrada (3 desde 700 px, 4 desde 1280 px), de a 24 con "Ver más". Fotos de paquetes completas (`contain`); fotos de comida recortadas (`cover`). Sin fotos suficientes, lista.
 - Referencia de estructura: apps de pedidos tipo PedidosYa, adaptada a la marca de Tuki (sin violeta, sin degradados ni vidrio).

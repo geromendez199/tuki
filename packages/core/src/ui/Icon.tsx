@@ -121,11 +121,12 @@ interface Props {
   name: IconName;
   size?: number;
   color?: string;
+  relleno?: string;
 }
 
-export function Icon({ name, size = 24, color }: Props) {
+export function Icon({ name, size = 24, color, relleno }: Props) {
   const { c } = useTema();
   const Componente = LUCIDE[name];
   const trazo = color ?? c.texto;
-  return <Componente size={size} color={trazo} strokeWidth={1.85} fill={name === 'estrellaLlena' ? trazo : 'none'} />;
+  return <Componente size={size} color={trazo} strokeWidth={1.85} fill={relleno ?? (name === 'estrellaLlena' ? trazo : 'none')} />;
 }
