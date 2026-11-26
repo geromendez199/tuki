@@ -1,5 +1,6 @@
 // Ficha del local: encabezado compacto (estado, portada, logo, datos y acciones rápidas), buscador,
 // filtros en una fila y productos en grilla con foto. Horario, envío, contacto y mapa quedan plegados al final.
+import { jerarquiaCategorias, perteneceA, SEPARADOR_CATEGORIA } from '@tuki/core/src/domain/categorias';
 import { useMemo, useState } from 'react';
 import { Image, Linking, Pressable, ScrollView, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -59,7 +60,7 @@ export default function FichaLocal() {
     const q = normalizar(busqueda.trim());
     return local.menu.filter(
       (m) =>
-        (categoriaElegida === null || m.categoria === categoriaElegida) &&
+        perteneceA(m.categoria ?? null, categoriaElegida) &&
         (!soloVegetariano || m.vegetariano) &&
         (!q || normalizar(m.nombre).includes(q) || normalizar(m.descripcion ?? '').includes(q)),
     );
@@ -97,6 +98,9 @@ export default function FichaLocal() {
   const lineasHorario = horarioLineas(local.horario);
   const esFavorito = (favoritos.data ?? []).includes(local.id);
   const categorias = [...new Set(local.menu.map((m) => m.categoria).filter((x): x is string => !!x))];
+  const jerarquia = jerarquiaCategorias(categorias);
+  const principalElegida = categoriaElegida ? categoriaElegida.split(SEPARADOR_CATEGORIA)[0] : null;
+  const grupoElegido = jerarquia.find((g) => g.nombre === principalElegida) ?? null;
   const hayVegetarianos = local.menu.some((m) => m.vegetariano);
   const conFotos = local.menu.filter((m) => m.imagen).length >= local.menu.length / 2;
   const columnas = width >= PUNTO_ESCRITORIO ? 4 : width >= 700 ? 3 : 2;
@@ -208,11 +212,19 @@ export default function FichaLocal() {
             autoCapitalize="none"
           />
         ) : null}
+        {grupoElegido && grupoElegido.hijos.length > 0 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }} accessibilityLabel={`Subcategorías de ${grupoElegido.nombre}`}>
+            <Chip texto={`Todo ${grupoElegido.nombre}`} seleccionado={categoriaElegida === grupoElegido.ruta} onPress={() => { setCategoriaElegida(grupoElegido.ruta); reiniciarPagina(); }} />
+            {grupoElegido.hijos.map((h) => (
+              <Chip key={h.ruta} texto={h.nombre} seleccionado={categoriaElegida === h.ruta} onPress={() => { setCategoriaElegida(h.ruta); reiniciarPagina(); }} />
+            ))}
+          </ScrollView>
+        ) : null}
         {categorias.length > 1 || hayVegetarianos ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }} accessibilityLabel="Filtros de productos">
             {categorias.length > 1 ? <Chip texto="Todos" seleccionado={categoriaElegida === null} onPress={() => { setCategoriaElegida(null); reiniciarPagina(); }} /> : null}
-            {categorias.map((cat) => (
-              <Chip key={cat} texto={cat} seleccionado={categoriaElegida === cat} onPress={() => { setCategoriaElegida(cat); reiniciarPagina(); }} />
+            {jerarquia.map((g) => (
+              <Chip key={g.ruta} texto={g.nombre} seleccionado={principalElegida === g.nombre} onPress={() => { setCategoriaElegida(g.ruta); reiniciarPagina(); }} />
             ))}
             {hayVegetarianos ? <Chip texto="Solo vegetariano" seleccionado={soloVegetariano} onPress={() => { setSoloVegetariano(!soloVegetariano); reiniciarPagina(); }} /> : null}
           </ScrollView>
