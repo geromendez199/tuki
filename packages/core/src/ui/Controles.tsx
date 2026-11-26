@@ -194,6 +194,8 @@ interface CampoProps {
   autoCapitalize?: TextInputProps['autoCapitalize'];
   onEnviar?: () => void;
   testID?: string;
+  /** Contraseña: oculta lo que se escribe. */
+  secreto?: boolean;
 }
 
 export function Campo({
@@ -211,6 +213,7 @@ export function Campo({
   autoCapitalize,
   onEnviar,
   testID,
+  secreto,
 }: CampoProps) {
   const { c } = useTema();
   const [foco, setFoco] = useState(false);
@@ -234,6 +237,7 @@ export function Campo({
           placeholderTextColor={c.texto3}
           multiline={multilinea}
           keyboardType={teclado}
+          secureTextEntry={secreto}
           maxLength={maxLength}
           autoComplete={autoComplete}
           autoCapitalize={autoCapitalize}

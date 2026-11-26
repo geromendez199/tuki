@@ -478,3 +478,10 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - **Pendiente Red Sport:** tabla de equivalencias de calzado (cm → talle) y guía de ropa; envío (hoy solo retiro); precios y stock quedan fijos hasta la próxima importación.
 - **Límite conocido:** la búsqueda del inicio compara sin acentos del lado del cliente; en el servidor es `ilike` (distingue acentos). Se puede agregar `unaccent` si hace falta.
 - **Límite conocido:** la carta del panel de administración (`obtenerLocal`) sigue trayendo toda la carta; con Red Sport hay que paginarla.
+
+## Crear cuenta de cliente (2026-11-26)
+- **Causa de que nadie pudiera crear cuenta (verificado con emails de prueba reales en mailinator):** (1) la Site URL de Supabase Auth es `http://localhost:3000`, así que el enlace de confirmación lleva a localhost; (2) el correo de Supabase de fábrica devolvió `email rate limit exceeded` al segundo envío. Solo existía 1 cuenta con email (el dueño) contra 682 sesiones anónimas.
+- **Hecho:** formulario de cuenta con nombre, apellido, celular (normalizado a +549…), email, contraseña (8+) y aceptación de términos; "Ya tengo cuenta" con email y contraseña, y enlace por email como alternativa; botón "Tu cuenta" en el inicio. Tabla `public.perfiles` (RLS: solo la persona) y RPC `guardar_perfil`/`mi_perfil`/`normalizar_celular`. Mensajes honestos para límite de emails y errores de Auth. Privacidad y Seguridad actualizadas. Investigación de Uber Eats/PedidosYa/Rappi en `docs/REGISTRO.md`.
+- **Verificado:** 116 tests, typecheck, e2e 18/18 y 29/29, formulario en iPhone contra la base real (validaciones y error de límite de emails), perfil guardado en la base.
+- **Bloqueado (lo cambia el dueño en el panel de Supabase):** Site URL y Redirect URLs a `https://tukiapp-gamma.vercel.app`; y desactivar "Confirm email" (cuenta al instante) o configurar SMTP propio. Hasta entonces la cuenta queda pendiente de confirmar o falla por el límite.
+- **Datos de prueba:** quedaron 3 sesiones anónimas de prueba con perfil "Prueba Tuki" (celular +5493492123456) y emails @mailinator.com pendientes.

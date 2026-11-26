@@ -1,22 +1,24 @@
-// Cuenta con email (requisitos 002–004). Una sola identidad para todos los modos.
+// Cuenta (requisitos 002–004). Una sola identidad para todos los modos.
+// Crear cuenta: nombre, apellido, celular, email y contraseña (lo que piden PedidosYa, Rappi y Uber Eats; ver docs/REGISTRO.md).
+// La sesión sin cuenta se convierte en cuenta: lo que ya se pidió desde este dispositivo queda en la cuenta nueva.
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
-import { Campo, Segmentado } from '@tuki/core/src/ui/Controles';
+import { Campo, Chip, Segmentado } from '@tuki/core/src/ui/Controles';
 import { Aviso, EstadoCarga } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { cerrarSesion, entrarConEmail, guardarCuentaConEmail, miCuenta } from '@tuki/core/src/backend/api';
+import { cerrarSesion, crearCuentaConClave, entrarConClave, entrarConEmail, guardarPerfil, miCuenta, miPerfil } from '@tuki/core/src/backend/api';
 import { clienteConsultas } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { PieLegal } from '@tuki/core/src/ui/PieLegal';
 import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
-import { emailValido } from '@tuki/core/src/domain/alta';
+import { formularioCuenta, type DatosCuenta } from '@tuki/core/src/domain/cuenta';
 
 function volverA(): string | undefined {
   if (Platform.OS !== 'web') return undefined;
@@ -27,16 +29,44 @@ function volverA(): string | undefined {
   }
 }
 
+const VACIO: DatosCuenta = { nombre: '', apellido: '', telefono: '', email: '', clave: '', acepta: false };
+
 export default function CuentaPantalla() {
   const router = useRouter();
   const { userId } = useSesion();
   const { vaciar } = useCarrito();
   const cuenta = useQuery({ queryKey: ['cuenta', userId], queryFn: miCuenta, enabled: !!userId });
-  const [modo, setModo] = useState<'guardar' | 'entrar'>('guardar');
-  const [email, setEmail] = useState('');
+  const perfil = useQuery({ queryKey: ['perfil', userId], queryFn: miPerfil, enabled: !!userId });
+  const [modo, setModo] = useState<'crear' | 'entrar'>('crear');
+  const [datos, setDatos] = useState<DatosCuenta>(VACIO);
+  const [conEnlace, setConEnlace] = useState(false);
   const [intentado, setIntentado] = useState(false);
+  const cambiar = (parcial: Partial<DatosCuenta>) => setDatos((d) => ({ ...d, ...parcial }));
+  const errores = intentado ? formularioCuenta(datos, modo === 'crear' ? 'crear' : conEnlace ? 'enlace' : 'entrar') : {};
+  const hayErrores = Object.keys(formularioCuenta(datos, modo === 'crear' ? 'crear' : conEnlace ? 'enlace' : 'entrar')).length > 0;
+
   const enviar = useMutation({
-    mutationFn: () => (modo === 'guardar' ? guardarCuentaConEmail(email.trim(), volverA()) : entrarConEmail(email.trim(), volverA())),
+    mutationFn: async (): Promise<'lista' | 'confirmar' | 'enlace' | 'entro'> => {
+      const email = datos.email.trim();
+      if (modo === 'crear') {
+        // Primero el perfil (valida nombre y celular en el servidor); después la cuenta.
+        await guardarPerfil({ nombre: datos.nombre, apellido: datos.apellido, telefono: datos.telefono }, datos.acepta);
+        return crearCuentaConClave(email, datos.clave, volverA());
+      }
+      if (conEnlace) {
+        await entrarConEmail(email, volverA());
+        return 'enlace';
+      }
+      await entrarConClave(email, datos.clave);
+      return 'entro';
+    },
+    onSuccess: (r) => {
+      if (r === 'lista' || r === 'entro') {
+        clienteConsultas.invalidateQueries();
+        setDatos(VACIO);
+        setIntentado(false);
+      }
+    },
   });
   const salir = useMutation({
     mutationFn: cerrarSesion,
@@ -46,7 +76,10 @@ export default function CuentaPantalla() {
     },
   });
   const volver = () => (router.canGoBack() ? router.back() : router.replace('/'));
-  const errorEmail = intentado && !emailValido(email) ? 'Revisá el email.' : null;
+  const confirmar = () => {
+    setIntentado(true);
+    if (!hayErrores) enviar.mutate();
+  };
 
   return (
     <Pantalla barra={<BarraSuperior titulo="Tu cuenta" onVolver={volver} />}>
@@ -55,6 +88,127 @@ export default function CuentaPantalla() {
       </View>
       {cuenta.isLoading || !userId ? <EstadoCarga filas={2} etiqueta="Cargando tu cuenta" /> : null}
       {cuenta.error ? <Aviso tono="error" texto={mensajeDeError(cuenta.error)} /> : null}
+
+      {cuenta.data && !cuenta.data.anonima ? (
+        <>
+          <Seccion titulo="Sesión iniciada">
+            <Grupo>
+              <Fila
+                icono="persona"
+                titulo={perfil.data ? `${perfil.data.nombre} ${perfil.data.apellido}` : cuenta.data.email ?? 'Cuenta con email'}
+                detalle={[cuenta.data.email, perfil.data?.telefono].filter(Boolean).join(' · ')}
+              />
+            </Grupo>
+          </Seccion>
+          {enviar.data === 'lista' || enviar.data === 'entro' ? (
+            <Aviso tono="ok" texto={enviar.data === 'lista' ? 'Listo, creaste tu cuenta. Tus pedidos y favoritos quedan guardados en ella.' : 'Entraste a tu cuenta.'} />
+          ) : null}
+          {salir.isError ? <Aviso tono="error" texto={mensajeDeError(salir.error)} /> : null}
+          <Boton texto="Cerrar sesión" variante="secundario" ancho cargando={salir.isPending} onPress={() => salir.mutate()} />
+        </>
+      ) : null}
+
+      {cuenta.data && cuenta.data.anonima ? (
+        <View style={{ gap: espacio[4], paddingTop: espacio[4] }}>
+          <Texto variante="cuerpo" tono="secundario">
+            Hoy usás Tuki sin cuenta. Con una cuenta podés ver tus pedidos en otro teléfono o computadora.
+          </Texto>
+          <Segmentado
+            etiqueta="Qué querés hacer"
+            valor={modo}
+            onCambio={(v) => {
+              setModo(v);
+              setIntentado(false);
+              enviar.reset();
+            }}
+            opciones={[
+              { valor: 'crear', texto: 'Crear mi cuenta' },
+              { valor: 'entrar', texto: 'Ya tengo cuenta' },
+            ]}
+          />
+          {enviar.data === 'confirmar' || enviar.data === 'enlace' ? (
+            <Aviso
+              tono="ok"
+              titulo="Revisá tu email"
+              texto={`Te mandamos un enlace a ${datos.email.trim()}. Abrilo en este mismo navegador para ${enviar.data === 'confirmar' ? 'confirmar tu cuenta' : 'entrar'}.`}
+            />
+          ) : (
+            <>
+              {modo === 'crear' ? (
+                <>
+                  <View style={{ flexDirection: 'row', gap: espacio[3] }}>
+                    <View style={{ flex: 1 }}>
+                      <Campo etiqueta="Nombre" valor={datos.nombre} onCambio={(v) => cambiar({ nombre: v })} autoComplete="given-name" autoCapitalize="words" maxLength={60} error={errores.nombre} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Campo etiqueta="Apellido" valor={datos.apellido} onCambio={(v) => cambiar({ apellido: v })} autoComplete="family-name" autoCapitalize="words" maxLength={60} error={errores.apellido} />
+                    </View>
+                  </View>
+                  <Campo
+                    etiqueta="Celular"
+                    valor={datos.telefono}
+                    onCambio={(v) => cambiar({ telefono: v })}
+                    placeholder="3492 123456"
+                    teclado="phone-pad"
+                    autoComplete="tel"
+                    maxLength={20}
+                    ayuda="Con característica, sin 0 ni 15. Por ej. 3492 123456."
+                    error={errores.telefono}
+                  />
+                </>
+              ) : null}
+              <Campo etiqueta="Email" valor={datos.email} onCambio={(v) => cambiar({ email: v })} placeholder="nombre@ejemplo.com" teclado="email-address" autoCapitalize="none" autoComplete="email" error={errores.email} />
+              {modo === 'crear' || !conEnlace ? (
+                <Campo
+                  etiqueta="Contraseña"
+                  valor={datos.clave}
+                  onCambio={(v) => cambiar({ clave: v })}
+                  secreto
+                  autoCapitalize="none"
+                  autoComplete={modo === 'crear' ? 'new-password' : 'current-password'}
+                  ayuda={modo === 'crear' ? '8 caracteres o más.' : undefined}
+                  error={errores.clave}
+                  onEnviar={confirmar}
+                />
+              ) : null}
+              {modo === 'crear' ? (
+                <View style={{ gap: espacio[2] }}>
+                  <Chip multiple texto="Acepto los términos y la política de privacidad" seleccionado={datos.acepta} onPress={() => cambiar({ acepta: !datos.acepta })} />
+                  <View style={{ flexDirection: 'row', gap: espacio[2], flexWrap: 'wrap' }}>
+                    <Boton texto="Leer términos" variante="secundario" onPress={() => router.push('/legal/terminos')} />
+                    <Boton texto="Leer privacidad" variante="secundario" onPress={() => router.push('/legal/privacidad')} />
+                  </View>
+                  {errores.acepta ? <Texto variante="nota" tono="error">{errores.acepta}</Texto> : null}
+                </View>
+              ) : null}
+              {enviar.isError ? <Aviso tono="error" texto={mensajeDeError(enviar.error)} /> : null}
+              <Boton
+                texto={modo === 'crear' ? 'Crear mi cuenta' : conEnlace ? 'Enviar enlace para entrar' : 'Entrar'}
+                ancho
+                cargando={enviar.isPending}
+                onPress={confirmar}
+              />
+              {modo === 'entrar' ? (
+                <Boton
+                  texto={conEnlace ? 'Entrar con contraseña' : 'Prefiero recibir un enlace por email'}
+                  variante="secundario"
+                  ancho
+                  onPress={() => {
+                    setConEnlace(!conEnlace);
+                    setIntentado(false);
+                    enviar.reset();
+                  }}
+                />
+              ) : null}
+              <Texto variante="nota" tono="terciario">
+                {modo === 'crear'
+                  ? 'Lo que ya pediste sin cuenta queda guardado en tu cuenta nueva.'
+                  : 'Si entrás con otra cuenta, lo que hiciste sin cuenta en este dispositivo no se pasa.'}
+              </Texto>
+            </>
+          )}
+        </View>
+      ) : null}
 
       {cuenta.data ? (
         <Seccion titulo="Tus datos">
@@ -65,68 +219,8 @@ export default function CuentaPantalla() {
           </Grupo>
         </Seccion>
       ) : null}
-
-      {cuenta.data && !cuenta.data.anonima ? (
-        <>
-          <Seccion titulo="Sesión iniciada">
-            <Grupo>
-              <Fila icono="persona" titulo={cuenta.data.email ?? 'Cuenta con email'} detalle="Tus pedidos, turnos y favoritos quedan en esta cuenta." />
-            </Grupo>
-          </Seccion>
-          {salir.isError ? <Aviso tono="error" texto={mensajeDeError(salir.error)} /> : null}
-          <Boton texto="Cerrar sesión" variante="secundario" ancho cargando={salir.isPending} onPress={() => salir.mutate()} />
-        </>
-      ) : null}
-
-      {cuenta.data && cuenta.data.anonima ? (
-        <View style={{ gap: espacio[4], paddingTop: espacio[4] }}>
-          <Texto variante="cuerpo" tono="secundario">
-            Hoy usás Tuki sin cuenta. Con tu email podés recuperar tus pedidos en otro teléfono o computadora.
-          </Texto>
-          <Segmentado
-            etiqueta="Qué querés hacer"
-            valor={modo}
-            onCambio={(v) => {
-              setModo(v);
-              enviar.reset();
-            }}
-            opciones={[
-              { valor: 'guardar', texto: 'Crear mi cuenta' },
-              { valor: 'entrar', texto: 'Ya tengo cuenta' },
-            ]}
-          />
-          {enviar.isSuccess ? (
-            <Aviso
-              tono="ok"
-              titulo="Revisá tu email"
-              texto={`Te mandamos un enlace a ${email.trim()}. Abrilo en este mismo navegador para ${modo === 'guardar' ? 'confirmar tu cuenta' : 'entrar'}.`}
-            />
-          ) : (
-            <>
-              <Campo etiqueta="Email" valor={email} onCambio={setEmail} placeholder="nombre@ejemplo.com" teclado="email-address" autoCapitalize="none" autoComplete="email" error={errorEmail} />
-              {modo === 'guardar' && cuenta.data.emailPendiente ? (
-                <Aviso tono="info" texto={`Falta confirmar ${cuenta.data.emailPendiente}. Buscá el enlace en tu email.`} />
-              ) : null}
-              {enviar.isError ? <Aviso tono="error" texto={mensajeDeError(enviar.error)} /> : null}
-              <Boton
-                texto={modo === 'guardar' ? 'Enviar enlace para crear mi cuenta' : 'Enviar enlace para entrar'}
-                ancho
-                cargando={enviar.isPending}
-                onPress={() => {
-                  setIntentado(true);
-                  if (emailValido(email)) enviar.mutate();
-                }}
-              />
-              <Texto variante="nota" tono="terciario">
-                {modo === 'guardar'
-                  ? 'Lo que ya pediste sin cuenta queda guardado en tu cuenta nueva.'
-                  : 'Si entrás con otra cuenta, lo que hiciste sin cuenta en este dispositivo no se pasa.'}
-              </Texto>
-            </>
-          )}
-        </View>
-      ) : null}
       <PieLegal />
     </Pantalla>
   );
 }
+

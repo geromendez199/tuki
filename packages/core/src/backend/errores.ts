@@ -40,6 +40,32 @@ export function aErrorTuki(e: unknown): ErrorTuki {
       e,
     );
   }
+  // Errores de Auth (crear cuenta / entrar).
+  switch (err.code) {
+    case 'email_exists':
+    case 'user_already_exists':
+      return new ErrorTuki('validacion', 'Ya hay una cuenta con ese email. Entrá con tu contraseña.', e);
+    case 'invalid_credentials':
+      return new ErrorTuki('validacion', 'El email o la contraseña no coinciden.', e);
+    case 'weak_password':
+      return new ErrorTuki('validacion', 'Elegí una contraseña de 8 caracteres o más.', e);
+    case 'email_address_invalid':
+      return new ErrorTuki('validacion', 'Revisá el email.', e);
+    case 'email_not_confirmed':
+      return new ErrorTuki('validacion', 'Falta confirmar el email con el enlace que te mandamos.', e);
+    case 'over_request_rate_limit':
+      return new ErrorTuki('validacion', 'Hubo muchos intentos seguidos. Esperá unos minutos y probá de nuevo.', e);
+    case 'over_email_send_rate_limit':
+      return new ErrorTuki('servidor', 'Tuki llegó al límite de emails que puede mandar por hora y no pudo enviarte el de confirmación. Tus datos quedaron guardados: probá de nuevo en un rato.', e);
+    case 'email_address_not_authorized':
+      return new ErrorTuki('servidor', 'Todavía no podemos mandar emails desde Tuki, así que la cuenta no se pudo crear. Tus datos quedaron guardados en este dispositivo.', e);
+  }
+  if (/email rate limit exceeded/i.test(mensaje)) {
+    return new ErrorTuki('servidor', 'Tuki llegó al límite de emails que puede mandar por hora y no pudo enviarte el de confirmación. Tus datos quedaron guardados: probá de nuevo en un rato.', e);
+  }
+  if (/error sending (confirmation|email change|magic link)/i.test(mensaje)) {
+    return new ErrorTuki('servidor', 'Todavía no podemos mandar emails desde Tuki, así que la cuenta no se pudo crear. Tus datos quedaron guardados en este dispositivo.', e);
+  }
   switch (err.code) {
     case '28000':
     case 'PGRST301':

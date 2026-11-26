@@ -852,6 +852,36 @@ export async function guardarCuentaConEmail(email: string, volverA: string | und
   if (error) throw error;
 }
 
+export interface Perfil {
+  nombre: string;
+  apellido: string;
+  telefono: string;
+}
+
+export async function miPerfil(): Promise<Perfil | null> {
+  return ejecutar<Perfil | null>(supabase.rpc('mi_perfil'));
+}
+
+/** Nombre, apellido y celular (el servidor valida y normaliza el celular a +549…). */
+export async function guardarPerfil(p: Perfil, aceptaTerminos: boolean): Promise<Perfil> {
+  return ejecutar<Perfil>(
+    supabase.rpc('guardar_perfil', { p_nombre: p.nombre, p_apellido: p.apellido, p_telefono: p.telefono, p_acepta_terminos: aceptaTerminos }),
+  );
+}
+
+/** Sesión sin cuenta → cuenta con email y contraseña. Conserva el mismo usuario (pedidos, favoritos, turnos).
+ *  Devuelve 'lista' si quedó creada, o 'confirmar' si el servidor pide confirmar el email con un enlace. */
+export async function crearCuentaConClave(email: string, clave: string, volverA: string | undefined): Promise<'lista' | 'confirmar'> {
+  const { data, error } = await supabase.auth.updateUser({ email, password: clave }, { emailRedirectTo: volverA });
+  if (error) throw error;
+  return data.user?.email?.toLowerCase() === email.toLowerCase() && !data.user?.is_anonymous ? 'lista' : 'confirmar';
+}
+
+export async function entrarConClave(email: string, clave: string): Promise<void> {
+  const { error } = await supabase.auth.signInWithPassword({ email, password: clave });
+  if (error) throw error;
+}
+
 /** Entrar con una cuenta existente: llega un enlace al email. No crea cuentas nuevas. */
 export async function entrarConEmail(email: string, volverA: string | undefined): Promise<void> {
   const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: volverA, shouldCreateUser: false } });

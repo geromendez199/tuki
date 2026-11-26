@@ -101,6 +101,14 @@ export default function Inicio() {
           </Pressable>
         </View>
         <View style={s.acciones}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Tu cuenta"
+            onPress={() => router.push('/cuenta')}
+            style={({ pressed }) => [{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}
+          >
+            <Icon name="persona" size={22} color={c.texto} />
+          </Pressable>
           <Campana />
           {compacto ? (
             <Pressable
