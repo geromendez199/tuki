@@ -110,7 +110,7 @@ export default function FichaLocal() {
   const hayVegetarianos = categoriasLocal.some((x) => x.vegetarianos > 0);
   const conFotos = mostrados.filter((m) => m.imagen).length >= mostrados.length / 2;
   const columnas = width >= PUNTO_ESCRITORIO ? 4 : width >= 700 ? 3 : 2;
-  const estado = pausaActiva(local.pausadoHasta, ahora) ? textoPausa(local.pausadoHasta!, ahora) : abierto ? `Abierto · ${textoHorario(local.horario, ahora)}` : `Cerrado · abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
+  const estado = pausaActiva(local.pausadoHasta, ahora) ? textoPausa(local.pausadoHasta!, ahora) : abierto ? textoHorario(local.horario, ahora) : `Cerrado · abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
   const meta = [
     local.rubro,
     tieneEnvioPropio(local) ? `Envío propio ${formatPesos(local.envio)}` : 'Solo retiro',
@@ -205,6 +205,7 @@ export default function FichaLocal() {
         </View>
       ) : null}
 
+      {productosTotal > 0 || !local.servicios?.length ? (<>
       <View style={{ marginTop: espacio[5], gap: espacio[3] }}>
         {productosTotal > 8 ? (
           <Campo
@@ -269,6 +270,7 @@ export default function FichaLocal() {
           />
         ) : null}
       </Seccion>
+      </>) : null}
 
       {local.servicios && local.servicios.length > 0 ? (
         <Seccion titulo="Turnos">
