@@ -39,3 +39,7 @@ export function paraCarrito(d: DireccionGuardada) {
 }
 export const cubreBarrio = (barriosEnvio: readonly string[], barrio: string) => barriosEnvio.includes(barrio);
 export const textoDireccion = (d: Pick<DireccionGuardada, 'direccion' | 'barrio'>) => `${d.direccion}, ${d.barrio}`;
+
+/** El local debe estar habilitado y tener cobertura configurada. */
+export const tieneEnvioPropio = (local: { envioPropio?: boolean; barriosEnvio: readonly string[] }) =>
+  local.envioPropio === true && local.barriosEnvio.length > 0;

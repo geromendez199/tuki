@@ -14,7 +14,7 @@ import { ENTRADA_MODO, guardarModo } from '@tuki/core/src/state/modo';
 export default function Bienvenida() {
   const router = useRouter();
 
-  const elegir = (modo: 'cliente' | 'repartidor' | 'comercio') => {
+  const elegir = (modo: 'cliente' | 'comercio') => {
     guardarModo(modo);
     router.replace(ENTRADA_MODO[modo] as never);
   };
@@ -27,7 +27,6 @@ export default function Bienvenida() {
         <View style={{ gap: espacio[3] }}>
           <Opcion icono="comida" titulo="Quiero hacer un pedido" detalle="Descubrí comercios y pedí lo que necesites." onPress={() => elegir('cliente')} />
           <Opcion icono="tienda" titulo="Tengo un comercio" detalle="Vendé tus productos y administrá tu negocio." onPress={() => elegir('comercio')} />
-          <Opcion icono="reparto" titulo="Quiero repartir" detalle="Realizá entregas y generá ingresos." onPress={() => elegir('repartidor')} />
         </View>
         <Boton
           texto="Ya tengo cuenta · Iniciar sesión"

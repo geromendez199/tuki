@@ -5,7 +5,7 @@ import { Pantalla, BarraSuperior, Seccion, Grupo, Fila, Pie } from '@tuki/core/s
 import { Campo, Chip, Contador, GrupoChips, Segmentado } from '@tuki/core/src/ui/Controles';
 import { SelectorBarrio } from '@tuki/core/src/ui/SelectorBarrio';
 import { aplicablesEn } from '@tuki/core/src/domain/cupones';
-import { cubreBarrio, guardadaIgual, paraCarrito, predeterminada } from '@tuki/core/src/domain/direcciones';
+import { cubreBarrio, guardadaIgual, paraCarrito, predeterminada, tieneEnvioPropio } from '@tuki/core/src/domain/direcciones';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Precio } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
@@ -50,6 +50,11 @@ export default function CarritoPantalla() {
 
   const local = carrito ? locales?.find((l) => l.id === carrito.localId) : undefined;
   const config = useConfigPedido(local?.id, carrito?.entrega === 'envio' && carrito.barrio ? carrito.barrio : undefined).data;
+  const mostrarEnvio = !!local && tieneEnvioPropio(local) && config?.envio_domicilio !== false;
+  const retiroForzado = !!local && !mostrarEnvio && carrito?.entrega === 'envio';
+  useEffect(() => {
+    if (retiroForzado) actualizar({ entrega: 'retiro' });
+  }, [retiroForzado, actualizar]);
   const lineas = carrito?.lineas.filter((l) => l.cantidad > 0) ?? [];
   const claveCarrito = JSON.stringify([carrito?.localId, lineas, carrito?.entrega]);
   const aplicado = cupon && cupon.clave === claveCarrito ? cupon : null;
@@ -57,24 +62,24 @@ export default function CarritoPantalla() {
   // El barrio lo elige la persona entre los que cubre el local; si quedó uno viejo que ya no cubre, se limpia.
   // Si el local cubre un solo barrio, se completa solo. La propina queda en cero.
   useEffect(() => {
-    if (!carrito || !local) return;
+    if (!carrito || !local || carrito.entrega !== 'envio' || !mostrarEnvio) return;
     const cubre = local.barriosEnvio.includes(carrito.barrio);
     const unico = local.barriosEnvio.length === 1 ? local.barriosEnvio[0] : '';
     if ((!cubre && carrito.barrio !== unico) || carrito.propina !== 0) {
       actualizar({ barrio: cubre ? carrito.barrio : unico, propina: 0 });
     }
-  }, [carrito, local, actualizar]);
+  }, [carrito, local, mostrarEnvio, actualizar]);
 
   // Si no escribió nada todavía, se propone la dirección predeterminada (una sola vez por carrito).
   useEffect(() => {
-    if (precargada.current || !carrito || !local || carrito.entrega !== 'envio' || carrito.direccion.trim() !== '') return;
+    if (!mostrarEnvio || precargada.current || !carrito || !local || carrito.entrega !== 'envio' || carrito.direccion.trim() !== '') return;
     const d = predeterminada(guardadas);
     if (!d) return;
     precargada.current = true;
     if (cubreBarrio(local.barriosEnvio, d.barrio)) actualizar(paraCarrito(d));
-  }, [guardadas, carrito, local, actualizar]);
+  }, [guardadas, carrito, local, mostrarEnvio, actualizar]);
 
-  if (!listo || isLoading || (error && !locales)) {
+  if (!listo || isLoading || retiroForzado || (error && !locales)) {
     return (
       <Pantalla barra={<BarraSuperior titulo="Tu pedido" onVolver={volver} />}>
         {error && !locales ? <EstadoError error={error} onReintentar={() => refetch()} /> : <EstadoCarga />}
@@ -198,15 +203,15 @@ export default function CarritoPantalla() {
       </Seccion>
 
       <Seccion titulo="Entrega">
-        <Segmentado
+        {mostrarEnvio ? <Segmentado
           etiqueta="Entrega"
           valor={carrito.entrega}
           onCambio={(v) => actualizar({ entrega: v })}
           opciones={[
-            { valor: 'envio', texto: 'Envío', icono: 'reparto' },
+            { valor: 'envio', texto: 'Envío del comercio', icono: 'reparto' },
             { valor: 'retiro', texto: 'Retiro', icono: 'retiro' },
           ]}
-        />
+        /> : null}
         {carrito.entrega === 'envio' ? (
           <View style={{ gap: espacio[4] }}>
             {guardadas.length > 0 ? (

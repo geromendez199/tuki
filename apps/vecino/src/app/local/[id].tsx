@@ -23,6 +23,7 @@ import { compartir, urlActual } from '@tuki/core/src/ui/compartir';
 import { usePedidoLocal } from '@tuki/core/src/state/pedidoLocal';
 import { estaAbierto, proximaApertura, textoHorario } from '@tuki/core/src/domain/clock';
 import { pausaActiva, recibePedidos, textoPausa } from '@tuki/core/src/domain/horarios';
+import { tieneEnvioPropio } from '@tuki/core/src/domain/direcciones';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { horarioLineas } from '@tuki/core/src/domain/horario';
 import { esGastronomia } from '@tuki/core/src/domain/rubros';
@@ -109,8 +110,8 @@ export default function FichaLocal() {
   const estado = pausaActiva(local.pausadoHasta, ahora) ? textoPausa(local.pausadoHasta!, ahora) : abierto ? `Abierto · ${textoHorario(local.horario, ahora)}` : `Cerrado · abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
   const meta = [
     local.rubro,
-    local.barriosEnvio.length ? `Envío ${formatPesos(local.envio)}` : 'Solo retiro',
-    local.barriosEnvio.length ? `${local.demora.min}–${local.demora.max} min` : null,
+    tieneEnvioPropio(local) ? `Envío propio ${formatPesos(local.envio)}` : 'Solo retiro',
+    tieneEnvioPropio(local) ? `${local.demora.min}–${local.demora.max} min` : null,
   ].filter(Boolean).join(' · ');
   const reiniciarPagina = () => setVisibles(POR_PAGINA);
 
@@ -315,8 +316,8 @@ function Accion({ icono, texto, onPress, principal }: { icono: IconName; texto: 
 function InfoLocal({ local, lineasHorario }: { local: Local; lineasHorario: { dias: string; horas: string }[] }) {
   const { c } = useTema();
   const datos: { icono: IconName; texto: string }[] = [
-    local.barriosEnvio.length
-      ? { icono: 'reparto', texto: `Envío ${formatPesos(local.envio)} · ${local.demora.min}–${local.demora.max} min · ${local.barriosEnvio.length === 39 ? 'toda la ciudad' : `${local.barriosEnvio.length} barrios`}` }
+    tieneEnvioPropio(local)
+      ? { icono: 'reparto', texto: `Envío propio ${formatPesos(local.envio)} · ${local.demora.min}–${local.demora.max} min · ${local.barriosEnvio.length === 39 ? 'toda la ciudad' : `${local.barriosEnvio.length} barrios`}` }
       : { icono: 'reparto', texto: 'Sin envío: solo retiro' },
     { icono: 'retiro', texto: `Retiro: ${local.puntoRetiro}` },
     { icono: 'pago', texto: 'Pago en efectivo al recibir o retirar' },

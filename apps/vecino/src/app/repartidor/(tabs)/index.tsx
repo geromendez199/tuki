@@ -37,7 +37,7 @@ export default function Entregas() {
       {rep.isLoading ? <EstadoCarga filas={2} etiqueta="Cargando tu cuenta de repartidor" /> : null}
 
       {rep.data === null ? (
-        <EstadoVacio icono="reparto" titulo="Todavía no sos repartidor" texto="Mandá tu solicitud con tus datos y tu vehículo. La revisamos a mano antes de habilitarte." accion={<Boton texto="Quiero repartir" ancho onPress={() => router.push('/repartidor/cuenta')} />} />
+        <EstadoVacio icono="reparto" titulo="Todavía no sos repartidor" texto="Tuki no está incorporando repartidores. Los comercios habilitados hacen sus propios envíos." />
       ) : null}
       {rep.data && rep.data.estado !== 'aprobado' ? (
         <Aviso

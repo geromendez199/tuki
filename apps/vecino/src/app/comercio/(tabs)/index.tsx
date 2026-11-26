@@ -126,7 +126,7 @@ function TarjetaPedido({ pedido }: { pedido: Pedido }) {
       {avanzar.isError ? <Aviso tono="error" texto={mensajeDeError(avanzar.error)} /> : null}
       {sig ? (
         <Boton
-          texto={ACCION_LOCAL[sig]}
+          texto={pedido.envioPropio && sig === 'en_camino' ? 'Marcar envío en camino' : ACCION_LOCAL[sig]}
           icono="check"
           ancho
           cargando={avanzar.isPending}

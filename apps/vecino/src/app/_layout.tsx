@@ -15,7 +15,8 @@ function GuardiaBienvenida() {
   const inicial = useRef(true);
   useEffect(() => {
     const primero = segmentos[0] as string | undefined;
-    const modo = leerModoGuardado();
+    const guardado = leerModoGuardado();
+    const modo = guardado === 'repartidor' ? 'cliente' : guardado;
     const enInicio = primero === undefined || (primero === '(tabs)' && segmentos.length <= 1);
     // Los enlaces directos se respetan en todas las plataformas.
     if (inicial.current && enInicio && modo === null && Platform.OS !== 'web') router.replace('/bienvenida');

@@ -49,7 +49,7 @@ for (const [nombre, disp] of [['iPhone', iphone], ['Android', android]]) {
   await ir(p, '/repartidor');
   ok('Repartidor: inicio sin cuenta muestra cómo pedir el alta', await p.getByText('Todavía no sos repartidor').count());
   await ir(p, '/repartidor/cuenta');
-  ok('Repartidor: formulario de solicitud', await p.getByLabel('Nombre y apellido').count() && await p.getByLabel('Teléfono').count());
+  ok('Repartidor: solicitudes en pausa', await p.getByText(/Tuki no está incorporando repartidores/).count() && !(await p.getByLabel('Nombre y apellido').count()));
 }
 
 // Comercio

@@ -58,6 +58,7 @@ export interface Local {
   horario: Franja[];
   /** Si el comercio pausó los pedidos, hasta cuándo. */
   pausadoHasta?: string | null;
+  envioPropio?: boolean;
   barriosEnvio: string[];
   envio: Centavos;
   demora: { min: number; max: number };
@@ -145,6 +146,7 @@ export interface LineaPedido {
 }
 
 export interface Pedido {
+  envioPropio?: boolean;
   id: string;
   localId: string;
   localNombre: string;

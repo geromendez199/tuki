@@ -7,13 +7,15 @@ import { Aviso } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { useAdminGuardarLocal } from '@tuki/core/src/backend/consultas';
+import { useAdminGuardarLocal, useAutorizarEnvioPropio, usePuedeAutorizarEnvioPropio } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { BARRIOS_RAFAELA, buscarBarrios } from '@tuki/core/src/domain/barrios';
 import type { Local } from '@tuki/core/src/domain/types';
 
 export function Entrega({ local }: { local: Local }) {
   const guardar = useAdminGuardarLocal();
+  const permiso = usePuedeAutorizarEnvioPropio();
+  const autorizar = useAutorizarEnvioPropio();
   const [envio, setEnvio] = useState(String(local.envio / 100));
   const [demoraMin, setDemoraMin] = useState(String(local.demora.min));
   const [demoraMax, setDemoraMax] = useState(String(local.demora.max));
@@ -26,6 +28,19 @@ export function Entrega({ local }: { local: Local }) {
   const alternar = (b: string) => setBarrios(barrios.includes(b) ? barrios.filter((x) => x !== b) : [...barrios, b]);
   return (
     <View style={{ gap: espacio[4] }}>
+      <Aviso
+        titulo={local.envioPropio ? 'Envío propio autorizado' : 'Solo retiro'}
+        texto={local.envioPropio ? 'El comercio se encarga de las entregas. Configurá la cobertura debajo.' : 'Los clientes pueden retirar el pedido. Los datos de envío se guardan para cuando se autorice.'}
+      />
+      {permiso.data === true ? (
+        <Boton
+          texto={local.envioPropio ? 'Desactivar envío propio' : 'Habilitar envío propio'}
+          variante="secundario"
+          cargando={autorizar.isPending}
+          onPress={() => autorizar.mutate({ local: local.id, activo: !local.envioPropio })}
+        />
+      ) : null}
+      {autorizar.isError ? <Aviso tono="error" texto={mensajeDeError(autorizar.error)} /> : null}
       <Grilla>
         <Campo etiqueta="Costo del envío ($)" valor={envio} onCambio={setEnvio} teclado="numeric" />
         <Campo etiqueta="Demora mínima (min)" valor={demoraMin} onCambio={setDemoraMin} teclado="numeric" />

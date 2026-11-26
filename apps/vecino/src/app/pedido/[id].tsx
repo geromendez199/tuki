@@ -32,7 +32,7 @@ function Detalle({ id }: { id: string }) {
   const router = useRouter();
   const { c } = useTema();
   const { data: pedido, isLoading, error, refetch, isRefetching } = usePedido(id);
-  const codigoEntrega = useCodigoEntrega(id, !!pedido && pedido.entrega === 'envio' && ['preparacion', 'listo_reparto', 'en_camino'].includes(pedido.estado));
+  const codigoEntrega = useCodigoEntrega(id, !!pedido && pedido.entrega === 'envio' && !pedido.envioPropio && ['preparacion', 'listo_reparto', 'en_camino'].includes(pedido.estado));
   const { data: casos } = useMisCasos();
   const { data: locales } = useCatalogo();
   const { elegir } = useCarrito();
@@ -105,7 +105,7 @@ function Detalle({ id }: { id: string }) {
       }
     >
       <View style={{ paddingTop: espacio[6], gap: espacio[3] }} accessibilityLiveRegion="polite">
-        <Texto variante="display">{ETIQUETA_ESTADO[pedido.estado]}</Texto>
+        <Texto variante="display">{(pedido.envioPropio && pedido.estado === 'listo_reparto' ? 'Listo para el envío del comercio' : ETIQUETA_ESTADO[pedido.estado])}</Texto>
         {!cancelado ? <ProgresoPasos total={pasos.length} actual={Math.max(0, pasos.indexOf(pedido.estado))} etiqueta={`Paso ${pasos.indexOf(pedido.estado) + 1} de ${pasos.length}`} /> : null}
         {!cerrado ? (
           <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: espacio[2], flexWrap: 'wrap' }}>
@@ -138,7 +138,7 @@ function Detalle({ id }: { id: string }) {
 
       {pedidoEntregado(pedido) ? <Calificar pedido={pedido} /> : null}
 
-      {codigoEntrega.data ? (
+      {!pedido.envioPropio && codigoEntrega.data ? (
         <Seccion titulo="Código de entrega">
           <Grupo>
             <View style={{ padding: espacio[4], gap: espacio[2] }} accessible accessibilityLabel={`Código de entrega: ${codigoEntrega.data.split('').join(' ')}`}>

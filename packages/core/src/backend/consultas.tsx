@@ -634,10 +634,22 @@ function useInvalidarNegocios() {
   const qc = useQueryClient();
   return () => {
     qc.invalidateQueries({ queryKey: ['catalogo'] });
+    qc.invalidateQueries({ queryKey: ['config-pedido'] });
     qc.invalidateQueries({ queryKey: ['catalogo-editable'] });
     qc.invalidateQueries({ queryKey: ['admin-local'] });
     qc.invalidateQueries({ queryKey: ['admin-locales'] });
   };
+}
+export function usePuedeAutorizarEnvioPropio() {
+  const { userId } = useSesion();
+  return useQuery({ queryKey: ['autorizar-envio-propio', userId], queryFn: api.puedeAutorizarEnvioPropio, enabled: !!userId });
+}
+export function useAutorizarEnvioPropio() {
+  const invalidar = useInvalidarNegocios();
+  return useMutation({
+    mutationFn: (v: { local: string; activo: boolean }) => api.autorizarEnvioPropio(v.local, v.activo),
+    onSuccess: invalidar,
+  });
 }
 export function useAdminGuardarLocal() {
   const invalidar = useInvalidarNegocios();

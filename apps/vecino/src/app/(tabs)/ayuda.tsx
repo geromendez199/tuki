@@ -3,18 +3,16 @@ import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, Encabezado, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
 import { Boton } from '@tuki/core/src/ui/Boton';
-import { Aviso } from '@tuki/core/src/ui/Estados';
 import { Texto } from '@tuki/core/src/ui/Texto';
-import { clienteConsultas, useBorrarMisDatos } from '@tuki/core/src/backend/consultas';
+import { clienteConsultas, useBorrarMisDatos, useMisCasos } from '@tuki/core/src/backend/consultas';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
+import { Aviso, EstadoCarga, EstadoError, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
 import { BloqueoSesion } from '@tuki/core/src/ui/ConSesion';
 import { InsigniaCaso } from '@tuki/core/src/ui/pedidos';
 import { useAhora } from '@tuki/core/src/ui/useAhora';
-import { useMisCasos } from '@tuki/core/src/backend/consultas';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 import { ATENCION_HORARIO } from '@tuki/core/src/domain/catalog';
 import { PieLegal } from '@tuki/core/src/ui/PieLegal';
@@ -68,7 +66,7 @@ export default function Ayuda() {
       <Seccion titulo="Tu cuenta">
         <Grupo>
           <Fila icono="llave" titulo="Tu cuenta" detalle="Crear cuenta o entrar con tu email" onPress={() => router.push('/cuenta')} />
-          <Fila icono="persona" titulo="Cambiar modo" detalle="Cliente, repartidor, comercio o administración" onPress={() => router.push('/modo')} />
+          <Fila icono="persona" titulo="Cambiar modo" detalle="Cliente, comercio o administración" onPress={() => router.push('/modo')} />
         </Grupo>
       </Seccion>
 

@@ -15,7 +15,7 @@ const jwt = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: uid, role: 'authe
 const user = { id: uid, aud: 'authenticated', role: 'authenticated', email: 'prueba@ejemplo.test', is_anonymous: false, app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const sesion = { access_token: jwt, refresh_token: 'r', expires_in: 7200, expires_at: exp, token_type: 'bearer', user };
 
-const local = { id: 'loc-prueba', nombre: 'Local de prueba', rubro: 'Veterinarias', barrio: 'Centro', referencia: 'Calle de prueba 1', ficticio: true,
+const local = { id: 'loc-prueba', nombre: 'Local de prueba', rubro: 'Veterinarias', barrio: 'Centro', referencia: 'Calle de prueba 1', ficticio: true, envio_propio: true,
   horario: [{ dias: [0, 1, 2, 3, 4, 5, 6], desde: '00:00', hasta: '24:00' }], barrios_envio: ['Microcentro', 'Alberdi'], envio_centavos: 200000,
   demora_min_min: 30, demora_max_min: 40, punto_retiro: 'Local de prueba', lat: null, lng: null, logo_url: null, contactos: [], servicios: [], fuente: 'prueba', verificado_el: '2026-11-25', pausado_hasta: null,
   menu_items: [{ id: 'p1', nombre: 'Producto de prueba', descripcion: null, precio_centavos: 1260000, vegetariano: false, porciones: 1, disponible: true, imagen_url: null, categoria: 'General' }] };
@@ -39,7 +39,7 @@ await ctx.route('**/*.supabase.co/**', async (r) => {
       if (fallarConfirmacion) return r.abort('internetdisconnected');
       return json({ id: 'PED-PRUEBA-1' });
     }
-    if (m[1] === 'config_pedido') return json({ envio_domicilio: true, efectivo: true, cupones: false, barrio_disponible: true, lluvia_multiplicador: 1, servicio: null });
+    if (m[1] === 'config_pedido') return json({ envio_domicilio: local.envio_propio, efectivo: true, cupones: false, barrio_disponible: true, lluvia_multiplicador: 1, servicio: null });
     if (m[1] === 'mis_roles') return json({ operador: false, locales: [] });
     return json([]);
   }
@@ -87,6 +87,15 @@ await p.getByText('Hay un producto que se agotó. Sacalo para poder confirmar.')
 ok('carrito: un producto agotado bloquea la confirmación', await p.getByTestId('confirmar-pedido').isDisabled());
 local.menu_items[0].disponible = true;
 await p.reload();
+const envioPropio = p.getByRole('radio', { name: 'Envío del comercio' });
+await envioPropio.click();
+local.envio_propio = false;
+await p.reload();
+await p.getByText('Retirás en el local').waitFor();
+ok('retiro: una autorización revocada oculta el envío y conserva el carrito', await envioPropio.count() === 0 && await p.getByText('Producto de prueba').count() > 0);
+local.envio_propio = true;
+await p.reload();
+await envioPropio.click();
 await p.getByTestId('falta-envio').waitFor();
 ok('envío: aviso de barrio antes de elegirlo', await p.getByTestId('falta-envio').count() > 0);
 await p.getByText('Microcentro', { exact: true }).first().click(); await p.waitForTimeout(300);

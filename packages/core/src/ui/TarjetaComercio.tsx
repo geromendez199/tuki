@@ -3,6 +3,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import type { Local } from '../domain/types';
 import { estaAbierto, proximaApertura } from '../domain/clock';
 import { pausaActiva, recibePedidos } from '../domain/horarios';
+import { tieneEnvioPropio } from '../domain/direcciones';
 import { formatPesos } from '../domain/money';
 import { esGastronomia } from '../domain/rubros';
 import { Icon } from './Icon';
@@ -16,8 +17,8 @@ export function TarjetaComercio({ local, ahora, onPress }: { local: Local; ahora
   const [hover, setHover] = useState(false);
   const abierto = recibePedidos(local, estaAbierto, ahora);
   const estado = pausaActiva(local.pausadoHasta, ahora) ? 'Pausado un rato' : abierto ? 'Abierto' : `Abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
-  const envio = local.barriosEnvio.length > 0;
-  const entrega = envio ? `${local.demora.min}–${local.demora.max} min · Envío ${formatPesos(local.envio)}` : local.menu.length ? 'Solo retiro' : null;
+  const envio = tieneEnvioPropio(local);
+  const entrega = envio ? `${local.demora.min}–${local.demora.max} min · Envío propio ${formatPesos(local.envio)}` : local.menu.length ? 'Solo retiro' : null;
   const gastronomia = esGastronomia(local.rubro);
   const foto = gastronomia ? local.menu.find((item) => item.disponible && item.imagen)?.imagen : null;
   return (

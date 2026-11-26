@@ -70,6 +70,7 @@ interface FilaLocal {
   barrio: string;
   referencia: string;
   ficticio: boolean;
+  envio_propio?: boolean;
   barrios_envio: string[];
   envio_centavos: number;
   demora_min_min: number;
@@ -87,13 +88,14 @@ interface FilaLocal {
   menu_items?: FilaMenu[];
 }
 // Solo las columnas que usa la app (menos datos por carga; las inactivas se filtran por RLS).
-const COLUMNAS_CATALOGO = 'id, nombre, rubro, barrio, referencia, ficticio, barrios_envio, envio_centavos, demora_min_min, demora_max_min, punto_retiro, horario, pausado_hasta, fuente, verificado_el, lat, lng, logo_url, contactos, menu_items(id, nombre, descripcion, precio_centavos, vegetariano, porciones, disponible, imagen_url, categoria), servicios(id, nombre, descripcion, duracion_min, precio_centavos, activo)';
+const COLUMNAS_CATALOGO = 'id, nombre, rubro, barrio, referencia, ficticio, envio_propio, barrios_envio, envio_centavos, demora_min_min, demora_max_min, punto_retiro, horario, pausado_hasta, fuente, verificado_el, lat, lng, logo_url, contactos, menu_items(id, nombre, descripcion, precio_centavos, vegetariano, porciones, disponible, imagen_url, categoria), servicios(id, nombre, descripcion, duracion_min, precio_centavos, activo)';
 interface FilaEvento {
   ocurrido_en: string;
   autor: string;
   texto: string;
 }
 interface FilaPedido {
+  envio_propio?: boolean;
   id: string;
   local_id: string;
   entrega: 'envio' | 'retiro';
@@ -164,6 +166,7 @@ export function mapLocal(f: FilaLocal): Local {
     ficticio: f.ficticio,
     horario: Array.isArray(f.horario) ? f.horario : [],
     pausadoHasta: f.pausado_hasta ?? null,
+    envioPropio: f.envio_propio === true,
     barriosEnvio: f.barrios_envio ?? [],
     envio: f.envio_centavos,
     demora: { min: f.demora_min_min, max: f.demora_max_min },
@@ -204,6 +207,7 @@ export function mapPedido(f: FilaPedido): Pedido {
     localNombre: f.locales?.nombre ?? '',
     creadoEn: f.creado_en,
     actualizadoEn: f.actualizado_en,
+    envioPropio: f.envio_propio === true,
     entrega: f.entrega,
     barrio: f.barrio,
     puntoRetiro: f.punto_retiro,
@@ -960,6 +964,14 @@ export type DatosLocal = Partial<{
 }>;
 export async function adminGuardarLocal(local: string, datos: DatosLocal): Promise<void> {
   await ejecutar(supabase.rpc('admin_guardar_local', { p_local: local, p_datos: datos }));
+}
+
+export function puedeAutorizarEnvioPropio(): Promise<boolean> {
+  return ejecutar<boolean>(supabase.rpc('puede_autorizar_envio_propio'));
+}
+
+export async function autorizarEnvioPropio(local: string, activo: boolean): Promise<void> {
+  await ejecutar(supabase.rpc('autorizar_envio_propio', { p_local: local, p_activo: activo }));
 }
 
 export type DatosProducto = Partial<{

@@ -31,7 +31,6 @@ export default function CambiarModo() {
       <Seccion titulo="Modos disponibles">
         <Grupo>
           <Fila icono="comida" titulo="Cliente" detalle="Comercios, pedidos y turnos" onPress={() => ir('cliente')} derecha={actual === 'cliente' ? <Insignia texto="Actual" /> : undefined} />
-          <Fila icono="reparto" titulo="Repartidor" detalle="Ponete disponible, tomá entregas y llevalas" onPress={() => ir('repartidor')} derecha={actual === 'repartidor' ? <Insignia texto="Actual" /> : undefined} />
           <Fila icono="tienda" titulo="Comercio" detalle="Pedidos, catálogo y reclamos de tu local, o pedí el alta" onPress={() => ir('comercio')} derecha={actual === 'comercio' ? <Insignia texto="Actual" /> : undefined} />
           {esOperador ? (
             <Fila icono="llave" titulo="Administración" detalle="Altas y precios de todos los locales" onPress={() => ir('admin')} derecha={actual === 'admin' ? <Insignia texto="Actual" /> : undefined} />
