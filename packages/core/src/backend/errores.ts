@@ -51,6 +51,11 @@ export function aErrorTuki(e: unknown): ErrorTuki {
       return new ErrorTuki('validacion', 'Elegí una contraseña de 8 caracteres o más.', e);
     case 'email_address_invalid':
       return new ErrorTuki('validacion', 'Revisá el email.', e);
+    case 'same_password':
+      return new ErrorTuki('validacion', 'La contraseña nueva tiene que ser distinta de la anterior.', e);
+    case 'reauthentication_needed':
+    case 'session_not_found':
+      return new ErrorTuki('sesion', 'El enlace venció. Pedí uno nuevo desde Tu cuenta → Olvidé mi contraseña.', e);
     case 'email_not_confirmed':
       return new ErrorTuki('validacion', 'Falta confirmar el email con el enlace que te mandamos.', e);
     case 'over_request_rate_limit':

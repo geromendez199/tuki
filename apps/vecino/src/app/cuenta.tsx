@@ -11,7 +11,7 @@ import { Aviso, EstadoCarga } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { cerrarSesion, crearCuentaConClave, entrarConClave, entrarConEmail, miCuenta, miPerfil } from '@tuki/core/src/backend/api';
+import { cerrarSesion, crearCuentaConClave, entrarConClave, entrarConEmail, miCuenta, miPerfil, pedirRecuperacion } from '@tuki/core/src/backend/api';
 import { clienteConsultas } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useSesion } from '@tuki/core/src/backend/sesion';
@@ -20,10 +20,10 @@ import { PieLegal } from '@tuki/core/src/ui/PieLegal';
 import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
 import { formularioCuenta, type DatosCuenta } from '@tuki/core/src/domain/cuenta';
 
-function volverA(): string | undefined {
+function volverA(ruta = '/cuenta'): string | undefined {
   if (Platform.OS !== 'web') return undefined;
   try {
-    return `${globalThis.location.origin}/cuenta`;
+    return `${globalThis.location.origin}${ruta}`;
   } catch {
     return undefined;
   }
@@ -40,16 +40,23 @@ export default function CuentaPantalla() {
   const [modo, setModo] = useState<'crear' | 'entrar'>('crear');
   const [datos, setDatos] = useState<DatosCuenta>(VACIO);
   const [conEnlace, setConEnlace] = useState(false);
+  // Olvidé mi contraseña: solo pide el email.
+  const [recuperar, setRecuperar] = useState(false);
   const [intentado, setIntentado] = useState(false);
   const cambiar = (parcial: Partial<DatosCuenta>) => setDatos((d) => ({ ...d, ...parcial }));
-  const errores = intentado ? formularioCuenta(datos, modo === 'crear' ? 'crear' : conEnlace ? 'enlace' : 'entrar') : {};
-  const hayErrores = Object.keys(formularioCuenta(datos, modo === 'crear' ? 'crear' : conEnlace ? 'enlace' : 'entrar')).length > 0;
+  const modoFormulario = modo === 'crear' ? 'crear' : conEnlace || recuperar ? 'enlace' : 'entrar';
+  const errores = intentado ? formularioCuenta(datos, modoFormulario) : {};
+  const hayErrores = Object.keys(formularioCuenta(datos, modoFormulario)).length > 0;
 
   const enviar = useMutation({
-    mutationFn: async (): Promise<'lista' | 'confirmar' | 'enlace' | 'entro'> => {
+    mutationFn: async (): Promise<'lista' | 'confirmar' | 'enlace' | 'entro' | 'recuperar'> => {
       const email = datos.email.trim();
       if (modo === 'crear') {
         return crearCuentaConClave(email, datos.clave, volverA(), { nombre: datos.nombre, apellido: datos.apellido, telefono: datos.telefono }, datos.acepta);
+      }
+      if (recuperar) {
+        await pedirRecuperacion(email, volverA('/nueva-clave'));
+        return 'recuperar';
       }
       if (conEnlace) {
         await entrarConEmail(email, volverA());
@@ -116,6 +123,7 @@ export default function CuentaPantalla() {
             valor={modo}
             onCambio={(v) => {
               setModo(v);
+              setRecuperar(false);
               setIntentado(false);
               enviar.reset();
             }}
@@ -124,7 +132,13 @@ export default function CuentaPantalla() {
               { valor: 'entrar', texto: 'Ya tengo cuenta' },
             ]}
           />
-          {enviar.data === 'confirmar' || enviar.data === 'enlace' ? (
+          {enviar.data === 'recuperar' ? (
+            <Aviso
+              tono="ok"
+              titulo="Revisá tu email"
+              texto={`Si ${datos.email.trim()} tiene cuenta en Tuki, te llega un enlace para elegir una contraseña nueva. Si no lo ves en unos minutos, mirá en spam.`}
+            />
+          ) : enviar.data === 'confirmar' || enviar.data === 'enlace' ? (
             <Aviso
               tono="ok"
               titulo="Revisá tu email"
@@ -156,7 +170,7 @@ export default function CuentaPantalla() {
                 </>
               ) : null}
               <Campo etiqueta="Email" valor={datos.email} onCambio={(v) => cambiar({ email: v })} placeholder="nombre@ejemplo.com" teclado="email-address" autoCapitalize="none" autoComplete="email" error={errores.email} />
-              {modo === 'crear' || !conEnlace ? (
+              {modo === 'crear' || (!conEnlace && !recuperar) ? (
                 <Campo
                   etiqueta="Contraseña"
                   valor={datos.clave}
@@ -181,12 +195,25 @@ export default function CuentaPantalla() {
               ) : null}
               {enviar.isError ? <Aviso tono="error" texto={mensajeDeError(enviar.error)} /> : null}
               <Boton
-                texto={modo === 'crear' ? 'Crear mi cuenta' : conEnlace ? 'Enviar enlace para entrar' : 'Entrar'}
+                texto={modo === 'crear' ? 'Crear mi cuenta' : recuperar ? 'Enviarme el enlace' : conEnlace ? 'Enviar enlace para entrar' : 'Entrar'}
                 ancho
                 cargando={enviar.isPending}
                 onPress={confirmar}
               />
               {modo === 'entrar' ? (
+                <Boton
+                  texto={recuperar ? 'Volver a entrar con contraseña' : 'Olvidé mi contraseña'}
+                  variante="secundario"
+                  ancho
+                  onPress={() => {
+                    setRecuperar(!recuperar);
+                    setConEnlace(false);
+                    setIntentado(false);
+                    enviar.reset();
+                  }}
+                />
+              ) : null}
+              {modo === 'entrar' && !recuperar ? (
                 <Boton
                   texto={conEnlace ? 'Entrar con contraseña' : 'Prefiero recibir un enlace por email'}
                   variante="secundario"

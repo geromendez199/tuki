@@ -908,6 +908,18 @@ export async function entrarConClave(email: string, clave: string): Promise<void
   if (error) throw error;
 }
 
+/** Olvidé mi contraseña: manda un enlace para elegir una nueva. Por seguridad no dice si el email tiene cuenta. */
+export async function pedirRecuperacion(email: string, volverA: string | undefined): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: volverA });
+  if (error) throw error;
+}
+
+/** Contraseña nueva para la cuenta de la sesión actual (la que abrió el enlace de recuperación). */
+export async function cambiarClave(clave: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password: clave });
+  if (error) throw error;
+}
+
 /** Entrar con una cuenta existente: llega un enlace al email. No crea cuentas nuevas. */
 export async function entrarConEmail(email: string, volverA: string | undefined): Promise<void> {
   const { error } = await supabase.auth.signInWithOtp({ email, options: { emailRedirectTo: volverA, shouldCreateUser: false } });
