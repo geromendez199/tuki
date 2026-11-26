@@ -2,6 +2,7 @@
 // Sin dependencias nativas: son imágenes de teselas sobre un contenedor. Decorativo: la dirección se lee en el texto.
 import { useState } from 'react';
 import { Image, View, type LayoutChangeEvent } from 'react-native';
+import { Icon } from './Icon';
 import { Texto } from './Texto';
 import { useTema } from './tema';
 import { espacio, radio } from './tokens';
@@ -68,18 +69,10 @@ export function MapaLocal({ lat, lng, nombre, alto = 180 }: { lat: number; lng: 
       ))}
       <View
         pointerEvents="none"
-        style={{
-          position: 'absolute',
-          left: ancho / 2 - 11,
-          top: alto / 2 - 11,
-          width: 22,
-          height: 22,
-          borderRadius: 11,
-          backgroundColor: c.acento,
-          borderWidth: 3,
-          borderColor: c.texto,
-        }}
-      />
+        style={{ position: 'absolute', left: '50%', top: '50%', marginLeft: -16, marginTop: -30 }}
+      >
+        <Icon name="lugar" size={32} color="#002D69" relleno="#FFFFFF" />
+      </View>
       <View style={{ position: 'absolute', right: espacio[2], bottom: espacio[2], backgroundColor: c.fondo, borderRadius: radio.sm, paddingHorizontal: espacio[2], paddingVertical: 2 }}>
         <Texto variante="nota" tono="secundario">
           {ATRIBUCION}

@@ -1,3 +1,7 @@
+import Dumbbell from 'lucide-react-native/icons/dumbbell';
+import Gem from 'lucide-react-native/icons/gem';
+import Pill from 'lucide-react-native/icons/pill';
+import PawPrint from 'lucide-react-native/icons/paw-print';
 // Importación por ícono: Metro no descarta código sin usar, y el índice de Lucide suma ~1.500 íconos al bundle.
 import Bell from 'lucide-react-native/icons/bell';
 import Banknote from 'lucide-react-native/icons/banknote';
@@ -50,6 +54,7 @@ import { useTema } from './tema';
 
 // Íconos Lucide con nombres semánticos de Tuki. Un solo lugar para cambiar la familia o el trazo.
 export type IconName =
+  | 'mascota' | 'farmacia' | 'joya' | 'deporte'
   | 'inicio' | 'actividad' | 'ayuda' | 'buscar' | 'comida' | 'tienda' | 'servicio'
   | 'volver' | 'cerrar' | 'mas' | 'menos' | 'check' | 'lugar' | 'nota' | 'copiar'
   | 'reiniciar' | 'reloj' | 'flecha' | 'reclamo' | 'cocina' | 'reparto' | 'retiro'
@@ -58,6 +63,10 @@ export type IconName =
   | 'ordenar' | 'bandera' | 'soporte' | 'mapa' | 'megafono' | 'ajustes' | 'controles' | 'tarifa' | 'billetera' | 'enlaces' | 'estrella' | 'estrellaLlena' | 'campana';
 
 const LUCIDE: Record<IconName, LucideIcon> = {
+  mascota: PawPrint,
+  farmacia: Pill,
+  joya: Gem,
+  deporte: Dumbbell,
   inicio: House,
   actividad: Receipt,
   ayuda: CircleQuestionMark,
@@ -112,11 +121,12 @@ interface Props {
   name: IconName;
   size?: number;
   color?: string;
+  relleno?: string;
 }
 
-export function Icon({ name, size = 24, color }: Props) {
+export function Icon({ name, size = 24, color, relleno }: Props) {
   const { c } = useTema();
   const Componente = LUCIDE[name];
   const trazo = color ?? c.texto;
-  return <Componente size={size} color={trazo} strokeWidth={1.85} fill={name === 'estrellaLlena' ? trazo : 'none'} />;
+  return <Componente size={size} color={trazo} strokeWidth={1.85} fill={relleno ?? (name === 'estrellaLlena' ? trazo : 'none')} />;
 }

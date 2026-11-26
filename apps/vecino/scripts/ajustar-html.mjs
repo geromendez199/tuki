@@ -11,7 +11,7 @@ html = html.replace(
   '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />',
 );
 const extra = [
-  '<meta name="description" content="Pedí a comercios de Rafaela, reservá turnos y seguí tus pedidos. Comida, mascotas, servicios y más." />',
+  '<meta name="description" content="Encontrá comercios de Rafaela. Comprá comida, productos para mascotas y más, o reservá servicios en Tuki." />',
   '<link rel="preconnect" href="https://eikipkjfbwibdullbjrh.supabase.co" crossorigin />',
 ].filter((t) => !html.includes(t));
 if (extra.length) html = html.replace('</head>', `${extra.join('\n')}\n</head>`);

@@ -17,6 +17,7 @@ export function Chip({
   icono,
   multiple,
   accion,
+  conmutador,
 }: {
   texto: string;
   seleccionado: boolean;
@@ -24,6 +25,7 @@ export function Chip({
   icono?: IconName;
   multiple?: boolean;
   accion?: boolean; // chip que ejecuta algo (sugerencia), no una opción seleccionable
+  conmutador?: boolean;
 }) {
   const { c } = useTema();
   const [foco, setFoco] = useState(false);
@@ -35,9 +37,10 @@ export function Chip({
       }}
       onFocus={() => setFoco(true)}
       onBlur={() => setFoco(false)}
-      accessibilityRole={accion ? 'button' : multiple ? 'checkbox' : 'radio'}
-      accessibilityState={accion ? undefined : { checked: seleccionado }}
-      aria-checked={accion ? undefined : seleccionado}
+      accessibilityRole={accion || conmutador ? 'button' : multiple ? 'checkbox' : 'radio'}
+      aria-pressed={conmutador ? seleccionado : undefined}
+      accessibilityState={accion || conmutador ? undefined : { checked: seleccionado }}
+      aria-checked={accion || conmutador ? undefined : seleccionado}
       accessibilityLabel={texto}
       style={({ pressed }) => [
         s.chip,

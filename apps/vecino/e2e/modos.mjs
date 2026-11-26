@@ -34,11 +34,11 @@ for (const [nombre, disp] of [['iPhone', iphone], ['Android', android]]) {
   ok(`Cliente ${nombre}: ficha sin scroll horizontal`, (await overflow(p)) === 0);
 }
 
-// Primera visita: bienvenida y enlace directo respetado
+// Primera visita web: catálogo y enlace directo respetado
 {
   const ctx = await b.newContext(iphone); const p = await ctx.newPage();
   await ir(p, '/');
-  ok('Primera visita: va a la bienvenida', new URL(p.url()).pathname === '/bienvenida');
+  ok('Primera visita: abre el catálogo', new URL(p.url()).pathname === '/' && await p.getByTestId('buscar').count());
   await ir(p, '/local/loc-el-yagua');
   ok('Enlace directo a un local no pasa por la bienvenida', new URL(p.url()).pathname === '/local/loc-el-yagua');
 }
