@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { urlImagen } from '../domain/imagenes';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import type { Local } from '../domain/types';
 import { estaAbierto, proximaApertura } from '../domain/clock';
@@ -40,7 +41,7 @@ export function TarjetaComercio({ local, ahora, onPress }: { local: Local; ahora
     >
       <View style={[s.portada, { backgroundColor: c.marcaSuave }]}>
         {foto ? (
-          <Image source={{ uri: foto }} accessible={false} resizeMode="cover" style={StyleSheet.absoluteFill} />
+          <Image source={{ uri: urlImagen(foto, 360)! }} accessible={false} resizeMode="cover" style={StyleSheet.absoluteFill} />
         ) : local.logo ? (
           <Image source={{ uri: local.logo }} accessible={false} resizeMode="contain" style={s.logo} />
         ) : (

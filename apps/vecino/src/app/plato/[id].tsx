@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { urlImagen } from '@tuki/core/src/domain/imagenes';
 import { Image, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Pie } from '@tuki/core/src/ui/Estructura';
@@ -89,7 +90,7 @@ export default function DetallePlato() {
       <View style={{ paddingTop: espacio[4], gap: espacio[4] }}>
         {item.imagen ? (
           <Image
-            source={{ uri: item.imagen }}
+            source={{ uri: urlImagen(item.imagen, 420)! }}
             accessibilityLabel={item.nombre}
             accessible
             resizeMode="cover"

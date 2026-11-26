@@ -1,4 +1,5 @@
 // Tarjeta de un plato: toda la info en el texto (sin cortes) y un toque para abrir el detalle.
+import { urlImagen } from '../domain/imagenes';
 import { Image, Pressable, View } from 'react-native';
 import { formatPesos } from '../domain/money';
 import type { MenuItem } from '../domain/types';
@@ -23,7 +24,7 @@ export function TarjetaPlato({ item, cantidad, onAbrir, onCambiar, bloqueada }: 
     <View style={{ backgroundColor: c.superficie, borderRadius: radio.lg, borderWidth: 1, borderColor: c.linea, padding: espacio[4], gap: espacio[3] }}>
       <Pressable onPress={onAbrir} accessibilityRole="button" accessibilityLabel={`Ver ${item.nombre}`} style={{ flexDirection: 'row', gap: espacio[3] }}>
         {item.imagen ? (
-          <Image source={{ uri: item.imagen }} accessible={false} accessibilityElementsHidden style={{ width: 96, height: 96, borderRadius: radio.md, backgroundColor: c.superficieHundida }} resizeMode="cover" />
+          <Image source={{ uri: urlImagen(item.imagen, 96)! }} accessible={false} accessibilityElementsHidden style={{ width: 96, height: 96, borderRadius: radio.md, backgroundColor: c.superficieHundida }} resizeMode="cover" />
         ) : null}
         <View style={{ flex: 1, gap: espacio[1] }}>
           <Texto variante="enfasis">{item.nombre}</Texto>

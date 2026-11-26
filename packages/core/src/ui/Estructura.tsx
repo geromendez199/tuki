@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { urlImagen } from '../domain/imagenes';
 import {
   useWindowDimensions,
   KeyboardAvoidingView,
@@ -219,7 +220,7 @@ export function Fila({
     <>
       {imagen ? (
         // Decorativa: el nombre del producto ya se lee en el texto de la fila.
-        <Image source={{ uri: imagen }} style={s.imagenFila} resizeMode="cover" accessible={false} accessibilityElementsHidden />
+        <Image source={{ uri: urlImagen(imagen, 80)! }} style={s.imagenFila} resizeMode="cover" accessible={false} accessibilityElementsHidden />
       ) : icono ? (
         <View style={[s.iconoFila, { backgroundColor: c.superficieHundida }]}>
           <Icon name={icono} size={20} color={c.texto2} />

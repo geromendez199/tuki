@@ -73,6 +73,8 @@ export interface Local {
   puntoRetiro: string;
   ubicacion?: { lat: number; lng: number } | null;
   logo?: string | null;
+  /** El logo es un círculo: se muestra recortado, sin recuadro. */
+  logoRedondo?: boolean;
   contactos?: Contacto[];
   servicios?: Servicio[];
   /** Carta completa solo cuando se pidió (ficha, carrito, plato). En el catálogo viene vacía. */

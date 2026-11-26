@@ -1,5 +1,6 @@
 // Tarjeta compacta para la grilla de productos (estilo catálogo): foto cuadrada, nombre completo, precio y agregar.
 // El detalle completo (descripción, etiquetas) está en /plato/[id].
+import { urlImagen } from '../domain/imagenes';
 import { useState } from 'react';
 import { Image, Pressable, View, type ViewStyle } from 'react-native';
 import { formatPesos } from '../domain/money';
@@ -26,7 +27,7 @@ export function TarjetaProducto({ item, cantidad, onAbrir, onCambiar, recortarFo
       >
         <View style={{ aspectRatio: 1, borderRadius: radio.md, overflow: 'hidden', backgroundColor: c.superficieHundida, alignItems: 'center', justifyContent: 'center' }}>
           {item.imagen ? (
-            <Image source={{ uri: item.imagen }} accessible={false} resizeMode={recortarFoto ? 'cover' : 'contain'} style={{ width: '100%', height: '100%', opacity: item.disponible ? 1 : 0.45 }} />
+            <Image source={{ uri: urlImagen(item.imagen, 200)! }} accessible={false} resizeMode={recortarFoto ? 'cover' : 'contain'} style={{ width: '100%', height: '100%', opacity: item.disponible ? 1 : 0.45 }} />
           ) : (
             <Icon name="comida" size={28} color={c.texto3} />
           )}

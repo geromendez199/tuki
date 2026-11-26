@@ -160,6 +160,10 @@ export default function FichaLocal() {
         {ubicacion ? <MapaLocal lat={ubicacion.lat} lng={ubicacion.lng} nombre={local.nombre} alto={168} /> : null}
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: espacio[3] }}>
+          {local.logo && local.logoRedondo ? (
+            // Logo circular: sin recuadro, recortado en círculo.
+            <Image source={{ uri: local.logo }} accessible={false} resizeMode="cover" style={{ width: 64, height: 64, borderRadius: 32 }} />
+          ) : (
           <View style={{ width: 64, height: 64, borderRadius: radio.md, backgroundColor: c.superficie, borderWidth: 1, borderColor: c.linea, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
             {local.logo ? (
               <Image source={{ uri: local.logo }} accessible={false} resizeMode="contain" style={{ width: 60, height: 60 }} />
@@ -167,6 +171,7 @@ export default function FichaLocal() {
               <Icon name={esGastronomia(local.rubro) ? 'comida' : 'tienda'} size={28} color={c.marca} />
             )}
           </View>
+          )}
           <View style={{ flex: 1, gap: 2 }}>
             <Texto variante="titulo" accessibilityRole="header">{local.nombre}</Texto>
             <Texto variante="nota" tono="secundario">{meta}</Texto>
