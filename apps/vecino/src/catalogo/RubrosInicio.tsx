@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Boton } from '@tuki/core/src/ui/Boton';
-import { Chip } from '@tuki/core/src/ui/Controles';
 import { Icon, type IconName } from '@tuki/core/src/ui/Icon';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
@@ -40,6 +39,10 @@ export function RubrosInicio({ locales, valor, onCambio }: { locales?: Local[]; 
   const { c } = useTema();
   const [expandido, setExpandido] = useState(false);
   const [foco, setFoco] = useState<string | null>(null);
+  const { width } = useWindowDimensions();
+  // Lista completa: filas parejas en columnas (1 en celular, 2 en tablet, 3 en escritorio).
+  const columnas = width >= 1100 ? 3 : width >= 640 ? 2 : 1;
+  const cantidad = (id: string) => locales?.filter((local) => coincideRubro(local, id)).length;
   return (
     <View style={s.explorar}>
       <View style={s.encabezado}>
@@ -74,16 +77,35 @@ export function RubrosInicio({ locales, valor, onCambio }: { locales?: Local[]; 
         })}
       </View>
       {expandido ? (
-        <View style={s.grilla}>
-          {CATEGORIAS.map((categoria) => (
-            <Chip
-              key={categoria.id}
-              texto={categoria.nombre}
-              conmutador
-              seleccionado={valor === categoria.id}
-              onPress={() => onCambio(valor === categoria.id ? null : categoria.id)}
-            />
-          ))}
+        <View style={[s.lista, { borderColor: c.linea, backgroundColor: c.superficie }]} accessibilityLabel="Todos los rubros">
+          {CATEGORIAS.map((categoria, i) => {
+            const n = cantidad(categoria.id);
+            const elegido = valor === categoria.id;
+            const vacio = n === 0;
+            const ultimaFila = i >= CATEGORIAS.length - (CATEGORIAS.length % columnas || columnas);
+            return (
+              <Pressable
+                key={categoria.id}
+                accessibilityRole="button"
+                aria-pressed={elegido}
+                accessibilityLabel={[categoria.nombre, n === undefined ? null : vacio ? 'sin locales' : `${n} ${n === 1 ? 'local' : 'locales'}`].filter(Boolean).join(', ')}
+                onFocus={() => setFoco(categoria.id)}
+                onBlur={() => setFoco(null)}
+                onPress={() => onCambio(elegido ? null : categoria.id)}
+                style={({ pressed }) => [
+                  s.fila,
+                  { width: `${100 / columnas}%`, borderColor: c.linea, borderBottomWidth: ultimaFila ? 0 : 1 },
+                  elegido && { backgroundColor: c.marcaSuave },
+                  foco === categoria.id && { outlineColor: c.foco, outlineWidth: 2, outlineOffset: -2, outlineStyle: 'solid' },
+                  pressed && { opacity: 0.75 },
+                ]}
+              >
+                <Texto variante="cuerpo" tono={vacio ? 'terciario' : 'principal'} numberOfLines={2} style={{ flex: 1 }}>{categoria.nombre}</Texto>
+                {n !== undefined ? <Texto variante="nota" tono={vacio ? 'terciario' : 'secundario'} tabular>{vacio ? '—' : n}</Texto> : null}
+                <Icon name={elegido ? 'ok' : 'flecha'} size={16} color={elegido ? c.marca : c.texto3} />
+              </Pressable>
+            );
+          })}
         </View>
       ) : null}
     </View>
@@ -94,5 +116,7 @@ const s = StyleSheet.create({
   explorar: { marginTop: 24, gap: 12 },
   encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 8 },
   grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  lista: { flexDirection: 'row', flexWrap: 'wrap', borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 16, paddingVertical: 10 },
   rubro: { flexGrow: 1, flexBasis: 100, minHeight: 104, borderRadius: 16, borderWidth: 2, padding: 10, gap: 5, alignItems: 'flex-start' },
 });
