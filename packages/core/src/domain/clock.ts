@@ -71,7 +71,7 @@ export function proximaApertura(horario: Franja[], d: Date = new Date()): string
       .sort((a, b) => a - b);
     if (aperturas.length) {
       const m = aperturas[0];
-      const hora = `${Math.floor(m / 60)}:${pad(m % 60)}`;
+      const hora = `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
       const cuando = i === 0 ? 'hoy' : i === 1 ? 'mañana' : `el ${DIAS_LARGOS[dia]}`;
       return `${cuando} a las ${hora}`;
     }

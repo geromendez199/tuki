@@ -38,6 +38,8 @@ export default function CarritoPantalla() {
   const [nombreDir, setNombreDir] = useState<string | null>(null);
   const [avisoDir, setAvisoDir] = useState<string | null>(null);
   const precargada = useRef(false);
+  // Guarda síncrona: un doble toque antes de que React re-renderice no puede disparar dos pedidos.
+  const enviando = useRef(false);
   const [intentado, setIntentado] = useState(false);
   const [codigo, setCodigo] = useState(typeof cuponParam === 'string' ? cuponParam.toUpperCase().slice(0, 24) : '');
   const misCupones = useMisCupones().data;
@@ -112,7 +114,9 @@ export default function CarritoPantalla() {
 
   const confirmar = () => {
     setIntentado(true);
+    if (enviando.current || crear.isPending) return;
     if (sinDireccion || sinBarrio || bloqueadoConfig || !intentoId) return;
+    enviando.current = true;
     crear.mutate(
       { carrito: { ...carrito, lineas }, intentoId, cupon: aplicado?.codigo },
       {
@@ -121,7 +125,10 @@ export default function CarritoPantalla() {
           vaciar();
           router.replace(`/pedido/${pedido.id}`);
         },
-        onError: () => tactil.error(),
+        onError: () => {
+          enviando.current = false;
+          tactil.error();
+        },
       },
     );
   };
@@ -132,6 +139,11 @@ export default function CarritoPantalla() {
       pie={
         <Pie>
           {crear.isError ? <Aviso tono="error" texto={mensajeDeError(crear.error)} /> : null}
+          {!intentado && !crear.isPending && (sinBarrio || sinDireccion) ? (
+            <Texto variante="nota" tono="secundario" testID="falta-envio">
+              {sinBarrio ? 'Falta elegir el barrio de entrega.' : 'Falta escribir la calle y la altura.'}
+            </Texto>
+          ) : null}
           <Boton
             texto={crear.isPending ? 'Enviando pedido…' : `Confirmar pedido · ${formatPesos(totalFinal)}`}
             cargando={crear.isPending}
