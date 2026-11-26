@@ -171,6 +171,8 @@ export default function DetallePlato() {
                 ))}
               </View>
             ) : null}
+            {/* Talles de calzado (numéricos): cómo medir el pie antes de elegir. */}
+            {talles.some((t) => /^\d{2}(\.\d)?$/.test(t)) ? <GuiaMedir /> : null}
           </View>
         ) : null}
         {item.disponible && !aviso ? (
@@ -187,5 +189,24 @@ export default function DetallePlato() {
         ) : null}
       </View>
     </Pantalla>
+  );
+}
+
+// Pasos para medir el pie en casa. El talle final sale de la tabla de equivalencias del local, si la tiene.
+function GuiaMedir() {
+  const { c } = useTema();
+  const pasos = [
+    'Medí del talón a la punta del dedo gordo, en centímetros.',
+    'Poné una hoja contra una pared, pegá el talón a la pared y marcá con lápiz hasta dónde llega el dedo gordo.',
+    'Medí en la hoja la distancia desde la pared hasta la marca. Ese número, en centímetros, buscalo en la tabla de talles.',
+  ];
+  return (
+    <View accessibilityLabel="Cómo medir tu pie" style={{ borderWidth: 1, borderColor: c.linea, borderRadius: radio.md, padding: espacio[3], gap: espacio[2] }}>
+      <Texto variante="etiqueta" accessibilityRole="header">Cómo medir tu pie</Texto>
+      {pasos.map((paso, i) => (
+        <Texto key={i} variante="nota">{`${i + 1}. ${paso}`}</Texto>
+      ))}
+      <Texto variante="nota" tono="secundario">Si dudás entre dos talles, elegí el más grande.</Texto>
+    </View>
   );
 }
