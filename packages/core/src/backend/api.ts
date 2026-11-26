@@ -16,6 +16,7 @@ import type { FranjaEditable, ModoPausa } from '../domain/horarios';
 import type { FinanzasComercio } from '../domain/comercioFinanzas';
 import type { EquipoLocal } from '../domain/equipo';
 import { supabase } from './cliente';
+import { SUPABASE_CLAVE_PUBLICABLE, SUPABASE_URL } from './config';
 import { aErrorTuki } from './errores';
 import { codigoAlta, type EstadoAlta, type FormularioAlta, type MetodoTitularidad, type SolicitudAlta } from '../domain/alta';
 import type {
@@ -869,9 +870,34 @@ export async function guardarPerfil(p: Perfil, aceptaTerminos: boolean): Promise
   );
 }
 
-/** Sesión sin cuenta → cuenta con email y contraseña. Conserva el mismo usuario (pedidos, favoritos, turnos).
- *  Devuelve 'lista' si quedó creada, o 'confirmar' si el servidor pide confirmar el email con un enlace. */
-export async function crearCuentaConClave(email: string, clave: string, volverA: string | undefined): Promise<'lista' | 'confirmar'> {
+/** ¿El servidor crea cuentas sin pedir confirmar el email? (Auth → "Confirm email" apagado). */
+async function cuentasAlInstante(): Promise<boolean> {
+  try {
+    const r = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_CLAVE_PUBLICABLE } });
+    if (!r.ok) return false;
+    return (await r.json()).mailer_autoconfirm === true;
+  } catch {
+    return false;
+  }
+}
+
+/** Sesión sin cuenta → cuenta con email y contraseña, sin perder lo que se hizo sin cuenta.
+ *  - Si el servidor crea cuentas al instante: signUp + traspaso de pedidos, favoritos, turnos… (token de un solo uso).
+ *  - Si pide confirmar el email: la sesión sin cuenta pasa a ser la cuenta cuando la persona toca el enlace.
+ *  Devuelve 'lista' si quedó creada, o 'confirmar' si falta tocar el enlace del email. */
+export async function crearCuentaConClave(email: string, clave: string, volverA: string | undefined, perfil: Perfil, aceptaTerminos: boolean): Promise<'lista' | 'confirmar'> {
+  if (await cuentasAlInstante()) {
+    const token = await ejecutar<string>(supabase.rpc('preparar_traspaso'));
+    const { data, error } = await supabase.auth.signUp({ email, password: clave, options: { emailRedirectTo: volverA } });
+    if (error) throw error;
+    if (data.session) {
+      await ejecutar<number>(supabase.rpc('completar_traspaso', { p_token: token }));
+      await guardarPerfil(perfil, aceptaTerminos);
+      return 'lista';
+    }
+    return 'confirmar';
+  }
+  await guardarPerfil(perfil, aceptaTerminos);
   const { data, error } = await supabase.auth.updateUser({ email, password: clave }, { emailRedirectTo: volverA });
   if (error) throw error;
   return data.user?.email?.toLowerCase() === email.toLowerCase() && !data.user?.is_anonymous ? 'lista' : 'confirmar';

@@ -11,7 +11,7 @@ import { Aviso, EstadoCarga } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { espacio } from '@tuki/core/src/ui/tokens';
-import { cerrarSesion, crearCuentaConClave, entrarConClave, entrarConEmail, guardarPerfil, miCuenta, miPerfil } from '@tuki/core/src/backend/api';
+import { cerrarSesion, crearCuentaConClave, entrarConClave, entrarConEmail, miCuenta, miPerfil } from '@tuki/core/src/backend/api';
 import { clienteConsultas } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { useSesion } from '@tuki/core/src/backend/sesion';
@@ -49,9 +49,7 @@ export default function CuentaPantalla() {
     mutationFn: async (): Promise<'lista' | 'confirmar' | 'enlace' | 'entro'> => {
       const email = datos.email.trim();
       if (modo === 'crear') {
-        // Primero el perfil (valida nombre y celular en el servidor); después la cuenta.
-        await guardarPerfil({ nombre: datos.nombre, apellido: datos.apellido, telefono: datos.telefono }, datos.acepta);
-        return crearCuentaConClave(email, datos.clave, volverA());
+        return crearCuentaConClave(email, datos.clave, volverA(), { nombre: datos.nombre, apellido: datos.apellido, telefono: datos.telefono }, datos.acepta);
       }
       if (conEnlace) {
         await entrarConEmail(email, volverA());
