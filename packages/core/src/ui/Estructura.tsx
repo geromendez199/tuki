@@ -156,17 +156,19 @@ export function Seccion({
   children,
   accion,
   sinMargen,
+  destacado,
 }: {
   titulo?: string;
   children: React.ReactNode;
   accion?: React.ReactNode;
   sinMargen?: boolean;
+  destacado?: boolean;
 }) {
   return (
     <View style={[s.seccion, sinMargen && { marginTop: 0 }]}>
       {titulo ? (
         <View style={s.seccionTitulo}>
-          <Texto variante="etiqueta" tono="secundario" accessibilityRole="header" style={{ flex: 1 }}>
+          <Texto variante={destacado ? "titulo" : "etiqueta"} tono={destacado ? "principal" : "secundario"} accessibilityRole="header" style={{ flex: 1 }}>
             {titulo}
           </Texto>
           {accion}

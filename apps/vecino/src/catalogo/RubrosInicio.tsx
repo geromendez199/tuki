@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import { Boton } from '@tuki/core/src/ui/Boton';
 import { Icon, type IconName } from '@tuki/core/src/ui/Icon';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
@@ -47,7 +46,16 @@ export function RubrosInicio({ locales, valor, onCambio }: { locales?: Local[]; 
     <View style={s.explorar}>
       <View style={s.encabezado}>
         <Texto variante="titulo" accessibilityRole="header">Explorá por rubro</Texto>
-        <Boton texto={expandido ? 'Ver menos rubros' : 'Ver todos los rubros'} variante="fantasma" onPress={() => setExpandido(!expandido)} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={expandido ? 'Ver menos rubros' : 'Ver todos los rubros'}
+          accessibilityState={{ expanded: expandido }}
+          onPress={() => setExpandido(!expandido)}
+          style={({ pressed }) => [s.expandir, pressed && { opacity: 0.75 }]}
+        >
+          <Texto variante="etiqueta" tono="marca">{expandido ? 'Ver menos' : 'Ver todos'}</Texto>
+          <Icon name="flecha" color={c.sobreMarcaSuave} size={16} />
+        </Pressable>
       </View>
       <View style={s.grilla}>
         {PORTADA.map((rubro) => {
@@ -115,6 +123,7 @@ export function RubrosInicio({ locales, valor, onCambio }: { locales?: Local[]; 
 const s = StyleSheet.create({
   explorar: { marginTop: 24, gap: 12 },
   encabezado: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', columnGap: 8 },
+  expandir: { flexDirection: 'row', alignItems: 'center', minHeight: 48, paddingHorizontal: 8, borderRadius: 8, gap: 4 },
   grilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   lista: { flexDirection: 'row', flexWrap: 'wrap', borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 52, paddingHorizontal: 16, paddingVertical: 10 },

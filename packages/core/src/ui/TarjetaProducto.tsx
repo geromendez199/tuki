@@ -37,10 +37,10 @@ export function TarjetaProducto({ item, cantidad, onAbrir, onCambiar, recortarFo
             </View>
           ) : null}
         </View>
-        <Texto variante="nota" numberOfLines={3}>{item.nombre}</Texto>
+        <Texto variante="etiqueta" numberOfLines={2} style={{ minHeight: 40 }}>{item.nombre}</Texto>
       </Pressable>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacio[2], minHeight: 48 }}>
-        <Texto variante="enfasis" tabular>{formatPesos(item.precio)}</Texto>
+        <Texto variante="enfasis" tabular style={{ flexShrink: 1 }}>{formatPesos(item.precio)}</Texto>
         {item.disponible && cantidad === 0 ? <BotonIcono icono="mas" etiqueta={`Agregar ${item.nombre}`} variante="primario" onPress={() => onCambiar(1)} /> : null}
       </View>
       {item.disponible && cantidad > 0 ? <Contador etiqueta={item.nombre} valor={cantidad} min={0} max={20} onCambio={onCambiar} /> : null}

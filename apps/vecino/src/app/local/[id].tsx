@@ -180,7 +180,7 @@ export default function FichaLocal() {
           </View>
         </View>
 
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: espacio[2], paddingRight: espacio[4] }} accessibilityLabel="Acciones del local">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
           {local.servicios && local.servicios.length > 0 ? <Accion icono="persona" texto="Pedir turno" principal onPress={() => router.push(`/turno/${local.servicios![0].id}`)} /> : null}
           {whatsapp ? <Accion icono="whatsapp" texto="WhatsApp" onPress={() => Linking.openURL(enlaceContacto(whatsapp))} /> : null}
           {llamar ? <Accion icono="telefono" texto="Llamar" onPress={() => Linking.openURL(enlaceContacto(llamar))} /> : null}
@@ -188,7 +188,7 @@ export default function FichaLocal() {
             <Accion icono="lugar" texto="Cómo llegar" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${ubicacion.lat},${ubicacion.lng}`)} />
           ) : null}
           <Accion icono="reloj" texto={infoAbierta ? 'Ocultar info' : 'Horario e info'} onPress={() => setInfoAbierta(!infoAbierta)} />
-        </ScrollView>
+        </View>
         {infoAbierta ? <InfoLocal local={local} lineasHorario={lineasHorario} /> : null}
         {avisoCompartir ? <Aviso tono="info" texto={avisoCompartir} /> : null}
         {alternarFav.isError ? <Aviso tono="error" texto={mensajeDeError(alternarFav.error)} /> : null}
@@ -235,18 +235,27 @@ export default function FichaLocal() {
             {jerarquia.map((g) => (
               <Chip key={g.ruta} texto={g.nombre} seleccionado={principalElegida === g.nombre} onPress={() => setCategoriaElegida(g.ruta)} />
             ))}
-            {hayVegetarianos ? <Chip texto="Solo vegetariano" seleccionado={soloVegetariano} onPress={() => setSoloVegetariano(!soloVegetariano)} /> : null}
+            {hayVegetarianos ? <Chip texto="Solo vegetariano" conmutador seleccionado={soloVegetariano} onPress={() => setSoloVegetariano(!soloVegetariano)} /> : null}
           </ScrollView>
         ) : null}
       </View>
 
-      <Seccion titulo={`${esGastronomia(local.rubro) ? 'Menú' : 'Productos'} · ${totalFiltrado}`}>
+      <Seccion destacado titulo={`${esGastronomia(local.rubro) ? 'Menú' : 'Productos'} · ${totalFiltrado}`}>
         {carta.isPending ? (
           <EstadoCarga etiqueta="Cargando productos" />
         ) : carta.isError ? (
           <EstadoError error={carta.error} onReintentar={() => carta.refetch()} />
         ) : totalFiltrado === 0 ? (
-          <EstadoVacio icono="buscar" titulo="No encontramos productos" texto="Probá con otra palabra o sacá algún filtro." />
+          <EstadoVacio
+            icono="buscar"
+            titulo="No encontramos productos"
+            texto="Probá con otra palabra o sacá algún filtro."
+            accion={busqueda || categoriaElegida || soloVegetariano ? <Boton texto="Limpiar filtros" variante="secundario" ancho onPress={() => {
+              setBusqueda('');
+              setCategoriaElegida(null);
+              setSoloVegetariano(false);
+            }} /> : undefined}
+          />
         ) : conFotos ? (
           <View style={{ gap: espacio[5] }}>
             {filas.map((fila, i) => (
