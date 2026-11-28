@@ -113,8 +113,8 @@ export default function FichaLocal() {
   const estado = pausaActiva(local.pausadoHasta, ahora) ? textoPausa(local.pausadoHasta!, ahora) : abierto ? textoHorario(local.horario, ahora) : `Cerrado · abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
   const meta = [
     local.rubro,
-    // "Solo retiro" solo aplica si el local vende productos (un negocio de servicios no retira nada).
-    tieneEnvioPropio(local) ? `Envío propio ${formatPesos(local.envio)}` : productosTotal > 0 ? 'Solo retiro' : null,
+    // Sin envío no se aclara nada en el encabezado: el retiro se explica en "Horario e info" y en el carrito.
+    tieneEnvioPropio(local) ? `Envío propio ${formatPesos(local.envio)}` : null,
     tieneEnvioPropio(local) ? `${local.demora.min}–${local.demora.max} min` : null,
   ].filter(Boolean).join(' · ');
 

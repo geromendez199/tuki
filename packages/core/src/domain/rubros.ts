@@ -129,6 +129,7 @@ export const CATEGORIAS: Categoria[] = [
       { nombre: 'Telefonía Celular', ejemplos: 'Venta de equipos, accesorios (fundas, templados), servicio técnico de celulares' },
       { nombre: 'Computación e Informática', ejemplos: 'Venta de PC y notebooks, insumos, reparación de computadoras, redes/Wi-Fi' },
       { nombre: 'Fotografía, Video e Imprenta', ejemplos: 'Fotógrafos sociales/comerciales, imprentas digitales, gráficas, cartelería, fotocopias' },
+      { nombre: 'Fotografía y Video', ejemplos: 'Fotografía y video de eventos, aéreos con drone, inmobiliarios y de empresas' },
     ],
   },
   {
