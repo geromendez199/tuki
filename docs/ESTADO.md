@@ -487,3 +487,10 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - **Verificado en producción (iPhone):** favorito sin cuenta → crear cuenta ("Listo, creaste tu cuenta") → favorito en la cuenta → cerrar sesión → entrar en otro dispositivo con contraseña (favorito visible) → contraseña mala ("no coinciden") → email repetido ("Ya hay una cuenta…"). Sin errores de JavaScript. En la base: no anónima, confirmada, perfil y traspaso auditado.
 - **Pendiente:** "Olvidé mi contraseña" (necesita SMTP propio; el correo de fábrica tiene límite por hora). Con "Confirm email" apagado no se comprueba que el email sea de la persona.
 - **Datos de prueba:** quedaron 3 sesiones anónimas de prueba con perfil "Prueba Tuki" (celular +5493492123456) y emails @mailinator.com pendientes.
+
+## Dominio tuki-app.com.ar y emails por Brevo (2026-11-28)
+- **Dominio:** `tuki-app.com.ar` (NIC Argentina, delegado a `ns1/ns2.vercel-dns.com`, zona DNS en Vercel). `www` y `http` redirigen al dominio principal (`vercel.json`). `tukiapp-gamma.vercel.app` sigue funcionando.
+- **Emails de Auth:** SMTP propio de Brevo (`smtp-relay.brevo.com:587`), remitente `no-responder@tuki-app.com.ar`. Dominio autenticado en Brevo con brevo-code, DKIM (`brevo1/2._domainkey`), DMARC (`p=none`) y subdominios de marca (`send`, `r.send`, `img.send`), cargados en el DNS de Vercel. Plan gratis: 300 emails/día.
+- **Supabase Auth:** Site URL `https://tuki-app.com.ar`; Redirect URLs incluyen `https://tuki-app.com.ar/**` y la de vercel.app. "Confirm email" apagado (cuentas al instante).
+- **Verificado (prueba real):** recuperar contraseña → email desde `no-responder@tuki-app.com.ar` → enlace (con seguimiento de clics de Brevo) → `https://tuki-app.com.ar/nueva-clave`. Cuentas de prueba borradas.
+- **Pendiente:** textos de los emails de Auth en español (Supabase → Authentication → Email Templates).
