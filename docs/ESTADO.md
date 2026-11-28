@@ -508,5 +508,6 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - **Pendiente del dueño (panel de Supabase → Authentication):** activar "Leaked password protection" (rechaza contraseñas filtradas; puede requerir plan Pro).
 - **Aceptado a propósito:** `turnos_libres` se puede consultar sin sesión (muestra horarios libres, sin datos personales); `pg_trgm` y `pg_net` siguen en `public` (moverlos puede romper la búsqueda; sin riesgo real).
 - **Expo:** `expo` 58.1.0, `expo-router` 58.0.33, `expo-dev-client` 58.0.22, `expo-splash-screen` 58.0.15; dependencias duplicadas eliminadas; `expo-doctor` 20/20. `npm audit`: 3 moderadas en `minimatch` dentro de herramientas de compilación de Expo (no llegan a la app).
+- **Búsqueda sin acentos:** "botín" daba 0 resultados porque los productos están cargados sin tilde (y al revés con "cafe" / "Café"). Ahora el servidor compara sin acentos ni mayúsculas (`public.sin_acentos` + índices trigram de expresión): "botín" → 173 en Red Sport; la consulta bajó de 127 ms a 1 ms. Migración `20261203010000_busqueda_sin_acentos.sql`.
 - **Cuenta:** borrado completo verificado; página pública `/legal/eliminar-cuenta`.
 - **Pruebas:** dominio 119/119, typecheck OK, e2e compra 18/18 y modos 29/29, bundle Android y web OK.
