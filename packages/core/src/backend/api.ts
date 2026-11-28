@@ -908,6 +908,25 @@ export async function entrarConClave(email: string, clave: string): Promise<void
   if (error) throw error;
 }
 
+export interface TurnoComercio {
+  id: string;
+  inicio: string;
+  fin: string;
+  estado: 'reservado' | 'cancelado';
+  creadoEn: string;
+  servicio: string;
+  cliente: string | null;
+  telefono: string | null;
+}
+
+/** Turnos del local (próximos y de la última semana), con nombre y celular del cliente si tiene cuenta. */
+export async function comercioTurnos(localId: string): Promise<TurnoComercio[]> {
+  const filas = await ejecutar<{ id: string; inicio: string; fin: string; estado: 'reservado' | 'cancelado'; creado_en: string; servicio: string; cliente: string | null; telefono: string | null }[]>(
+    supabase.rpc('comercio_turnos', { p_local: localId }),
+  );
+  return filas.map((f) => ({ id: f.id, inicio: f.inicio, fin: f.fin, estado: f.estado, creadoEn: f.creado_en, servicio: f.servicio, cliente: f.cliente, telefono: f.telefono }));
+}
+
 /** Olvidé mi contraseña: manda un enlace para elegir una nueva. Por seguridad no dice si el email tiene cuenta. */
 export async function pedirRecuperacion(email: string, volverA: string | undefined): Promise<void> {
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: volverA });

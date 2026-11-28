@@ -499,6 +499,10 @@ export function useResolverAlta() {
   });
 }
 
+export function useComercioTurnos(localId: string | null | undefined) {
+  return useQuery({ queryKey: ['comercio-turnos', localId], queryFn: () => api.comercioTurnos(localId!), enabled: !!localId, refetchInterval: 60_000 });
+}
+
 export function useCatalogoEditable(activo: boolean) {
   const { userId } = useSesion();
   return useQuery({ queryKey: ['catalogo-editable', userId], queryFn: api.catalogoEditable, enabled: activo && !!userId });

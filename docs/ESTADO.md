@@ -494,3 +494,10 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - **Supabase Auth:** Site URL `https://tuki-app.com.ar`; Redirect URLs incluyen `https://tuki-app.com.ar/**` y la de vercel.app. "Confirm email" apagado (cuentas al instante).
 - **Verificado (prueba real):** recuperar contraseña → email desde `no-responder@tuki-app.com.ar` → enlace (con seguimiento de clics de Brevo) → `https://tuki-app.com.ar/nueva-clave`. Cuentas de prueba borradas.
 - **Pendiente:** textos de los emails de Auth en español (Supabase → Authentication → Email Templates).
+
+## Turnos: aviso por WhatsApp y panel del comercio (2026-11-28)
+- Tuki no envía WhatsApp automático. Al reservar, el cliente ve "Avisar a <negocio> por WhatsApp" con el mensaje escrito (servicio, día, hora y su nombre) y lo envía él.
+- Modo Comercio → Resumen → **Turnos** (`/comercio/turnos`): próximos y últimos 7 días, con nombre y celular del cliente (si creó cuenta) y botón para escribirle por WhatsApp. RPC `comercio_turnos` (migración `20261202050000_comercio_turnos.sql`), solo equipo del local o Atención. Privacidad actualizada.
+- Actividad del cliente: "Cancelar" dentro de la tarjeta del turno, con confirmación; bajada "Tus pedidos y turnos, y en qué están."
+- Verificado con agente y pruebas en producción/local: crear cuenta → cerrar sesión → entrar → reservar Eventos de Desde Arriba → enlace de WhatsApp con mensaje → turno en Actividad → cancelar con confirmación; cliente reserva + encargado canjea código + panel muestra el turno con nombre y celular. Datos de prueba borrados.
+- Desde Arriba: código de encargado de un solo uso generado para el dueño (vence 2026-12-05).

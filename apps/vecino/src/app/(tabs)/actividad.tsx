@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Pantalla, Encabezado, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
 import { EstadoCarga, EstadoError, EstadoVacio } from '@tuki/core/src/ui/Estados';
@@ -26,13 +28,15 @@ export default function Actividad() {
   const borrador = carrito && carrito.lineas.some((l) => l.cantidad > 0);
   const turnos = useMisTurnos();
   const cancelar = useCancelarTurno();
+  // Cancelar pide confirmación en la misma tarjeta (un toque por error no cancela el turno).
+  const [aCancelar, setACancelar] = useState<string | null>(null);
   const ahora = Date.now();
   const turnosProximos = (turnos.data ?? []).filter((t) => t.estado === 'reservado' && new Date(t.inicio).getTime() > ahora);
   const turnosPasados = (turnos.data ?? []).filter((t) => !(t.estado === 'reservado' && new Date(t.inicio).getTime() > ahora));
 
   return (
     <Pantalla conTabs refrescando={isRefetching} onRefrescar={() => refetch()}>
-      <Encabezado titulo="Actividad" bajada="Tus pedidos y en qué están." />
+      <Encabezado titulo="Actividad" bajada="Tus pedidos y turnos, y en qué están." />
 
       {borrador ? (
         <Seccion titulo="Sin enviar">
@@ -50,26 +54,37 @@ export default function Actividad() {
         <Seccion titulo="Turnos">
           <Grupo>
             {turnosProximos.map((t) => (
-              <Fila
-                key={t.id}
-                icono="persona"
-                titulo={`${t.servicioNombre} · ${t.localNombre}`}
-                detalle={fTurno.format(new Date(t.inicio))}
-                destacado
-                etiquetaAccesible={`${t.servicioNombre} el ${fTurno.format(new Date(t.inicio))}`}
-              />
+              <View key={t.id}>
+                <Fila
+                  icono="persona"
+                  titulo={`${t.servicioNombre} · ${t.localNombre}`}
+                  detalle={fTurno.format(new Date(t.inicio))}
+                  destacado
+                  etiquetaAccesible={`${t.servicioNombre} en ${t.localNombre}, ${fTurno.format(new Date(t.inicio))}`}
+                  derecha={aCancelar === t.id ? null : <Boton texto="Cancelar" variante="secundario" ayuda={`Cancelar el turno de ${t.servicioNombre}`} onPress={() => setACancelar(t.id)} />}
+                />
+                {aCancelar === t.id ? (
+                  <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
+                    <Aviso
+                      tono="alerta"
+                      texto={`¿Cancelar ${t.servicioNombre} el ${fTurno.format(new Date(t.inicio))}?`}
+                      accion={
+                        <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+                          <Boton
+                            texto="Sí, cancelar"
+                            cargando={cancelar.isPending && cancelar.variables === t.id}
+                            onPress={() => cancelar.mutate(t.id, { onSuccess: () => setACancelar(null) })}
+                          />
+                          <Boton texto="No" variante="secundario" onPress={() => setACancelar(null)} />
+                        </View>
+                      }
+                    />
+                  </View>
+                ) : null}
+              </View>
             ))}
           </Grupo>
           {cancelar.isError ? <Aviso tono="error" texto={mensajeDeError(cancelar.error)} /> : null}
-          {turnosProximos.map((t) => (
-            <Boton
-              key={`c-${t.id}`}
-              texto={`Cancelar ${fTurno.format(new Date(t.inicio))}`}
-              variante="fantasma"
-              cargando={cancelar.isPending && cancelar.variables === t.id}
-              onPress={() => cancelar.mutate(t.id)}
-            />
-          ))}
         </Seccion>
       ) : null}
 
