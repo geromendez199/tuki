@@ -27,7 +27,7 @@ import { tieneEnvioPropio } from '@tuki/core/src/domain/direcciones';
 import { formatPesos } from '@tuki/core/src/domain/money';
 import { horarioLineas } from '@tuki/core/src/domain/horario';
 import { esGastronomia } from '@tuki/core/src/domain/rubros';
-import { enlaceContacto } from '@tuki/core/src/domain/contacto';
+import { enlaceContacto, enlaceWhatsappConTexto, mensajeConsulta } from '@tuki/core/src/domain/contacto';
 import type { Local, MenuItem } from '@tuki/core/src/domain/types';
 
 const normalizar = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -113,7 +113,8 @@ export default function FichaLocal() {
   const estado = pausaActiva(local.pausadoHasta, ahora) ? textoPausa(local.pausadoHasta!, ahora) : abierto ? textoHorario(local.horario, ahora) : `Cerrado · abre ${proximaApertura(local.horario, ahora) ?? 'pronto'}`;
   const meta = [
     local.rubro,
-    tieneEnvioPropio(local) ? `Envío propio ${formatPesos(local.envio)}` : 'Solo retiro',
+    // "Solo retiro" solo aplica si el local vende productos (un negocio de servicios no retira nada).
+    tieneEnvioPropio(local) ? `Envío propio ${formatPesos(local.envio)}` : productosTotal > 0 ? 'Solo retiro' : null,
     tieneEnvioPropio(local) ? `${local.demora.min}–${local.demora.max} min` : null,
   ].filter(Boolean).join(' · ');
 
@@ -181,7 +182,7 @@ export default function FichaLocal() {
         </View>
 
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] }}>
-          {local.servicios && local.servicios.length > 0 ? <Accion icono="persona" texto="Pedir turno" principal onPress={() => router.push(`/turno/${local.servicios![0].id}`)} /> : null}
+          {local.servicios && local.servicios.length > 0 && local.reservaTurnos !== false ? <Accion icono="persona" texto="Pedir turno" principal onPress={() => router.push(`/turno/${local.servicios![0].id}`)} /> : null}
           {whatsapp ? <Accion icono="whatsapp" texto="WhatsApp" onPress={() => Linking.openURL(enlaceContacto(whatsapp))} /> : null}
           {llamar ? <Accion icono="telefono" texto="Llamar" onPress={() => Linking.openURL(enlaceContacto(llamar))} /> : null}
           {ubicacion ? (
@@ -286,7 +287,7 @@ export default function FichaLocal() {
       </Seccion>
       </>) : null}
 
-      {local.servicios && local.servicios.length > 0 ? (
+      {local.servicios && local.servicios.length > 0 && local.reservaTurnos !== false ? (
         <Seccion titulo="Turnos">
           <Grupo>
             {local.servicios.map((sv) => (
@@ -300,6 +301,27 @@ export default function FichaLocal() {
               />
             ))}
           </Grupo>
+        </Seccion>
+      ) : null}
+
+      {/* Negocios que no toman turnos online: el servicio se consulta por WhatsApp y día y horario se acuerdan ahí. */}
+      {local.servicios && local.servicios.length > 0 && local.reservaTurnos === false ? (
+        <Seccion titulo="Servicios">
+          <Grupo>
+            {local.servicios.map((sv) => (
+              <Fila
+                key={sv.id}
+                icono={whatsapp ? 'whatsapp' : 'persona'}
+                titulo={sv.nombre}
+                detalle={sv.precio != null ? formatPesos(sv.precio) : 'Consultar precio'}
+                etiquetaAccesible={whatsapp ? `Consultar ${sv.nombre} por WhatsApp` : sv.nombre}
+                onPress={whatsapp ? () => Linking.openURL(enlaceWhatsappConTexto(whatsapp.valor, mensajeConsulta(sv.nombre))) : undefined}
+              />
+            ))}
+          </Grupo>
+          <Texto variante="nota" tono="secundario">
+            {whatsapp ? 'Tocá un servicio para escribirle por WhatsApp: ahí acordás día, horario y precio.' : 'Consultá día, horario y precio directamente con el negocio.'}
+          </Texto>
         </Seccion>
       ) : null}
 

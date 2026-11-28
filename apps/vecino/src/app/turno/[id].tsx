@@ -12,7 +12,7 @@ import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
 import { useCatalogo, useReservarTurno, useTurnosLibres } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { formatPesos } from '@tuki/core/src/domain/money';
-import { enlaceWhatsappConTexto, mensajeTurno } from '@tuki/core/src/domain/contacto';
+import { enlaceWhatsappConTexto, mensajeConsulta, mensajeTurno } from '@tuki/core/src/domain/contacto';
 import { miPerfil } from '@tuki/core/src/backend/api';
 import { useSesion } from '@tuki/core/src/backend/sesion';
 
@@ -66,6 +66,21 @@ function Reserva() {
     return (
       <Pantalla barra={<BarraSuperior titulo="Turno" onVolver={volver} />}>
         <EstadoVacio icono="servicio" titulo="Este servicio ya no está" texto="Volvé al local para ver lo que hay." />
+      </Pantalla>
+    );
+  }
+
+  // Negocio que no toma turnos online (por ejemplo, si alguien entra con un enlace viejo).
+  if (local.reservaTurnos === false) {
+    const ws = local.contactos?.find((ct) => ct.tipo === 'whatsapp');
+    return (
+      <Pantalla barra={<BarraSuperior titulo={servicio.nombre} subtitulo={local.nombre} onVolver={volver} />}>
+        <EstadoVacio
+          icono="persona"
+          titulo={`${local.nombre} no toma turnos por Tuki`}
+          texto="Escribile por WhatsApp para acordar día, horario y precio."
+          accion={ws ? <Boton texto="Consultar por WhatsApp" icono="whatsapp" ancho onPress={() => Linking.openURL(enlaceWhatsappConTexto(ws.valor, mensajeConsulta(servicio.nombre)))} /> : undefined}
+        />
       </Pantalla>
     );
   }

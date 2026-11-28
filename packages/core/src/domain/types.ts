@@ -75,6 +75,8 @@ export interface Local {
   logo?: string | null;
   /** El logo es un círculo: se muestra recortado, sin recuadro. */
   logoRedondo?: boolean;
+  /** false: el negocio no toma turnos online; los servicios se consultan por WhatsApp. */
+  reservaTurnos?: boolean;
   contactos?: Contacto[];
   servicios?: Servicio[];
   /** Carta completa solo cuando se pidió (ficha, carrito, plato). En el catálogo viene vacía. */

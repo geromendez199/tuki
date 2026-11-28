@@ -96,6 +96,7 @@ interface FilaLocal {
   foto_destacada?: string | null;
   guia_talles?: { titulo?: string; columnas: string[]; filas: string[][] } | null;
   logo_redondo?: boolean | null;
+  reserva_turnos?: boolean | null;
 }
 // Solo las columnas que usa la app (menos datos por carga; las inactivas se filtran por RLS).
 // Ficha completa con su carta (solo para pantallas del comercio y administración).
@@ -200,6 +201,7 @@ export function mapLocal(f: FilaLocal): Local {
     fotoDestacada: f.foto_destacada ?? null,
     guiaTalles: f.guia_talles ?? null,
     logoRedondo: f.logo_redondo === true,
+    reservaTurnos: f.reserva_turnos !== false,
   };
 }
 

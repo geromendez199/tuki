@@ -17,3 +17,8 @@ export function mensajeTurno(t: { quien?: string | null; servicio: string; dia: 
   const saludo = t.quien ? `Hola, soy ${t.quien}.` : 'Hola.';
   return `${saludo} Reservé un turno por Tuki: ${t.servicio}, el ${t.dia} a las ${t.hora}. ¿Me confirmás? Gracias.`;
 }
+
+/** Mensaje para consultar un servicio a un negocio que no toma turnos online. */
+export function mensajeConsulta(servicio: string): string {
+  return `Hola, vi en Tuki el servicio de ${servicio} y quería consultar disponibilidad y precio. ¡Gracias!`;
+}
