@@ -129,7 +129,6 @@ export const CATEGORIAS: Categoria[] = [
       { nombre: 'Telefonía Celular', ejemplos: 'Venta de equipos, accesorios (fundas, templados), servicio técnico de celulares' },
       { nombre: 'Computación e Informática', ejemplos: 'Venta de PC y notebooks, insumos, reparación de computadoras, redes/Wi-Fi' },
       { nombre: 'Fotografía, Video e Imprenta', ejemplos: 'Fotógrafos sociales/comerciales, imprentas digitales, gráficas, cartelería, fotocopias' },
-      { nombre: 'Fotografía y Video', ejemplos: 'Fotografía y video de eventos, aéreos con drone, inmobiliarios y de empresas' },
     ],
   },
   {
@@ -168,6 +167,7 @@ export const CATEGORIAS: Categoria[] = [
     id: 'eventos',
     nombre: 'Eventos y Turismo',
     subcategorias: [
+      { nombre: 'Fotografía y Video', ejemplos: 'Fotografía y video de eventos, aéreos con drone, inmobiliarios y de empresas' },
       { nombre: 'Salones y Organización', ejemplos: 'Salones de fiestas infantiles y eventos, quintas en alquiler, organizadores de eventos' },
       { nombre: 'Catering y Barras', ejemplos: 'Servicios de catering, barras móviles, alquiler de vajilla y livings' },
       { nombre: 'Sonido, Iluminación y DJ', ejemplos: 'Alquiler de sonido, DJs, animación' },

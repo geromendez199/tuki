@@ -511,3 +511,8 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - **Búsqueda sin acentos:** "botín" daba 0 resultados porque los productos están cargados sin tilde (y al revés con "cafe" / "Café"). Ahora el servidor compara sin acentos ni mayúsculas (`public.sin_acentos` + índices trigram de expresión): "botín" → 173 en Red Sport; la consulta bajó de 127 ms a 1 ms. Migración `20261203010000_busqueda_sin_acentos.sql`.
 - **Cuenta:** borrado completo verificado; página pública `/legal/eliminar-cuenta`.
 - **Pruebas:** dominio 119/119, typecheck OK, e2e compra 18/18 y modos 29/29, bundle Android y web OK.
+
+## Rubros del inicio rediseñados (28/11/2026)
+- Antes: seis tarjetas pastel fijas (varias decían "Sin locales") y una lista larga de 14 categorías con guiones grises. Ahora: título "Rubros" y una fila deslizable (grilla en tablet y escritorio) con **solo los rubros que tienen locales**, ícono Lucide propio por rubro y nombre corto ("Comidas", "Ropa y calzado", "Eventos y fotos"). El elegido queda en azul marino; tocarlo de nuevo quita el filtro. Lector de pantalla: nombre completo y cantidad de locales.
+- "Fotografía y Video" pasó de Tecnología a **Eventos y Turismo** (cliente y tabla `rubros`). Desde Arriba aparece en "Eventos y fotos".
+- e2e de compra actualizado al comportamiento nuevo (18/18); modos 29/29; sin desborde a 320, 390 y 1280 px.

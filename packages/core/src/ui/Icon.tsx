@@ -1,3 +1,13 @@
+import ShoppingBasket from 'lucide-react-native/icons/shopping-basket';
+import HeartPulse from 'lucide-react-native/icons/heart-pulse';
+import Scissors from 'lucide-react-native/icons/scissors';
+import Shirt from 'lucide-react-native/icons/shirt';
+import Sofa from 'lucide-react-native/icons/sofa';
+import Car from 'lucide-react-native/icons/car';
+import Smartphone from 'lucide-react-native/icons/smartphone';
+import GraduationCap from 'lucide-react-native/icons/graduation-cap';
+import Briefcase from 'lucide-react-native/icons/briefcase';
+import Ticket from 'lucide-react-native/icons/ticket';
 import Dumbbell from 'lucide-react-native/icons/dumbbell';
 import Gem from 'lucide-react-native/icons/gem';
 import Pill from 'lucide-react-native/icons/pill';
@@ -55,6 +65,7 @@ import { useTema } from './tema';
 // Íconos Lucide con nombres semánticos de Tuki. Un solo lugar para cambiar la familia o el trazo.
 export type IconName =
   | 'mascota' | 'farmacia' | 'joya' | 'deporte'
+  | 'almacen' | 'salud' | 'estetica' | 'ropa' | 'hogar' | 'auto' | 'tecnologia' | 'educacion' | 'profesional' | 'eventos'
   | 'inicio' | 'actividad' | 'ayuda' | 'buscar' | 'comida' | 'tienda' | 'servicio'
   | 'volver' | 'cerrar' | 'mas' | 'menos' | 'check' | 'lugar' | 'nota' | 'copiar'
   | 'reiniciar' | 'reloj' | 'flecha' | 'reclamo' | 'cocina' | 'reparto' | 'retiro'
@@ -67,6 +78,16 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   farmacia: Pill,
   joya: Gem,
   deporte: Dumbbell,
+  almacen: ShoppingBasket,
+  salud: HeartPulse,
+  estetica: Scissors,
+  ropa: Shirt,
+  hogar: Sofa,
+  auto: Car,
+  tecnologia: Smartphone,
+  educacion: GraduationCap,
+  profesional: Briefcase,
+  eventos: Ticket,
   inicio: House,
   actividad: Receipt,
   ayuda: CircleQuestionMark,
