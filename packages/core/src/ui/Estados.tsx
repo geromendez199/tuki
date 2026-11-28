@@ -61,13 +61,13 @@ export function EstadoVacio({ icono, titulo, texto, accion }: { icono: IconName;
       <View style={[s.vacioIcono, { backgroundColor: c.superficieHundida }]}>
         <Icon name={icono} size={28} color={c.texto2} />
       </View>
-      <Texto variante="titulo" centrado>
+      <Texto variante="titulo" accessibilityRole="header" centrado>
         {titulo}
       </Texto>
       <Texto variante="cuerpo" tono="secundario" centrado style={{ maxWidth: 420 }}>
         {texto}
       </Texto>
-      {accion ? <View style={{ marginTop: espacio[3], alignSelf: 'stretch' }}>{accion}</View> : null}
+      {accion ? <View style={{ marginTop: espacio[3], width: '100%', maxWidth: 340 }}>{accion}</View> : null}
     </View>
   );
 }
@@ -75,7 +75,7 @@ export function EstadoVacio({ icono, titulo, texto, accion }: { icono: IconName;
 export function EstadoCarga({ filas = 3, etiqueta = 'Cargando' }: { filas?: number; etiqueta?: string }) {
   const { c } = useTema();
   return (
-    <View accessibilityRole="progressbar" accessibilityLabel={etiqueta} style={{ gap: espacio[3], paddingVertical: espacio[4] }}>
+    <View accessibilityRole="progressbar" accessibilityLabel={etiqueta} accessibilityState={{ busy: true }} style={{ gap: espacio[3], paddingVertical: espacio[4] }}>
       {Array.from({ length: filas }).map((_, i) => (
         <View key={i} style={{ gap: espacio[2] }}>
           <View style={[s.hueso, { width: '62%', backgroundColor: c.superficieHundida }]} />

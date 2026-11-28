@@ -72,8 +72,9 @@ export default function Inicio() {
   );
   const buscando = consulta.trim().length > 0;
   // La búsqueda de productos va al servidor: solo llegan los que coinciden, en cualquier local.
-  const hallazgosProductos = useBuscarProductos(consulta).data ?? [];
-  const localesConHallazgos = useMemo(() => localesConProductos(locales ?? [], hallazgosProductos), [locales, hallazgosProductos]);
+  const buscarProductos = useBuscarProductos(consulta);
+  const hallazgosProductos = buscarProductos.data;
+  const localesConHallazgos = useMemo(() => localesConProductos(locales ?? [], hallazgosProductos ?? []), [locales, hallazgosProductos]);
   const resultados = useMemo(() => buscarOfertas(consulta, localesConHallazgos), [consulta, localesConHallazgos]);
 
   function cambiarConsulta(valor: string) {
@@ -85,19 +86,19 @@ export default function Inicio() {
     <Pantalla conTabs anchoMaximo={Platform.OS === 'web' ? 1184 : undefined} refrescando={isRefetching} onRefrescar={() => refetch()}>
       <View style={[s.cabecera, { borderBottomColor: c.linea }]}>
         <View style={s.identidad}>
-          <TukiLogo size={compacto ? 24 : 34} />
+          <TukiLogo size={compacto ? 20 : 34} />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={direccion ? `Dirección de entrega, ${direccion.direccion}` : 'Elegir dirección de entrega'}
             onPress={() => router.push('/direcciones')}
             style={({ pressed }) => [s.direccion, pressed && { opacity: 0.7 }]}
           >
-            <Icon name="lugar" size={19} color={c.sobreMarcaSuave} />
+            <Icon name="lugar" size={compacto ? 16 : 19} color={c.sobreMarcaSuave} />
             <View style={{ flexShrink: 1 }}>
-              <Texto variante="micro" tono="secundario">Entregar en</Texto>
+              {!compacto ? <Texto variante="micro" tono="secundario">Entregar en</Texto> : null}
               <Texto variante="enfasis" numberOfLines={1}>{direccion?.direccion ?? 'Rafaela'}</Texto>
             </View>
-            <Icon name="flecha" size={16} color={c.texto3} />
+            {!compacto ? <Icon name="flecha" size={16} color={c.texto3} /> : null}
           </Pressable>
         </View>
         <View style={s.acciones}>
@@ -161,8 +162,12 @@ export default function Inicio() {
       {error && !locales ? <EstadoError error={error} onReintentar={() => refetch()} /> : null}
 
       {buscando && locales ? (
-        <Seccion titulo={resultados.length ? `${resultados.length} resultado${resultados.length === 1 ? '' : 's'}` : undefined}>
-          {resultados.length === 0 ? (
+        <Seccion destacado titulo={resultados.length ? `${resultados.length} resultado${resultados.length === 1 ? '' : 's'}` : undefined}>
+          {resultados.length === 0 && buscarProductos.isFetching ? (
+            <EstadoCarga etiqueta="Buscando productos" filas={2} />
+          ) : resultados.length === 0 && buscarProductos.isError ? (
+            <EstadoError error={buscarProductos.error} onReintentar={() => buscarProductos.refetch()} />
+          ) : resultados.length === 0 ? (
             <EstadoVacio
               icono="buscar"
               titulo={`Nada para "${consulta.trim()}" todavía`}
@@ -261,7 +266,7 @@ export default function Inicio() {
                 </View>
               </Seccion>
             ) : null}
-            <Seccion titulo={rubroElegido ?? 'Comercios y servicios'}>
+            <Seccion destacado titulo={rubroElegido ?? 'Comercios y servicios'}>
               <View style={s.filtros}>
                 <Chip texto="Abiertos ahora" conmutador seleccionado={soloAbiertos} onPress={() => setSoloAbiertos(!soloAbiertos)} />
                 {categoriaId ? <Chip texto="Quitar filtro de rubro" accion seleccionado={false} icono="cerrar" onPress={() => setCategoriaId(null)} /> : null}
@@ -292,9 +297,9 @@ export default function Inicio() {
 }
 
 const s = StyleSheet.create({
-  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', columnGap: 12, rowGap: 4, paddingVertical: 10, borderBottomWidth: 1 },
+  cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', columnGap: 8, rowGap: 4, paddingVertical: 10, borderBottomWidth: 1 },
   identidad: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, minWidth: 0 },
-  direccion: { flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 5, paddingHorizontal: 6, maxWidth: 220, flexShrink: 1 },
+  direccion: { flexDirection: 'row', alignItems: 'center', minHeight: 48, gap: 4, paddingHorizontal: 2, maxWidth: 220, flexShrink: 1 },
   acciones: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   carritoCompacto: { minWidth: 48, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 8, borderRadius: 12 },
   portada: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 18, backgroundColor: '#002D69', borderRadius: 20, overflow: 'hidden' },

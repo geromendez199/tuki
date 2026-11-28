@@ -15,7 +15,7 @@ export function Panel({ titulo, bajada, children, ancho = 320 }: { titulo: strin
   return (
     <View accessibilityLabel={titulo} style={{ flexBasis: ancho, flexGrow: 1, flexShrink: 1, gap: espacio[3], padding: espacio[4], borderRadius: radio.lg, borderWidth: 1, borderColor: c.linea, backgroundColor: c.superficie }}>
       <View style={{ gap: 2 }}>
-        <Texto variante="enfasis">{titulo}</Texto>
+        <Texto variante="enfasis" accessibilityRole="header">{titulo}</Texto>
         {bajada ? <Texto variante="nota" tono="secundario">{bajada}</Texto> : null}
       </View>
       {children}
