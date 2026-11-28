@@ -116,12 +116,12 @@ export default function Inicio() {
               accessibilityRole="button"
               accessibilityLabel={cantidad ? `Carrito, ${cantidad} productos` : 'Carrito'}
               onPress={() => router.push('/carrito')}
-              style={({ pressed }) => [s.carritoCompacto, { backgroundColor: c.marca }, pressed && { opacity: 0.8 }]}
+              style={({ pressed }) => [s.carritoCompacto, cantidad > 0 && { backgroundColor: c.marca }, pressed && { opacity: 0.8 }]}
             >
-              <Icon name="retiro" color={c.sobreMarca} size={20} />
+              <Icon name="carrito" color={cantidad > 0 ? c.sobreMarca : c.texto} size={22} />
               {cantidad > 0 ? <Texto variante="micro" tono="sobreMarca">{cantidad > 99 ? '99+' : cantidad}</Texto> : null}
             </Pressable>
-          ) : <Boton texto={cantidad ? `Carrito · ${cantidad}` : 'Carrito'} icono="retiro" onPress={() => router.push('/carrito')} />}
+          ) : <Boton texto={cantidad ? `Carrito · ${cantidad}` : 'Carrito'} icono="carrito" onPress={() => router.push('/carrito')} />}
         </View>
       </View>
 

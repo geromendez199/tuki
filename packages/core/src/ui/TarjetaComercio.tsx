@@ -38,32 +38,32 @@ export function TarjetaComercio({ local, ahora, onPress }: { local: Local; ahora
         foco && { outlineColor: c.foco, outlineWidth: 2, outlineOffset: 2, outlineStyle: 'solid' },
       ]}
     >
-      <View style={[s.portada, { backgroundColor: c.marcaSuave }]}>
+      <View style={[s.miniatura, { backgroundColor: foto ? c.marcaSuave : '#FFFFFF', borderColor: c.linea }]}>
         {foto ? (
-          <Image source={{ uri: urlImagen(foto, 360)! }} accessible={false} resizeMode="cover" style={StyleSheet.absoluteFill} />
+          <Image source={{ uri: urlImagen(foto, 160)! }} accessible={false} resizeMode="cover" style={StyleSheet.absoluteFill} />
         ) : local.logo ? (
-          <Image source={{ uri: local.logo }} accessible={false} resizeMode="contain" style={s.logo} />
+          <Image source={{ uri: local.logo }} accessible={false} resizeMode="contain" style={local.logoRedondo ? s.logoRedondo : s.logo} />
         ) : (
-          <Icon name={gastronomia ? 'comida' : 'tienda'} size={36} color={c.sobreMarcaSuave} />
+          <Icon name={gastronomia ? 'comida' : 'tienda'} size={28} color={c.sobreMarcaSuave} />
         )}
       </View>
       <View style={s.cuerpo}>
-        <View style={s.titulo}>
-          <Texto variante="titulo" numberOfLines={2} style={{ flex: 1 }}>{local.nombre}</Texto>
-          <Icon name="flecha" size={20} color={c.sobreMarcaSuave} />
-        </View>
-        <Texto variante="nota" tono="secundario">{local.rubro} · {local.barrio}</Texto>
-        <Texto variante="nota" tono={abierto ? 'ok' : 'secundario'}>{estado}</Texto>
-        {entrega ? <Texto variante="nota" tono="secundario">{entrega}</Texto> : null}
+        <Texto variante="enfasis" numberOfLines={1}>{local.nombre}</Texto>
+        <Texto variante="nota" tono="secundario" numberOfLines={1}>{local.rubro} · {local.barrio}</Texto>
+        <Texto variante="nota" tono={abierto ? 'ok' : 'secundario'} numberOfLines={1}>{entrega ? `${estado} · ${entrega}` : estado}</Texto>
       </View>
+      <Icon name="flecha" size={20} color={c.texto3} />
     </Pressable>
   );
 }
 
 const s = StyleSheet.create({
-  tarjeta: { flexGrow: 1, flexBasis: 290, maxWidth: 380, borderRadius: radio.lg, borderWidth: 1, overflow: 'hidden' },
-  portada: { height: 142, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  logo: { width: 104, height: 90 },
-  cuerpo: { padding: espacio[4], gap: espacio[1] },
-  titulo: { flexDirection: 'row', alignItems: 'center', gap: espacio[2] },
+  tarjeta: {
+    flexGrow: 1, flexBasis: 320, flexDirection: 'row', alignItems: 'center', gap: espacio[3],
+    padding: espacio[3], borderRadius: radio.lg, borderWidth: 1, minHeight: 96,
+  },
+  miniatura: { width: 72, height: 72, borderRadius: 12, borderWidth: 1, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  logo: { width: 60, height: 52 },
+  logoRedondo: { width: 70, height: 70, borderRadius: 35 },
+  cuerpo: { flex: 1, gap: 2, minWidth: 0 },
 });

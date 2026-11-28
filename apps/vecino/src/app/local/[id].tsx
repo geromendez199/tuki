@@ -307,21 +307,20 @@ export default function FichaLocal() {
       {/* Negocios que no toman turnos online: el servicio se consulta por WhatsApp y día y horario se acuerdan ahí. */}
       {local.servicios && local.servicios.length > 0 && local.reservaTurnos === false ? (
         <Seccion titulo="Servicios">
+          <Texto variante="nota" tono="secundario">
+            {whatsapp ? 'Tocá un servicio para escribirle por WhatsApp: ahí acordás día, horario y precio.' : 'Consultá día, horario y precio directamente con el negocio.'}
+          </Texto>
           <Grupo>
             {local.servicios.map((sv) => (
               <Fila
                 key={sv.id}
-                icono={whatsapp ? 'whatsapp' : 'persona'}
                 titulo={sv.nombre}
-                detalle={sv.precio != null ? formatPesos(sv.precio) : 'Consultar precio'}
+                detalle={[sv.descripcion, sv.precio != null ? formatPesos(sv.precio) : null].filter(Boolean).join(' · ') || undefined}
                 etiquetaAccesible={whatsapp ? `Consultar ${sv.nombre} por WhatsApp` : sv.nombre}
                 onPress={whatsapp ? () => Linking.openURL(enlaceWhatsappConTexto(whatsapp.valor, mensajeConsulta(sv.nombre))) : undefined}
               />
             ))}
           </Grupo>
-          <Texto variante="nota" tono="secundario">
-            {whatsapp ? 'Tocá un servicio para escribirle por WhatsApp: ahí acordás día, horario y precio.' : 'Consultá día, horario y precio directamente con el negocio.'}
-          </Texto>
         </Seccion>
       ) : null}
 

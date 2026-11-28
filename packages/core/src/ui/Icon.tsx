@@ -1,3 +1,6 @@
+import ShoppingBag from 'lucide-react-native/icons/shopping-bag';
+import UtensilsCrossed from 'lucide-react-native/icons/utensils-crossed';
+import Camera from 'lucide-react-native/icons/camera';
 import ShoppingBasket from 'lucide-react-native/icons/shopping-basket';
 import HeartPulse from 'lucide-react-native/icons/heart-pulse';
 import Scissors from 'lucide-react-native/icons/scissors';
@@ -65,7 +68,7 @@ import { useTema } from './tema';
 // Íconos Lucide con nombres semánticos de Tuki. Un solo lugar para cambiar la familia o el trazo.
 export type IconName =
   | 'mascota' | 'farmacia' | 'joya' | 'deporte'
-  | 'almacen' | 'salud' | 'estetica' | 'ropa' | 'hogar' | 'auto' | 'tecnologia' | 'educacion' | 'profesional' | 'eventos'
+  | 'carrito' | 'cubiertos' | 'camara' | 'almacen' | 'salud' | 'estetica' | 'ropa' | 'hogar' | 'auto' | 'tecnologia' | 'educacion' | 'profesional' | 'eventos'
   | 'inicio' | 'actividad' | 'ayuda' | 'buscar' | 'comida' | 'tienda' | 'servicio'
   | 'volver' | 'cerrar' | 'mas' | 'menos' | 'check' | 'lugar' | 'nota' | 'copiar'
   | 'reiniciar' | 'reloj' | 'flecha' | 'reclamo' | 'cocina' | 'reparto' | 'retiro'
@@ -78,6 +81,9 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   farmacia: Pill,
   joya: Gem,
   deporte: Dumbbell,
+  carrito: ShoppingBag,
+  cubiertos: UtensilsCrossed,
+  camara: Camera,
   almacen: ShoppingBasket,
   salud: HeartPulse,
   estetica: Scissors,

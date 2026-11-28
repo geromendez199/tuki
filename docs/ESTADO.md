@@ -516,3 +516,12 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - Antes: seis tarjetas pastel fijas (varias decían "Sin locales") y una lista larga de 14 categorías con guiones grises. Ahora: título "Rubros" y una fila deslizable (grilla en tablet y escritorio) con **solo los rubros que tienen locales**, ícono Lucide propio por rubro y nombre corto ("Comidas", "Ropa y calzado", "Eventos y fotos"). El elegido queda en azul marino; tocarlo de nuevo quita el filtro. Lector de pantalla: nombre completo y cantidad de locales.
 - "Fotografía y Video" pasó de Tecnología a **Eventos y Turismo** (cliente y tabla `rubros`). Desde Arriba aparece en "Eventos y fotos".
 - e2e de compra actualizado al comportamiento nuevo (18/18); modos 29/29; sin desborde a 320, 390 y 1280 px.
+
+## Revisión visual del inicio y las tiendas (28/11/2026)
+- **Barra inferior:** las etiquetas Inicio/Actividad/Ayuda salían cortadas abajo (el alto por defecto le dejaba 7 px a una línea de 16 px). Alto explícito 68 px + zona segura; medido: la etiqueta ocupa sus 16 px.
+- **Íconos:** Comidas pasa de porción de pizza a cubiertos; Eventos y fotos, de entrada a cámara; el carrito, de caja con tilde (que significa "retiro") a bolsa. Revisados todos los rubros: canasta (Almacén), corazón con pulso (Salud), tijera (Belleza), remera (Ropa), sillón (Hogar), llave (Arreglos), auto, huella, celular, pesa, birrete (Cursos), maletín (Profesionales).
+- **Carrito del encabezado:** sin productos es un ícono más; con productos se resalta en azul marino con la cantidad.
+- **Tarjetas de comercio:** de tarjetas de ~280 px de alto (entraban dos por pantalla, unas con logo y otras con foto de un producto) a filas compactas de 96 px con miniatura cuadrada pareja (logo sobre blanco, logo redondo recortado o foto de comida).
+- **Red Sport:** abría con barbijos porque la carta se ordenaba de menor a mayor precio. En catálogos de más de 60 productos ahora sale lo disponible y con foto primero, en orden variado y estable (zuecos, vestidos, zapatillas…). Las cartas chicas siguen por precio. Migración `20261203030000_orden_menu_variado.sql`.
+- **Desde Arriba:** los servicios muestran su descripción en lugar de repetir "Consultar precio" con el mismo ícono en cada fila; la indicación de WhatsApp va antes de la lista.
+- Pruebas: typecheck OK, e2e 18/18 y 29/29, sin errores de JavaScript.

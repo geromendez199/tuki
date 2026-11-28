@@ -9,7 +9,7 @@ import { CATEGORIAS, categoriaDeRubro } from '@tuki/core/src/domain/rubros';
 import type { Local } from '@tuki/core/src/domain/types';
 
 const CORTOS: Record<string, { nombre: string; icono: IconName }> = {
-  gastronomia: { nombre: 'Comidas', icono: 'comida' },
+  gastronomia: { nombre: 'Comidas', icono: 'cubiertos' },
   alimentacion: { nombre: 'Almacén', icono: 'almacen' },
   salud: { nombre: 'Salud', icono: 'salud' },
   estetica: { nombre: 'Belleza', icono: 'estetica' },
@@ -22,7 +22,7 @@ const CORTOS: Record<string, { nombre: string; icono: IconName }> = {
   deporte: { nombre: 'Deportes', icono: 'deporte' },
   educacion: { nombre: 'Cursos', icono: 'educacion' },
   profesionales: { nombre: 'Profesionales', icono: 'profesional' },
-  eventos: { nombre: 'Eventos y fotos', icono: 'eventos' },
+  eventos: { nombre: 'Eventos y fotos', icono: 'camara' },
 };
 
 export function coincideRubro(local: Local, id: string | null): boolean {
