@@ -11,6 +11,7 @@ const ENLACES = [
   { texto: 'Privacidad', ruta: '/legal/privacidad' },
   { texto: 'Seguridad', ruta: '/legal/seguridad' },
   { texto: 'Arrepentimiento', ruta: '/legal/arrepentimiento' },
+  { texto: 'Eliminar cuenta', ruta: '/legal/eliminar-cuenta' },
   { texto: 'Ayuda', ruta: '/ayuda' },
 ] as const;
 

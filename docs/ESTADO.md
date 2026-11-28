@@ -502,3 +502,11 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - Verificado con agente y pruebas en producción/local: crear cuenta → cerrar sesión → entrar → reservar Eventos de Desde Arriba → enlace de WhatsApp con mensaje → turno en Actividad → cancelar con confirmación; cliente reserva + encargado canjea código + panel muestra el turno con nombre y celular. Datos de prueba borrados.
 - Desde Arriba: código de encargado de un solo uso generado para el dueño (vence 2026-12-05).
 - **Actualización:** Desde Arriba no toma turnos online (`locales.reserva_turnos = false`, migración `20261202060000_locales_sin_turnos.sql`). Sus servicios se listan para consultar por WhatsApp con mensaje escrito; `turnos_libres` no ofrece horarios y `reservar_turno` rechaza para esos locales; la pantalla de turno muestra "no toma turnos por Tuki"; el panel del comercio oculta "Turnos". El encabezado ya no dice "Solo retiro" en locales sin productos.
+
+## Auditoría 28/11/2026
+- **Base de datos (advisors de Supabase):** 48 índices nuevos para claves foráneas sin índice; políticas de lectura duplicadas de `servicios` y `turnos` unificadas (mismo acceso, una evaluación por fila); clave primaria en `ops.metrics_15m`; `search_path` fijo en 4 funciones de `ops`. Migración `20261203000000_auditoria_indices_politicas.sql`. Quedan solo avisos informativos (índices aún sin uso, tablas internas de `ops` sin políticas a propósito).
+- **Pendiente del dueño (panel de Supabase → Authentication):** activar "Leaked password protection" (rechaza contraseñas filtradas; puede requerir plan Pro).
+- **Aceptado a propósito:** `turnos_libres` se puede consultar sin sesión (muestra horarios libres, sin datos personales); `pg_trgm` y `pg_net` siguen en `public` (moverlos puede romper la búsqueda; sin riesgo real).
+- **Expo:** `expo` 58.1.0, `expo-router` 58.0.33, `expo-dev-client` 58.0.22, `expo-splash-screen` 58.0.15; dependencias duplicadas eliminadas; `expo-doctor` 20/20. `npm audit`: 3 moderadas en `minimatch` dentro de herramientas de compilación de Expo (no llegan a la app).
+- **Cuenta:** borrado completo verificado; página pública `/legal/eliminar-cuenta`.
+- **Pruebas:** dominio 119/119, typecheck OK, e2e compra 18/18 y modos 29/29, bundle Android y web OK.

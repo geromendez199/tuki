@@ -1,12 +1,12 @@
 // Textos legales de Tuki redactados sobre el marco argentino: Ley 24.240 (Defensa del Consumidor), Código Civil y
 // Comercial (CCyC), Ley 25.326 (Protección de Datos Personales), Res. SCI 424/2020 (botón de arrepentimiento).
 // No reemplazan el asesoramiento de un abogado matriculado. Si falta un dato, se marca con [COMPLETAR] y la app lo avisa.
-export type DocLegal = 'terminos' | 'privacidad' | 'seguridad' | 'arrepentimiento';
+export type DocLegal = 'terminos' | 'privacidad' | 'seguridad' | 'arrepentimiento' | 'eliminar-cuenta';
 
 export interface SeccionLegal { titulo: string; parrafos: string[] }
 export interface Documento { titulo: string; resumen: string; secciones: SeccionLegal[] }
 
-export const ACTUALIZADO = '25/11/2026';
+export const ACTUALIZADO = '28/11/2026';
 export const TITULAR = 'Tuki (CUIT 20-41601961-5), con domicilio en Rafaela, Santa Fe, Argentina';
 export const EMAIL_CONTACTO = 'geromendez199@gmail.com';
 
@@ -40,7 +40,7 @@ export const DOCUMENTOS: Record<DocLegal, Documento> = {
       { titulo: '3. Para qué', parrafos: ['Para procesar pedidos, turnos y entregas, resolver reclamos, verificar comercios y repartidores, prevenir fraude y cumplir obligaciones legales. No vendemos tus datos ni los usamos para publicidad de terceros.', 'La base legal es la ejecución del servicio que pedís y tu consentimiento al usar Tuki (art. 5 de la Ley 25.326).'] },
       { titulo: '4. Quién los ve', parrafos: ['El comercio de cada pedido ve lo necesario para prepararlo. Si reservás un turno, el negocio ve tu nombre y tu celular para confirmarlo. El repartidor ve la dirección solo después de tomar la entrega. Atención Tuki ve reclamos y solicitudes.', 'Proveedores técnicos que procesan datos por cuenta de Tuki: Supabase (base de datos y autenticación, con servidores en Estados Unidos) y Vercel (sitio web). Para ubicar tu envío en el mapa de Atención, la calle y la altura de entrega (sin tu nombre ni tu teléfono) se consultan en el servicio público Nominatim de OpenStreetMap. La transferencia internacional se hace con proveedores que ofrecen niveles de protección adecuados y bajo obligación de confidencialidad.', 'Solo entregamos datos a autoridades cuando una ley u orden judicial lo exige.'] },
       { titulo: '5. Cuánto tiempo', parrafos: ['Los pedidos y reclamos se conservan diez años por obligaciones de registración comercial (art. 328 del CCyC), anonimizados si borrás tus datos. Las solicitudes rechazadas se conservan un año. Los favoritos y la sesión se borran cuando eliminás tu cuenta.'] },
-      { titulo: '6. Tus derechos', parrafos: ['Podés acceder, rectificar, actualizar y suprimir tus datos (arts. 14 a 16 de la Ley 25.326). Desde Ayuda → Borrar mis datos lo hacés al instante; también podés escribirnos. El acceso es gratuito cada seis meses.', 'La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.'] },
+      { titulo: '6. Tus derechos', parrafos: ['Podés acceder, rectificar, actualizar y suprimir tus datos (arts. 14 a 16 de la Ley 25.326). Desde Ayuda → Borrar mis datos lo hacés al instante; también podés escribirnos (ver Eliminar tu cuenta). El acceso es gratuito cada seis meses.', 'La AGENCIA DE ACCESO A LA INFORMACIÓN PÚBLICA, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.'] },
       { titulo: '7. Seguridad y cambios', parrafos: ['Aplicamos las medidas descritas en la página de Seguridad. Si cambiamos esta política, lo avisamos en la app.'] },
     ],
   },
@@ -61,6 +61,17 @@ export const DOCUMENTOS: Record<DocLegal, Documento> = {
     secciones: [
       { titulo: 'Tu derecho', parrafos: ['Tenés 10 días corridos desde que recibiste el producto para revocar la compra, sin costo ni explicación (art. 34 de la Ley 24.240 y art. 1110 del CCyC).', 'No aplica a productos perecederos, comidas preparadas ni productos hechos a pedido (art. 1116 del CCyC).'] },
       { titulo: 'Cómo hacerlo', parrafos: ['Abrí el pedido en Actividad y usá "Falta algo o llegó mal", indicando que querés revocar la compra. Te damos un número de gestión y coordinamos con el comercio la devolución del producto y del dinero.', `También podés escribir a ${EMAIL_CONTACTO} con el número de pedido.`] },
+    ],
+  },
+  'eliminar-cuenta': {
+    titulo: 'Eliminar tu cuenta',
+    resumen: 'Cómo borrar tu cuenta de Tuki y qué datos se eliminan.',
+    secciones: [
+      { titulo: 'Desde la app', parrafos: ['Entrá a Ayuda y tocá "Borrar mis datos". Confirmás una vez y la cuenta se elimina al instante, en el teléfono o en la web.'] },
+      { titulo: 'Sin la app', parrafos: [`Escribí a ${EMAIL_CONTACTO} desde el email de tu cuenta con el asunto "Eliminar mi cuenta". La borramos dentro de los 10 días hábiles (art. 16 de la Ley 25.326) y te respondemos cuando esté hecho.`] },
+      { titulo: 'Qué se borra', parrafos: ['Tu cuenta y tu sesión, nombre, apellido, celular, email, contraseña, direcciones guardadas, favoritos y avisos.', 'De tus pedidos y reclamos se quitan la dirección, la referencia y lo que escribiste.'] },
+      { titulo: 'Qué se conserva', parrafos: ['El registro de cada pedido (productos, importes, comercio y fecha), sin nada que te identifique, durante diez años por obligaciones de registración comercial (art. 328 del CCyC). Los turnos pasados quedan sin tu nombre.'] },
+      { titulo: 'Si trabajás en un local o en Atención', parrafos: ['Primero pedí que te desvinculen del local o de Atención; después podés borrar tu cuenta.'] },
     ],
   },
 };

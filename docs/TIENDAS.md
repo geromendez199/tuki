@@ -22,11 +22,13 @@ Cliente, Repartidor, Comercio y Administración.
 - [ ] Consultar con el contador la facturación de comisiones a comercios.
 
 ### Desarrollo
+- [x] Paquetes de Expo alineados con el SDK 58 (`expo-doctor` 20/20) y bundle de Android compilado sin errores.
+- [x] APIs solo de navegador (location, history, sessionStorage, document) revisadas: todas protegidas por `Platform.OS === 'web'`.
 - [ ] **Probar la app nativa en teléfonos reales** (hasta ahora todo se probó en la web). Revisar lo pensado para navegador: enlaces de WhatsApp, recarga por versión nueva, recuperar contraseña, mapa, almacenamiento de sesión.
 - [ ] Email de soporte que reciba mensajes (`contacto@tuki-app.com.ar` → Gmail).
 - [ ] Que los enlaces de `tuki-app.com.ar` (por ejemplo recuperar contraseña) abran la app: `apple-app-site-association` y `assetlinks.json`.
-- [ ] Confirmar que "Borrar mis datos" (Ayuda) borra la cuenta entera (Apple lo exige dentro de la app).
-- [ ] Página web para pedir la eliminación de datos (Google la exige).
+- [x] "Borrar mis datos" (Ayuda) borra la cuenta entera: elimina el usuario de autenticación; perfil, direcciones, favoritos y avisos se borran en cascada; pedidos, turnos y reclamos quedan sin datos personales (verificado 28/11).
+- [x] Página pública para eliminar la cuenta: `https://tuki-app.com.ar/legal/eliminar-cuenta` (va en el formulario de Google). Enlazada en el pie.
 - [ ] Cuenta de prueba para revisores de Apple y Google, con código de comercio.
 - [ ] Capturas: iPhone 6,9" y 6,5", iPad 13" (o quitar `supportsTablet`), Android; imagen destacada de Play 1024×500.
 - [ ] Formularios: seguridad de datos (Google), privacidad (Apple), clasificación por edad.
