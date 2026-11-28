@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
+import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion } from '@tuki/core/src/ui/Estructura';
 import { Aviso, EstadoCarga, EstadoVacio, Insignia } from '@tuki/core/src/ui/Estados';
@@ -11,6 +12,9 @@ import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
 import { useCatalogo, useReservarTurno, useTurnosLibres } from '@tuki/core/src/backend/consultas';
 import { mensajeDeError } from '@tuki/core/src/backend/errores';
 import { formatPesos } from '@tuki/core/src/domain/money';
+import { enlaceWhatsappConTexto, mensajeTurno } from '@tuki/core/src/domain/contacto';
+import { miPerfil } from '@tuki/core/src/backend/api';
+import { useSesion } from '@tuki/core/src/backend/sesion';
 
 const ZONA = 'America/Argentina/Buenos_Aires';
 const fDia = new Intl.DateTimeFormat('es-AR', { weekday: 'short', day: 'numeric', month: 'short', timeZone: ZONA });
@@ -39,6 +43,8 @@ function Reserva() {
   const [dia, setDia] = useState<string | null>(null);
   const [elegido, setElegido] = useState<string | null>(null);
   const [confirmado, setConfirmado] = useState<string | null>(null);
+  const { userId } = useSesion();
+  const perfil = useQuery({ queryKey: ['perfil', userId], queryFn: miPerfil, enabled: !!userId });
 
   const dias = useMemo(() => {
     const m = new Map<string, string>();
@@ -69,6 +75,12 @@ function Reserva() {
   const elegidoIso = elegido ? (libres.data ?? []).find((l) => l.inicio === elegido)?.inicio ?? null : null;
 
   if (confirmado) {
+    // El negocio se entera por WhatsApp: el mensaje queda escrito y la persona lo envía (Tuki no manda WhatsApp solo).
+    const whatsapp = local.contactos?.find((ct) => ct.tipo === 'whatsapp');
+    const quien = perfil.data ? `${perfil.data.nombre} ${perfil.data.apellido}` : null;
+    const aviso = whatsapp
+      ? enlaceWhatsappConTexto(whatsapp.valor, mensajeTurno({ quien, servicio: servicio.nombre, dia: fDiaLargo.format(new Date(confirmado)), hora: fHora.format(new Date(confirmado)) }))
+      : null;
     return (
       <Pantalla barra={<BarraSuperior titulo="Turno reservado" onVolver={volver} />}>
         <View style={{ paddingTop: espacio[6], gap: espacio[3] }}>
@@ -80,7 +92,12 @@ function Reserva() {
             Podés cancelarlo desde Actividad hasta 1 hora antes.
           </Texto>
         </View>
-        <Boton texto="Ver mis turnos" ancho onPress={() => router.replace('/actividad')} />
+        <View style={{ gap: espacio[3], paddingTop: espacio[4] }}>
+          {aviso ? (
+            <Boton texto={`Avisar a ${local.nombre} por WhatsApp`} icono="whatsapp" ancho onPress={() => Linking.openURL(aviso)} ayuda="Se abre WhatsApp con el mensaje escrito; lo enviás vos." />
+          ) : null}
+          <Boton texto="Ver mis turnos" variante={aviso ? 'secundario' : 'primario'} ancho onPress={() => router.replace('/actividad')} />
+        </View>
       </Pantalla>
     );
   }
