@@ -19,7 +19,7 @@ export function PieLegal() {
   const router = useRouter();
   const { c } = useTema();
   return (
-    <View accessibilityRole="contentinfo" style={{ marginTop: espacio[8], paddingTop: espacio[5], borderTopWidth: 1, borderColor: c.linea, gap: espacio[2], alignItems: 'flex-start' }}>
+    <View role="contentinfo" style={{ marginTop: espacio[8], paddingTop: espacio[5], borderTopWidth: 1, borderColor: c.linea, gap: espacio[2], alignItems: 'flex-start' }}>
       <TukiLogo size={24} />
       <Texto variante="nota" tono="secundario">Pedidos, turnos y servicios de Rafaela.</Texto>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: espacio[4] }}>
