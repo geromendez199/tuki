@@ -533,3 +533,8 @@ Pedido del dueño: que Tuki tenga lo que tiene PedidosYa, dentro de lo posible s
 - **Fotos:** bucket `avatares` (lectura pública, 1 MB, JPEG/PNG/WebP); cada cuenta con email solo escribe `{su id}/perfil.jpg` (las sesiones sin cuenta no pueden subir). La app recorta al cuadrado y comprime a 400 px JPEG (~6–40 KB). Galería del sistema sin pedir permiso; sin cámara ni micrófono (`app.json`). Al borrar la cuenta se borra la foto.
 - Privacidad, página de eliminación y tabla de seguridad de datos de las tiendas actualizadas.
 - **Pruebas:** dominio 122/122 (fechas e iniciales), e2e compra 18/18 y modos 29/29, `expo-doctor` 20/20, bundle Android OK. Recorrido real `e2e/perfil.cjs` contra producción: crear cuenta → perfil → foto (5,7 KB, pública 200) → dirección nueva guardada → avatar en el inicio → borrar cuenta (la foto deja de existir). Cuentas de prueba eliminadas.
+
+## Android: APK de prueba (30/11/2026)
+- Primera compilación nativa con EAS Build (plan gratis), perfil `prueba` (APK de distribución interna, sin Play Console). Cuenta Expo `experiencia-tukis-team`, proyecto `tuki-bdt191cufrclzrx-i6yny` (slug y dueño alineados en `app.json`). Keystore generado y guardado por Expo.
+- Build `c34e9bc9-0f16-4314-90a2-fbe8f526c96c`: terminado. Nueva versión: `cd apps/vecino && npx eas-cli@latest build --platform android --profile prueba`.
+- Pendiente: probarla en el teléfono del dueño (primera prueba nativa real).
