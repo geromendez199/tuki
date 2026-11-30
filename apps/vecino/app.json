@@ -72,6 +72,14 @@
             "backgroundColor": "#0B1424"
           }
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Tuki usa tus fotos solo si elegís una para tu perfil.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

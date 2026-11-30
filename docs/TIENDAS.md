@@ -77,7 +77,8 @@ Tuki te conecta con los comercios, prestadores y lugares de Rafaela.
 | Nombre, apellido, celular, email (si crea cuenta) | Sí | Cuenta, contacto por pedidos y turnos | Con el negocio del pedido o turno | Sí |
 | Dirección de entrega | Solo en envíos | Entregar el pedido | Con el local del pedido | Sí |
 | Pedidos, turnos, reclamos, favoritos | Sí | Funcionamiento, atención | No | Sí |
-| Ubicación precisa, contactos, fotos, micrófono | No | — | — | — |
+| Foto de perfil y fecha de nacimiento (opcionales) | Sí, si la persona la agrega | Perfil | No | Sí |
+| Ubicación precisa, contactos, micrófono | No | — | — | — |
 | Datos de pago | No (efectivo) | — | — | — |
 
 Cifrado en tránsito: sí (HTTPS). Eliminación: desde la app (Ayuda → Borrar mis datos) y por email.

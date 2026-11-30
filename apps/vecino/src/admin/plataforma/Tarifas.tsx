@@ -76,8 +76,8 @@ function Lluvia({ t }: { t: TarifasT }) {
   return (
     <Bloque>
       <Panel titulo="Recargo por lluvia" bajada="Multiplica el envío mientras está activo. El repartidor cobra el envío completo con el recargo." ancho={700}>
-        <Segmentado etiqueta="Modo lluvia" valor={t.lluvia_activa ? 'si' : 'no'} onCambio={(v) => flag.mutate({ clave: 'weather.rain_mode', activo: v === 'si' })} opciones={[{ valor: 'no', texto: 'Apagado' }, { valor: 'si', texto: 'Activo' }]} />
-        <Segmentado etiqueta="Lluvia automática" valor={t.lluvia_auto ? 'si' : 'no'} onCambio={(v) => flag.mutate({ clave: 'weather.auto', activo: v === 'si' })} opciones={[{ valor: 'no', texto: 'A mano' }, { valor: 'si', texto: 'Automática' }]} />
+        <Segmentado etiquetaVisible etiqueta="Modo lluvia" valor={t.lluvia_activa ? 'si' : 'no'} onCambio={(v) => flag.mutate({ clave: 'weather.rain_mode', activo: v === 'si' })} opciones={[{ valor: 'no', texto: 'Apagado' }, { valor: 'si', texto: 'Activo' }]} />
+        <Segmentado etiquetaVisible etiqueta="Lluvia automática" valor={t.lluvia_auto ? 'si' : 'no'} onCambio={(v) => flag.mutate({ clave: 'weather.auto', activo: v === 'si' })} opciones={[{ valor: 'no', texto: 'A mano' }, { valor: 'si', texto: 'Automática' }]} />
         <Texto variante="nota" tono="secundario">
           {t.clima_ultimo ? `Última lectura (MET Norway): ${String(t.clima_ultimo.mm).replace('.', ',')} mm en la próxima hora${t.clima_ultimo.temp !== null ? `, ${String(t.clima_ultimo.temp).replace('.', ',')} °C` : ''}, ${formatRelativo(new Date(t.clima_ultimo.observado))}.` : 'Todavía no hay lecturas del clima.'}
         </Texto>

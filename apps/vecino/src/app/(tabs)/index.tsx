@@ -14,7 +14,10 @@ import { espacio, radio } from '@tuki/core/src/ui/tokens';
 import { Campana } from '@tuki/core/src/ui/Campana';
 import { useAnuncios, useBuscarProductos, useCatalogo, useFavoritos, useMisDirecciones, useMisCalificaciones, useMisPedidos, useProductos } from '@tuki/core/src/backend/consultas';
 import { localesConProductos } from '@tuki/core/src/domain/menuLocal';
-import { anuncioEvento } from '@tuki/core/src/backend/api';
+import { anuncioEvento, miPerfil } from '@tuki/core/src/backend/api';
+import { useQuery } from '@tanstack/react-query';
+import { useSesion } from '@tuki/core/src/backend/sesion';
+import { Avatar } from '@tuki/core/src/ui/Avatar';
 import { pedidoParaCalificar } from '@tuki/core/src/domain/calificaciones';
 import { pedidosParaRepetir, textoHace } from '@tuki/core/src/domain/repetir';
 import { useCarrito } from '@tuki/core/src/state/carrito';
@@ -32,6 +35,8 @@ const TAMANO_PAGINA = 20;
 
 export default function Inicio() {
   const router = useRouter();
+  const { userId } = useSesion();
+  const perfil = useQuery({ queryKey: ['perfil', userId], queryFn: miPerfil, enabled: !!userId, staleTime: 5 * 60_000 });
   const compacto = useWindowDimensions().width < 600;
   const { c } = useTema();
   const ahora = useAhora();
@@ -104,11 +109,11 @@ export default function Inicio() {
         <View style={s.acciones}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Tu cuenta"
+            accessibilityLabel={perfil.data ? `Tu cuenta, ${perfil.data.nombre}` : 'Tu cuenta'}
             onPress={() => router.push('/cuenta')}
             style={({ pressed }) => [{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }, pressed && { opacity: 0.7 }]}
           >
-            <Icon name="persona" size={22} color={c.texto} />
+            {perfil.data ? <Avatar foto={perfil.data.fotoUrl} nombre={perfil.data.nombre} apellido={perfil.data.apellido} tamano={32} /> : <Icon name="persona" size={22} color={c.texto} />}
           </Pressable>
           <Campana />
           {compacto ? (

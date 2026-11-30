@@ -62,8 +62,8 @@ export function EditorPromo({ promo, onCerrar }: { promo: Promo | null; onCerrar
               <Campo etiqueta="Veces que puede usarlo cada persona" valor={d.limite_usuario} onCambio={(v) => set({ limite_usuario: v })} teclado="number-pad" error={err('limite_usuario')} />
               <Campo etiqueta="Tuki paga (%) — el comercio paga el resto" valor={d.parte_tuki} onCambio={(v) => set({ parte_tuki: v })} teclado="decimal-pad" error={err('parte_tuki')} />
             </Grilla>
-            <Segmentado etiqueta="A quién le vale" valor={d.solo_nuevos ? 'nuevos' : 'todos'} onCambio={(v) => set({ solo_nuevos: v === 'nuevos' })} opciones={[{ valor: 'todos', texto: 'Cualquier cliente' }, { valor: 'nuevos', texto: 'Solo primer pedido' }]} />
-            <Segmentado etiqueta="Dónde se ve" valor={d.visible ? 'si' : 'no'} onCambio={(v) => set({ visible: v === 'si' })} opciones={[{ valor: 'no', texto: 'Solo con el código' }, { valor: 'si', texto: 'En Mis cupones' }]} />
+            <Segmentado etiquetaVisible etiqueta="A quién le vale" valor={d.solo_nuevos ? 'nuevos' : 'todos'} onCambio={(v) => set({ solo_nuevos: v === 'nuevos' })} opciones={[{ valor: 'todos', texto: 'Cualquier cliente' }, { valor: 'nuevos', texto: 'Solo primer pedido' }]} />
+            <Segmentado etiquetaVisible etiqueta="Dónde se ve" valor={d.visible ? 'si' : 'no'} onCambio={(v) => set({ visible: v === 'si' })} opciones={[{ valor: 'no', texto: 'Solo con el código' }, { valor: 'si', texto: 'En Mis cupones' }]} />
             <GrupoChips etiqueta="Días en que vale (ninguno = todos)">
               {NOMBRE_DIA.map((n, i) => <Chip key={n} texto={n} seleccionado={d.dias.includes(i)} onPress={() => set({ dias: d.dias.includes(i) ? d.dias.filter((x) => x !== i) : [...d.dias, i] })} />)}
             </GrupoChips>

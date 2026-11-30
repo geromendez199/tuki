@@ -65,7 +65,7 @@ function Form({ activa }: { activa: DespachoT | null }) {
       <Bloque>
         <Panel titulo="Para el motor automático (todavía sin efecto)" bajada="Quedan guardados y versionados para cuando exista la asignación automática. Hoy no cambian nada." ancho={700}>
           <Grilla>{CAMPOS_MOTOR.map(campo)}</Grilla>
-          <Segmentado etiqueta="Agrupar varios pedidos por repartidor" valor={agrupar ? 'si' : 'no'} onCambio={(v) => setAgrupar(v === 'si')} opciones={[{ valor: 'no', texto: 'No agrupar' }, { valor: 'si', texto: 'Agrupar' }]} />
+          <Segmentado etiquetaVisible etiqueta="Agrupar varios pedidos por repartidor" valor={agrupar ? 'si' : 'no'} onCambio={(v) => setAgrupar(v === 'si')} opciones={[{ valor: 'no', texto: 'No agrupar' }, { valor: 'si', texto: 'Agrupar' }]} />
           {guardar.isError ? <Aviso tono="error" texto={mensajeDeError(guardar.error)} /> : null}
           {guardar.isSuccess ? <Aviso tono="ok" texto="Guardado como una versión nueva." /> : null}
           {puede ? <Boton texto="Guardar como versión nueva" cargando={guardar.isPending} onPress={enviar} /> : <Aviso tono="info" texto="Tu rol puede ver estos parámetros pero no cambiarlos." />}

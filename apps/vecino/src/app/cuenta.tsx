@@ -2,11 +2,11 @@
 // Crear cuenta: nombre, apellido, celular, email y contraseña (lo que piden PedidosYa, Rappi y Uber Eats; ver docs/REGISTRO.md).
 // La sesión sin cuenta se convierte en cuenta: lo que ya se pidió desde este dispositivo queda en la cuenta nueva.
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
-import { Campo, Chip, Segmentado } from '@tuki/core/src/ui/Controles';
+import { Campo, Casilla, Segmentado } from '@tuki/core/src/ui/Controles';
 import { Aviso, EstadoCarga } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
 import { Texto } from '@tuki/core/src/ui/Texto';
@@ -18,6 +18,9 @@ import { useSesion } from '@tuki/core/src/backend/sesion';
 import { useCarrito } from '@tuki/core/src/state/carrito';
 import { PieLegal } from '@tuki/core/src/ui/PieLegal';
 import { TukiLogo } from '@tuki/core/src/ui/TukiMark';
+import { Avatar } from '@tuki/core/src/ui/Avatar';
+import { Icon } from '@tuki/core/src/ui/Icon';
+import { useTema } from '@tuki/core/src/ui/tema';
 import { formularioCuenta, type DatosCuenta } from '@tuki/core/src/domain/cuenta';
 
 function volverA(ruta = '/cuenta'): string | undefined {
@@ -33,6 +36,7 @@ const VACIO: DatosCuenta = { nombre: '', apellido: '', telefono: '', email: '', 
 
 export default function CuentaPantalla() {
   const router = useRouter();
+  const { c } = useTema();
   const { userId } = useSesion();
   const { vaciar } = useCarrito();
   const cuenta = useQuery({ queryKey: ['cuenta', userId], queryFn: miCuenta, enabled: !!userId });
@@ -96,14 +100,21 @@ export default function CuentaPantalla() {
 
       {cuenta.data && !cuenta.data.anonima ? (
         <>
-          <Seccion titulo="Sesión iniciada">
-            <Grupo>
-              <Fila
-                icono="persona"
-                titulo={perfil.data ? `${perfil.data.nombre} ${perfil.data.apellido}` : cuenta.data.email ?? 'Cuenta con email'}
-                detalle={[cuenta.data.email, perfil.data?.telefono].filter(Boolean).join(' · ')}
-              />
-            </Grupo>
+          <Seccion titulo="Tu perfil">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`${perfil.data ? `${perfil.data.nombre} ${perfil.data.apellido}` : 'Tu perfil'}. Editar perfil`}
+              onPress={() => router.push('/perfil')}
+              style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: espacio[3], minHeight: 72 }, pressed && { opacity: 0.8 }]}
+            >
+              <Avatar foto={perfil.data?.fotoUrl} nombre={perfil.data?.nombre} apellido={perfil.data?.apellido} tamano={56} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <Texto variante="enfasis" numberOfLines={1}>{perfil.data ? `${perfil.data.nombre} ${perfil.data.apellido}` : 'Completá tu perfil'}</Texto>
+                <Texto variante="nota" tono="secundario" numberOfLines={1}>{cuenta.data.email ?? 'Cuenta con email'}</Texto>
+                <Texto variante="nota" tono="marca">Editar perfil</Texto>
+              </View>
+              <Icon name="flecha" size={20} color={c.texto3} />
+            </Pressable>
           </Seccion>
           {enviar.data === 'lista' || enviar.data === 'entro' ? (
             <Aviso tono="ok" texto={enviar.data === 'lista' ? 'Listo, creaste tu cuenta. Tus pedidos y favoritos quedan guardados en ella.' : 'Entraste a tu cuenta.'} />
@@ -185,7 +196,7 @@ export default function CuentaPantalla() {
               ) : null}
               {modo === 'crear' ? (
                 <View style={{ gap: espacio[2] }}>
-                  <Chip multiple texto="Acepto los términos y la política de privacidad" seleccionado={datos.acepta} onPress={() => cambiar({ acepta: !datos.acepta })} />
+                  <Casilla texto="Acepto los términos y la política de privacidad" valor={datos.acepta} onCambio={(v) => cambiar({ acepta: v })} />
                   <View style={{ flexDirection: 'row', gap: espacio[2], flexWrap: 'wrap' }}>
                     <Boton texto="Leer términos" variante="secundario" onPress={() => router.push('/legal/terminos')} />
                     <Boton texto="Leer privacidad" variante="secundario" onPress={() => router.push('/legal/privacidad')} />

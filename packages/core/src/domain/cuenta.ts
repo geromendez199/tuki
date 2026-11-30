@@ -44,3 +44,35 @@ export function formularioCuenta(d: DatosCuenta, modo: 'crear' | 'entrar' | 'enl
   if (!d.acepta) e.acepta = 'Para crear la cuenta tenés que aceptar los términos y la privacidad.';
   return e;
 }
+
+// ---------------------------------------------------------------- perfil
+/** "DD/MM/AAAA" → "AAAA-MM-DD". Vacío → null. Fecha inexistente o fuera de rango (13 a 120 años) → 'invalida'. */
+export function fechaNacimiento(texto: string, hoy = new Date()): string | null | 'invalida' {
+  const t = texto.trim();
+  if (!t) return null;
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
+  if (!m) return 'invalida';
+  const [d, mes, a] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const f = new Date(Date.UTC(a, mes - 1, d));
+  if (f.getUTCFullYear() !== a || f.getUTCMonth() !== mes - 1 || f.getUTCDate() !== d) return 'invalida';
+  const edad = hoy.getUTCFullYear() - a - (hoy.getUTCMonth() < mes - 1 || (hoy.getUTCMonth() === mes - 1 && hoy.getUTCDate() < d) ? 1 : 0);
+  if (edad < 13 || edad > 120) return 'invalida';
+  return `${a}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+/** "AAAA-MM-DD" → "DD/MM/AAAA". */
+export function textoFecha(iso: string | null | undefined): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : '';
+}
+
+/** Mientras se escribe: solo dígitos y barras en su lugar (DD/MM/AAAA). */
+export function mascaraFecha(texto: string): string {
+  const d = texto.replace(/\D/g, '').slice(0, 8);
+  return [d.slice(0, 2), d.slice(2, 4), d.slice(4)].filter(Boolean).join('/');
+}
+
+/** Iniciales para el avatar sin foto: "Gero Méndez" → "GM". */
+export function iniciales(nombre?: string | null, apellido?: string | null): string {
+  return `${(nombre ?? '').trim().charAt(0)}${(apellido ?? '').trim().charAt(0)}`.toUpperCase();
+}

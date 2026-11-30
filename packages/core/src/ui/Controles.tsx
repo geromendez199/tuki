@@ -73,14 +73,17 @@ export function Segmentado<T extends string>({
   valor,
   onCambio,
   etiqueta,
+  etiquetaVisible,
 }: {
   opciones: { valor: T; texto: string; icono?: IconName }[];
   valor: T;
   onCambio: (v: T) => void;
   etiqueta: string;
+  /** Muestra la etiqueta arriba. Obligatorio cuando las opciones solas no se entienden (p. ej. Sí / No). */
+  etiquetaVisible?: boolean;
 }) {
   const { c } = useTema();
-  return (
+  const control = (
     <View accessibilityRole="radiogroup" accessibilityLabel={etiqueta} style={[s.segmentado, { backgroundColor: c.superficieHundida, borderColor: c.linea }]}>
       {opciones.map((o) => {
         const sel = o.valor === valor;
@@ -109,6 +112,43 @@ export function Segmentado<T extends string>({
         );
       })}
     </View>
+  );
+  if (!etiquetaVisible) return control;
+  return (
+    <View style={{ gap: espacio[2] }}>
+      <Texto variante="etiqueta">{etiqueta}</Texto>
+      {control}
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------- Casilla
+/** Opción de sí o no con su texto al lado: se marca o desmarca con un toque. */
+export function Casilla({ texto, detalle, valor, onCambio }: { texto: string; detalle?: string; valor: boolean; onCambio: (v: boolean) => void }) {
+  const { c } = useTema();
+  const [foco, setFoco] = useState(false);
+  return (
+    <Pressable
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: valor }}
+      aria-checked={valor}
+      accessibilityLabel={detalle ? `${texto}. ${detalle}` : texto}
+      onPress={() => {
+        tactil.seleccion();
+        onCambio(!valor);
+      }}
+      onFocus={() => setFoco(true)}
+      onBlur={() => setFoco(false)}
+      style={({ pressed }) => [s.casilla, foco && anilloFoco(c.foco), pressed && { opacity: 0.8 }]}
+    >
+      <View style={[s.caja, { borderColor: valor ? c.marca : c.lineaFuerte, backgroundColor: valor ? c.marca : c.superficie }]}>
+        {valor ? <Icon name="check" size={16} color={c.sobreMarca} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Texto variante="cuerpo">{texto}</Texto>
+        {detalle ? <Texto variante="nota" tono="secundario">{detalle}</Texto> : null}
+      </View>
+    </Pressable>
   );
 }
 
@@ -284,6 +324,8 @@ const s = StyleSheet.create({
     gap: espacio[2],
   },
   grupo: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio[2] },
+  casilla: { flexDirection: 'row', alignItems: 'center', gap: espacio[3], minHeight: TOQUE_MIN, paddingVertical: espacio[2], borderRadius: radio.sm },
+  caja: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   segmentado: { flexDirection: 'row', padding: 3, borderRadius: radio.md, borderWidth: 1, gap: 3 },
   segmento: {
     flex: 1,

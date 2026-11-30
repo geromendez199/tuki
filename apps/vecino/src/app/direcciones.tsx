@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router';
 import { Pantalla, BarraSuperior, Seccion, Grupo, Fila } from '@tuki/core/src/ui/Estructura';
 import { Aviso, EstadoCarga, EstadoError, EstadoVacio } from '@tuki/core/src/ui/Estados';
 import { Boton } from '@tuki/core/src/ui/Boton';
-import { Campo, Chip, GrupoChips, Segmentado } from '@tuki/core/src/ui/Controles';
+import { Campo, Casilla, Chip, GrupoChips } from '@tuki/core/src/ui/Controles';
 import { PuertaSesion } from '@tuki/core/src/ui/ConSesion';
 import { SelectorBarrio } from '@tuki/core/src/ui/SelectorBarrio';
 import { espacio } from '@tuki/core/src/ui/tokens';
@@ -102,7 +102,7 @@ function Formulario({
         <SelectorBarrio valor={b.barrio} onCambio={(barrio) => setB({ ...b, barrio })} error={intentado ? errores.barrio : null} />
         <Campo etiqueta="Calle y altura" valor={b.direccion} onCambio={(v) => setB({ ...b, direccion: v })} maxLength={120} placeholder="Ej.: Bv. Santa Fe 1234" autoComplete="street-address" error={intentado ? errores.direccion : null} />
         <Campo etiqueta="Piso, timbre o referencia (opcional)" valor={b.referencia} onCambio={(v) => setB({ ...b, referencia: v })} maxLength={120} placeholder="Ej.: casa con rejas verdes" error={intentado ? errores.referencia : null} />
-        <Segmentado etiqueta="Usar como predeterminada" valor={pred ? 'si' : 'no'} onCambio={(v) => setPred(v === 'si')} opciones={[{ valor: 'si', texto: 'Sí' }, { valor: 'no', texto: 'No' }]} />
+        <Casilla texto="Usarla como dirección principal" detalle="Aparece elegida cuando pedís con envío." valor={pred} onCambio={setPred} />
         {guardar.isError ? <Aviso tono="error" texto={mensajeDeError(guardar.error)} /> : null}
         {borrar.isError ? <Aviso tono="error" texto={mensajeDeError(borrar.error)} /> : null}
         <Boton texto="Guardar" ancho cargando={guardar.isPending} onPress={enviar} />

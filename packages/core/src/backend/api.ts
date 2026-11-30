@@ -604,7 +604,7 @@ export async function opsAdsLista(): Promise<Anuncio[]> {
   return ejecutar<Anuncio[]>(supabase.rpc('ops_ads_lista'));
 }
 export async function opsAdGuardar(id: string | null, datos: Record<string, unknown>): Promise<string> {
-  return ejecutar<string>(supabase.rpc('ops_ad_guardar', { p_id: id ?? undefined, p: datos }));
+  return ejecutar<string>(supabase.rpc('ops_ad_guardar', { p_id: (id ?? null) as string, p: datos }));
 }
 export async function opsAdEstado(id: string, activo: boolean): Promise<void> {
   await ejecutar(supabase.rpc('ops_ad_estado', { p_id: id, p_activo: activo }));
@@ -624,7 +624,7 @@ export async function opsPromosLista(): Promise<Promo[]> {
   return ejecutar<Promo[]>(supabase.rpc('ops_promos_lista'));
 }
 export async function opsPromoGuardar(id: string | null, datos: Record<string, unknown>): Promise<string> {
-  return ejecutar<string>(supabase.rpc('ops_promo_guardar', { p_id: id ?? undefined, p_datos: datos }));
+  return ejecutar<string>(supabase.rpc('ops_promo_guardar', { p_id: (id ?? null) as string, p_datos: datos }));
 }
 export async function opsPromoEstado(id: string, estado: string): Promise<void> {
   await ejecutar(supabase.rpc('ops_promo_estado', { p_id: id, p_estado: estado }));
@@ -638,7 +638,7 @@ export async function opsZonasLista(): Promise<ZonasObtenidas> {
   return ejecutar<ZonasObtenidas>(supabase.rpc('ops_zonas_lista'));
 }
 export async function opsZonaGuardar(id: string | null, nombre: string, recargo: number, activa: boolean): Promise<string> {
-  return ejecutar<string>(supabase.rpc('ops_zona_guardar', { p_id: id ?? undefined, p_nombre: nombre, p_recargo: recargo, p_activa: activa }));
+  return ejecutar<string>(supabase.rpc('ops_zona_guardar', { p_id: (id ?? null) as string, p_nombre: nombre, p_recargo: recargo, p_activa: activa }));
 }
 export async function opsZonaBarrios(zona: string, barrios: string[]): Promise<void> {
   await ejecutar(supabase.rpc('ops_zona_barrios', { p_zona: zona, p_barrios: barrios }));
@@ -820,6 +820,9 @@ export async function actualizarProducto(itemId: string, precio: number, disponi
 
 // ---------------------------------------------------------------- privacidad
 export async function borrarMisDatos(): Promise<{ pedidosAnonimizados: number; casosAnonimizados: number }> {
+  // La foto de perfil se borra antes que la cuenta (después ya no habría permiso sobre la carpeta).
+  const { data } = await supabase.auth.getUser();
+  if (data.user && !data.user.is_anonymous) await supabase.storage.from('avatares').remove([RUTA_FOTO(data.user.id)]);
   const r = await ejecutar<{ pedidos_anonimizados: number; casos_anonimizados: number }>(supabase.rpc('borrar_mis_datos'));
   return { pedidosAnonimizados: r.pedidos_anonimizados, casosAnonimizados: r.casos_anonimizados };
 }
@@ -859,10 +862,47 @@ export interface Perfil {
   nombre: string;
   apellido: string;
   telefono: string;
+  /** URL pública de la foto (con versión), o null. */
+  fotoUrl?: string | null;
+  /** AAAA-MM-DD, opcional. */
+  nacimiento?: string | null;
 }
 
+type PerfilFila = { nombre: string; apellido: string; telefono: string; foto_url?: string | null; nacimiento?: string | null };
+const aPerfil = (r: PerfilFila | null): Perfil | null =>
+  r ? { nombre: r.nombre, apellido: r.apellido, telefono: r.telefono, fotoUrl: r.foto_url ?? null, nacimiento: r.nacimiento ?? null } : null;
+
 export async function miPerfil(): Promise<Perfil | null> {
-  return ejecutar<Perfil | null>(supabase.rpc('mi_perfil'));
+  return aPerfil(await ejecutar<PerfilFila | null>(supabase.rpc('mi_perfil')));
+}
+
+/** Editar el perfil. Si la cuenta no tenía perfil todavía, hay que aceptar los términos. */
+export async function actualizarPerfil(p: { nombre: string; apellido: string; telefono: string; nacimiento: string | null }, aceptaTerminos = false): Promise<Perfil> {
+  const r = await ejecutar<PerfilFila>(
+    supabase.rpc('actualizar_perfil', {
+      p_nombre: p.nombre, p_apellido: p.apellido, p_telefono: p.telefono,
+      p_nacimiento: p.nacimiento as string, // null explícito: borra la fecha
+      p_acepta_terminos: aceptaTerminos,
+    }),
+  );
+  return aPerfil(r)!;
+}
+
+const RUTA_FOTO = (uid: string) => `${uid}/perfil.jpg`;
+
+/** Sube la foto ya recortada y comprimida (JPEG de 400 px) y la deja como foto del perfil. */
+export async function subirFotoPerfil(archivo: Blob | ArrayBuffer): Promise<Perfil> {
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) throw new Error('Necesitás una sesión');
+  const { error } = await supabase.storage.from('avatares').upload(RUTA_FOTO(data.user.id), archivo, { contentType: 'image/jpeg', upsert: true, cacheControl: '31536000' });
+  if (error) throw error;
+  return aPerfil(await ejecutar<PerfilFila>(supabase.rpc('guardar_foto_perfil', { p_quitar: false })))!;
+}
+
+export async function quitarFotoPerfil(): Promise<Perfil> {
+  const { data } = await supabase.auth.getUser();
+  if (data.user) await supabase.storage.from('avatares').remove([RUTA_FOTO(data.user.id)]);
+  return aPerfil(await ejecutar<PerfilFila>(supabase.rpc('guardar_foto_perfil', { p_quitar: true })))!;
 }
 
 /** Nombre, apellido y celular (el servidor valida y normaliza el celular a +549…). */
@@ -1210,7 +1250,8 @@ export async function misDirecciones(): Promise<DireccionGuardada[]> {
 }
 export async function guardarDireccion(v: { id: string | null; borrador: BorradorDireccion; predeterminada: boolean }): Promise<void> {
   await ejecutar(
-    supabase.rpc('guardar_direccion', { p_id: v.id ?? undefined, p_etiqueta: v.borrador.etiqueta, p_barrio: v.borrador.barrio, p_direccion: v.borrador.direccion, p_referencia: v.borrador.referencia || undefined, p_predeterminada: v.predeterminada }),
+    supabase.rpc('guardar_direccion', { p_id: v.id as string, // null explícito: sin p_id el servidor no encuentra la función
+      p_etiqueta: v.borrador.etiqueta, p_barrio: v.borrador.barrio, p_direccion: v.borrador.direccion, p_referencia: v.borrador.referencia || undefined, p_predeterminada: v.predeterminada }),
   );
 }
 export async function borrarDireccion(id: string): Promise<void> {
