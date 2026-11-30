@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Tuki",
-    "slug": "tuki",
+    "slug": "tuki-bdt191cufrclzrx-i6yny",
     "scheme": "tuki",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -92,6 +92,7 @@
       "eas": {
         "projectId": "c5d3a573-2348-49a3-be8a-b5d637964a68"
       }
-    }
+    },
+    "owner": "experiencia-tukis-team"
   }
 }
