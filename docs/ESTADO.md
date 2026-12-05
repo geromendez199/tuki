@@ -199,3 +199,17 @@ Verificación general: `npm run typecheck` ok; `npm test` 23/23; `npm run build`
 - `webhook_events` con RLS sin políticas: intencional (solo servicio).
 - Historial de migraciones remoto no coincide con los nombres del repo: pendiente de alinear con autorización.
 - Tag `legacy-delivery`: lo publica Gerónimo desde su máquina.
+
+## Verificación en producción de Parte B (06/12/2026)
+- Deployment `dpl_3GAvjdyDhMaJZMp6VovXXAJzCEiZ` (commit `a086b51`), READY.
+- Flujo en `https://tuki-app.com.ar`, 360 y 1440 px: `/explorar` 200, `/v/demo-complejo-sur` 200 (h1 "Prueba Complejo Sur"), hold con `Tiempo para confirmar: 06:59`, `Estado: Confirmada`, código generado, cancelación `Estado: Cancelada`. Consola sin errores.
+- Capturas: `docs/capturas/prod-explorar-{360,1440}.png`, `prod-v-demo-{360,1440}.png`, `prod-codigo-{360,1440}.png`.
+- Reservas de prueba creadas en producción y canceladas en el mismo flujo (códigos 19E9CF6A6A y 7DB7CFD0A1).
+
+## Redirect www → apex
+- `apps/web/next.config.ts`: redirect 308 de `www.tuki-app.com.ar` a `tuki-app.com.ar`, conservando ruta y query. Verificado en build local con header Host: `308 https://tuki-app.com.ar/explorar?categoria=padel`.
+- Pendiente: confirmar en producción tras el próximo merge. La regla de `vercel.json` no se aplicaba.
+
+## Pendiente, con decisión del dueño
+- **/mis-turnos (sesión):** requiere Supabase Auth en el proyecto remoto (confirmación por email, SMTP de Auth) y sesiones por cookie (`@supabase/ssr`). `crear_hold` usa `auth.uid()`, así que las reservas de un usuario logueado solo quedan a su nombre si el servidor recibe su JWT. Hay que decidir la configuración de Auth antes de implementarlo.
+- **Migraciones:** ninguna preparada todavía. Si el diseño de /mis-turnos la necesita, se escribe como archivo y se muestra el SQL antes de aplicar.
