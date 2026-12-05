@@ -1,16 +1,16 @@
 ---
 name: data-fetching-cache
-description: "Consultas, caché e invalidación para un marketplace web de pedidos, servicios y delivery. Usar cuando se solicite consultas, caché e invalidación o cambios directamente relacionados."
+description: "Consultas, caché e invalidación para Tuki, SaaS de turnos y reservas en Rafaela. Usar cuando se solicite consultas, caché e invalidación o cambios directamente relacionados."
 ---
 
 # Consultas, caché e invalidación
 
-Especialidad: Ingeniería frontend avanzada. Aplicar al código real del marketplace, no a una maqueta desconectada.
+Especialidad: Ingeniería frontend avanzada. Aplicar al código real de Tuki, no a una maqueta desconectada.
 
 ## Antes de modificar
 
 - Leer CLAUDE.md y las convenciones aplicables, comprobar git status y localizar rutas, componentes, esquema, scripts y tests relevantes. Preservar cambios ajenos.
-- Identificar el stack y versiones reales; no asumir Next.js, React, Tailwind ni librerías si no existen. Delimitar roles, datos, permisos y comportamiento actual. Si falta evidencia, registrar el supuesto y usar fixtures sintéticas.
+- Identificar el stack y versiones reales; el stack real es Expo SDK 58 + Expo Router + React Native Web + Supabase; no asumir otro. Delimitar roles, datos, permisos y comportamiento actual. Si falta evidencia, registrar el supuesto y usar fixtures sintéticas.
 - Elegir el cambio mínimo que resuelva el objetivo; reutilizar componentes y herramientas existentes. No exigir cuentas, APIs de pago ni SaaS adicionales. Dependencias libres solo si son necesarias, compatibles y justificadas.
 
 ## Procedimiento especializado
@@ -19,7 +19,7 @@ Especialidad: Ingeniería frontend avanzada. Aplicar al código real del marketp
 
 ## Criterios de aceptación
 
-- Probar cambio de cuenta, refresh, errores y actualización de pedidos.
+- Probar cambio de cuenta, refresh, errores y actualización de reservas.
 - Mantener contratos y permisos de los roles existentes. En cambios visuales revisar estados de carga, vacío, error, foco y móvil que correspondan; en cambios de datos comprobar aislamiento y concurrencia cuando aplique.
 - Ejecutar las comprobaciones pertinentes que ya existan en el repositorio (lint, typecheck, tests y/o build). Si no es posible, detallar el motivo y la prueba pendiente; no afirmar éxito sin ejecutarla.
 

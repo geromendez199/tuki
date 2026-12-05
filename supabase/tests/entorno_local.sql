@@ -23,9 +23,13 @@ create table if not exists auth.users (
   email text,
   raw_user_meta_data jsonb not null default '{}'::jsonb
 );
+-- Igual que el auth.uid() de Supabase: un GUC vacío (fuera de una sesión autenticada) da null, no error.
 create or replace function auth.uid()
 returns uuid language sql stable as $$
-  select nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid;
+  select coalesce(
+    nullif(current_setting('request.jwt.claim.sub', true), ''),
+    nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
+  )::uuid;
 $$;
 
 create schema if not exists extensions;

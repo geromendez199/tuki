@@ -46,3 +46,11 @@ yarn-error.*
 # Proyectos nativos generados por Expo (Continuous Native Generation)
 apps/*/android/
 apps/*/ios/
+
+# Variables de entorno locales (el ejemplo sí se commitea)
+.env
+.env.*
+!.env.example
+
+# Estado local del CLI de Supabase
+supabase/.temp/

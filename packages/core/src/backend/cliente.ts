@@ -2,8 +2,9 @@ import { createClient } from '@supabase/supabase-js';
 import { AppState, Platform } from 'react-native';
 import { SUPABASE_CLAVE_PUBLICABLE, SUPABASE_URL } from './config';
 import { almacenSesion } from './almacenSesion';
+import type { Database } from './database.types';
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_CLAVE_PUBLICABLE, {
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_CLAVE_PUBLICABLE, {
   auth: {
     storage: almacenSesion,
     autoRefreshToken: true,

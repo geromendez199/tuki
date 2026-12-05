@@ -78,10 +78,10 @@ export async function crearReserva(d: DatosReserva): Promise<{ codigo: string; e
   const { data, error } = await supabase.rpc('crear_reserva', {
     p_resource_id: d.recursoId,
     p_inicia_en: d.iniciaEn.toISOString(),
-    p_nombre: d.nombre ?? null,
-    p_telefono: d.telefono ?? null,
-    p_email: d.email ?? null,
-    p_notas: d.notas ?? null,
+    p_nombre: d.nombre ?? undefined,
+    p_telefono: d.telefono ?? undefined,
+    p_email: d.email ?? undefined,
+    p_notas: d.notas ?? undefined,
   });
   if (error) throw aErrorTuki(error);
   const r = data as { codigo: string; expires_at: string | null; estado: EstadoReserva };
@@ -113,9 +113,42 @@ export async function consultarReserva(codigo: string): Promise<ReservaCliente |
 /** Cancela por código (cliente sin cuenta) o por id (staff). */
 export async function cancelarReserva(opts: { codigo?: string; bookingId?: string; motivo?: string }): Promise<void> {
   const { error } = await supabase.rpc('cancelar_reserva', {
-    p_booking_id: opts.bookingId ?? null,
-    p_codigo: opts.codigo ? opts.codigo.trim().toUpperCase() : null,
-    p_motivo: opts.motivo ?? null,
+    p_booking_id: opts.bookingId ?? undefined,
+    p_codigo: opts.codigo ? opts.codigo.trim().toUpperCase() : undefined,
+    p_motivo: opts.motivo ?? undefined,
   });
   if (error) throw aErrorTuki(error);
+}
+
+export interface HoldCreado {
+  id: string;
+  codigo: string;
+  expiraEn: Date;
+  montoSenaCentavos: number;
+}
+
+/**
+ * Bloquea el turno 7 minutos. El reloj es el del servidor: el cliente muestra expiraEn como contador,
+ * pero la reserva solo se confirma si el servidor la sigue considerando vigente.
+ */
+export async function crearHold(d: DatosReserva): Promise<HoldCreado> {
+  const { data, error } = await supabase.rpc('crear_hold', {
+    p_resource_id: d.recursoId,
+    p_inicia_en: d.iniciaEn.toISOString(),
+    p_nombre: d.nombre ?? undefined,
+    p_telefono: d.telefono ?? undefined,
+    p_email: d.email ?? undefined,
+    p_notas: d.notas ?? undefined,
+  });
+  if (error) throw aErrorTuki(error);
+  const h = data as { id: string; codigo: string; expires_at: string; monto_sena_centavos: number | string };
+  return { id: h.id, codigo: h.codigo, expiraEn: aFecha(h.expires_at), montoSenaCentavos: aEntero(h.monto_sena_centavos) };
+}
+
+/** Pasa el hold a pending_payment (con seña, 15 min) o a confirmed (sin seña). */
+export async function confirmarHold(bookingId: string): Promise<{ estado: EstadoReserva; expiraEn: Date | null }> {
+  const { data, error } = await supabase.rpc('confirmar_hold', { p_booking_id: bookingId });
+  if (error) throw aErrorTuki(error);
+  const r = data as { estado: EstadoReserva; expires_at: string | null };
+  return { estado: r.estado, expiraEn: r.expires_at ? aFecha(r.expires_at) : null };
 }

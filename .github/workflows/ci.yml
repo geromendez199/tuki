@@ -47,11 +47,11 @@ jobs:
         run: npx expo export --platform web --output-dir dist --non-interactive
 
   base-datos:
-    name: Base de datos (migraciones de reservas y pruebas SQL)
+    name: Base de datos (PostgreSQL 17, migraciones, pruebas SQL y concurrencia)
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:16
+        image: postgres:17
         env:
           POSTGRES_PASSWORD: postgres
         ports:
@@ -69,17 +69,34 @@ jobs:
       PGDATABASE: postgres
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
       - name: Cliente psql
         run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
-      # Base vacía: entorno stub (roles, auth, extensiones) + migraciones nuevas + pruebas.
-      # La migración de limpieza se ejecuta solo acá, sobre una base sintética sin datos.
+      # Base vacía: entorno stub + migraciones en orden + pruebas. La limpieza solo corre acá, sobre base sintética.
       - name: Entorno local de Supabase (stub)
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/entorno_local.sql
-      - name: Migración de limpieza de delivery
+      - name: Migración de limpieza del modelo anterior
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205000000_pivot_reservas_limpieza.sql
       - name: Esquema de reservas
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205010000_reservas_esquema.sql
       - name: Funciones de reservas
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205020000_reservas_funciones.sql
-      - name: Pruebas SQL por rol
+      - name: Hold, pagos y extras
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205030000_hold_pagos_extras.sql
+      - name: Plataforma 1.1 (ciudades, auditoría, outbox, CRM)
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205040000_plataforma_1_1.sql
+      - name: Pruebas SQL de reservas por rol
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/reservas.sql
+      - name: Pruebas SQL de la Fase 1.1
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/fase_1_1.sql
+      - name: Concurrencia real de holds (dos sesiones)
+        run: bash supabase/tests/concurrencia_hold.sh localhost 5432 postgres postgres
+      - name: Tipos generados al día con la base
+        run: |
+          npx --yes supabase@latest gen types typescript --db-url "postgresql://postgres:postgres@localhost:5432/postgres" --schema public > /tmp/database.types.ts
+          tail -n +4 packages/core/src/backend/database.types.ts > /tmp/committed.ts
+          tail -n +1 /tmp/database.types.ts > /tmp/generado.ts
+          diff -w <(sed '/^$/d' /tmp/committed.ts) <(sed '/^$/d' /tmp/generado.ts) || { echo "Los tipos no coinciden: regenerar y commitear"; exit 1; }

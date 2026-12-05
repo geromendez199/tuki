@@ -1,16 +1,16 @@
 ---
 name: supabase-rls
-description: "RLS por identidad, comercio y rider para un marketplace web de pedidos, servicios y delivery. Usar cuando se solicite rLS por identidad, comercio y rider o cambios directamente relacionados."
+description: "RLS por identidad, local y profesional para Tuki, SaaS de turnos y reservas en Rafaela. Usar cuando se solicite rLS por identidad, local y profesional o cambios directamente relacionados."
 ---
 
-# RLS por identidad, comercio y rider
+# RLS por identidad, local y profesional
 
-Especialidad: Supabase y PostgreSQL. Aplicar al código real del marketplace, no a una maqueta desconectada.
+Especialidad: Supabase y PostgreSQL. Aplicar al código real de Tuki, no a una maqueta desconectada.
 
 ## Antes de modificar
 
 - Leer CLAUDE.md y las convenciones aplicables, comprobar git status y localizar rutas, componentes, esquema, scripts y tests relevantes. Preservar cambios ajenos.
-- Identificar el stack y versiones reales; no asumir Next.js, React, Tailwind ni librerías si no existen. Delimitar roles, datos, permisos y comportamiento actual. Si falta evidencia, registrar el supuesto y usar fixtures sintéticas.
+- Identificar el stack y versiones reales; el stack real es Expo SDK 58 + Expo Router + React Native Web + Supabase; no asumir otro. Delimitar roles, datos, permisos y comportamiento actual. Si falta evidencia, registrar el supuesto y usar fixtures sintéticas.
 - Elegir el cambio mínimo que resuelva el objetivo; reutilizar componentes y herramientas existentes. No exigir cuentas, APIs de pago ni SaaS adicionales. Dependencias libres solo si son necesarias, compatibles y justificadas.
 
 ## Procedimiento especializado
@@ -20,7 +20,7 @@ Especialidad: Supabase y PostgreSQL. Aplicar al código real del marketplace, no
 
 ## Criterios de aceptación
 
-- Pruebas anon, cliente, comercio A/B, rider asignado/no asignado y admin autorizado.
+- Pruebas anon, cliente, local A/B, profesional asignado/no asignado y admin autorizado.
 - Mantener contratos y permisos de los roles existentes. En cambios visuales revisar estados de carga, vacío, error, foco y móvil que correspondan; en cambios de datos comprobar aislamiento y concurrencia cuando aplique.
 - Ejecutar las comprobaciones pertinentes que ya existan en el repositorio (lint, typecheck, tests y/o build). Si no es posible, detallar el motivo y la prueba pendiente; no afirmar éxito sin ejecutarla.
 

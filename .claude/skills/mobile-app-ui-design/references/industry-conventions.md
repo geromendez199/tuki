@@ -51,7 +51,7 @@ Different app categories have established visual conventions that users expect. 
 ### E-commerce / Food
 - High-quality product photography
 - Prominent CTAs and frictionless checkout flows
-- Trust signals: reviews, ratings, delivery estimates
+- Trust signals: reseñas, calificaciones y horarios confirmados
 
 ---
 

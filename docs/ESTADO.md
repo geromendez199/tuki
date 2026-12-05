@@ -1,59 +1,128 @@
 # Estado de Tuki (turnos y reservas)
 
-Última actualización: 05/12/2026. Rama de trabajo: `claude/tuki-saas-booking-pivot-1yn0bm`.
+Última actualización: 05/12/2026. Rama: `fase-1-1-cierre`.
 
-Tuki pasó de delivery a un SaaS de turnos y reservas para Rafaela (fútbol 5/7, pádel, tenis, básquet, lavadero de autos, servicios por horario). Esta entrega es la **Fase 1**: base de datos, lógica de dominio y estructura de carpetas. La interfaz de reservas es la Fase 2.
+Tuki pasó de delivery a un SaaS de turnos y reservas para Rafaela. Esta entrega cierra la **Fase 1** (base de datos, dominio, infraestructura) sin UI nueva. La Fase 2 no empezó.
 
-## Resultados de verificación
+## Verificación (salidas reales, 05/12/2026)
 
-| Qué | Cómo | Resultado |
+Base de pruebas: PostgreSQL 17.12 (PGDG), base nueva `ci_fase11`, orden de migraciones de la CI.
+
+| Qué | Comando | Resultado |
 |---|---|---|
-| Tipos (core + vecino) | `npm run typecheck` | Sin errores |
-| Pruebas de dominio | `npm test` en `packages/core` | 23/23 pasan |
-| Salud de la app Expo | `npx expo-doctor` en `apps/vecino` | 20/20 checks |
-| Bundle web | `npx expo export --platform web` en `apps/vecino` | Exporta sin errores |
-| Esquema y RPC | Postgres 16 local, base vacía, `entorno_local.sql` + 3 migraciones + `reservas.sql` | "todas las pruebas pasaron" |
-| Limpieza de delivery | Base sintética con objetos de delivery | Elimina tablas, enums, vistas y funciones de delivery; conserva `pg_trgm` y `pgcrypto` |
+| Tipos (core + vecino) | `npm run typecheck` | `TYPECHECK_EXIT=0` |
+| Pruebas de dominio | `npm test --workspace @tuki/core` | `# tests 23` / `# pass 23` / `# fail 0` |
+| Salud de Expo | `npx expo-doctor` (en `apps/vecino`) | `20/20 checks passed. No issues detected!` |
+| Bundle web | `npx expo export --platform web --output-dir /tmp/exp` | `Exported: /tmp/exp` / `EXPORT_EXIT=0` |
+| Entorno stub | `psql -v ON_ERROR_STOP=1 -f supabase/tests/entorno_local.sql` | `EXIT=0` |
+| Limpieza | `20261205000000_pivot_reservas_limpieza.sql` | `EXIT=0` |
+| Esquema / funciones | `20261205010000`, `20261205020000` | `EXIT=0` ambas |
+| Hold, pagos, extras | `20261205030000_hold_pagos_extras.sql` | `EXIT=0` |
+| Plataforma 1.1 | `20261205040000_plataforma_1_1.sql` | `EXIT=0` |
+| Pruebas de reservas | `supabase/tests/reservas.sql` | `RESERVAS: todas las pruebas pasaron` |
+| Pruebas Fase 1.1 | `supabase/tests/fase_1_1.sql` | `FASE 1.1: todas las pruebas pasaron` |
+| Concurrencia | `bash supabase/tests/concurrencia_hold.sh localhost 54317 postgres ci_fase11` | `CONCURRENCIA: un solo hold para el turno; la segunda sesión recibió turno_ocupado` / `CONC_EXIT=0` |
+| Tipos al día | `supabase gen types typescript` contra `ci_fase11` + `diff -w` con el archivo commiteado | Sin diferencias / `TYPES_DIFF_EXIT=0` |
+| YAML de CI | `yaml.safe_load` sobre `.github/workflows/ci.yml` | Jobs `dominio`, `apps`, `base-datos`; 13 pasos en `base-datos` / `YAML_EXIT=0` |
+| Grep de cierre | Criterio literal, excluidas `supabase/migrations/2026112*` y `2026120[1-4]*` | 33 coincidencias, todas justificadas (ver abajo) |
 
-El job `base-datos` de `.github/workflows/ci.yml` repite la secuencia SQL sobre Postgres 16 en cada push.
+**No verificado:** ejecución en Android, iOS o navegador real (sin emulador, simulador ni Playwright), la UI de reservas (no existe en Fase 1.1), y la corrida de `base-datos` en GitHub Actions (se reporta al final del informe).
 
-**No verificado:** ejecución en Android, iOS o navegador real (no hay emulador, simulador ni Playwright en esta entrega), y la UI de reservas, que todavía no existe.
+### Coincidencias del grep de cierre
+
+- `supabase/migrations/20261205000000_pivot_reservas_limpieza.sql`: la migración nombra lo que borra. Justificada.
+- `supabase/migrations/20261130000000_admin_panel.sql`: ya aplicada en el remoto, no editable. Su prefijo `2026113` no está en las exclusiones del criterio literal. Justificada.
+- `docs/ESTADO.md`: texto histórico de este documento. Se elimina en la próxima reescritura.
+- `.claude/skills/frontend-design/SKILL.md`: "neutral delivery vehicle", texto de terceros fijado por hash en `skills-lock.json`. Justificada.
+- `.claude/skills/vercel-react-best-practices/`: `React.Dispatch` (tipo de React) y texto de terceros. Justificada.
+
+## Base de datos: remoto vs repo
+
+Proyecto Supabase "Tuki" (`eikipkjfbwibdullbjrh`, us-west-2). **Sin cambios aplicados** en esta fase.
+
+### Qué hay en el remoto (solo lectura)
+
+| Esquema | Contenido | Tratamiento en el repo |
+|---|---|---|
+| `public` | 22 tablas, 169 funciones | Limpieza en `20261205000000` (lista explícita) |
+| `ops` | 56 tablas, 6 vistas, 26 funciones (reparto, finanzas, KYB, soporte, feature flags, clima, geocodificación) | `drop schema if exists ops cascade` en `20261205000000` |
+| `privado` | 15 funciones | Se recrea en `20261205010000` (`create schema if not exists privado`) |
+| `cron` | 3 jobs: `tuki-clima` (`*/10`), `tuki-geocodificar` (`* * * * *`), `tuki-notificaciones-limpieza` (`15 4 * * *`) | La limpieza los desprograma; los jobs nuevos son `tuki-expirar-reservas` y `tuki-outbox-colgadas` |
+| `auth`, `storage`, `realtime`, `net`, `graphql*`, `vault`, `extensions` | Esquemas de plataforma Supabase | No se tocan |
+
+Tablas `public` del modelo anterior: `auditoria_admin`, `caso_eventos`, `caso_items`, `casos`, `direcciones`, `favoritos`, `intentos_codigo`, `invitaciones`, `locales`, `menu_items`, `miembros_local`, `notificaciones`, `operadores`, `pedido_eventos`, `pedido_lineas`, `pedidos`, `perfiles`, `repartidores`, `rubros`, `servicios`, `solicitudes_alta`, `turnos`. `direcciones_guardadas` figura en migraciones remotas pero no existe como tabla. La limpieza las cubre todas. Verificado en una corrida previa con esas tablas creadas: tras la limpieza, `direcciones`, `direcciones_guardadas` y `auditoria_admin` quedan en NULL.
+
+### Historial de migraciones
+
+- Remoto: 67 registros en `list_migrations`.
+- Repo: 57 archivos previos a esta entrega, más 3 de esta entrega (`20261205030000`, `20261205040000`, y la de limpieza reescrita).
+- Nombres compartidos: 52. Solo en repo: `rubros` (`20261124080000`) y `categorias_menu_libre` (`20261126120000`). Solo en remoto: 15 (`admin_editar_negocios`, `admin_lista_locales`, `admin_semana`, `calificaciones`, `direcciones_guardadas`, `equipo_comercio_arreglo_canjear`, `farmacia_dardati_local_y_stock`, `geocodificacion_abreviaturas`, `locales_contactos`, `locales_logo`, `locales_ubicacion`, `menu_imagen_url`, `menu_items_categoria_ajustes`, `perfil_foto_jpg`, `rubros_taxonomia`).
+- Timestamps distintos en nombres compartidos (ej. `operaciones_base`: repo `20261124000000`, remoto `20261124180943`). No verificado uno por uno.
+
+### Inventario de extensiones (remoto)
+
+| Extensión | Esquema | Versión | Propuesta |
+|---|---|---|---|
+| `pg_cron` | pg_catalog | 1.6.4 | Conservar (jobs de reservas y avisos) |
+| `btree_gist` | extensions | 1.7 | Conservar (EXCLUDE de solapamiento) |
+| `pgcrypto` | extensions | 1.3 | Conservar |
+| `uuid-ossp` | extensions | 1.1 | Conservar o retirar si nada la usa |
+| `pg_stat_statements` | extensions | 1.11 | Conservar |
+| `supabase_vault` | vault | 0.3.2 | Conservar (token de Mercado Pago) |
+| `pg_trgm` | public | 1.6 | Decidir (búsqueda tolerante de locales) |
+| `pg_net` | public | 0.20.4 | Propuesta: retirar. Ningún objeto del esquema nuevo la usa; confirmar antes |
+| `postgis` | extensions | 3.3.7 | Propuesta: retirar. Latitud y longitud son `numeric` en `venues`; confirmar antes |
+
+Retirar `pg_net` o `postgis` requiere confirmar que ningún objeto remoto las use (`ops` las usaba para geocodificación y clima). Va en la misma autorización que la migración.
+
+### Inventario de buckets (remoto)
+
+| Bucket | Público | Límite | Objetos | Propuesta |
+|---|---|---|---|---|
+| `avatares` | sí | 1 MB | 0 | Conservar si hay fotos de perfil o de local en Fase 2 |
+| `kyb-docs` | no | 10 MB | 0 | Conservar solo si hay verificación de locales; si no, eliminar tras autorización |
+
+Los buckets `documentos_comercio` y `perfil` no existen en el remoto.
+
+### Plan de alineación (propuesto, NO ejecutado)
+
+- **Preferido: base nueva con baseline.** Crear un proyecto o base limpia; aplicar una migración baseline con `010000`, `020000`, `030000`, `040000` y lo que se agregue. Archivar las 54 migraciones viejas en el tag git `legacy-delivery` (tag no creado). Requiere autorización del dueño.
+- **Alternativa in-place:** `pg_dump` completo (esquemas `public`, `ops`, `privado`, `cron`) → aplicar `20261205000000` → aplicar `010000` a `040000` → regenerar tipos. Requiere autorización del dueño y `pg_dump` previo guardado fuera del repo.
+
+Ninguna opción se ejecutó. Ninguna migración se aplicó al remoto.
 
 ## Por plataforma
 
-- **Web (Safari iPhone, Chrome Android, escritorio):** la app muestra una pantalla provisoria "Turnos en Rafaela". Bundle web compila.
+- **Web (Safari iPhone, Chrome Android, escritorio):** pantalla provisoria "Turnos en Rafaela". Bundle web exporta.
 - **Android / iOS nativo:** sin probar en dispositivo.
-- **Administración (`/admin`):** eliminada con el módulo de delivery. Se rehace en la Fase 2.
+- **Modos Cliente, Equipo del local y Administración:** no existen. Fase 2.
 
-## Base de datos
-
-- Migraciones nuevas: `20261205000000_pivot_reservas_limpieza.sql` (destructiva), `20261205010000_reservas_esquema.sql`, `20261205020000_reservas_funciones.sql`.
-- Pruebas SQL por rol: `supabase/tests/reservas.sql`.
-- Anti-solapamiento por `EXCLUDE USING gist`: reservas por recurso (estados activos), horarios por recurso y turnos fijos.
-
-## Bloqueos (necesitan acción fuera del código)
+## Bloqueos (necesitan acción del dueño)
 
 | Bloqueo | Efecto | Qué hace falta |
 |---|---|---|
-| Migración de limpieza no aplicada al proyecto Supabase "Tuki" | El remoto sigue con el esquema de delivery | `pg_dump` completo y autorización explícita del dueño antes de aplicarla |
-| Pagos de seña (Mercado Pago) | Las reservas nacen en `pending_payment` y vencen a los 15 min; no hay cobro | Token en Vault o Edge Function; hasta entonces la UI debe decir que la seña no se cobra en línea |
-| pg_cron, pg_net y PostGIS | No se pudieron verificar localmente | Confirmar en el proyecto remoto. `expirar_reservas_pendientes` no tiene grant: lo llama el cron |
-| Textos legales | No redactados | Los redacta el dueño |
-| Buckets de storage viejos (`documentos_comercio`, `perfil`) | Quedan sin limpiar | Decisión del dueño sobre datos existentes |
+| Migraciones no aplicadas al remoto | El remoto sigue con el esquema de delivery (`public` y `ops`) | Autorización explícita, `pg_dump` previo y elección de plan (baseline o in-place) |
+| Mercado Pago (seña) | No hay cobro en línea. Las reservas nacen en `pending_payment` o `hold` y vencen | Credenciales en Vault o Edge Function. Hasta entonces, la UI debe decir que la seña no se cobra en línea |
+| Worker de avisos | `notification_outbox` se llena, pero ningún proceso envía correos ni push | Definir proveedor (SMTP o servicio) y desplegar el worker que usa `reclamar_notificaciones` |
+| Textos legales | Sin redactar | Los redacta el dueño |
+| Extensiones `pg_net`, `postgis`, `pg_trgm` | Decisión pendiente | Ver inventario |
+| Buckets `avatares`, `kyb-docs` | Decisión pendiente | Ver inventario |
 
 ## Pendientes
 
-- Fase 2: UI de reservas (grilla de disponibilidad, reserva, consulta por código, panel del comercio, caja, turnos fijos).
-- `CLAUDE.md` y `PROMPT_TUKI.md` todavía describen delivery.
-- Skills restantes con descripciones de "marketplace de pedidos y delivery" (los flujos específicos ya se eliminaron).
-- Revisar `docs/PRIVACIDAD.md` y `docs/FREE_TIER_BUDGET.md`.
-- `docs/CONTENIDO.md` (motor de contenido e-commerce) se conserva porque `CLAUDE.md` lo referencia; revisar si aplica.
-- Las migraciones anteriores del repo no se tocaron. Un proyecto nuevo que aplique todas en orden ejecuta primero el esquema viejo y luego la limpieza.
+- Fase 2: UI de reservas (grilla de disponibilidad, reserva, consulta por código, panel del local, turnos fijos, equipo).
+- Revisar `docs/PRIVACIDAD.md` y `docs/FREE_TIER_BUDGET.md`: son borradores con `[COMPLETAR]` y "sin medir".
+- Los 126 `SKILL.md` propios fueron reescritos por glosario. Algunos siguen siendo genéricos (`tuki-*` y los de dominio). Revisar en Fase 2 cuando existan las pantallas.
+- Migraciones con nombre distinto entre repo y remoto: ver historial.
 
 ## Decisiones tomadas
 
-- Stack Expo se mantuvo (el pedido original mencionaba Next.js y Tailwind, pero el repo es Expo SDK 58 + Expo Router + Supabase).
-- `venue_payment_accounts` es tabla separada de `venues` para que el RLS proteja datos bancarios.
-- Dinero en centavos `bigint`; minutos desde medianoche (0..1440) para horarios.
+- Stack: Expo SDK 58 + Expo Router + React Native Web + Supabase. Se mantuvo.
+- `venue_payment_accounts` es tabla separada de `venues`, para que RLS proteja datos bancarios.
+- Dinero en centavos `bigint`. Horarios en minutos desde medianoche (0..1440).
 - Zona horaria fija: `America/Argentina/Buenos_Aires` (UTC-3, sin horario de verano).
-- No se mergeó a `main` ni se abrió PR: `main` despliega producción en Vercel y el dueño no lo autorizó en esta entrega.
+- Solapamiento por `EXCLUDE USING gist` (`tstzrange '[)'` con `&&`), con predicado parcial por estado. Las restricciones son la fuente de verdad; el cliente no las reemplaza.
+- `hold` dura 7 minutos. `confirmar_hold` no escribe antes de validar vencimiento (un `RAISE` revertiría el `UPDATE`); la liberación queda en `liberar_vencidas`.
+- Auditoría global en `audit_log` con triggers; lectura solo para la plataforma.
+- `auth.uid()` del stub de pruebas tolera GUC vacío (sin sesión devuelve NULL en vez de error).
+- No se mergeó a `main` sin autorización: `main` despliega producción en Vercel. La autorización de esta entrega es el mensaje "Mergeá a main solo con todo verificado".

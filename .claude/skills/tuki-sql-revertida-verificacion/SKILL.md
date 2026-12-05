@@ -4,7 +4,7 @@ description: Usar al cambiar funciones RPC, políticas RLS o disparadores de Sup
 ---
 # Verificación SQL revertida (local)
 
-**Origen:** local. **Aplica a:** migraciones en `supabase/migrations/` (por ejemplo `20261125260000_codigo_entrega.sql`, `20261125290000_comercio_portal.sql`, `20261125320000_equipo_comercio.sql`).
+**Origen:** local. **Aplica a:** migraciones en `supabase/migrations/` (por ejemplo `20261125260000_codigo_entrega.sql`, `20261125290000_local_portal.sql`, `20261125320000_equipo_local.sql`).
 
 ## Procedimiento
 1. Escribir un bloque `do $$ ... $$` que use `set_config('request.jwt.claims', ...)` para cambiar de persona y `set_config('role', ...)` cuando haga falta.
@@ -14,4 +14,4 @@ description: Usar al cambiar funciones RPC, políticas RLS o disparadores de Sup
 
 ## Criterio de aceptación
 - Todos los casos inválidos devuelven el error esperado; los válidos cambian el estado esperado.
-- Evidencia registrada en `docs/ESTADO.md` (secciones de código de entrega, comercio, cupones y equipo).
+- Evidencia registrada en `docs/ESTADO.md` (secciones de código de entrega, local, cupones y equipo).

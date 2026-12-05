@@ -3,11 +3,12 @@ import type { Centavos } from './money';
 // Espejo de las reglas que ya aplica el servidor. El cliente solo las usa para
 // mostrar; la autoridad sigue siendo la base (EXCLUDE + funciones security definer).
 
-export type EstadoReserva = 'pending_payment' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
+export type EstadoReserva = 'hold' | 'pending_payment' | 'confirmed' | 'completed' | 'cancelled' | 'no_show';
 
-export const ESTADOS_ACTIVOS: readonly EstadoReserva[] = ['pending_payment', 'confirmed', 'completed'];
+export const ESTADOS_ACTIVOS: readonly EstadoReserva[] = ['hold', 'pending_payment', 'confirmed', 'completed'];
 
 export const ETIQUETA_ESTADO: Record<EstadoReserva, string> = {
+  hold: 'En reserva',
   pending_payment: 'Esperando seña',
   confirmed: 'Confirmada',
   completed: 'Completada',

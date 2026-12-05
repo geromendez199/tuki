@@ -42,7 +42,9 @@ drop table if exists
   public.locales,
   public.rubros,
   public.perfiles,
-  public.auditoria_admin
+  public.auditoria_admin,
+  public.direcciones,
+  public.direcciones_guardadas
 cascade;
 
 -- 4. Funciones y tipos del modelo anterior que hayan quedado en public o privado.

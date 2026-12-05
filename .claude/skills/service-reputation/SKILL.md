@@ -1,16 +1,16 @@
 ---
 name: service-reputation
-description: "Reputación de servicios para un marketplace web de pedidos, servicios y delivery. Usar cuando se solicite reputación de servicios o cambios directamente relacionados."
+description: "Reputación de servicios para Tuki, SaaS de turnos y reservas en Rafaela. Usar cuando se solicite reputación de servicios o cambios directamente relacionados."
 ---
 
 # Reputación de servicios
 
-Especialidad: Proveedores de servicios y reservas. Aplicar al código real del marketplace, no a una maqueta desconectada.
+Especialidad: Proveedores de servicios y reservas. Aplicar al código real de Tuki, no a una maqueta desconectada.
 
 ## Antes de modificar
 
 - Leer CLAUDE.md y las convenciones aplicables, comprobar git status y localizar rutas, componentes, esquema, scripts y tests relevantes. Preservar cambios ajenos.
-- Identificar el stack y versiones reales; no asumir Next.js, React, Tailwind ni librerías si no existen. Delimitar roles, datos, permisos y comportamiento actual. Si falta evidencia, registrar el supuesto y usar fixtures sintéticas.
+- Identificar el stack y versiones reales; el stack real es Expo SDK 58 + Expo Router + React Native Web + Supabase; no asumir otro. Delimitar roles, datos, permisos y comportamiento actual. Si falta evidencia, registrar el supuesto y usar fixtures sintéticas.
 - Elegir el cambio mínimo que resuelva el objetivo; reutilizar componentes y herramientas existentes. No exigir cuentas, APIs de pago ni SaaS adicionales. Dependencias libres solo si son necesarias, compatibles y justificadas.
 
 ## Procedimiento especializado

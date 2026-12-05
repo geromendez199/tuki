@@ -1,26 +1,26 @@
 ---
 name: merchant-dashboard
-description: "Dashboard operativo de comercio para un marketplace web de pedidos, servicios y delivery. Usar cuando se solicite dashboard operativo de comercio o cambios directamente relacionados."
+description: "Dashboard operativo de local para Tuki, SaaS de turnos y reservas en Rafaela. Usar cuando se solicite dashboard operativo de local o cambios directamente relacionados."
 ---
 
-# Dashboard operativo de comercio
+# Dashboard operativo de local
 
-Especialidad: Negocios: operaciones comerciales. Aplicar al código real del marketplace, no a una maqueta desconectada.
+Especialidad: Negocios: operaciones comerciales. Aplicar al código real de Tuki, no a una maqueta desconectada.
 
 ## Antes de modificar
 
 - Leer CLAUDE.md y las convenciones aplicables, comprobar git status y localizar rutas, componentes, esquema, scripts y tests relevantes. Preservar cambios ajenos.
-- Identificar el stack y versiones reales; no asumir Next.js, React, Tailwind ni librerías si no existen. Delimitar roles, datos, permisos y comportamiento actual. Si falta evidencia, registrar el supuesto y usar fixtures sintéticas.
+- Identificar el stack y versiones reales; el stack real es Expo SDK 58 + Expo Router + React Native Web + Supabase; no asumir otro. Delimitar roles, datos, permisos y comportamiento actual. Si falta evidencia, registrar el supuesto y usar fixtures sintéticas.
 - Elegir el cambio mínimo que resuelva el objetivo; reutilizar componentes y herramientas existentes. No exigir cuentas, APIs de pago ni SaaS adicionales. Dependencias libres solo si son necesarias, compatibles y justificadas.
 
 ## Procedimiento especializado
 
-1. Priorizar pedidos pendientes, SLA, estado del local y alertas.
+1. Priorizar reservas pendientes, SLA, estado del local y alertas.
 2. Separar métricas de acción inmediata.
 
 ## Criterios de aceptación
 
-- Probar horas pico, sin pedidos y varias sucursales autorizadas.
+- Probar horas pico, sin reservas y varias sucursales autorizadas.
 - Mantener contratos y permisos de los roles existentes. En cambios visuales revisar estados de carga, vacío, error, foco y móvil que correspondan; en cambios de datos comprobar aislamiento y concurrencia cuando aplique.
 - Ejecutar las comprobaciones pertinentes que ya existan en el repositorio (lint, typecheck, tests y/o build). Si no es posible, detallar el motivo y la prueba pendiente; no afirmar éxito sin ejecutarla.
 
