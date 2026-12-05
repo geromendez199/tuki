@@ -36,6 +36,13 @@ export function fechaLocal(desplazarDias = 0): string {
   return `${v('year')}-${v('month')}-${v('day')}`;
 }
 
+/** Fecha local YYYY-MM-DD de un instante concreto. */
+export function fechaDeInstante(d: Date): string {
+  const partes = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+  const v = (t: string) => partes.find((x) => x.type === t)?.value ?? '';
+  return `${v('year')}-${v('month')}-${v('day')}`;
+}
+
 /** Minutos desde medianoche en hora de Rafaela. */
 export function minutosLocales(fecha: Date): number {
   const partes = new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(fecha);

@@ -1,0 +1,52 @@
+import { createClient } from '@supabase/supabase-js';
+import { NextResponse } from 'next/server';
+import { SUPABASE_URL } from '@tuki/core/src/backend/config';
+import { enviarCorreo, correoConfigurado } from '@/lib/correo';
+
+// Worker de avisos. Lo dispara un cron externo con el secreto AVISOS_SECRET.
+// Reclama filas de notification_outbox con service_role (solo servidor). Sin claves, no hace nada.
+export const dynamic = 'force-dynamic';
+
+export async function POST(req: Request) {
+  const secreto = process.env.AVISOS_SECRET;
+  const servicio = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!secreto || !servicio) {
+    return NextResponse.json({ estado: 'sin_configurar', faltan: ['AVISOS_SECRET', 'SUPABASE_SERVICE_ROLE_KEY'].filter((v) => !process.env[v]) }, { status: 503 });
+  }
+  if (req.headers.get('x-avisos-secret') !== secreto) return NextResponse.json({ error: 'no autorizado' }, { status: 401 });
+  if (!correoConfigurado()) return NextResponse.json({ estado: 'correo_sin_configurar' }, { status: 503 });
+
+  const db = createClient(SUPABASE_URL, servicio, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data: lote, error } = await db.rpc('reclamar_notificaciones', { p_lote: 20 });
+  if (error) return NextResponse.json({ estado: 'error_base' }, { status: 500 });
+
+  const resultados: Array<{ id: string; estado: string }> = [];
+  for (const n of (lote ?? []) as Array<{ id: string; booking_id: string; tipo: string }>) {
+    const { data: r } = await db
+      .from('bookings')
+      .select('codigo, contacto_email, inicia_en, venues(nombre, direccion), resources(nombre)')
+      .eq('id', n.booking_id)
+      .maybeSingle();
+    if (!r?.contacto_email) {
+      await db.rpc('marcar_notificacion', { p_id: n.id, p_estado: 'omitida' });
+      resultados.push({ id: n.id, estado: 'omitida_sin_email' });
+      continue;
+    }
+    const v = r.venues as unknown as { nombre: string; direccion: string } | null;
+    const rec = r.resources as unknown as { nombre: string } | null;
+    const cuando = new Date(r.inicia_en).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'full', timeStyle: 'short' });
+    const texto = [
+      `Tu turno está confirmado en ${v?.nombre ?? 'el local'}.`,
+      `Cancha: ${rec?.nombre ?? ''}`,
+      `Cuándo: ${cuando}`,
+      v?.direccion ? `Dirección: ${v.direccion}` : null,
+      `Código de reserva: ${r.codigo}`,
+      '',
+      'La seña no se cobra en línea; el local te confirma el pago.',
+    ].filter((l) => l !== null).join('\n');
+    const envio = await enviarCorreo({ para: r.contacto_email, asunto: `Turno confirmado · ${r.codigo}`, texto });
+    await db.rpc('marcar_notificacion', { p_id: n.id, p_estado: envio.enviado ? 'enviada' : 'error' });
+    resultados.push({ id: n.id, estado: envio.enviado ? 'enviada' : envio.motivo });
+  }
+  return NextResponse.json({ procesadas: resultados.length, resultados });
+}

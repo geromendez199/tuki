@@ -152,3 +152,50 @@ Advisors del remoto:
 - Rendimiento: 14 claves foráneas sin índice y 23 índices sin uso (esperable en base recién creada).
 
 Pendiente: archivar las 57 migraciones viejas en `supabase/migrations/_legacy/` y alinear `supabase_migrations` con el repo. Tag `legacy-delivery` creado en local sobre `078bfd6`; no se pudo publicar (el proxy rechaza push de tags y la API rechaza escribir refs).
+
+## Fase 2 · Parte B (reserva) y Parte C (correo), 05/12/2026
+
+### Hecho y verificado
+- **B1 `/explorar`**: filtros por deporte, día, franja (disponibilidad del servidor), techada, superficie y servicios (índice GIN de `venues.amenities`). Probado contra el remoto: `categoria=padel&amenity=buffet` → sin locales; `categoria=padel` → solo el pádel; `superficie=cristal` → solo el pádel.
+- **B2 `/v/[slug]`**: metadata y OpenGraph dinámicos, horarios por recurso con precio calculado por el servidor, extras.
+- **B3 selección y hold**: los horarios libres enlazan a `/reservar`. El hold lo crea `crear_hold` (7 minutos, en el servidor). **Desvío:** `crear_hold` exige teléfono para invitados, así que el hold se crea al enviar el formulario de contacto, no al tocar el horario.
+- **B4 confirmación**: `/reservar/[bookingId]` lee el estado real con `consultar_reserva(codigo)`, muestra el contador con el vencimiento del servidor y confirma con `confirmar_hold`. Si el hold venció, muestra el mensaje y no confirma.
+- **B5 código y WhatsApp**: `/reserva/[codigo]` muestra el código, los datos del turno y el mensaje para copiar. Sin emojis.
+- **B6 cancelación por código**: `cancelar_reserva` valida plazo y estado en el servidor.
+- **B7 pago**: adaptador sin cobro (`lib/pagos.ts`). La leyenda "La seña no se cobra en línea; el local te confirma el pago." aparece en el formulario y en la confirmación.
+- **B8 webhook Mercado Pago**: `/api/pagos/mercadopago` verifica la firma (HMAC-SHA256). Sin `MERCADOPAGO_*` y `SUPABASE_SERVICE_ROLE_KEY` responde 503 `pendiente_de_credenciales`. El registro de pagos no se procesa todavía.
+- **C1 correo**: `lib/correo.ts` con nodemailer por variables SMTP. Si faltan variables devuelve `sin_configurar` y no falla.
+- **C2 worker de avisos**: `/api/avisos/enviar` reclama la cola `notification_outbox` (service_role) y envía. Sin `AVISOS_SECRET` y `SUPABASE_SERVICE_ROLE_KEY` responde 503. Probado: 503 con `faltan` correcto.
+
+### Prueba punta a punta contra el remoto (05/12/2026)
+Flujo en navegador (Playwright, 360 px, build local contra el proyecto Supabase real):
+- horario libre "Cancha 1 · 14:00" → formulario con leyenda de cobro
+- contador del servidor: `Tiempo para confirmar: 06:59`
+- estado tras confirmar: `Estado: Confirmada`, código `833C9AD01D`
+- mensaje de WhatsApp sin emojis, con cancha, día, hora, dirección y código
+- estado tras cancelar: `Estado: Cancelada`; base: `estado=cancelled`, `motivo_cancelacion='cancelada por el cliente'`
+- consola del navegador: sin errores ni advertencias
+
+Verificación general: `npm run typecheck` ok; `npm test` 23/23; `npm run build` ok con todas las rutas; grep de Expo/React Native/delivery fuera de legacy → sin restos (salvo la nota de `cuadras.md`, que es histórica).
+
+### Datos de prueba en el remoto (ficticios)
+- Locales `Prueba Complejo Sur` (`demo-complejo-sur`) y `Prueba Pádel Norte` (`demo-padel-norte`), 5 recursos, 14 horarios, 2 tarifas, 3 extras.
+- Una reserva de prueba quedó en estado `cancelled` (código 833C9AD01D).
+- Limpieza reversible: `supabase/tests/limpieza_datos_prueba.sql`. **No ejecutada.** Termina en ROLLBACK; se ejecuta solo con autorización.
+
+### Pendiente (no hecho)
+- **Mercado Pago:** cobro real, preferencias, procesamiento del webhook y registro en `payments`. Falta `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET`.
+- **Correo real:** falta `SMTP_PASS` (contraseña de aplicación de Gmail) en `.env.local` y en Vercel. El envío no se probó con credenciales reales. Falta también el disparador (cron externo) y `AVISOS_SECRET` y `SUPABASE_SERVICE_ROLE_KEY` en Vercel.
+- **C3 `/mis-turnos`:** requiere cuenta. No se verificó Supabase Auth (email/contraseña o enlace). No hecho.
+- **C4 reseñas (`calificar_reserva`):** no hecho; depende de `/mis-turnos`.
+- **Consulta por código:** existe por enlace (`/reserva/[codigo]`). Falta un formulario para escribir el código.
+- **`www.tuki-app.com.ar`:** no redirige al apex aunque `apps/web/vercel.json` tiene la regla. Revisar la config de dominios en Vercel.
+
+### Riesgos y decisiones abiertas (advisors del remoto, 05/12/2026)
+- `confirmar_hold` acepta cualquier hold de invitado si se conoce el UUID. Revisar si conviene exigir también el código.
+- Funciones `security definer` ejecutables por `anon`: `crear_hold`, `confirmar_hold`, `consultar_reserva`, `cancelar_reserva`, `disponibilidad`, `crear_reserva`, `puntaje_local`. Son intencionales para el flujo de invitado, salvo `puntaje_local`, a revisar.
+- Extensiones `pg_net` y `pg_trgm` en el esquema `public`: mover a otro esquema, pendiente de autorización.
+- Protección de contraseñas filtradas desactivada: acción en Auth del dueño.
+- `webhook_events` con RLS sin políticas: intencional (solo servicio).
+- Historial de migraciones remoto no coincide con los nombres del repo: pendiente de alinear con autorización.
+- Tag `legacy-delivery`: lo publica Gerónimo desde su máquina.

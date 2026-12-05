@@ -74,10 +74,14 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
                     {slots.map((s) => (
                       <li key={s.inicia.toISOString()}>
                         {s.disponible ? (
-                          <span className="flex min-h-12 flex-col justify-center rounded-md border border-marca px-3 text-sm text-texto">
+                          <Link
+                            href={`/reservar?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}`}
+                            className="flex min-h-12 flex-col justify-center rounded-md border border-marca px-3 text-sm text-texto hover:bg-marca-suave focus-visible:outline-none"
+                            aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia)}, ${pesos(s.precioCentavos)}`}
+                          >
                             <span className="font-semibold">{horaLocal(s.inicia)}</span>
                             <span className="text-texto-2">{pesos(s.precioCentavos)}</span>
-                          </span>
+                          </Link>
                         ) : (
                           <span className="flex min-h-12 flex-col justify-center rounded-md border border-linea px-3 text-sm text-texto-2">
                             <span>{horaLocal(s.inicia)}</span>
@@ -92,7 +96,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
             );
           })
         )}
-        <p className="text-sm text-texto-2">La reserva con seña se habilita en el próximo paso. Por ahora podés ver los horarios y precios.</p>
+        <p className="text-sm text-texto-2">Elegí un horario libre para reservar. Tenés 7 minutos para completar los datos.</p>
       </section>
 
       {extras.length > 0 ? (
