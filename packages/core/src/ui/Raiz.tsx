@@ -7,7 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { TemaProvider, useTema } from './tema';
 import { useFuentesTuki } from './fuentes';
 import { ErrorFrontera } from './ErrorFrontera';
-import { ProveedorDatos } from '../backend/consultas';
+import { ProveedorDatos } from '../backend/datos';
 
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 

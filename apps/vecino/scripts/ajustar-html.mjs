@@ -12,13 +12,8 @@ html = html.replace(
 );
 const extra = [
   '<style id="tuki-interaccion">@media (prefers-reduced-motion:no-preference){:is(a,button,[role="button"],[role="tab"]){transition:opacity 160ms ease,background-color 160ms ease,border-color 160ms ease}} :is(a,button,[role="button"],[role="tab"]):focus-visible{outline:2px solid #1A5FD0;outline-offset:-2px}@media (prefers-color-scheme:dark){:is(a,button,[role="button"],[role="tab"]):focus-visible{outline-color:#8AB4FF}}</style>',
-  '<meta name="description" content="Encontrá comercios de Rafaela. Comprá comida, productos para mascotas y más, o reservá servicios en Tuki." />',
+  '<meta name="description" content="Reservá canchas, lavaderos y servicios por horario en Rafaela con Tuki." />',
   '<link rel="preconnect" href="https://eikipkjfbwibdullbjrh.supabase.co" crossorigin />',
-  // Servidores de fotos de los comercios: la conexión se abre mientras carga el JS (ahorra ~3 viajes en 4G).
-  '<link rel="preconnect" href="https://redsport.vteximg.com.br" />',
-  '<link rel="preconnect" href="https://acdn-us.mitiendanube.com" />',
-  '<link rel="dns-prefetch" href="https://pedidosya.dhmedia.io" />',
-  '<link rel="dns-prefetch" href="https://kcwkgewylivpmlxfdohg.supabase.co" />',
 ].filter((t) => !html.includes(t));
 if (extra.length) html = html.replace('</head>', `${extra.join('\n')}\n</head>`);
 if (!html.includes('name="theme-color"')) {

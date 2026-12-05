@@ -11,7 +11,6 @@ import { Aviso, Insignia } from '@tuki/core/src/ui/Estados';
 import { Texto } from '@tuki/core/src/ui/Texto';
 import { useTema } from '@tuki/core/src/ui/tema';
 import { espacio, radio, TOQUE_MIN } from '@tuki/core/src/ui/tokens';
-import { useMisCasos, useMisPedidos } from '@tuki/core/src/backend/consultas';
 import { useRevision, textoMejoras, type Ancho, type Nota } from './RevisionProvider';
 
 const ANCHO_PANEL = 340;
@@ -85,8 +84,6 @@ function Panel() {
   const { ancho, setAncho, setAbierto, notas, agregarNota, alternarNota } = useRevision();
   const pathname = usePathname();
   const router = useRouter();
-  const { data: pedidos } = useMisPedidos();
-  const { data: casos } = useMisCasos();
   const [seccion, setSeccion] = useState<Seccion>('notas');
   const [texto, setTexto] = useState('');
   const [filtro, setFiltro] = useState<'pendiente' | 'resuelta' | 'todas'>('pendiente');
@@ -99,13 +96,6 @@ function Panel() {
 
   const pantallas = [
     { t: 'Inicio', p: '/' },
-    { t: 'Tu pedido (carrito)', p: '/carrito' },
-    { t: 'Pizzería Demo Roca', p: '/local/loc-roca' },
-    { t: 'Librería Demo Roca', p: '/local/loc-libreria-roca' },
-    { t: 'Actividad', p: '/actividad' },
-    { t: 'Ayuda', p: '/ayuda' },
-    ...(pedidos ?? []).slice(0, 5).map((p) => ({ t: `Pedido ${p.id}`, p: `/pedido/${p.id}` })),
-    ...(casos ?? []).slice(0, 5).map((x) => ({ t: `Reclamo ${x.id}`, p: `/caso/${x.id}` })),
   ];
 
   const copiar = async () => {

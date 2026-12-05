@@ -1,5 +1,7 @@
 // Validación del formulario de cuenta (antes de ir al servidor, que vuelve a validar todo).
-import { emailValido } from './alta';
+export function emailValido(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+}
 
 export interface DatosCuenta {
   nombre: string;

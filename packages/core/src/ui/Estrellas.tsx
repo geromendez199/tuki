@@ -4,7 +4,8 @@ import { Icon } from './Icon';
 import { Texto } from './Texto';
 import { useTema } from './tema';
 import { espacio } from './tokens';
-import { ETIQUETA_ESTRELLAS } from '../domain/calificaciones';
+// Palabras que acompañan cada estrella: el valor no se comunica solo con el color.
+const ETIQUETA_ESTRELLAS: Record<number, string> = { 1: 'Muy mal', 2: 'Mal', 3: 'Regular', 4: 'Bien', 5: 'Muy bien' };
 
 export function Estrellas({ etiqueta, valor, onCambio }: { etiqueta: string; valor: number | null; onCambio: (v: number) => void }) {
   const { c } = useTema();

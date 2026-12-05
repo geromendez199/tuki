@@ -1,57 +1,42 @@
-import ShoppingBag from 'lucide-react-native/icons/shopping-bag';
-import UtensilsCrossed from 'lucide-react-native/icons/utensils-crossed';
-import Camera from 'lucide-react-native/icons/camera';
-import ShoppingBasket from 'lucide-react-native/icons/shopping-basket';
-import HeartPulse from 'lucide-react-native/icons/heart-pulse';
-import Scissors from 'lucide-react-native/icons/scissors';
-import Shirt from 'lucide-react-native/icons/shirt';
-import Sofa from 'lucide-react-native/icons/sofa';
+import type { LucideIcon } from 'lucide-react-native';
+import { useTema } from './tema';
+
+import CircleDot from 'lucide-react-native/icons/circle-dot';
+import Trophy from 'lucide-react-native/icons/trophy';
+import Volleyball from 'lucide-react-native/icons/volleyball';
 import Car from 'lucide-react-native/icons/car';
-import Smartphone from 'lucide-react-native/icons/smartphone';
-import GraduationCap from 'lucide-react-native/icons/graduation-cap';
-import Briefcase from 'lucide-react-native/icons/briefcase';
-import Ticket from 'lucide-react-native/icons/ticket';
-import Dumbbell from 'lucide-react-native/icons/dumbbell';
-import Gem from 'lucide-react-native/icons/gem';
-import Pill from 'lucide-react-native/icons/pill';
-import PawPrint from 'lucide-react-native/icons/paw-print';
-// Importación por ícono: Metro no descarta código sin usar, y el índice de Lucide suma ~1.500 íconos al bundle.
-import Bell from 'lucide-react-native/icons/bell';
-import Banknote from 'lucide-react-native/icons/banknote';
-import Bike from 'lucide-react-native/icons/bike';
-import Check from 'lucide-react-native/icons/check';
-import ChefHat from 'lucide-react-native/icons/chef-hat';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import ChevronRight from 'lucide-react-native/icons/chevron-right';
-import CircleCheck from 'lucide-react-native/icons/circle-check';
-import CircleQuestionMark from 'lucide-react-native/icons/circle-question-mark';
 import Clock from 'lucide-react-native/icons/clock';
-import Star from 'lucide-react-native/icons/star';
-import Globe from 'lucide-react-native/icons/globe';
-import MessageCircle from 'lucide-react-native/icons/message-circle';
-import Phone from 'lucide-react-native/icons/phone';
-import Copy from 'lucide-react-native/icons/copy';
+import CalendarCheck from 'lucide-react-native/icons/calendar-check';
+import CalendarDays from 'lucide-react-native/icons/calendar-days';
+import Ticket from 'lucide-react-native/icons/ticket';
 import House from 'lucide-react-native/icons/house';
-import Info from 'lucide-react-native/icons/info';
-import KeyRound from 'lucide-react-native/icons/key-round';
-import MapPin from 'lucide-react-native/icons/map-pin';
-import Minus from 'lucide-react-native/icons/minus';
-import PackageCheck from 'lucide-react-native/icons/package-check';
-import Pencil from 'lucide-react-native/icons/pencil';
-import Pizza from 'lucide-react-native/icons/pizza';
-import Plus from 'lucide-react-native/icons/plus';
 import Receipt from 'lucide-react-native/icons/receipt';
-import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
+import CircleQuestionMark from 'lucide-react-native/icons/circle-help';
 import Search from 'lucide-react-native/icons/search';
-import Store from 'lucide-react-native/icons/store';
-import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
-import Undo2 from 'lucide-react-native/icons/undo-2';
-import UserRound from 'lucide-react-native/icons/user-round';
-import WifiOff from 'lucide-react-native/icons/wifi-off';
-import Wrench from 'lucide-react-native/icons/wrench';
+import ChevronLeft from 'lucide-react-native/icons/chevron-left';
+import X from 'lucide-react-native/icons/x';
+import Plus from 'lucide-react-native/icons/plus';
+import Minus from 'lucide-react-native/icons/minus';
+import Check from 'lucide-react-native/icons/check';
+import MapPin from 'lucide-react-native/icons/map-pin';
+import Pencil from 'lucide-react-native/icons/pencil';
+import Copy from 'lucide-react-native/icons/copy';
+import RotateCcw from 'lucide-react-native/icons/rotate-ccw';
+import Phone from 'lucide-react-native/icons/phone';
+import MessageCircle from 'lucide-react-native/icons/message-circle';
+import Globe from 'lucide-react-native/icons/globe';
 import Heart from 'lucide-react-native/icons/heart';
 import Share2 from 'lucide-react-native/icons/share-2';
-import X from 'lucide-react-native/icons/x';
+import ChevronRight from 'lucide-react-native/icons/chevron-right';
+import TriangleAlert from 'lucide-react-native/icons/triangle-alert';
+import Banknote from 'lucide-react-native/icons/banknote';
+import Wallet from 'lucide-react-native/icons/wallet';
+import Info from 'lucide-react-native/icons/info';
+import CircleCheck from 'lucide-react-native/icons/circle-check';
+import WifiOff from 'lucide-react-native/icons/wifi-off';
+import KeyRound from 'lucide-react-native/icons/key-round';
+import UserRound from 'lucide-react-native/icons/user-round';
+import Undo2 from 'lucide-react-native/icons/undo-2';
 import ArrowUpDown from 'lucide-react-native/icons/arrow-up-down';
 import Flag from 'lucide-react-native/icons/flag';
 import Headset from 'lucide-react-native/icons/headset';
@@ -60,47 +45,32 @@ import Megaphone from 'lucide-react-native/icons/megaphone';
 import Settings from 'lucide-react-native/icons/settings';
 import SlidersHorizontal from 'lucide-react-native/icons/sliders-horizontal';
 import Tag from 'lucide-react-native/icons/tag';
-import Wallet from 'lucide-react-native/icons/wallet';
 import Webhook from 'lucide-react-native/icons/webhook';
-import type { LucideIcon } from 'lucide-react-native';
-import { useTema } from './tema';
+import Star from 'lucide-react-native/icons/star';
+import Bell from 'lucide-react-native/icons/bell';
+import ShieldCheck from 'lucide-react-native/icons/shield-check';
+import PackageCheck from 'lucide-react-native/icons/package-check';
 
 // Íconos Lucide con nombres semánticos de Tuki. Un solo lugar para cambiar la familia o el trazo.
+// Sin emojis: toda la iconografía sale de este archivo.
 export type IconName =
-  | 'mascota' | 'farmacia' | 'joya' | 'deporte'
-  | 'carrito' | 'cubiertos' | 'camara' | 'almacen' | 'salud' | 'estetica' | 'ropa' | 'hogar' | 'auto' | 'tecnologia' | 'educacion' | 'profesional' | 'eventos'
-  | 'inicio' | 'actividad' | 'ayuda' | 'buscar' | 'comida' | 'tienda' | 'servicio'
-  | 'volver' | 'cerrar' | 'mas' | 'menos' | 'check' | 'lugar' | 'nota' | 'copiar'
-  | 'reiniciar' | 'reloj' | 'flecha' | 'reclamo' | 'cocina' | 'reparto' | 'retiro'
-  | 'pago' | 'alerta' | 'info' | 'ok' | 'sinConexion' | 'llave' | 'persona' | 'deshacer'
-  | 'telefono' | 'whatsapp' | 'web' | 'favorito' | 'compartir'
-  | 'ordenar' | 'bandera' | 'soporte' | 'mapa' | 'megafono' | 'ajustes' | 'controles' | 'tarifa' | 'billetera' | 'enlaces' | 'estrella' | 'estrellaLlena' | 'campana';
+  | 'futbol' | 'padel' | 'tenis' | 'basquet' | 'auto' | 'servicio' | 'turno' | 'calendario' | 'torneo' | 'ticket' | 'inicio' | 'actividad' | 'ayuda' | 'buscar' | 'volver' | 'cerrar' | 'mas' | 'menos' | 'check' | 'lugar' | 'nota' | 'copiar' | 'reiniciar' | 'reloj' | 'telefono' | 'whatsapp' | 'web' | 'favorito' | 'compartir' | 'flecha' | 'reclamo' | 'pago' | 'billetera' | 'alerta' | 'info' | 'ok' | 'sinConexion' | 'llave' | 'persona' | 'deshacer' | 'ordenar' | 'bandera' | 'soporte' | 'mapa' | 'megafono' | 'ajustes' | 'controles' | 'tarifa' | 'enlaces' | 'estrella' | 'estrellaLlena' | 'campana' | 'sello' | 'paquete';
 
 const LUCIDE: Record<IconName, LucideIcon> = {
-  mascota: PawPrint,
-  farmacia: Pill,
-  joya: Gem,
-  deporte: Dumbbell,
-  carrito: ShoppingBag,
-  cubiertos: UtensilsCrossed,
-  camara: Camera,
-  almacen: ShoppingBasket,
-  salud: HeartPulse,
-  estetica: Scissors,
-  ropa: Shirt,
-  hogar: Sofa,
+  futbol: CircleDot,
+  padel: Trophy,
+  tenis: Volleyball,
+  basquet: CircleDot,
   auto: Car,
-  tecnologia: Smartphone,
-  educacion: GraduationCap,
-  profesional: Briefcase,
-  eventos: Ticket,
+  servicio: Clock,
+  turno: CalendarCheck,
+  calendario: CalendarDays,
+  torneo: Trophy,
+  ticket: Ticket,
   inicio: House,
   actividad: Receipt,
   ayuda: CircleQuestionMark,
   buscar: Search,
-  comida: Pizza,
-  tienda: Store,
-  servicio: Wrench,
   volver: ChevronLeft,
   cerrar: X,
   mas: Plus,
@@ -118,10 +88,8 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   compartir: Share2,
   flecha: ChevronRight,
   reclamo: TriangleAlert,
-  cocina: ChefHat,
-  reparto: Bike,
-  retiro: PackageCheck,
   pago: Banknote,
+  billetera: Wallet,
   alerta: TriangleAlert,
   info: Info,
   ok: CircleCheck,
@@ -137,11 +105,12 @@ const LUCIDE: Record<IconName, LucideIcon> = {
   ajustes: Settings,
   controles: SlidersHorizontal,
   tarifa: Tag,
-  billetera: Wallet,
   enlaces: Webhook,
   estrella: Star,
   estrellaLlena: Star,
   campana: Bell,
+  sello: ShieldCheck,
+  paquete: PackageCheck,
 };
 
 interface Props {

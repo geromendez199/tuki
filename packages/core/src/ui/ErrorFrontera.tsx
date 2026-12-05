@@ -46,7 +46,7 @@ export class ErrorFrontera extends React.Component<{ children: React.ReactNode }
         <EstadoVacio
           icono="alerta"
           titulo="Algo se rompió en esta pantalla"
-          texto="Tus pedidos y reclamos están a salvo en el servidor. Probá abrirla de nuevo."
+          texto="Tus datos están a salvo en el servidor. Probá abrirla de nuevo."
           accion={<Boton texto="Volver a intentar" icono="reiniciar" ancho onPress={() => (Platform.OS === 'web' ? globalThis.location.reload() : this.setState({ error: null }))} />}
         />
       </View>

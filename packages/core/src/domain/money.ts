@@ -1,4 +1,5 @@
-import type { Centavos } from './types';
+// Montos en centavos enteros (nunca flotantes).
+export type Centavos = number;
 
 export function pesos(enteros: number): Centavos {
   return Math.round(enteros * 100);

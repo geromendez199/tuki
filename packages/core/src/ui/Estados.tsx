@@ -6,9 +6,7 @@ import { Texto } from './Texto';
 import { useTema } from './tema';
 import { espacio, radio } from './tokens';
 import { formatPesos } from '../domain/money';
-import { formatRelativo } from '../domain/clock';
 import { aErrorTuki } from '../backend/errores';
-import type { Evento } from '../domain/types';
 
 type TonoAviso = 'info' | 'alerta' | 'error' | 'ok';
 
@@ -153,34 +151,6 @@ export function ProgresoPasos({ total, actual, etiqueta }: { total: number; actu
   );
 }
 
-// ---------------------------------------------------------------- Línea de tiempo de eventos
-export function LineaTiempo({ eventos }: { eventos: Evento[] }) {
-  const { c } = useTema();
-  const ahora = new Date();
-  const lista = [...eventos].reverse(); // lo más reciente arriba
-  return (
-    <View>
-      {lista.map((e, i) => {
-        const primero = i === 0;
-        return (
-          <View key={`${e.at}-${i}`} style={s.evento}>
-            <View style={s.rail}>
-              <View style={[s.nodo, { backgroundColor: primero ? c.marca : c.superficie, borderColor: primero ? c.marca : c.lineaFuerte }]} />
-              {i < lista.length - 1 ? <View style={[s.trazo, { backgroundColor: c.linea }]} /> : null}
-            </View>
-            <View style={{ flex: 1, paddingBottom: espacio[4], gap: 2 }}>
-              <Texto variante={primero ? 'enfasis' : 'cuerpo'}>{e.texto}</Texto>
-              <Texto variante="nota" tono="terciario">
-                {e.autor} · {formatRelativo(new Date(e.at), ahora)}
-              </Texto>
-            </View>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 const s = StyleSheet.create({
   aviso: { flexDirection: 'row', gap: espacio[3], padding: espacio[4], borderRadius: radio.md, alignItems: 'flex-start' },
   vacio: { alignItems: 'center', gap: espacio[2], paddingVertical: espacio[10], paddingHorizontal: espacio[4] },
@@ -199,8 +169,4 @@ const s = StyleSheet.create({
   marcador: { position: 'absolute', left: -4, right: -4, bottom: 3, height: '42%', borderRadius: 3 },
   progreso: { flexDirection: 'row', gap: 4 },
   segmento: { flex: 1, height: 6, borderRadius: 3 },
-  evento: { flexDirection: 'row', gap: espacio[3] },
-  rail: { width: 14, alignItems: 'center' },
-  nodo: { width: 12, height: 12, borderRadius: 6, borderWidth: 2, marginTop: 6 },
-  trazo: { width: 2, flex: 1, marginTop: 2 },
 });
