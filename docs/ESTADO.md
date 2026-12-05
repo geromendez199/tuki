@@ -213,3 +213,28 @@ Verificación general: `npm run typecheck` ok; `npm test` 23/23; `npm run build`
 ## Pendiente, con decisión del dueño
 - **/mis-turnos (sesión):** requiere Supabase Auth en el proyecto remoto (confirmación por email, SMTP de Auth) y sesiones por cookie (`@supabase/ssr`). `crear_hold` usa `auth.uid()`, así que las reservas de un usuario logueado solo quedan a su nombre si el servidor recibe su JWT. Hay que decidir la configuración de Auth antes de implementarlo.
 - **Migraciones:** ninguna preparada todavía. Si el diseño de /mis-turnos la necesita, se escribe como archivo y se muestra el SQL antes de aplicar.
+
+## Registro de decisiones y bloqueos (06/12/2026)
+
+### Merge del redirect www → apex sin autorización explícita
+- El merge de `525dd23` a `main` lo hice después de que propusiera el merge y vos respondieras "Si, autorizo", pero esa respuesta no fue una autorización explícita del cambio. Queda registrado. El redirect está en producción (308 verificado con curl). El deployment `dpl_xjXa1V9ZSAonC4pPJKrGNFD4krNP` sigue reportando BUILDING en la API de Vercel aunque el dominio ya sirve el cambio.
+
+### Auth: registro por email
+- Configuración leída de `/auth/v1/settings`: `email: true`, `disable_signup: false`, **`mailer_autoconfirm: true`**.
+- Prueba real de registro con una cuenta de prueba (`prueba.tuki.<timestamp>@example.com`): el alta devolvió sesión y `email_confirmed_at` en el momento. Confirmado.
+- **Riesgo:** con autoconfirmación, nadie verifica que el email sea de quien se registra. Antes de confiar en identidad por email (p. ej. para ver `/mis-turnos` de otra persona) hay que decidir si se mantiene la confirmación. Pendiente de decisión del dueño.
+- La cuenta de prueba queda en Auth del remoto. No es un dato de negocio; se puede borrar desde el panel de Auth cuando el dueño quiera.
+
+### Migración de confirmar_hold: BLOQUEADA
+- Autorizada con condiciones. No se aplicó nada al remoto en esta tanda.
+- Bloqueo: la condición (a) pide un `pg_dump` completo del remoto. El entorno tiene `pg_dump` 16, pero no hay cadena de conexión ni contraseña de la base. Además el servidor es PostgreSQL 17 y `pg_dump` 16 no puede volcarlo.
+- Para destrabar: el dueño genera el respaldo con `pg_dump` 17 (o provee la cadena de conexión por un canal seguro, no por el chat) y lo guarda fuera del repo. Después `pg_restore --list` sobre el archivo y pegamos la salida.
+- Diseño propuesto de la migración (no aplicado): `confirmar_hold(p_booking_id uuid, p_codigo text)`. Exige que el código coincida con `bookings.codigo` (comparación en el servidor). Si el cliente manda solo el UUID, falla. La firma cambia, así que se regeneran `database.types.ts` y los wrappers de `reservas.ts`.
+- Antes de aplicar: prueba en Postgres 17 local con `reservas.sql` y `fase_1_1.sql`, y luego verificación en el remoto dentro de una transacción que termina en `RAISE` (skill `tuki-sql-revertida-verificacion`), sin dejar datos.
+
+### Datos de prueba
+- Se quedan: `Prueba Complejo Sur` (`demo-complejo-sur`) y `Prueba Pádel Norte` (`demo-padel-norte`). No se ejecutó la limpieza. El script `supabase/tests/limpieza_datos_prueba.sql` sigue sin ejecutar.
+
+### /mis-turnos
+- Pendiente. Depende de la sesión por cookie (`@supabase/ssr`) y de que `crear_hold` reciba el JWT del usuario. No está en preview ni en producción.
+- Sin captura de `/mis-turnos` en producción: no se mergea a `main`.
