@@ -126,3 +126,29 @@ Ninguna opción se ejecutó. Ninguna migración se aplicó al remoto.
 - Auditoría global en `audit_log` con triggers; lectura solo para la plataforma.
 - `auth.uid()` del stub de pruebas tolera GUC vacío (sin sesión devuelve NULL en vez de error).
 - No se mergeó a `main` sin autorización: `main` despliega producción en Vercel. La autorización de esta entrega es el mensaje "Mergeá a main solo con todo verificado".
+
+## Aplicado al remoto (05/12/2026)
+
+Decisión del dueño: borrar sin respaldo. Aplicado con `apply_migration` sobre el proyecto `Tuki` (`eikipkjfbwibdullbjrh`), en orden:
+
+| Nombre remoto | Equivale a |
+|---|---|
+| `pivot_reservas_limpieza` | `20261205000000_pivot_reservas_limpieza.sql` |
+| `reservas_esquema` | `20261205010000_reservas_esquema.sql` |
+| `reservas_funciones` | `20261205020000_reservas_funciones.sql` |
+| `hold_pagos_extras` | `20261205030000_hold_pagos_extras.sql` |
+| `plataforma_1_1` | `20261205040000_plataforma_1_1.sql` |
+
+Estado verificado después de aplicar:
+- Tablas en `public`: 23 (`audit_log, booking_extras, bookings, categories, cities, commission_rules, notification_outbox, operating_hours, payments, plans, pos_transactions, pricing_rules, profiles, recurring_bookings, resources, reviews, venue_blocks, venue_extras, venue_members, venue_payment_accounts, venue_subscriptions, venues, webhook_events`).
+- Esquema `ops`: eliminado. Jobs de pg_cron: `tuki-expirar-reservas` (`* * * * *`) y `tuki-outbox-colgadas` (`*/5 * * * *`).
+- Extensiones y buckets conservados: `pg_net`, `postgis`, `pg_trgm`, `avatares`, `kyb-docs`.
+- Tipos regenerados desde el remoto en `packages/core/src/backend/database.types.ts` (23 tablas). `npm run typecheck`: `TYPECHECK_EXIT=0`.
+
+Historial: el remoto conserva las 57 filas viejas de `supabase_migrations` además de las 5 nuevas. `list_migrations` no coincide con el repo todavía.
+
+Advisors del remoto:
+- Seguridad: `anon` puede ejecutar `crear_hold`, `confirmar_hold`, `crear_reserva`, `cancelar_reserva`, `consultar_reserva`, `disponibilidad`, `puntaje_local` (intencional, modo invitado). `authenticated` puede ejecutar 28 funciones `SECURITY DEFINER` (intencional, todas validan rol). `webhook_events` tiene RLS sin políticas (intencional, solo service_role). `pg_net` y `pg_trgm` en `public` (pendiente de decisión). Protección de contraseñas filtradas desactivada (acción en Auth).
+- Rendimiento: 14 claves foráneas sin índice y 23 índices sin uso (esperable en base recién creada).
+
+Pendiente: archivar las 57 migraciones viejas en `supabase/migrations/_legacy/` y alinear `supabase_migrations` con el repo. Tag `legacy-delivery` creado en local sobre `078bfd6`; no se pudo publicar (el proxy rechaza push de tags y la API rechaza escribir refs).
