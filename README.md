@@ -1,35 +1,35 @@
 # Tuki
 
-Monorepo de Tuki para Rafaela, Santa Fe. Todos los comercios, precios y personas son ficticios; las referencias geográficas son reales (Paseo Roca, Paseo Yrigoyen, Comercial Oeste).
+Turnos y reservas para Rafaela, Santa Fe: fútbol 5 y 7, pádel, tenis, básquet, lavaderos y servicios por horario. Una sola app web para cliente, comercio y administración. Estado y pendientes en [`docs/ESTADO.md`](docs/ESTADO.md).
+
+Los comercios, precios y personas son ficticios; las referencias geográficas son reales.
+
+## Stack
+Expo SDK 58, Expo Router, React Native Web, npm workspaces, Supabase (Postgres + RLS + RPC).
 
 ## Estructura
+- `apps/vecino/`: la app (`src/app/` solo pantallas).
+- `packages/core/`: dominio, backend, sistema de diseño.
+- `supabase/migrations/`: esquema versionado.
+- `supabase/tests/`: entorno stub y pruebas SQL.
+- `docs/`: estado, arquitectura y diseño.
 
-- `apps/vecino`: app para vecinos (Expo, Expo Router). Incluye la herramienta Revisión, solo web.
-- `apps/comercio`: Tuki Comercio, cola de pedidos del local y reclamos (Expo, Expo Router).
-- `packages/core`: dominio compartido (totales, cena, pedidos, reclamos, reloj de Rafaela), estado persistido, componentes e íconos Lucide.
-- `supabase/migrations`: modelo base de operaciones en Postgres (RLS activado, sin políticas todavía).
-
-## Android primero
-
+## Comandos
 ```bash
 npm install
-npm run vecino:android     # app de vecinos en un emulador o dispositivo Android
-npm run comercio:android   # Tuki Comercio
+npm run typecheck          # tipos de core y vecino
+npm test                   # pruebas de dominio (packages/core)
+cd apps/vecino && npx expo-doctor
+cd apps/vecino && npx expo export --platform web
 ```
 
-Requiere Android Studio con un emulador o un teléfono con depuración USB. Para iPhone: `npm run vecino -- --ios`.
-
-## Revisión en Chrome (vecino)
-
+Pruebas SQL (Postgres 16 local, base vacía):
 ```bash
-npm run vecino:revision
+psql -v ON_ERROR_STOP=1 -f supabase/tests/entorno_local.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205000000_pivot_reservas_limpieza.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205010000_reservas_esquema.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205020000_reservas_funciones.sql
+psql -v ON_ERROR_STOP=1 -f supabase/tests/reservas.sql
 ```
 
-Abrí http://localhost:8081. En pantalla ancha se centra un teléfono y Revisión queda a la derecha.
-
-## Otros comandos
-
-```bash
-npm test          # pruebas de dominio (packages/core)
-npm run typecheck # TypeScript en los tres paquetes
-```
+La migración `20261205000000` es destructiva: borra el esquema de delivery. No se aplica a un proyecto con datos sin respaldo previo.
