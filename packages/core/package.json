@@ -2,30 +2,17 @@
   "name": "@tuki/core",
   "version": "1.0.0",
   "private": true,
-  "main": "src/index.ts",
+  "description": "Dominio de turnos y reservas, tipos de la base y cliente Supabase compartidos por la web.",
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/**/*.test.ts"
+    "test": "node --import tsx --test src/**/*.test.ts",
+    "tokens": "node --import tsx scripts/generar-tokens-css.ts"
   },
   "dependencies": {
-    "@expo-google-fonts/figtree": "^0.4.1",
-    "@react-native-async-storage/async-storage": "2.2.0",
-    "@supabase/supabase-js": "^2.119.2",
-    "@tanstack/react-query": "^5.108.4",
-    "aes-js": "^3.1.2",
-    "expo-clipboard": "~58.0.4",
-    "lucide-react-native": "^1.79.0",
-    "react-native-safe-area-context": "~5.11.1",
-    "react-native-svg": "15.16.0"
-  },
-  "peerDependencies": {
-    "react": "*",
-    "react-native": "*"
+    "@supabase/supabase-js": "^2.119.2"
   },
   "devDependencies": {
-    "@types/aes-js": "^3.1.4",
     "@types/node": "^22",
-    "@types/react": "~19.3.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3"
   }

@@ -1,0 +1,127 @@
+/* GENERADO desde packages/core/src/ui/tokens.ts. No editar a mano: npm run tokens -w @tuki/core */
+
+:root {
+  --tuki-paleta-marino: #002D69;
+  --tuki-paleta-amarillo: #FFE374;
+  --tuki-paleta-papel: #FBF8F1;
+  --tuki-paleta-marino-claro: #E8EEF8;
+  --tuki-paleta-amarillo-suave: #FFF1B8;
+  --tuki-paleta-papel-hundido: #F3EEE2;
+  --tuki-paleta-blanco: #FFFFFF;
+  --tuki-paleta-tinta: #101B30;
+  --tuki-paleta-tinta2: #4A5468;
+  --tuki-paleta-tinta3: #69728A;
+  --tuki-paleta-linea: #E5DECF;
+  --tuki-paleta-linea-fuerte: #CBC2AE;
+  --tuki-paleta-verde: #1D7046;
+  --tuki-paleta-verde-suave: #E3F1E8;
+  --tuki-paleta-ambar: #875400;
+  --tuki-paleta-ambar-suave: #FFF3D1;
+  --tuki-paleta-rojo: #B3261E;
+  --tuki-paleta-rojo-suave: #FCE8E6;
+  --tuki-paleta-noche: #0B1424;
+  --tuki-paleta-noche2: #121D33;
+  --tuki-paleta-noche3: #1B2843;
+  --tuki-paleta-noche-linea: #2C3A58;
+  --tuki-paleta-claro: #F2EEE4;
+  --tuki-paleta-claro2: #BAC1D0;
+  --tuki-paleta-claro3: #8E97AA;
+  --tuki-fondo: #FBF8F1;
+  --tuki-superficie: #FFFFFF;
+  --tuki-superficie-hundida: #F3EEE2;
+  --tuki-texto: #101B30;
+  --tuki-texto2: #4A5468;
+  --tuki-texto3: #69728A;
+  --tuki-linea: #E5DECF;
+  --tuki-linea-fuerte: #CBC2AE;
+  --tuki-marca: #002D69;
+  --tuki-sobre-marca: #FFFFFF;
+  --tuki-marca-suave: #E8EEF8;
+  --tuki-sobre-marca-suave: #002D69;
+  --tuki-acento: #FFE374;
+  --tuki-sobre-acento: #002D69;
+  --tuki-resaltado: #FFF1B8;
+  --tuki-ok: #1D7046;
+  --tuki-ok-suave: #E3F1E8;
+  --tuki-alerta: #875400;
+  --tuki-alerta-suave: #FFF3D1;
+  --tuki-error: #B3261E;
+  --tuki-error-suave: #FCE8E6;
+  --tuki-foco: #1A5FD0;
+  --tuki-velo: rgba(16, 27, 48, 0.45);
+  --tuki-toque-min: 48px;
+  --tuki-ancho-lectura: 640px;
+  --tuki-ancho-escritorio: 960px;
+  --tuki-punto-escritorio: 1280px;
+  --tuki-espacio-1: 4px;
+  --tuki-espacio-2: 8px;
+  --tuki-espacio-3: 12px;
+  --tuki-espacio-4: 16px;
+  --tuki-espacio-5: 20px;
+  --tuki-espacio-6: 24px;
+  --tuki-espacio-8: 32px;
+  --tuki-espacio-10: 40px;
+  --tuki-espacio-12: 48px;
+  --tuki-espacio-16: 64px;
+  --tuki-radio-sm: 8px;
+  --tuki-radio-md: 12px;
+  --tuki-radio-lg: 16px;
+  --tuki-radio-pill: 999px;
+  color-scheme: light;
+}
+
+:root[data-tema='oscuro'] {
+  --tuki-fondo: #0B1424;
+  --tuki-superficie: #121D33;
+  --tuki-superficie-hundida: #0F1A2D;
+  --tuki-texto: #F2EEE4;
+  --tuki-texto2: #BAC1D0;
+  --tuki-texto3: #8E97AA;
+  --tuki-linea: #2C3A58;
+  --tuki-linea-fuerte: #3D4C6E;
+  --tuki-marca: #FFE374;
+  --tuki-sobre-marca: #002D69;
+  --tuki-marca-suave: #1B2843;
+  --tuki-sobre-marca-suave: #FFE374;
+  --tuki-acento: #FFE374;
+  --tuki-sobre-acento: #002D69;
+  --tuki-resaltado: rgba(255, 227, 116, 0.22);
+  --tuki-ok: #7BD3A1;
+  --tuki-ok-suave: #12301F;
+  --tuki-alerta: #F2C14E;
+  --tuki-alerta-suave: #33270B;
+  --tuki-error: #FF968C;
+  --tuki-error-suave: #3A1714;
+  --tuki-foco: #8AB4FF;
+  --tuki-velo: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    --tuki-fondo: #0B1424;
+    --tuki-superficie: #121D33;
+    --tuki-superficie-hundida: #0F1A2D;
+    --tuki-texto: #F2EEE4;
+    --tuki-texto2: #BAC1D0;
+    --tuki-texto3: #8E97AA;
+    --tuki-linea: #2C3A58;
+    --tuki-linea-fuerte: #3D4C6E;
+    --tuki-marca: #FFE374;
+    --tuki-sobre-marca: #002D69;
+    --tuki-marca-suave: #1B2843;
+    --tuki-sobre-marca-suave: #FFE374;
+    --tuki-acento: #FFE374;
+    --tuki-sobre-acento: #002D69;
+    --tuki-resaltado: rgba(255, 227, 116, 0.22);
+    --tuki-ok: #7BD3A1;
+    --tuki-ok-suave: #12301F;
+    --tuki-alerta: #F2C14E;
+    --tuki-alerta-suave: #33270B;
+    --tuki-error: #FF968C;
+    --tuki-error-suave: #3A1714;
+    --tuki-foco: #8AB4FF;
+    --tuki-velo: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}

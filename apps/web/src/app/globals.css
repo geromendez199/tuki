@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Tema: los valores viven en tokens.css (generado desde packages/core/src/ui/tokens.ts). */
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+
+  --color-fondo: var(--tuki-fondo);
+  --color-superficie: var(--tuki-superficie);
+  --color-superficie-hundida: var(--tuki-superficie-hundida);
+  --color-texto: var(--tuki-texto);
+  --color-texto-2: var(--tuki-texto2);
+  --color-texto-3: var(--tuki-texto3);
+  --color-linea: var(--tuki-linea);
+  --color-linea-fuerte: var(--tuki-linea-fuerte);
+  --color-marca: var(--tuki-marca);
+  --color-sobre-marca: var(--tuki-sobre-marca);
+  --color-marca-suave: var(--tuki-marca-suave);
+  --color-sobre-marca-suave: var(--tuki-sobre-marca-suave);
+  --color-acento: var(--tuki-acento);
+  --color-sobre-acento: var(--tuki-sobre-acento);
+  --color-resaltado: var(--tuki-resaltado);
+  --color-ok: var(--tuki-ok);
+  --color-ok-suave: var(--tuki-ok-suave);
+  --color-alerta: var(--tuki-alerta);
+  --color-alerta-suave: var(--tuki-alerta-suave);
+  --color-error: var(--tuki-error);
+  --color-error-suave: var(--tuki-error-suave);
+  --color-foco: var(--tuki-foco);
+
+  --radius-sm: var(--tuki-radio-sm);
+  --radius-md: var(--tuki-radio-md);
+  --radius-lg: var(--tuki-radio-lg);
+}
+
+html {
+  background: var(--tuki-fondo);
+  color: var(--tuki-texto);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--tuki-foco);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

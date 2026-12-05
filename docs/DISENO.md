@@ -4,7 +4,7 @@
 Agenda de barrio: claro, preciso y sin ruido. Tuki muestra qué horario está libre, cuánto cuesta y qué falta para confirmar. Nada de estética de dashboard ni de landing.
 
 ## Marca
-- Logo: `packages/core/assets/tuki-logo.svg` (y copia en `apps/vecino/assets`).
+- Logo: `apps/web/public/tuki-logo.svg`.
 - Azul marino `#002D69` y amarillo `#FFE374`, tokens en `packages/core/src/ui/tokens.ts`.
 - Tipografía: Figtree.
 

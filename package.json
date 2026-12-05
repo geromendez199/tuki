@@ -7,10 +7,9 @@
     "packages/*"
   ],
   "scripts": {
-    "vecino": "npm run start -w @tuki/vecino",
-    "vecino:android": "npm run android -w @tuki/vecino",
-    "vecino:revision": "npm run revision -w @tuki/vecino",
+    "dev": "npm run dev -w @tuki/web",
+    "build": "npm run build -w @tuki/web",
     "test": "npm test -w @tuki/core",
-    "typecheck": "npm run typecheck -w @tuki/core -w @tuki/vecino"
+    "typecheck": "npm run typecheck -w @tuki/core -w @tuki/web"
   }
 }

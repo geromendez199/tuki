@@ -15,5 +15,5 @@ Cuadras no decora: reemplaza la foto que todavía no existe con una imagen hones
 ## Implementación
 
 - Algoritmo: `packages/core/src/arte/cuadras.ts` (puro, determinista, probado en `cuadras.test.ts`).
-- En la app: `packages/core/src/ui/PortadaLocal.tsx` (react-native-svg), semilla = hash FNV-1a del id del local.
+- En la app: pendiente (Fase 2). El componente de portada anterior (`PortadaLocal.tsx`, react-native-svg) se eliminó con la app de Expo. La semilla será el hash FNV-1a del id del local.
 - Visor para explorar semillas y parámetros: `docs/arte/cuadras.html` (p5.js, mismo algoritmo empaquetado).

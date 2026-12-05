@@ -5,25 +5,24 @@ Turnos y reservas para Rafaela, Santa Fe: fútbol 5 y 7, pádel, tenis, básquet
 Los locales, precios y personas son ficticios; las referencias geográficas son reales.
 
 ## Stack
-Expo SDK 58, Expo Router, React Native Web, npm workspaces, Supabase (PostgreSQL 17, RLS, RPC, pg_cron).
+Next.js (App Router) + TypeScript + Tailwind CSS, web responsive mobile-first, npm workspaces, Supabase (PostgreSQL 17, RLS, RPC, pg_cron).
 
 ## Estructura
-- `apps/vecino/`: la app (`src/app/` solo pantallas).
+- `apps/web/`: la app web (App Router; `src/app/` solo rutas y pantallas).
 - `packages/core/`: dominio, backend tipado, sistema de diseño.
 - `supabase/migrations/`: esquema versionado.
 - `supabase/tests/`: entorno stub, pruebas SQL y prueba de concurrencia.
 - `docs/`: estado, arquitectura, diseño, privacidad y presupuesto.
 
 ## Configuración
-Copiar `.env.example` a `.env`. Las variables `EXPO_PUBLIC_*` van al cliente; los secretos (Mercado Pago, service role, SMTP) van solo al servidor.
+Copiar `.env.example` a `.env`. Las variables `NEXT_PUBLIC_*` van al cliente; los secretos (Mercado Pago, service role, SMTP) van solo al servidor.
 
 ## Comandos
 ```bash
 npm install
-npm run typecheck                       # tipos de core y vecino
+npm run typecheck                       # tipos de core y web
 npm test                                # pruebas de dominio (packages/core)
-cd apps/vecino && npx expo-doctor
-cd apps/vecino && npx expo export --platform web
+npm run build                           # compila apps/web
 ```
 
 Base de datos (PostgreSQL 17, base vacía):

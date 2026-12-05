@@ -1,23 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
-import { AppState, Platform } from 'react-native';
 import { SUPABASE_CLAVE_PUBLICABLE, SUPABASE_URL } from './config';
-import { almacenSesion } from './almacenSesion';
 import type { Database } from './database.types';
 
+// Cliente web. En el servidor (Server Components, Route Handlers) no hay almacenamiento de sesión:
+// las páginas que necesitan sesión la leen de las cookies en su propio contexto.
 export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_CLAVE_PUBLICABLE, {
   auth: {
-    storage: almacenSesion,
-    autoRefreshToken: true,
     persistSession: true,
-    // En web el enlace del email vuelve con la sesión en la URL; en nativo no aplica.
-    detectSessionInUrl: Platform.OS === 'web',
+    autoRefreshToken: true,
+    // El enlace del email (confirmación, recuperación) vuelve con la sesión en la URL.
+    detectSessionInUrl: true,
   },
 });
-
-// En nativo, la renovación del token se pausa en segundo plano y se retoma al volver (ahorra batería y red).
-if (Platform.OS !== 'web') {
-  AppState.addEventListener('change', (estado) => {
-    if (estado === 'active') supabase.auth.startAutoRefresh();
-    else supabase.auth.stopAutoRefresh();
-  });
-}

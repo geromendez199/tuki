@@ -4,7 +4,7 @@ Estas directivas aplican a toda modificación de Tuki. Ante la duda, priorizá a
 
 ## Producto
 - Tuki es un SaaS de turnos y reservas para Rafaela (Santa Fe, Argentina): fútbol 5 y 7, pádel, tenis, básquet, lavaderos de autos y servicios que se reservan por horario.
-- **Una sola app** (`apps/vecino`) con tres modos previstos: Cliente (`/`), Equipo del local (`/local`) y Administración de la plataforma (`/admin`). Hoy solo existe una pantalla provisoria; los modos se construyen en la Fase 2. Lógica compartida en `packages/core`.
+- **Una sola app** (`apps/web`) con tres modos previstos: Cliente (`/`), Equipo del local (`/local`) y Administración de la plataforma (`/admin`). Hoy solo existe una pantalla provisoria; los modos se construyen en la Fase 2. Lógica compartida en `packages/core`.
 - Por ahora solo web: Safari en iPhone, Chrome en Android y navegador en computadora.
 - Español argentino con voseo, sin forzar coloquialismos. Textos breves, humanos y específicos. Nada de frases comerciales vacías.
 - Los datos de ejemplo (locales, personas, precios) son ficticios. Las referencias geográficas reales de Rafaela se usan solo como ubicación.
@@ -13,19 +13,19 @@ Estas directivas aplican a toda modificación de Tuki. Ante la duda, priorizá a
 1. **Funcionalidad real, cero simulaciones que parezcan reales.** Cada botón hace algo, cada formulario persiste y cada confirmación refleja un hecho del servidor. Si falta una integración externa (pagos, email, push), se documenta el bloqueo y la UI lo dice con honestidad.
 2. **Mobile first real.** Android e iOS primero, después tablets, web móvil y escritorio. No es una web comprimida: safe areas, teclado, botón atrás, escalado de fuente y lectores de pantalla.
 3. **Que no parezca hecha con IA.** Prohibido por defecto: degradados violetas, glassmorphism, tarjetas dentro de tarjetas, radios exagerados, sombras artificiales, neón, emojis como iconos, badges en exceso, estética de landing o de dashboard genérico. La sofisticación viene de la precisión: tipografía, ritmo, contraste y jerarquía.
-4. **Seguridad.** No confiar en el cliente: precios, seña, totales, disponibilidad, estados y permisos se validan en el servidor con funciones `security definer` y RLS. Nunca exponer claves privadas: la clave publicable es la única que va al cliente. Las sesiones se guardan en almacenamiento seguro del sistema en nativo. Nunca desactivar protecciones para resolver errores. Nada destructivo sin respaldo y autorización.
+4. **Seguridad.** No confiar en el cliente: precios, seña, totales, disponibilidad, estados y permisos se validan en el servidor con funciones `security definer` y RLS. Nunca exponer claves privadas: la clave publicable es la única que va al cliente. Nunca desactivar protecciones para resolver errores. Nada destructivo sin respaldo y autorización.
 5. **Accesibilidad.** WCAG 2.2 AA en web, objetivos táctiles de al menos 48 px, foco visible, etiquetas accesibles, no comunicar solo con color y respetar movimiento reducido.
 6. **Rendimiento.** Pensar en teléfonos económicos y redes inestables. Medir, no inventar métricas.
 
 ## Stack y comandos
-- Expo SDK 58 + Expo Router + React Native Web, monorepo con npm workspaces. Antes de tocar APIs de Expo, leer la doc versionada (`https://docs.expo.dev/versions/v58.0.0/`).
-- Instalar dependencias de Expo con `npx expo install` dentro de la app.
-- Rutas en `apps/vecino/src/app/` (solo pantallas). El resto fuera de `src/app`.
+- Next.js (App Router) + TypeScript + Tailwind CSS, monorepo con npm workspaces. Antes de tocar APIs de Next.js, consultar la doc de la versión instalada (`apps/web/node_modules/next/dist/docs/` si existe, o docs.nextjs.org).
+- Instalar dependencias con `npm install` desde la raíz.
+- Rutas en `apps/web/src/app/` (solo rutas y pantallas). La lógica va en `packages/core`.
 - Backend: Supabase (proyecto "Tuki", PostgreSQL 17). Migraciones versionadas en `supabase/migrations/`. Toda escritura de clientes pasa por funciones RPC; las tablas tienen RLS.
 - Comandos:
   - `npm run typecheck`
   - `npm test` (dominio, en `packages/core`)
-  - `npx expo-doctor` y `npx expo export --platform web` en `apps/vecino`
+  - `npm run build` en la raíz (compila `apps/web`)
   - Pruebas SQL: `psql -v ON_ERROR_STOP=1` sobre `supabase/tests/entorno_local.sql`, las migraciones en orden y `supabase/tests/reservas.sql`, `supabase/tests/fase_1_1.sql`. Concurrencia: `supabase/tests/concurrencia_hold.sh`.
 - Tipos de la base: `packages/core/src/backend/database.types.ts`. Regenerar después de cada migración con `npx supabase gen types typescript --db-url <base> --schema public`. La CI verifica que coincidan.
 

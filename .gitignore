@@ -3,11 +3,10 @@
 # dependencies
 node_modules/
 
-# Expo
-.expo/
-dist/
-web-build/
-expo-env.d.ts
+# Next.js
+.next/
+out/
+next-env.d.ts
 
 # Native
 .kotlin/
@@ -43,9 +42,6 @@ yarn-error.*
 # Estado local de Claude Code
 .claude/scheduled_tasks.lock
 
-# Proyectos nativos generados por Expo (Continuous Native Generation)
-apps/*/android/
-apps/*/ios/
 
 # Variables de entorno locales (el ejemplo sí se commitea)
 .env

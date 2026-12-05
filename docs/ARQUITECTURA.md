@@ -1,10 +1,10 @@
 # Arquitectura de Tuki
 
 ## Plataforma
-**Expo SDK 58 + Expo Router + React Native Web**, monorepo con npm workspaces. Una base de código para web y nativo. Backend en Supabase (PostgreSQL 17, RLS, funciones RPC, pg_cron).
+**Next.js (App Router) + TypeScript + Tailwind CSS**, monorepo con npm workspaces. Web responsive, mobile-first. Backend en Supabase (PostgreSQL 17, RLS, funciones RPC, pg_cron).
 
 ## Carpetas
-- `apps/vecino/`: la app. Rutas en `src/app/` (solo pantallas). Hoy hay una pantalla provisoria.
+- `apps/web/`: la app. Rutas en `src/app/` (App Router). Hoy hay una pantalla provisoria. Tokens CSS generados en `src/app/tokens.css`.
 - `packages/core/`: lógica compartida.
   - `src/domain/`: reglas puras (turnos, horarios, seña, dinero, fechas) con pruebas `node --test`.
   - `src/backend/`: cliente Supabase tipado (`cliente.ts`), tipos generados (`database.types.ts`), sesión, errores y wrappers de RPC (`reservas.ts`).
@@ -62,4 +62,4 @@
 - SQL: `supabase/tests/reservas.sql` y `supabase/tests/fase_1_1.sql` sobre la cadena de migraciones, en PostgreSQL 17.
 - Concurrencia: `supabase/tests/concurrencia_hold.sh`. Dos sesiones reales compiten por el mismo horario.
 - Tipos: la CI regenera `database.types.ts` y falla si no coincide con la base.
-- App: `npm run typecheck`, `npx expo-doctor`, `npx expo export --platform web`.
+- App: `npm run typecheck`, `npm run build`.
