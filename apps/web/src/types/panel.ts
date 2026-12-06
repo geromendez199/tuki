@@ -87,3 +87,36 @@ export class ErrorPanel extends Error {
     this.name = 'ErrorPanel';
   }
 }
+
+// ---- Edición de la ficha del local (datos, fotos, logo y canchas) ----
+
+export type FichaEditable = {
+  readonly id: string;
+  nombre: string;
+  direccion: string;
+  barrio: string;
+  referencia: string;
+  whatsapp: string;
+  pausadoWhatsapp: boolean;
+  latitud: string;
+  longitud: string;
+  descripcion: string;
+  servicios: Record<string, boolean>;
+  logoEstado: string;
+  tieneLogo: boolean;
+};
+
+export type FotoLocal = { readonly id: string; orden: number; estado: string };
+
+export type CanchaEditable = {
+  readonly id: string;
+  nombre: string;
+  categoriaId: string;
+  precioCentavos: number;
+  duracionMinutos: number;
+  techada: boolean;
+  superficie: string;
+  activo: boolean;
+};
+
+export type CategoriaOpcion = { readonly id: string; nombre: string };

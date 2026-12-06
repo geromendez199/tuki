@@ -106,10 +106,10 @@ export function PanelAjustes() {
       </section>
 
       <div className="flex flex-col gap-3 sm:flex-row">
-        <Link href="/local" className={BOTON_SECUNDARIO}>Editar ficha, fotos y canchas</Link>
+        <Link href="/panel/local" className={BOTON_SECUNDARIO}>Editar datos, fotos y canchas</Link>
         <button type="button" onClick={salir} disabled={saliendo} className={BOTON_SECUNDARIO}>{saliendo ? 'Cerrando…' : 'Cerrar sesión'}</button>
       </div>
-      <p className="-mt-4 text-sm text-texto-2">La seña y la política de cancelación todavía no se editan desde acá.</p>
+      <p className="-mt-4 text-sm text-texto-2">La seña y la política de cancelación todavía no se editan desde la app.</p>
     </div>
   );
 }

@@ -580,3 +580,11 @@ Reemplaza al panel en memoria. Las escrituras pasan por las RPC existentes; el s
 - `/local` sigue existiendo para editar la ficha, las fotos, el logo y las canchas. Se llega desde Ajustes del panel.
 - Verificado en Chromium contra el build local: `/` → `/panel`; `/panel` sin sesión → `/ingresar?volver=%2Fpanel`.
 - Corrección: una prueba anterior corrió contra un servidor viejo que seguía ocupando el puerto 3100. La prueba completa se repitió con el build actual y dio el mismo resultado.
+
+### Edición del local movida al panel (06/12/2026)
+- `/panel/local` reemplaza a `/local`: datos y ubicación, servicios, fotos, logo y canchas con precio, duración, superficie y estado.
+- Usa las mismas RPC que antes: `guardar_ficha_local`, `guardar_recurso`, `registrar_foto_local`, `registrar_logo_local`, `quitar_foto_local`. Las validaciones (WhatsApp, precio, nombre, tipo y peso de archivo) están en `lib/api/panel.ts`.
+- `/local` redirige a `/panel/local`. `PanelLocal.tsx` se eliminó.
+- Ajustes del panel enlaza a `/panel/local`.
+- Verificado en Chromium contra el build local (375 y 1280 px): sin scroll horizontal ni errores de consola; WhatsApp inválido muestra el aviso y no llama a la RPC; guardar ficha envía `+5493492123456` y el mapa de servicios; editar cancha envía el precio en centavos (25000 pesos → 2500000); quitar foto llama a la RPC; `/local` → `/panel/local` con redirección 307.
+- No verificado: subida real de foto o logo a Storage (la prueba interceptó Storage). Tampoco la revisión del equipo sobre la base real con una cuenta de staff.
