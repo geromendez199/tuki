@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CATEGORIAS, buscarLocales, fechaLocal, pesos } from '@/lib/publico';
 import { Cancha, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
+import { Pie } from '@/components/Pie';
 
 // Deporte visual de cada local: el de su primera cancha. Si no hay categoría, no se dibuja plano.
 const deporteDeCategoria = (slug: string | undefined): Deporte | null => {
@@ -14,8 +15,8 @@ export default async function Inicio() {
   const { locales, error } = await buscarLocales({ fecha: hoy, amenities: [] });
 
   return (
-    <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col pb-16">
-      <header className="flex items-center justify-between gap-4 px-4 pt-6 sm:px-6 lg:px-8">
+    <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col pb-12">
+      <header className="flex items-center justify-between gap-4 px-4 pt-4 sm:px-6 lg:px-8">
         <Link href="/" aria-label="Tuki, inicio" className="inline-flex min-h-12 items-center rounded-sm">
           <Image src="/tuki-logo.svg" alt="" width={96} height={96} priority className="h-auto w-28" />
         </Link>
@@ -24,8 +25,8 @@ export default async function Inicio() {
         </Link>
       </header>
 
-      <section className="mt-8 bg-bloque text-sobre-bloque">
-        <div className="flex flex-col gap-8 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <section className="mt-4 bg-bloque text-sobre-bloque">
+        <div className="flex flex-col gap-8 px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
           <h1 className="max-w-3xl text-[2.5rem] leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
             Reservá tu cancha en Rafaela sin llamar.
           </h1>
@@ -43,7 +44,7 @@ export default async function Inicio() {
         </div>
       </section>
 
-      <section aria-labelledby="deportes" className="flex flex-col gap-6 px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+      <section aria-labelledby="deportes" className="flex flex-col gap-6 px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
         <h2 id="deportes" className="text-2xl font-bold text-texto">Qué querés reservar</h2>
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
           {CATEGORIAS.map(([slug, nombre]) => (
@@ -60,7 +61,7 @@ export default async function Inicio() {
         </ul>
       </section>
 
-      <section aria-labelledby="locales" className="flex flex-col gap-6 px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8">
+      <section aria-labelledby="locales" className="flex flex-col gap-6 px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="locales" className="text-2xl font-bold text-texto">Locales publicados</h2>
           {locales.length > 0 ? (
@@ -114,6 +115,7 @@ export default async function Inicio() {
           </ul>
         )}
       </section>
+      <div className="px-4 sm:px-6 lg:px-8 pt-12"><Pie /></div>
     </main>
   );
 }

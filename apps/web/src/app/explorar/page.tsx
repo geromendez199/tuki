@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { FormularioVivo } from '@/components/FormularioVivo';
 import { PanelFiltros } from '@/components/PanelFiltros';
 import { Logo } from '@/components/Logo';
+import { Pie } from '@/components/Pie';
 import { Cancha, ETIQUETA_DEPORTE_POR_CATEGORIA, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
 import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, ZONA, buscarLocales, fechaLocal, pesos, type Franja, type FiltrosExplorar } from '@/lib/publico';
 
@@ -110,8 +111,8 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
   );
 
   return (
-    <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 pt-6 pb-24 sm:px-6 md:pb-16 lg:px-8">
-      <header className="flex flex-col gap-6">
+    <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-6 px-4 pt-4 pb-24 sm:px-6 md:pb-12 lg:px-8">
+      <header className="flex flex-col gap-4">
         <Logo />
         <div className="flex flex-col gap-3">
           <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Explorar turnos</h1>
@@ -170,7 +171,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
       </nav>
 
       <div className="md:grid md:grid-cols-[15rem_minmax(0,1fr)] md:items-start md:gap-10 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-12">
-        <PanelFiltros activos={activos}>{controles}</PanelFiltros>
+        <PanelFiltros activos={activos} resultados={error ? 0 : locales.length}>{controles}</PanelFiltros>
 
         <section aria-label="Resultados" className="flex min-w-0 flex-col gap-6">
           {error ? (
@@ -259,6 +260,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
           )}
         </section>
       </div>
+      <Pie />
     </main>
   );
 }

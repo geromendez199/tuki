@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Cancha, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
+import { Pie } from '@/components/Pie';
 import { AMENITIES, SUPERFICIES, extrasDelLocal, fechaLocal, horaLocal, obtenerLocal, pesos, slotsDelRecurso } from '@/lib/publico';
 
 type Params = { slug: string };
@@ -46,7 +47,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   const textoCompartir = `Turnos en ${local.nombre} (Rafaela): ${urlLocal}`;
 
   return (
-    <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-12 px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+    <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6 lg:px-8">
       <Logo />
       <nav aria-label="Volver">
         <Link href="/explorar" className="inline-flex min-h-12 items-center gap-2 text-base text-texto-2 underline underline-offset-4">
@@ -61,7 +62,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
         </div>
       ) : null}
 
-      <header className="flex flex-col gap-6 border-b border-linea pb-10">
+      <header className="flex flex-col gap-5 border-b border-linea pb-8">
         <div className="flex flex-col gap-3">
           <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">{local.nombre}</h1>
           {desdeCentavos !== null ? (
@@ -113,7 +114,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
         </div>
       </header>
 
-      <section aria-labelledby="disp" className="flex flex-col gap-8">
+      <section aria-labelledby="disp" className="flex flex-col gap-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <h2 id="disp" className="text-2xl font-bold text-texto">Horarios del día</h2>
           <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Elegir día">
@@ -142,7 +143,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
               r.categoria?.nombre,
               r.techada ? 'Techada' : 'Descubierta',
               r.superficie ? (SUPERFICIES[r.superficie] ?? r.superficie) : null,
-              `Turnos de ${r.duracionMinutos} min`,
+              `Turnos de ${r.duracionMinutos}\u00a0min`,
             ].filter(Boolean);
             return (
               <div key={r.id} className="flex flex-col gap-4 border-t border-linea pt-6">
@@ -161,14 +162,16 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
                           <Link
                             href={`/reservar?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}`}
                             aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia)}, ${pesos(s.precioCentavos)}`}
-                            className="flex min-h-16 flex-col justify-center gap-0.5 rounded-sm border border-marca bg-superficie px-3 py-2 text-texto hover:bg-marca-suave active:bg-marca-suave"
+                            className="flex min-h-20 flex-col justify-between rounded-sm border border-marca bg-superficie p-3 text-texto hover:bg-marca-suave active:bg-marca-suave"
                           >
                             <span className="text-base font-bold tabular-nums">{horaLocal(s.inicia)}</span>
-                            <span className="text-sm font-semibold text-marca">Libre</span>
-                            <span className="text-sm text-texto-2 tabular-nums">{pesos(s.precioCentavos)}</span>
+                            <span className="flex flex-col text-sm">
+                              <span className="font-semibold text-marca">Libre</span>
+                              <span className="tabular-nums text-texto-2">{pesos(s.precioCentavos)}</span>
+                            </span>
                           </Link>
                         ) : (
-                          <span className="flex min-h-16 flex-col justify-center gap-0.5 rounded-sm bg-linea px-3 py-2 text-texto-2" aria-disabled="true">
+                          <span className="flex min-h-20 flex-col justify-between rounded-sm bg-linea p-3 text-texto-2" aria-disabled="true">
                             <span className="text-base tabular-nums">{horaLocal(s.inicia)}</span>
                             <span className="text-sm font-semibold">Ocupado</span>
                           </span>
@@ -197,6 +200,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
           </ul>
         </section>
       ) : null}
+      <Pie />
     </main>
   );
 }

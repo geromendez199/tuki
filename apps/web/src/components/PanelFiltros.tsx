@@ -5,7 +5,7 @@ import { Icono } from './Icon';
 
 // Escritorio: el panel es una columna fija a la izquierda.
 // Móvil: el panel es una hoja inferior que se abre desde un botón fijo. Escape y el botón cierran y devuelven el foco.
-export function PanelFiltros({ activos, children }: { activos: number; children: ReactNode }) {
+export function PanelFiltros({ activos, resultados, children }: { activos: number; resultados: number; children: ReactNode }) {
   const [abierto, setAbierto] = useState(false);
   const botonRef = useRef<HTMLButtonElement>(null);
   const hojaRef = useRef<HTMLDivElement>(null);
@@ -77,6 +77,11 @@ export function PanelFiltros({ activos, children }: { activos: number; children:
           </button>
         </div>
         {children}
+        <div className="sticky bottom-0 -mx-4 mt-4 border-t border-linea bg-fondo p-4 md:hidden">
+          <button type="button" onClick={cerrar} className="inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-marca text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80">
+            Ver {resultados} {resultados === 1 ? 'local' : 'locales'}
+          </button>
+        </div>
       </div>
     </>
   );
