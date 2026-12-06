@@ -407,3 +407,14 @@ Prueba contra `https://tuki-app.com.ar` con DNI ficticio `30999001`. Resultado: 
 - Corrección: migración `20261206090000_servidor_cuentas_dni.sql` con las RPC `servidor_buscar_cuenta_dni` y `servidor_alta_perfil` (sólo `service_role`, `security definer`). Las rutas usan las RPC y responden 500 ante errores en vez de ignorarlos.
 - Local: `cuentas_dni_servidor.sql` 8/8. Todas las suites sobre base limpia en rc=0. `npm test` 20/20. Build OK.
 - Pendiente: aplicar la migración al remoto (requiere autorización) y volver a probar contra producción. Las cuentas de la prueba fallida quedaron borradas: verificado en la base (0 usuarios, 0 perfiles, 0 claves).
+
+### Prueba de punta a punta en producción (06/12/2026, `tuki-app.com.ar`, commit f2d5096)
+Cuenta de prueba `30999001` (DNI ficticio). Resultado real:
+- Registro: 201 con sesión.
+- Ingreso correcto: 200 con sesión.
+- Registro duplicado: 409 genérico.
+- Fallos 1 a 5: 401, `intentos_restantes` 5, 4, 3, 2, 1.
+- Sexto fallo: 423, `minutos` 20.
+- Clave correcta durante el bloqueo: 423.
+- Bloqueo vencido (forzado en la base): ingreso correcto 200.
+- Limpieza: cuenta, perfil y clave borrados. Verificado en la base: 0 cuentas, 0 perfiles, 0 claves, 0 sesiones huérfanas.
