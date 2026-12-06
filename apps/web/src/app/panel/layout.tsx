@@ -5,7 +5,7 @@ import { Shell } from '@/components/panel/Shell';
 
 export const metadata: Metadata = {
   title: 'Panel · Tuki',
-  description: 'Panel del local con datos de ejemplo.',
+  description: 'Turnos y caja de tu local.',
   robots: { index: false, follow: false },
 };
 

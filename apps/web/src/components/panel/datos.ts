@@ -1,31 +1,53 @@
-// Constantes y formateadores del panel. Los tipos viven en src/types/panel.ts.
-import type { ConceptoCobro, EstadoTurno, MedioCobro, Turno } from '@/types/panel';
-
-export type { Ajustes, ConceptoCobro, EstadoTurno, MedioCobro, Transaccion, Turno } from '@/types/panel';
-
-export const CANCHAS = ['Cancha 1', 'Cancha 2', 'Cancha 3'] as const;
-export const DEPORTE_POR_CANCHA: Record<string, string> = {
-  'Cancha 1': 'Fútbol 5',
-  'Cancha 2': 'Pádel',
-  'Cancha 3': 'Tenis',
-};
-export const HORAS = ['18:00', '19:00', '20:00', '21:00', '22:00', '23:00'] as const;
+// Etiquetas y estilos compartidos por las vistas del panel. Los tipos viven en src/types/panel.ts.
+import type { EstadoTurno, MedioCobro, Turno } from '@/types/panel';
 
 export const ETIQUETA_ESTADO: Record<EstadoTurno, string> = {
-  pendiente: 'Pendiente',
+  reservando: 'Reservando',
+  pendiente: 'Esperando seña',
   confirmado: 'Confirmado',
+  completado: 'Completado',
   cancelado: 'Cancelado',
+  ausente: 'No vino',
+};
+
+// El estado nunca se comunica solo con color: siempre va con su etiqueta.
+export const ESTADO_CLASE: Record<EstadoTurno, string> = {
+  reservando: 'bg-superficie-hundida text-texto-2',
+  pendiente: 'bg-alerta-suave text-alerta',
+  confirmado: 'bg-ok-suave text-ok',
+  completado: 'bg-marca-suave text-marca',
+  cancelado: 'bg-error-suave text-error',
+  ausente: 'bg-error-suave text-error',
 };
 
 export const MEDIO_ETIQUETA: Record<MedioCobro, string> = {
   efectivo: 'Efectivo',
   transferencia: 'Transferencia',
-  mercadopago: 'Mercado Pago',
+  mercado_pago: 'Mercado Pago',
+  tarjeta: 'Tarjeta',
 };
 
-export const CONCEPTOS: ConceptoCobro[] = ['Seña', 'Pago total'];
+export const MEDIOS = Object.keys(MEDIO_ETIQUETA) as MedioCobro[];
 
-export const turnosActivos = (turnos: Turno[]) => turnos.filter((t) => t.estado !== 'cancelado');
+/** Turnos que ocupan la cancha: todo menos cancelados y ausentes. */
+export const turnosActivos = (turnos: Turno[]) => turnos.filter((t) => t.estado !== 'cancelado' && t.estado !== 'ausente');
 
-export const formatearPesos = (centavos: number) =>
-  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(centavos / 100);
+/** "Sábado 6 de diciembre" a partir de una fecha YYYY-MM-DD. */
+export function fechaLarga(ymd: string): string {
+  const [a, m, d] = ymd.split('-').map(Number);
+  const texto = new Date(Date.UTC(a ?? 1970, (m ?? 1) - 1, d ?? 1)).toLocaleDateString('es-AR', {
+    timeZone: 'UTC',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  });
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
+export const CAMPO = 'h-11 w-full rounded-xl border border-control-borde bg-superficie px-3 text-base text-texto';
+export const ETIQUETA = 'text-sm font-medium text-texto';
+export const BOTON_PRIMARIO =
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60';
+export const BOTON_SECUNDARIO =
+  'inline-flex min-h-12 items-center justify-center rounded-full border border-control-borde px-6 text-base font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave disabled:opacity-60';
+export const METRICA = 'flex flex-col gap-2 rounded-2xl border border-linea bg-superficie p-5';

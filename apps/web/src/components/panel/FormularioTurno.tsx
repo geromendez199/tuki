@@ -1,65 +1,72 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { CANCHAS, ETIQUETA_ESTADO, HORAS, type EstadoTurno, type Turno } from './datos';
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA, fechaLarga } from './datos';
 import { usePanel } from './PanelProvider';
-import { ErrorPanel } from '@/types/panel';
+import { useConsulta } from './useConsulta';
+import { listarHorarios } from '@/lib/api/panel';
+import { importe } from '@/lib/publico';
+import { ErrorPanel, type FichaLocal } from '@/types/panel';
 
-const CAMPO = 'h-11 w-full rounded-xl border border-control-borde bg-superficie px-3 text-base text-texto';
-const ETIQUETA = 'text-sm font-medium text-texto';
-const BOTON_PRIMARIO = 'inline-flex min-h-12 items-center justify-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60';
-
-type Props = { turno?: Turno; inicial?: { cancha: string; hora: string }; onGuardado: () => void; onCancelar: () => void };
+type Props = {
+  ficha: FichaLocal;
+  fecha: string;
+  inicial?: { canchaId: string; iniciaEn: string };
+  onGuardado: () => void;
+  onCancelar: () => void;
+};
 type Errores = { cliente?: string; hora?: string };
 
-/** Alta o edición de un turno. La validación de negocio (conflictos) la decide el servicio; acá solo se muestra. */
-export function FormularioTurno({ turno, inicial, onGuardado, onCancelar }: Props) {
-  const { guardarTurno, cambiarEstado, avisar } = usePanel();
-  const [cliente, setCliente] = useState(turno?.cliente ?? '');
-  const [cancha, setCancha] = useState<string>(turno?.cancha ?? inicial?.cancha ?? CANCHAS[0]);
-  const [hora, setHora] = useState<string>(turno?.hora ?? inicial?.hora ?? HORAS[0]);
-  const [estado, setEstado] = useState<EstadoTurno>(turno?.estado ?? 'pendiente');
+/** Alta de un turno a nombre de un cliente. Horarios, precio, seña y solapamientos los decide el servidor. */
+export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar }: Props) {
+  const { crearTurno, avisar, versionTurnos } = usePanel();
+  const [cliente, setCliente] = useState('');
+  const [telefono, setTelefono] = useState('');
+  const [canchaId, setCanchaId] = useState(inicial?.canchaId ?? ficha.canchas[0]?.id ?? '');
+  const [elegido, setElegido] = useState(inicial?.iniciaEn ?? '');
+  const [confirmar, setConfirmar] = useState(true);
   const [errores, setErrores] = useState<Errores>({});
   const [enviando, setEnviando] = useState(false);
+
+  const horarios = useConsulta(
+    () => (canchaId ? listarHorarios(ficha, canchaId, fecha) : Promise.resolve([])),
+    JSON.stringify([canchaId, fecha, versionTurnos]),
+  );
+  const libres = (horarios.datos ?? []).filter((h) => h.disponible);
+  const iniciaEn = libres.some((h) => h.iniciaEn === elegido) ? elegido : (libres[0]?.iniciaEn ?? '');
+  const horario = libres.find((h) => h.iniciaEn === iniciaEn);
+  const pideSena = ficha.senaPorcentaje > 0;
 
   const enviar = async (e: FormEvent) => {
     e.preventDefault();
     if (enviando) return;
-    if (cliente.trim().length < 2) {
-      setErrores({ cliente: 'Escribí el nombre de quien reserva.' });
-      return;
-    }
-    setErrores({});
+    const nuevos: Errores = {};
+    if (cliente.trim().length < 2) nuevos.cliente = 'Escribí el nombre de quien reserva.';
+    if (!iniciaEn) nuevos.hora = 'Elegí un horario libre.';
+    setErrores(nuevos);
+    if (nuevos.cliente || nuevos.hora) return;
     setEnviando(true);
     try {
-      await guardarTurno({ id: turno?.id, cliente, cancha, hora, estado });
-      avisar(turno ? 'Turno actualizado' : 'Turno creado');
+      const t = await crearTurno({ canchaId, iniciaEn, cliente, telefono, confirmar });
+      avisar(t.estado === 'pendiente' ? 'Turno cargado. Queda esperando la seña.' : 'Turno cargado y confirmado');
       onGuardado();
     } catch (err) {
       if (err instanceof ErrorPanel && err.codigo === 'conflicto') setErrores({ hora: err.message });
       else if (err instanceof ErrorPanel && err.codigo === 'validacion') setErrores({ cliente: err.message });
-      else avisar('No pudimos guardar el turno. Probá de nuevo.', 'error');
+      else avisar(err instanceof ErrorPanel ? err.message : 'No pudimos cargar el turno. Probá de nuevo.', 'error');
     } finally {
       setEnviando(false);
     }
   };
 
-  const cancelarTurno = async () => {
-    if (!turno || enviando) return;
-    setEnviando(true);
-    try {
-      await cambiarEstado(turno.id, 'cancelado');
-      avisar('Turno cancelado');
-      onGuardado();
-    } catch {
-      avisar('No pudimos cancelar el turno. Probá de nuevo.', 'error');
-    } finally {
-      setEnviando(false);
-    }
-  };
+  if (ficha.canchas.length === 0) {
+    return <p className="text-base text-texto-2">Este local todavía no tiene canchas activas. Cargalas desde la ficha del local.</p>;
+  }
 
   return (
     <form onSubmit={enviar} noValidate aria-busy={enviando} className="flex flex-col gap-5">
+      <p className="text-base text-texto-2">{fechaLarga(fecha)}</p>
+
       <div className="flex flex-col gap-2">
         <label htmlFor="turno-cliente" className={ETIQUETA}>Cliente</label>
         <input
@@ -74,50 +81,56 @@ export function FormularioTurno({ turno, inicial, onGuardado, onCancelar }: Prop
         {errores.cliente ? <p id="turno-cliente-error" role="alert" className="text-sm text-error">{errores.cliente}</p> : null}
       </div>
 
+      <div className="flex flex-col gap-2">
+        <label htmlFor="turno-telefono" className={ETIQUETA}>Teléfono (opcional)</label>
+        <input id="turno-telefono" value={telefono} onChange={(e) => setTelefono(e.target.value)} type="tel" inputMode="tel" autoComplete="off" className={CAMPO} />
+      </div>
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <label htmlFor="turno-cancha" className={ETIQUETA}>Cancha</label>
-          <select id="turno-cancha" value={cancha} onChange={(e) => setCancha(e.target.value)} className={CAMPO}>
-            {CANCHAS.map((c) => <option key={c} value={c}>{c}</option>)}
+          <select id="turno-cancha" value={canchaId} onChange={(e) => setCanchaId(e.target.value)} className={CAMPO}>
+            {ficha.canchas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
           </select>
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="turno-hora" className={ETIQUETA}>Hora</label>
+          <label htmlFor="turno-hora" className={ETIQUETA}>Horario</label>
           <select
             id="turno-hora"
-            value={hora}
-            onChange={(e) => setHora(e.target.value)}
+            value={iniciaEn}
+            onChange={(e) => setElegido(e.target.value)}
+            disabled={horarios.cargando || libres.length === 0}
             aria-invalid={Boolean(errores.hora)}
-            aria-describedby={errores.hora ? 'turno-hora-error' : undefined}
-            className={CAMPO}
+            aria-describedby="turno-hora-ayuda"
+            className={`${CAMPO} disabled:opacity-60`}
           >
-            {HORAS.map((h) => <option key={h} value={h}>{h}</option>)}
+            {horarios.cargando ? <option value="">Buscando horarios…</option> : null}
+            {!horarios.cargando && libres.length === 0 ? <option value="">Sin horarios libres</option> : null}
+            {libres.map((h) => <option key={h.iniciaEn} value={h.iniciaEn}>{h.hora}</option>)}
           </select>
         </div>
       </div>
-      {errores.hora ? <p id="turno-hora-error" role="alert" className="-mt-3 text-sm text-error">{errores.hora}</p> : null}
+      <p id="turno-hora-ayuda" role={errores.hora || horarios.error ? 'alert' : undefined} className={`-mt-3 text-sm ${errores.hora || horarios.error ? 'text-error' : 'text-texto-2'}`}>
+        {errores.hora ?? horarios.error ?? (horario ? `Precio del turno: ${importe(horario.precioCentavos, ficha.moneda)}` : 'Elegí otra cancha u otro día.')}
+      </p>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="turno-estado" className={ETIQUETA}>Estado</label>
-        <select id="turno-estado" value={estado} onChange={(e) => setEstado(e.target.value as EstadoTurno)} className={CAMPO}>
-          {(['pendiente', 'confirmado'] as const).map((s) => <option key={s} value={s}>{ETIQUETA_ESTADO[s]}</option>)}
-        </select>
-      </div>
+      {pideSena ? (
+        <label className="flex min-h-11 items-start gap-3 text-base text-texto">
+          <input type="checkbox" checked={confirmar} onChange={(e) => setConfirmar(e.target.checked)} className="mt-1 size-5 shrink-0 accent-marca" />
+          <span>
+            Confirmar sin esperar la seña
+            <span className="block text-sm text-texto-2">
+              Este local pide {ficha.senaPorcentaje}% de seña. Si lo desmarcás, el turno se libera solo a los 15 minutos si no registrás la seña.
+            </span>
+          </span>
+        </label>
+      ) : null}
 
-      <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
-        {turno && turno.estado !== 'cancelado' ? (
-          <button type="button" disabled={enviando} onClick={cancelarTurno} className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-base font-semibold text-error transition-colors duration-300 hover:bg-error-suave disabled:opacity-60">
-            Cancelar turno
-          </button>
-        ) : <span />}
-        <div className="flex flex-col-reverse gap-3 sm:flex-row">
-          <button type="button" onClick={onCancelar} className="inline-flex min-h-12 items-center justify-center rounded-full border border-control-borde px-6 text-base font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave">
-            Volver
-          </button>
-          <button type="submit" disabled={enviando} className={BOTON_PRIMARIO}>
-            {enviando ? 'Guardando…' : 'Guardar'}
-          </button>
-        </div>
+      <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
+        <button type="button" onClick={onCancelar} className={BOTON_SECUNDARIO}>Volver</button>
+        <button type="submit" disabled={enviando || horarios.cargando} className={BOTON_PRIMARIO}>
+          {enviando ? 'Cargando…' : 'Cargar turno'}
+        </button>
       </div>
     </form>
   );

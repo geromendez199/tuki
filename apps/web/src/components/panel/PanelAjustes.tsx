@@ -1,142 +1,115 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { CabeceraVista } from './CabeceraVista';
-import { Interruptor } from './Controles';
+import { BOTON_SECUNDARIO, CAMPO } from './datos';
 import { usePanel } from './PanelProvider';
-import type { Ajustes } from '@/types/panel';
-import { ErrorPanel } from '@/types/panel';
+import { cerrarSesion } from '@/lib/api/panel';
+import { EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { EstadoError } from '@/components/ui/EstadoError';
 
-const CAMPO = 'h-11 w-full rounded-xl border border-control-borde bg-superficie px-3 text-base text-texto';
-const BOTON = 'inline-flex min-h-12 items-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60';
+const GRUPO = 'divide-y divide-linea rounded-2xl border border-linea bg-superficie';
+const FILA = 'flex min-h-14 items-center justify-between gap-4 px-4 py-3';
+const TITULO_GRUPO = 'px-1 text-sm font-semibold text-texto-2';
 
-type Clave = 'reservaMismoDia' | 'avisoConfirmacion' | 'avisoWhatsapp';
-
+/** Datos del local tal como están en el servidor. La edición vive en la ficha del local (/local). */
 export function PanelAjustes() {
-  const { ajustes, carga, reintentar } = usePanel();
+  const { carga, reintentar, ficha, local, locales, elegirLocal, avisar } = usePanel();
+  const [saliendo, setSaliendo] = useState(false);
+  const router = useRouter();
 
-  const cabecera = <CabeceraVista titulo="Ajustes" contexto="Datos de ejemplo. Los cambios se conectan a la base en la siguiente etapa." />;
+  const salir = async () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    try {
+      await cerrarSesion();
+      router.push('/');
+    } catch {
+      setSaliendo(false);
+      avisar('No pudimos cerrar la sesión. Probá de nuevo.', 'error');
+    }
+  };
 
   if (carga === 'error') {
     return (
-      <div className="flex flex-col gap-8">
-        {cabecera}
-        <EstadoError mensaje="No pudimos traer los ajustes." onReintentar={reintentar} />
+      <div className="flex max-w-2xl flex-col gap-8">
+        <CabeceraVista titulo="Ajustes" />
+        <EstadoError mensaje="No pudimos traer los datos del local." onReintentar={reintentar} />
       </div>
     );
   }
-  if (!ajustes) {
+  if (carga !== 'listo' || !ficha) {
     return (
-      <div className="flex flex-col gap-8" aria-busy="true">
-        {cabecera}
-        <div className="h-48 animate-pulse rounded-2xl bg-superficie-hundida motion-reduce:animate-none" />
-        <div className="h-40 animate-pulse rounded-2xl bg-superficie-hundida motion-reduce:animate-none" />
+      <div className="flex max-w-2xl flex-col gap-8">
+        <CabeceraVista titulo="Ajustes" />
+        <EsqueletoFilas filas={4} />
       </div>
     );
   }
-  return (
-    <div className="flex flex-col gap-8">
-      {cabecera}
-      <AjustesListos ajustes={ajustes} />
-    </div>
-  );
-}
-
-// Se monta solo con los ajustes cargados: el estado local del formulario parte de ese valor.
-function AjustesListos({ ajustes }: { ajustes: Ajustes }) {
-  const { cambiarAjustes, avisar } = usePanel();
-  const [nombre, setNombre] = useState(ajustes.nombreLocal);
-  const [error, setError] = useState<string | null>(null);
-  const [guardando, setGuardando] = useState(false);
-  const [ocupado, setOcupado] = useState<Clave | null>(null);
-
-  const guardarNombre = async (e: FormEvent) => {
-    e.preventDefault();
-    if (guardando) return;
-    if (nombre.trim().length < 3) {
-      setError('El nombre necesita al menos 3 letras.');
-      return;
-    }
-    setError(null);
-    setGuardando(true);
-    try {
-      await cambiarAjustes({ nombreLocal: nombre });
-      avisar('Datos del local guardados');
-    } catch (err) {
-      if (err instanceof ErrorPanel && err.codigo === 'validacion') setError(err.message);
-      else avisar('No pudimos guardar. Probá de nuevo.', 'error');
-    } finally {
-      setGuardando(false);
-    }
-  };
-
-  const alternar = (clave: Clave, etiqueta: string) => async (valor: boolean) => {
-    setOcupado(clave);
-    try {
-      await cambiarAjustes({ [clave]: valor });
-      avisar(`${etiqueta}: ${valor ? 'activado' : 'desactivado'}`);
-    } catch {
-      avisar('No pudimos cambiar el ajuste. Probá de nuevo.', 'error');
-    } finally {
-      setOcupado(null);
-    }
-  };
 
   return (
-    <>
+    <div className="flex max-w-2xl flex-col gap-8">
+      <CabeceraVista titulo="Ajustes" contexto="Así está configurado tu local hoy." />
+
       <section aria-labelledby="ajustes-local" className="flex flex-col gap-3">
-        <h2 id="ajustes-local" className="px-1 text-sm font-semibold text-texto-2">Local</h2>
-        <form onSubmit={guardarNombre} noValidate aria-busy={guardando} className="flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-4">
-          <div className="flex flex-col gap-2">
-            <label htmlFor="ajustes-nombre" className="text-base font-medium text-texto">Nombre del local</label>
-            <input
-              id="ajustes-nombre"
-              value={nombre}
-              onChange={(e) => setNombre(e.target.value)}
-              aria-invalid={Boolean(error)}
-              aria-describedby={error ? 'ajustes-nombre-error' : undefined}
-              className={CAMPO}
-            />
-            {error ? <p id="ajustes-nombre-error" role="alert" className="text-sm text-error">{error}</p> : null}
-          </div>
-          <div className="flex justify-end">
-            <button type="submit" disabled={guardando} className={BOTON}>{guardando ? 'Guardando…' : 'Guardar'}</button>
-          </div>
-        </form>
+        <h2 id="ajustes-local" className={TITULO_GRUPO}>Local</h2>
+        <div className={GRUPO}>
+          {locales.length > 1 ? (
+            <div className={FILA}>
+              <label htmlFor="ajustes-local-elegido" className="text-base text-texto">Local activo</label>
+              <select id="ajustes-local-elegido" value={ficha.id} onChange={(e) => elegirLocal(e.target.value)} className={`${CAMPO} w-auto max-w-[60%]`}>
+                {locales.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
+              </select>
+            </div>
+          ) : (
+            <dl className={FILA}>
+              <dt className="text-base text-texto">Nombre</dt>
+              <dd className="truncate text-base text-texto-2">{ficha.nombre}</dd>
+            </dl>
+          )}
+          <dl className={FILA}>
+            <dt className="text-base text-texto">Tu rol</dt>
+            <dd className="text-base text-texto-2 first-letter:uppercase">{local?.rol ?? 'Sin dato'}</dd>
+          </dl>
+          <dl className={FILA}>
+            <dt className="text-base text-texto">Zona horaria</dt>
+            <dd className="truncate text-base text-texto-2">{ficha.zonaHoraria}</dd>
+          </dl>
+        </div>
       </section>
 
       <section aria-labelledby="ajustes-reservas" className="flex flex-col gap-3">
-        <h2 id="ajustes-reservas" className="px-1 text-sm font-semibold text-texto-2">Reservas</h2>
-        <div className="divide-y divide-linea rounded-2xl border border-linea bg-superficie">
-          <Interruptor
-            etiqueta="Permitir reservas para el mismo día"
-            descripcion="Los clientes pueden reservar un turno de hoy."
-            activo={ajustes.reservaMismoDia}
-            ocupado={ocupado === 'reservaMismoDia'}
-            onCambio={alternar('reservaMismoDia', 'Reservas para el mismo día')}
-          />
+        <h2 id="ajustes-reservas" className={TITULO_GRUPO}>Reservas</h2>
+        <div className={GRUPO}>
+          <dl className={FILA}>
+            <dt className="text-base text-texto">Seña</dt>
+            <dd className="text-base text-texto-2 tabular-nums">{ficha.senaPorcentaje > 0 ? `${ficha.senaPorcentaje}% del turno` : 'No pide seña'}</dd>
+          </dl>
+          <dl className={FILA}>
+            <dt className="text-base text-texto">Cancelación sin cargo</dt>
+            <dd className="text-base text-texto-2 tabular-nums">Hasta {ficha.cancelacionHoras} h antes</dd>
+          </dl>
         </div>
       </section>
 
-      <section aria-labelledby="ajustes-avisos" className="flex flex-col gap-3">
-        <h2 id="ajustes-avisos" className="px-1 text-sm font-semibold text-texto-2">Avisos</h2>
-        <div className="divide-y divide-linea rounded-2xl border border-linea bg-superficie">
-          <Interruptor
-            etiqueta="Avisar al cliente al confirmar"
-            activo={ajustes.avisoConfirmacion}
-            ocupado={ocupado === 'avisoConfirmacion'}
-            onCambio={alternar('avisoConfirmacion', 'Aviso al confirmar')}
-          />
-          <Interruptor
-            etiqueta="Avisos por WhatsApp"
-            descripcion="Todavía no conectado. Hoy el aviso lo enviás vos desde el enlace de WhatsApp."
-            activo={ajustes.avisoWhatsapp}
-            ocupado={ocupado === 'avisoWhatsapp'}
-            onCambio={alternar('avisoWhatsapp', 'Avisos por WhatsApp')}
-          />
-        </div>
+      <section aria-labelledby="ajustes-canchas" className="flex flex-col gap-3">
+        <h2 id="ajustes-canchas" className={TITULO_GRUPO}>Canchas activas</h2>
+        {ficha.canchas.length === 0 ? (
+          <p className="px-1 text-base text-texto-2">Todavía no hay canchas activas.</p>
+        ) : (
+          <ul className={GRUPO}>
+            {ficha.canchas.map((c) => <li key={c.id} className={`${FILA} text-base text-texto`}>{c.nombre}</li>)}
+          </ul>
+        )}
       </section>
-    </>
+
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Link href="/local" className={BOTON_SECUNDARIO}>Editar ficha, fotos y canchas</Link>
+        <button type="button" onClick={salir} disabled={saliendo} className={BOTON_SECUNDARIO}>{saliendo ? 'Cerrando…' : 'Cerrar sesión'}</button>
+      </div>
+      <p className="-mt-4 text-sm text-texto-2">La seña y la política de cancelación todavía no se editan desde acá.</p>
+    </div>
   );
 }

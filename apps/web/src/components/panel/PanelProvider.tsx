@@ -3,31 +3,44 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   cambiarEstadoTurno,
-  guardarAjustes,
-  guardarTurno as guardarTurnoApi,
-  listarTransacciones,
+  crearTurno as crearTurnoApi,
+  haySesion,
+  listarLocales,
+  listarMovimientos,
   listarTurnos,
-  obtenerAjustes,
-  registrarTransaccion as registrarTransaccionApi,
+  obtenerFicha,
+  registrarMovimiento as registrarMovimientoApi,
+  registrarSena as registrarSenaApi,
+  type EstadoDestino,
 } from '@/lib/api/panel';
-import type { Ajustes, EstadoTurno, NuevaTransaccion, NuevoTurno, Transaccion, Turno } from '@/types/panel';
+import { fechaLocal } from '@/lib/publico';
+import type { FichaLocal, Local, MedioCobro, Movimiento, NuevoMovimiento, NuevoTurno, Turno } from '@/types/panel';
 
 export type Tono = 'ok' | 'error';
-export type Carga = 'cargando' | 'listo' | 'error';
+/** Estado del acceso y de la carga inicial del panel. */
+export type Carga = 'cargando' | 'sin_sesion' | 'sin_local' | 'listo' | 'error';
+
+type Datos = { ficha: FichaLocal; hoy: string; turnos: Turno[]; movimientos: Movimiento[] };
 
 type Ctx = {
-  turnos: Turno[];
-  transacciones: Transaccion[];
-  ajustes: Ajustes | null;
-  /** Estado de la carga inicial del panel. */
   carga: Carga;
   reintentar: () => void;
-  /** Versión de los turnos: cambia con cada escritura para que las vistas vuelvan a consultar. */
+  locales: Local[];
+  local: Local | null;
+  elegirLocal: (id: string) => void;
+  ficha: FichaLocal | null;
+  /** Fecha de hoy (YYYY-MM-DD) en la zona horaria del local. */
+  hoy: string;
+  /** Turnos de hoy. Otras fechas las consulta la vista de turnos. */
+  turnos: Turno[];
+  /** Movimientos de caja de hoy. */
+  movimientos: Movimiento[];
+  /** Cambia con cada escritura de turnos para que las vistas vuelvan a consultar. */
   versionTurnos: number;
-  guardarTurno: (datos: NuevoTurno & { id?: string }) => Promise<Turno>;
-  cambiarEstado: (id: string, estado: EstadoTurno) => Promise<void>;
-  registrarTransaccion: (datos: NuevaTransaccion) => Promise<Transaccion>;
-  cambiarAjustes: (p: Partial<Ajustes>) => Promise<void>;
+  crearTurno: (datos: NuevoTurno) => Promise<Turno>;
+  cambiarEstado: (turno: Turno, estado: EstadoDestino) => Promise<Turno>;
+  registrarSena: (turno: Turno, medio: MedioCobro) => Promise<Turno>;
+  registrarMovimiento: (datos: NuevoMovimiento) => Promise<Movimiento>;
   mensaje: { texto: string; tono: Tono } | null;
   avisar: (texto: string, tono?: Tono) => void;
 };
@@ -35,10 +48,10 @@ type Ctx = {
 const PanelCtx = createContext<Ctx | null>(null);
 
 export function PanelProvider({ children }: { children: ReactNode }) {
-  const [turnos, setTurnos] = useState<Turno[]>([]);
-  const [transacciones, setTransacciones] = useState<Transaccion[]>([]);
-  const [ajustes, setAjustes] = useState<Ajustes | null>(null);
   const [carga, setCarga] = useState<Carga>('cargando');
+  const [locales, setLocales] = useState<Local[]>([]);
+  const [localId, setLocalId] = useState<string | null>(null);
+  const [datos, setDatos] = useState<Datos | null>(null);
   const [intento, setIntento] = useState(0);
   const [versionTurnos, setVersionTurnos] = useState(0);
   const [mensaje, setMensaje] = useState<{ texto: string; tono: Tono } | null>(null);
@@ -54,16 +67,26 @@ export function PanelProvider({ children }: { children: ReactNode }) {
     if (temporizador.current) clearTimeout(temporizador.current);
   }, []);
 
-  // Carga inicial desde la capa de servicios. `intento` permite reintentar tras un error.
+  // Carga: sesión → locales de la persona → ficha, turnos y caja de hoy del local elegido.
   useEffect(() => {
     let vigente = true;
-    Promise.all([listarTurnos(), listarTransacciones(), obtenerAjustes()])
-      .then(([t, c, a]) => {
+    (async () => {
+      if (!(await haySesion())) return { carga: 'sin_sesion' as const };
+      const lista = await listarLocales();
+      if (lista.length === 0) return { carga: 'sin_local' as const };
+      const elegido = lista.find((l) => l.id === localId) ?? lista[0]!;
+      const ficha = await obtenerFicha(elegido.id);
+      const hoy = fechaLocal(ficha.zonaHoraria);
+      const [turnos, movimientos] = await Promise.all([listarTurnos(ficha, hoy), listarMovimientos(ficha, hoy)]);
+      return { carga: 'listo' as const, lista, elegido, datos: { ficha, hoy, turnos, movimientos } };
+    })()
+      .then((r) => {
         if (!vigente) return;
-        setTurnos(t);
-        setTransacciones(c);
-        setAjustes(a);
-        setCarga('listo');
+        if (r.carga === 'listo') {
+          setLocales(r.lista);
+          setDatos(r.datos);
+        }
+        setCarga(r.carga);
       })
       .catch(() => {
         if (vigente) setCarga('error');
@@ -71,55 +94,101 @@ export function PanelProvider({ children }: { children: ReactNode }) {
     return () => {
       vigente = false;
     };
-  }, [intento]);
+  }, [intento, localId]);
 
   const reintentar = useCallback(() => {
     setCarga('cargando');
     setIntento((n) => n + 1);
   }, []);
 
-  const guardarTurno = useCallback(async (datos: NuevoTurno & { id?: string }) => {
-    const guardado = await guardarTurnoApi(datos);
-    setTurnos((lista) => (lista.some((t) => t.id === guardado.id) ? lista.map((t) => (t.id === guardado.id ? guardado : t)) : [...lista, guardado]));
+  const elegirLocal = useCallback((id: string) => {
+    setCarga('cargando');
+    setLocalId(id);
+  }, []);
+
+  const ficha = datos?.ficha ?? null;
+  const hoy = datos?.hoy ?? '';
+
+  // Refleja un turno escrito en la lista de hoy (si es de hoy) y avisa a las vistas que consultan otras fechas.
+  const reflejar = useCallback((t: Turno, esNuevo: boolean) => {
+    setDatos((d) => {
+      if (!d) return d;
+      const esDeHoy = fechaLocalDe(t.iniciaEn, d.ficha.zonaHoraria) === d.hoy;
+      const existe = d.turnos.some((x) => x.id === t.id);
+      if (!esDeHoy && !existe) return d;
+      const turnos = existe ? d.turnos.map((x) => (x.id === t.id ? t : x)) : esNuevo ? [...d.turnos, t] : d.turnos;
+      return { ...d, turnos: [...turnos].sort((a, b) => a.iniciaEn.localeCompare(b.iniciaEn) || a.cancha.localeCompare(b.cancha)) };
+    });
     setVersionTurnos((v) => v + 1);
-    return guardado;
   }, []);
 
-  const cambiarEstado = useCallback(async (id: string, estado: EstadoTurno) => {
-    const actualizado = await cambiarEstadoTurno(id, estado);
-    setTurnos((lista) => lista.map((t) => (t.id === actualizado.id ? actualizado : t)));
-    setVersionTurnos((v) => v + 1);
-  }, []);
+  const crearTurno = useCallback(
+    async (nuevo: NuevoTurno) => {
+      if (!ficha) throw new Error('Panel sin local cargado');
+      const t = await crearTurnoApi(ficha, nuevo);
+      reflejar(t, true);
+      return t;
+    },
+    [ficha, reflejar],
+  );
 
-  const registrarTransaccion = useCallback(async (datos: NuevaTransaccion) => {
-    const nueva = await registrarTransaccionApi(datos);
-    setTransacciones((lista) => [nueva, ...lista]);
-    return nueva;
-  }, []);
+  const cambiarEstado = useCallback(
+    async (turno: Turno, estado: EstadoDestino) => {
+      if (!ficha) throw new Error('Panel sin local cargado');
+      const t = await cambiarEstadoTurno(ficha, turno, estado);
+      reflejar(t, false);
+      return t;
+    },
+    [ficha, reflejar],
+  );
 
-  const cambiarAjustes = useCallback(async (p: Partial<Ajustes>) => {
-    const nuevos = await guardarAjustes(p);
-    setAjustes(nuevos);
-  }, []);
+  const registrarSena = useCallback(
+    async (turno: Turno, medio: MedioCobro) => {
+      if (!ficha) throw new Error('Panel sin local cargado');
+      const t = await registrarSenaApi(ficha, turno, medio);
+      reflejar(t, false);
+      return t;
+    },
+    [ficha, reflejar],
+  );
+
+  const registrarMovimiento = useCallback(
+    async (nuevo: NuevoMovimiento) => {
+      if (!ficha || !datos) throw new Error('Panel sin local cargado');
+      const cliente = nuevo.turnoId ? datos.turnos.find((t) => t.id === nuevo.turnoId)?.cliente : null;
+      const m = await registrarMovimientoApi(ficha, nuevo, cliente);
+      setDatos((d) => (d ? { ...d, movimientos: [m, ...d.movimientos] } : d));
+      return m;
+    },
+    [ficha, datos],
+  );
 
   const valor = useMemo<Ctx>(
     () => ({
-      turnos,
-      transacciones,
-      ajustes,
       carga,
       reintentar,
+      locales,
+      local: locales.find((l) => l.id === datos?.ficha.id) ?? null,
+      elegirLocal,
+      ficha,
+      hoy,
+      turnos: datos?.turnos ?? [],
+      movimientos: datos?.movimientos ?? [],
       versionTurnos,
-      guardarTurno,
+      crearTurno,
       cambiarEstado,
-      registrarTransaccion,
-      cambiarAjustes,
+      registrarSena,
+      registrarMovimiento,
       mensaje,
       avisar,
     }),
-    [turnos, transacciones, ajustes, carga, reintentar, versionTurnos, guardarTurno, cambiarEstado, registrarTransaccion, cambiarAjustes, mensaje, avisar],
+    [carga, reintentar, locales, elegirLocal, ficha, hoy, datos, versionTurnos, crearTurno, cambiarEstado, registrarSena, registrarMovimiento, mensaje, avisar],
   );
   return <PanelCtx.Provider value={valor}>{children}</PanelCtx.Provider>;
+}
+
+function fechaLocalDe(iso: string, zona: string): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
 }
 
 export function usePanel(): Ctx {

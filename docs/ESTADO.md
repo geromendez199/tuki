@@ -554,3 +554,22 @@ Hallazgo: el repo ya tiene el dominio del local (reservas, caja, equipo, ficha).
 - Permisos de `crear_reserva` para miembros del local.
 - Que el remoto tenga las mismas funciones que el repo.
 - Que `mis_locales` y los `select` con RLS devuelvan datos para un usuario de prueba.
+
+## Panel del local conectado a Supabase · código (06/12/2026, sin migraciones nuevas, sin aplicar al remoto)
+Reemplaza al panel en memoria. Las escrituras pasan por las RPC existentes; el servidor valida permisos, solapamientos, estados y saldos.
+- Lectura: `mis_locales`, `venues`, `resources`, `bookings` (RLS del local), `pos_transactions` (RLS del local), `disponibilidad`.
+- Escritura: `crear_reserva` (con `cambiar_estado_reserva` a confirmado si se pide sin seña), `cambiar_estado_reserva` (confirmar, completar, no vino, cancelar), `registrar_sena`, `registrar_movimiento_caja`, `actualizar_local` no se usa desde el panel.
+- Ajustes: solo lectura y cierre de sesión. La seña y la política se editan en `/local`.
+- Sin sesión: el panel muestra "Ingresá para ver el panel." con enlace a `/ingresar`. Sin local: aviso con enlace a `/explorar`.
+- Discrepancias corregidas: medios `mercado_pago` y `tarjeta`; estados reales de reserva (`pending_payment` se muestra como "Esperando seña").
+- Quitados: `latencia.ts` y `useDiferido.ts` (la latencia simulada ya no aplica).
+
+### Verificación
+- `npm run typecheck` OK; `npm run lint -w @tuki/web` OK (0 errores, 0 advertencias); `npm test` con `# pass 20` y `# fail 0`; `npm run build` rc=0 sin advertencias.
+- Prueba en Chromium contra el build de producción local (puerto 3100), con la API del navegador interceptada para simular un usuario con local. Verificado en 375 y 1280 px: sin scroll horizontal, sin errores de consola, controles de 44 px o más.
+- Flujos verificados: seña → confirmado; completar antes de tiempo muestra el error del servidor; conflicto de horario en el formulario; carga de turno con aviso; grilla con libres y ocupados; cobro con error de saldo y cobro válido.
+
+### No verificado
+- Contra la base real con una cuenta de staff: la API anónima recibe `42501` en `bookings` y `pos_transactions`, lo esperado por RLS. Falta probar con una cuenta del equipo.
+- Cuando `crear_reserva` rechace un horario, el mensaje depende del código `turno_ocupado`. Falta comprobarlo contra el remoto.
+- Que el remoto tenga las mismas RPC que el repo (ver el análisis anterior de esta sección).

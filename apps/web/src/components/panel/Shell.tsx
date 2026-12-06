@@ -16,11 +16,28 @@ const SECCIONES = [
 
 const esActiva = (href: string, ruta: string) => (href === '/panel' ? ruta === '/panel' : ruta.startsWith(href));
 
+function Acceso({ titulo, texto, href, accion }: { titulo: string; texto: string; href: string; accion: string }) {
+  return (
+    <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-16 text-center">
+      <span className="inline-flex size-12 items-center justify-center rounded-full bg-marca-suave text-marca">
+        <Icono nombre="candado" className="size-6" />
+      </span>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight text-texto">{titulo}</h1>
+        <p className="text-base text-texto-2">{texto}</p>
+      </div>
+      <Link href={href} className="inline-flex min-h-12 items-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]">
+        {accion}
+      </Link>
+    </div>
+  );
+}
+
 /** Shell del panel: barra lateral en escritorio, cabecera y Tab Bar en móvil, avisos arriba. */
 export function Shell({ children }: { children: ReactNode }) {
   const ruta = usePathname();
-  const { ajustes, mensaje } = usePanel();
-  const nombreLocal = ajustes?.nombreLocal ?? '';
+  const { carga, ficha, mensaje } = usePanel();
+  const nombreLocal = ficha?.nombre ?? '';
 
   return (
     <div className="min-h-dvh bg-fondo text-texto">
@@ -56,7 +73,23 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
 
         <main id="contenido" className="mx-auto w-full max-w-6xl p-4 pb-28 sm:p-6 lg:p-8 lg:pb-8">
-          {children}
+          {carga === 'sin_sesion' ? (
+            <Acceso
+              titulo="Ingresá para ver el panel."
+              texto="El panel muestra los turnos y la caja de tu local. Necesitamos saber quién sos."
+              href={`/ingresar?volver=${encodeURIComponent(ruta)}`}
+              accion="Iniciar sesión"
+            />
+          ) : carga === 'sin_local' ? (
+            <Acceso
+              titulo="Tu cuenta no administra ningún local."
+              texto="Si trabajás en un local, pedile a quien lo administra que te sume al equipo."
+              href="/explorar"
+              accion="Ver turnos para reservar"
+            />
+          ) : (
+            children
+          )}
         </main>
       </div>
 

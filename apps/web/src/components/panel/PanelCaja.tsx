@@ -5,8 +5,9 @@ import { CabeceraVista } from './CabeceraVista';
 import { Segmentado } from './Controles';
 import { FormularioCobro } from './FormularioCobro';
 import { Hoja } from './Hoja';
-import { MEDIO_ETIQUETA, formatearPesos } from './datos';
+import { BOTON_PRIMARIO, MEDIOS, MEDIO_ETIQUETA, METRICA, fechaLarga } from './datos';
 import { usePanel } from './PanelProvider';
+import { importe } from '@/lib/publico';
 import type { MedioCobro } from '@/types/panel';
 import { Icono } from '@/components/Icon';
 import { EsqueletoFilas, EsqueletoMetricas } from '@/components/ui/Esqueleto';
@@ -15,34 +16,28 @@ import { EstadoVacio } from '@/components/ui/EstadoVacio';
 
 type Filtro = 'todos' | MedioCobro;
 
-const METRICA = 'flex flex-col gap-2 rounded-2xl border border-linea bg-superficie p-5';
-const FILTROS: { valor: Filtro; texto: string }[] = [
-  { valor: 'todos', texto: 'Todos' },
-  { valor: 'efectivo', texto: 'Efectivo' },
-  { valor: 'transferencia', texto: 'Transferencia' },
-  { valor: 'mercadopago', texto: 'Mercado Pago' },
-];
+const FILTROS: { valor: Filtro; texto: string }[] = [{ valor: 'todos', texto: 'Todos' }, ...MEDIOS.map((m) => ({ valor: m, texto: MEDIO_ETIQUETA[m] }))];
 
 export function PanelCaja() {
-  const { transacciones, carga, reintentar } = usePanel();
+  const { ficha, hoy, movimientos, carga, reintentar } = usePanel();
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [nuevo, setNuevo] = useState(false);
   const cerrar = useCallback(() => setNuevo(false), []);
 
-  const total = useMemo(() => transacciones.reduce((s, t) => s + t.montoCentavos, 0), [transacciones]);
+  const total = useMemo(() => movimientos.reduce((s, m) => s + m.montoCentavos, 0), [movimientos]);
   const porMedio = useMemo(() => {
-    const acumulado: Record<MedioCobro, number> = { efectivo: 0, transferencia: 0, mercadopago: 0 };
-    for (const t of transacciones) acumulado[t.medio] += t.montoCentavos;
+    const acumulado: Record<MedioCobro, number> = { efectivo: 0, transferencia: 0, mercado_pago: 0, tarjeta: 0 };
+    for (const m of movimientos) acumulado[m.medio] += m.montoCentavos;
     return acumulado;
-  }, [transacciones]);
-  const visibles = transacciones.filter((t) => filtro === 'todos' || t.medio === filtro);
+  }, [movimientos]);
+  const visibles = movimientos.filter((m) => filtro === 'todos' || m.medio === filtro);
 
   const cabecera = (
     <CabeceraVista
       titulo="Caja"
-      contexto="Cobros registrados a mano. Datos de ejemplo."
+      contexto={hoy ? `${fechaLarga(hoy)} · cobros registrados a mano` : undefined}
       acciones={
-        <button type="button" onClick={() => setNuevo(true)} disabled={carga !== 'listo'} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-marca px-5 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] disabled:opacity-60">
+        <button type="button" onClick={() => setNuevo(true)} disabled={carga !== 'listo'} className={BOTON_PRIMARIO}>
           <Icono nombre="mas" className="size-5" />
           Registrar cobro
         </button>
@@ -59,7 +54,7 @@ export function PanelCaja() {
     );
   }
 
-  if (carga === 'cargando') {
+  if (carga !== 'listo' || !ficha) {
     return (
       <div className="flex flex-col gap-8">
         {cabecera}
@@ -73,18 +68,19 @@ export function PanelCaja() {
     <div className="flex flex-col gap-8">
       {cabecera}
 
-      <section aria-label="Resumen de caja" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className={METRICA}>
-          <p className="text-sm text-texto-2">Total cobrado</p>
-          <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{formatearPesos(total)}</p>
+      <section aria-label="Resumen de caja" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className={`${METRICA} sm:col-span-2 lg:col-span-1`}>
+          <p className="text-sm text-texto-2">Total del día</p>
+          <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{importe(total, ficha.moneda)}</p>
         </div>
-        {(Object.keys(porMedio) as MedioCobro[]).map((m) => (
+        {MEDIOS.map((m) => (
           <div key={m} className={METRICA}>
             <p className="text-sm text-texto-2">{MEDIO_ETIQUETA[m]}</p>
-            <p className="text-2xl font-semibold tracking-tight tabular-nums text-texto">{formatearPesos(porMedio[m])}</p>
+            <p className="text-2xl font-semibold tracking-tight tabular-nums text-texto">{importe(porMedio[m], ficha.moneda)}</p>
           </div>
         ))}
       </section>
+      <p className="-mt-4 text-sm text-texto-2">La caja suma cobros de saldo y ventas. Las señas se registran en cada turno y no entran en este total.</p>
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -96,21 +92,21 @@ export function PanelCaja() {
         </p>
 
         {visibles.length === 0 ? (
-          transacciones.length === 0 ? (
-            <EstadoVacio icono="caja" titulo="Todavía no hay cobros." texto="Registrá la seña o el pago de un turno." accion={{ texto: 'Registrar el primer cobro', onClick: () => setNuevo(true) }} />
+          movimientos.length === 0 ? (
+            <EstadoVacio icono="caja" titulo="Todavía no hay cobros hoy." texto="Registrá el saldo de un turno o una venta." accion={{ texto: 'Registrar el primer cobro', onClick: () => setNuevo(true) }} />
           ) : (
             <EstadoVacio icono="caja" titulo="No hay cobros con ese medio." accion={{ texto: 'Ver todos los medios', onClick: () => setFiltro('todos') }} />
           )
         ) : (
           <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
-            {visibles.map((t) => (
-              <li key={t.id} className="flex min-h-14 items-center gap-4 px-4 py-3.5">
-                <span className="w-12 shrink-0 text-base font-semibold tabular-nums text-texto">{t.hora}</span>
+            {visibles.map((m) => (
+              <li key={m.id} className="flex min-h-14 items-center gap-4 px-4 py-3.5">
+                <span className="w-12 shrink-0 text-base font-semibold tabular-nums text-texto">{m.hora}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-base text-texto">{t.cliente}</p>
-                  <p className="text-sm text-texto-2">{t.concepto} · {MEDIO_ETIQUETA[t.medio]}</p>
+                  <p className="truncate text-base text-texto">{m.cliente ?? m.concepto}</p>
+                  <p className="text-sm text-texto-2">{m.cliente ? `${m.concepto} · ` : ''}{MEDIO_ETIQUETA[m.medio]}</p>
                 </div>
-                <span className="shrink-0 text-base font-semibold tabular-nums text-texto">{formatearPesos(t.montoCentavos)}</span>
+                <span className="shrink-0 text-base font-semibold tabular-nums text-texto">{importe(m.montoCentavos, ficha.moneda)}</span>
               </li>
             ))}
           </ul>
@@ -118,7 +114,7 @@ export function PanelCaja() {
       </div>
 
       <Hoja abierta={nuevo} onCerrar={cerrar} titulo="Registrar cobro">
-        <FormularioCobro onGuardado={cerrar} onCancelar={cerrar} />
+        {nuevo ? <FormularioCobro onGuardado={cerrar} onCancelar={cerrar} /> : null}
       </Hoja>
     </div>
   );
