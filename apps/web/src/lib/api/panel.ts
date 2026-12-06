@@ -327,7 +327,7 @@ export async function registrarMovimiento(ficha: FichaLocal, datos: NuevoMovimie
 }
 
 // ---- Ficha del local: datos, fotos, logo y canchas ----
-// Las escrituras usan las mismas RPC que ya estaban en /local (guardar_ficha_local, guardar_recurso,
+// Las escrituras usan las RPC de la ficha del local (guardar_ficha_local, guardar_recurso,
 // registrar_foto_local, registrar_logo_local, quitar_foto_local). Las fotos y el logo se suben a Storage
 // en la carpeta del local; la RPC verifica que la ruta sea de ese local antes de registrarla.
 

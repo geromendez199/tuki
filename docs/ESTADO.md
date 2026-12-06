@@ -588,3 +588,7 @@ Reemplaza al panel en memoria. Las escrituras pasan por las RPC existentes; el s
 - Ajustes del panel enlaza a `/panel/local`.
 - Verificado en Chromium contra el build local (375 y 1280 px): sin scroll horizontal ni errores de consola; WhatsApp inválido muestra el aviso y no llama a la RPC; guardar ficha envía `+5493492123456` y el mapa de servicios; editar cancha envía el precio en centavos (25000 pesos → 2500000); quitar foto llama a la RPC; `/local` → `/panel/local` con redirección 307.
 - No verificado: subida real de foto o logo a Storage (la prueba interceptó Storage). Tampoco la revisión del equipo sobre la base real con una cuenta de staff.
+
+### `/local` eliminado (06/12/2026)
+- Se quitó `apps/web/src/app/local/`. `/local` responde 404. Los enlaces guardados a `/local` ya no llevan a ningún lado: el equipo entra por `/panel`.
+- Verificado: `npm run typecheck` rc=0; `npm run lint -w @tuki/web` sin errores ni advertencias; `npm test` con `# pass 20` y `# fail 0`; `npm run build` rc=0 sin advertencias. En el servidor local: `/local` 404, `/panel`, `/panel/local` y `/panel/ajustes` 200.
