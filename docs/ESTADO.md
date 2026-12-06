@@ -268,6 +268,17 @@ Bloqueos:
 - **Login sin bloqueo:** el dueño lo pidió así. Supabase Auth mantiene su límite propio de intentos por IP, pero un código de 6 dígitos sin bloqueo es vulnerable a fuerza bruta.
 - **Auth:** para cuentas con DNI hace falta desactivar la confirmación por email en Supabase Auth, o las cuentas quedan sin confirmar. Eso es un cambio de configuración del proyecto que hace el dueño.
 
+## Fase 2 · aplicación al remoto (06/12/2026)
+
+Autorizado por el dueño, sin pg_dump (decisión registrada en CLAUDE.md, commit 5c1935c).
+
+- Aplicadas con `apply_migration` en este orden: `plataforma_roles_ficha_local`, `fotos_logos_storage`, `compartir_turno_buscadores`, `torneos_reportes`. Cada una devolvió `success: true`.
+- Verificado en remoto: tablas `plataforma_roles`, `plataforma_ajustes`, `venue_fotos`, `turno_enlaces`, `busquedas`, `busqueda_interes`, `torneos`, `torneo_inscripciones`, `reportes`; 29 funciones RPC públicas; buckets `locales-fotos` y `locales-logos`; RLS activo en `venue_fotos`; `plataforma_ajustes` con moderación de fotos y logos activa, torneos sin revisión.
+- Advisors de seguridad: `rls_enabled_no_policy` en `reportes`, `torneo_inscripciones` y `turno_enlaces`. Es intencional: esas tablas no tienen lectura directa; se acceden sólo por RPC. Queda documentado.
+- Cadena local completa (PostgreSQL 16, no 17 como pide CLAUDE.md): `entorno_local.sql`, 14 migraciones en orden, `reservas.sql`, `acceso_dni.sql`, `fase_1_1.sql`, `fase_2_producto.sql`. Todo exit 0.
+- Tipos: `packages/core/src/backend/database.types.ts` ya coincide con la CLI sobre la cadena completa (`supabase@2 gen types`).
+- Pendiente: buckets `kyb-docs` y `avatares` (borrado por API de Storage). Versiones de migración del remoto distintas de los nombres de archivo.
+
 ## Limpieza de producto · solo fútbol 5, pádel y tenis
 
 - Quitado del repo: `supabase/legacy/` (54 archivos del modelo de delivery, no ejecutados; la historia queda en git), `docs/arte/` y `packages/core/src/arte/` (portadas "cuadras", sin uso en la app; sus 3 tests salen con el módulo).
