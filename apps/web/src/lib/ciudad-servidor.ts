@@ -7,11 +7,12 @@ import { CIUDAD_POR_DEFECTO, COOKIE_CIUDAD, type Ciudad, type Moneda, type Pais 
 export async function listarCiudadesActivas(): Promise<Ciudad[]> {
   const { data, error } = await supabase
     .from('cities')
-    .select('slug, nombre, provincia, pais, moneda, zona_horaria')
+    .select('id, slug, nombre, provincia, pais, moneda, zona_horaria')
     .eq('activa', true)
     .order('nombre');
   if (error || !data) return [];
   return data.map((c) => ({
+    id: c.id,
     slug: c.slug,
     nombre: c.nombre,
     provincia: c.provincia,

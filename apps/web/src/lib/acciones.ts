@@ -16,6 +16,8 @@ export async function crearHoldAccion(formData: FormData): Promise<void> {
   const telefono = texto(formData, 'telefono');
   const email = texto(formData, 'email');
   const slug = texto(formData, 'slug');
+  const sesion = texto(formData, 'sesion');
+  const accessToken = /^[A-Za-z0-9._-]{20,4096}$/.test(sesion) ? sesion : undefined;
 
   const volver = (error: string) =>
     redirect(`/reservar?recurso=${encodeURIComponent(recurso)}&inicia=${encodeURIComponent(inicia)}&slug=${encodeURIComponent(slug)}&error=${encodeURIComponent(error)}`);
@@ -27,7 +29,7 @@ export async function crearHoldAccion(formData: FormData): Promise<void> {
 
   let hold;
   try {
-    hold = await crearHold({ recursoId: recurso, iniciaEn: new Date(inicia), nombre, telefono, email: email || undefined });
+    hold = await crearHold({ recursoId: recurso, iniciaEn: new Date(inicia), nombre, telefono, email: email || undefined, accessToken });
   } catch (e) {
     volver(mensajeReserva(e));
   }

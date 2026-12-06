@@ -1,5 +1,6 @@
 'use client';
 
+import { rutaSegura } from '@/lib/volver';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useId, useState, type FormEvent } from 'react';
@@ -17,7 +18,7 @@ function restante(hasta: number) {
 
 const CAMPO = 'mt-2 block min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto placeholder:text-texto-2 focus:border-marca focus:outline-none focus-visible:ring-2 focus-visible:ring-marca disabled:opacity-60';
 
-export function FormularioCuenta({ modo }: { modo: Modo }) {
+export function FormularioCuenta({ modo, volver }: { modo: Modo; volver?: string }) {
   const router = useRouter();
   const id = useId();
   const [enviando, setEnviando] = useState(false);
@@ -72,7 +73,7 @@ export function FormularioCuenta({ modo }: { modo: Modo }) {
         setEnviando(false);
         return;
       }
-      router.replace('/');
+      router.replace(rutaSegura(volver));
       router.refresh();
     } catch {
       setError('Sin conexión. Revisá tu red y probá de nuevo.');

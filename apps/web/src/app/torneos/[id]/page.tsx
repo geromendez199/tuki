@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
+import { InscribirEquipo } from '@/components/InscribirEquipo';
 import { fechaHoraLocal, importe } from '@/lib/publico';
 import { type Moneda } from '@/lib/ciudad';
 
@@ -88,9 +89,7 @@ export default async function DetalleTorneo({ params }: { params: Promise<Params
                 ? 'Inscripción pendiente de confirmación por WhatsApp. No se cobra nada en línea.'
                 : 'Inscripción sin costo, confirmada por WhatsApp con el local.'}
             </p>
-            <p role="status" className="text-base text-texto-2">
-              Para inscribir un equipo necesitás iniciar sesión (en configuración). Esta función todavía no está activa.
-            </p>
+            <InscribirEquipo torneoId={t.id} />
           </>
         )}
       </section>

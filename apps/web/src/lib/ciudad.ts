@@ -5,6 +5,7 @@ export type Pais = 'AR' | 'ES';
 export type Moneda = 'ARS' | 'EUR';
 
 export interface Ciudad {
+  id: string;
   slug: string;
   nombre: string;
   provincia: string;

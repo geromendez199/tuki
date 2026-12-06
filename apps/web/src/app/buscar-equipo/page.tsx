@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
-import { fechaCorta, listarBusquedas } from '@/lib/publico';
+import { categoriasActivas, fechaCorta, fechaLocal, listarBusquedas } from '@/lib/publico';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
+import { InteresBoton, MisBusquedas, PublicarBusqueda } from '@/components/BuscarEquipo';
 
 export const metadata: Metadata = { title: 'Buscar equipo o rival · Tuki', description: 'Publicaciones de jugadores que buscan equipo o rival en tu ciudad.' };
 
@@ -17,7 +18,10 @@ export default async function BuscarEquipo({ searchParams }: { searchParams: Pro
   const tipo = uno(f.tipo) ?? '';
   const franja = uno(f.franja) ?? '';
   const ciudad = await ciudadOIr();
-  const { busquedas, error } = await listarBusquedas({ tipo, franja, ciudad: ciudad.slug });
+  const [{ busquedas, error }, categorias] = await Promise.all([
+    listarBusquedas({ tipo, franja, ciudad: ciudad.slug }),
+    categoriasActivas(),
+  ]);
   const filtrado = tipo || franja;
 
   return (
@@ -32,10 +36,9 @@ export default async function BuscarEquipo({ searchParams }: { searchParams: Pro
         <p className="max-w-prose text-base text-texto-2">Publicaciones de jugadores de {ciudad.nombre}. Los teléfonos no se muestran: el contacto se habilita sólo cuando el interés es aceptado.</p>
       </header>
 
-      <aside aria-label="Publicar" className="flex flex-col gap-2 rounded-sm border border-linea bg-marca-suave p-5">
-        <p className="text-base font-semibold text-texto">Publicar una búsqueda</p>
-        <p role="status" className="text-base text-texto-2">Para publicar necesitás iniciar sesión (en configuración). Esta función todavía no está activa.</p>
-      </aside>
+      <PublicarBusqueda categorias={categorias} ciudadId={ciudad.id} hoy={fechaLocal(ciudad.zona, 0)} hasta={fechaLocal(ciudad.zona, 30)} />
+
+      <MisBusquedas />
 
       <form method="get" aria-label="Filtrar publicaciones" className="flex flex-wrap items-end gap-4">
         <label className="flex flex-col gap-2 text-sm font-semibold text-texto">
@@ -86,7 +89,7 @@ export default async function BuscarEquipo({ searchParams }: { searchParams: Pro
                 {b.complejo ? ` · ${b.complejo}` : ''} · Publicó {b.autor}
               </p>
               {b.texto ? <p className="text-base leading-6 text-texto">{b.texto}</p> : null}
-              <p className="text-sm text-texto-2">Para sumarte necesitás iniciar sesión (en configuración). Esta función todavía no está activa.</p>
+              <InteresBoton busquedaId={b.id} />
             </li>
           ))}
         </ul>

@@ -1,4 +1,4 @@
-import { supabase } from './cliente';
+import { clienteConSesion, supabase } from './cliente';
 import { aErrorTuki } from './errores';
 import type { EstadoReserva } from '../domain/turnos';
 
@@ -77,6 +77,8 @@ export interface DatosReserva {
   telefono?: string;
   email?: string;
   notas?: string;
+  /** Token de la sesión de la persona: la reserva queda a su nombre (customer_id). */
+  accessToken?: string;
 }
 
 /** Crea la reserva en pending_payment con expires_at (15 min) y devuelve el código. */
@@ -140,7 +142,8 @@ export interface HoldCreado {
  * pero la reserva solo se confirma si el servidor la sigue considerando vigente.
  */
 export async function crearHold(d: DatosReserva): Promise<HoldCreado> {
-  const { data, error } = await supabase.rpc('crear_hold', {
+  const cliente = d.accessToken ? clienteConSesion(d.accessToken) : supabase;
+  const { data, error } = await cliente.rpc('crear_hold', {
     p_resource_id: d.recursoId,
     p_inicia_en: d.iniciaEn.toISOString(),
     p_nombre: d.nombre ?? undefined,

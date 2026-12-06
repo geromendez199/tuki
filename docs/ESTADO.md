@@ -466,3 +466,21 @@ Ubicación (dirección, barrio, referencia, coordenadas), WhatsApp directo, prec
 
 ### Sin verificar
 - Render de fotos y logo: compilado y tipado, sin prueba en navegador ni en Safari iOS.
+
+## Construcción de lo que faltaba · 06/12/2026
+
+### Hecho (código, tipos, build y prueba de humo sin sesión)
+- **Buscar equipo o rival:** publicar una búsqueda (`crear_busqueda`, con sesión), botón «Me interesa» (`manifestar_interes`), y «Mis búsquedas» con aceptar o rechazar (`responder_interes`) y contacto por WhatsApp sólo cuando el interés está aceptado (`contacto_interes`).
+- **Compartir turno:** las reservas nuevas hechas con sesión quedan a nombre de la persona (`crear_hold` recibe el token de la sesión del navegador, validado por Supabase). «Tus reservas» en la home permite crear el enlace (`crear_enlace_turno`) y enviarlo por WhatsApp. El enlace abre `/t/[token]`.
+- **Inscripción a torneos:** formulario en el detalle del torneo (`inscribir_equipo`), sólo con inscripciones abiertas y sesión.
+- **Ingreso con retorno:** `/ingresar?volver=…` vuelve a la página de origen. Sólo acepta rutas internas.
+- Prueba de humo en Chromium (390 px, sin sesión): `/`, `/buscar-equipo`, `/torneos` y `/explorar` responden 200, sin errores de JS, y muestran el aviso para iniciar sesión.
+
+### No probado
+- **Flujo con sesión de punta a punta** (publicar, interés, aceptar, contacto, reservar con sesión, compartir, inscribir). No se crearon cuentas de prueba en producción: falta autorización explícita para eso.
+- Safari iOS y Chrome Android: sin prueba en dispositivo.
+
+### Pendientes
+- Carga de datos del local (ubicación, WhatsApp, precio, fotos, logo, servicios): sin pantalla. Es el modo Equipo del local.
+- Íconos propios para servicios nuevos (espacio social, baños, alquileres).
+- Migración `20261206150000_quitar_futbol_7` ya aplicada. Commit de esta etapa sin merge a `main`.

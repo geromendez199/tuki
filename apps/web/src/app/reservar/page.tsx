@@ -8,6 +8,7 @@ import { crearHoldAccion } from '@/lib/acciones';
 import { fechaDeInstante, fechaLocal, horaLocal, importe } from '@/lib/publico';
 import { fechaLarga } from '@/lib/reservas-web';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
+import { SesionOculta } from '@/components/SesionOculta';
 import { textoCobro } from '@/lib/ciudad';
 import { modoCobro } from '@/lib/pagos';
 
@@ -72,6 +73,7 @@ export default async function Reservar({ searchParams }: { searchParams: Promise
         <input type="hidden" name="recurso" value={recurso} />
         <input type="hidden" name="inicia" value={slot.inicia.toISOString()} />
         <input type="hidden" name="slug" value={slug} />
+        <SesionOculta />
 
         <div className="flex flex-col gap-2">
           <label htmlFor="nombre" className={etiqueta}>Nombre</label>

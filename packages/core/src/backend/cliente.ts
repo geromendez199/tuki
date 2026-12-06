@@ -12,3 +12,11 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_CLAVE_PUBL
     detectSessionInUrl: true,
   },
 });
+
+/** Cliente de servidor con la sesión de una persona: las RPC ven su identidad (auth.uid()). Sin persistencia. */
+export function clienteConSesion(accessToken: string) {
+  return createClient<Database>(SUPABASE_URL, SUPABASE_CLAVE_PUBLICABLE, {
+    global: { headers: { Authorization: `Bearer ${accessToken}` } },
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}

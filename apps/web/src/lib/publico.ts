@@ -134,7 +134,7 @@ type FilaLocal = {
   pausado_whatsapp: boolean;
   amenities: Record<string, boolean>;
   medios_cobro: string[];
-  cities: { slug: string; nombre: string; provincia: string; pais: 'AR' | 'ES'; moneda: Moneda; zona_horaria: string };
+  cities: { id: string; slug: string; nombre: string; provincia: string; pais: 'AR' | 'ES'; moneda: Moneda; zona_horaria: string };
   resources: Array<{
     id: string;
     nombre: string;
@@ -147,7 +147,7 @@ type FilaLocal = {
   }>;
 };
 
-const SELECT_LOCAL = 'id, slug, nombre, descripcion, direccion, barrio, referencia_acceso, latitud, longitud, whatsapp, pausado_whatsapp, amenities, medios_cobro, cities!inner(slug, nombre, provincia, pais, moneda, zona_horaria), resources(id, nombre, techada, superficie, duracion_minutos, precio_base_centavos, activo, categories(slug, nombre))';
+const SELECT_LOCAL = 'id, slug, nombre, descripcion, direccion, barrio, referencia_acceso, latitud, longitud, whatsapp, pausado_whatsapp, amenities, medios_cobro, cities!inner(id, slug, nombre, provincia, pais, moneda, zona_horaria), resources(id, nombre, techada, superficie, duracion_minutos, precio_base_centavos, activo, categories(slug, nombre))';
 
 const numero = (v: number | string | null): number | null => (v === null ? null : Number(v));
 
@@ -165,6 +165,7 @@ const aLocal = (f: FilaLocal): LocalPublico => ({
   amenities: f.amenities ?? {},
   medios: f.medios_cobro ?? [],
   ciudad: {
+    id: f.cities.id,
     slug: f.cities.slug,
     nombre: f.cities.nombre,
     provincia: f.cities.provincia,

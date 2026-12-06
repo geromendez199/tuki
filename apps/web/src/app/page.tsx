@@ -4,6 +4,7 @@ import { CATEGORIAS, SERVICIOS_TARJETA, AMENITIES, buscarLocales, enlaceMapa, en
 import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { Cancha, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
 import { Pie } from '@/components/Pie';
+import { MisReservas } from '@/components/MisReservas';
 
 // Deporte visual de cada local: el de su primera cancha. Si no hay categoría, no se dibuja plano.
 const deporteDeCategoria = (slug: string | undefined): Deporte | null => {
@@ -165,6 +166,8 @@ export default async function Inicio() {
           </ul>
         )}
       </section>
+      <div className="px-4 sm:px-6 lg:px-8 pt-12"><MisReservas /></div>
+
       <div className="px-4 sm:px-6 lg:px-8 pt-12"><Pie /></div>
     </main>
   );
