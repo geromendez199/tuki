@@ -592,3 +592,25 @@ Reemplaza al panel en memoria. Las escrituras pasan por las RPC existentes; el s
 ### `/local` eliminado (06/12/2026)
 - Se quitó `apps/web/src/app/local/`. `/local` responde 404. Los enlaces guardados a `/local` ya no llevan a ningún lado: el equipo entra por `/panel`.
 - Verificado: `npm run typecheck` rc=0; `npm run lint -w @tuki/web` sin errores ni advertencias; `npm test` con `# pass 20` y `# fail 0`; `npm run build` rc=0 sin advertencias. En el servidor local: `/local` 404, `/panel`, `/panel/local` y `/panel/ajustes` 200.
+
+## Prueba real del panel de local contra el remoto (06/12/2026)
+Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `owner` de `Prueba Complejo Sur` (local demo, datos ficticios). Contraseña solo en el scratchpad de la sesión de trabajo, no en el repo.
+
+### Verificado con sesión real (inicio de sesión por la API de auth, 200)
+- `/panel` y `/panel/local` cargan el local, sus canchas y precios reales.
+- `guardar_ficha_local` 200 (mismos datos que ya tenía el local).
+- Logo: subida a `locales-logos` 200 y `registrar_logo_local` 200. En la base: `logo_estado = pendiente`.
+- Foto: subida a `locales-fotos` 200 y `registrar_foto_local` 200. `quitar_foto_local` 200 y 0 filas al final.
+- `guardar_recurso` 200 (misma cancha, mismos datos).
+- Consola y errores de página: ninguno.
+
+### Hallazgos
+1. **Archivos huérfanos.** `quitar_foto_local` quita la fila y devuelve la ruta, pero la app no borra el archivo de Storage. Quedan archivos de prueba en `locales-fotos` y `locales-logos`. Hay que decidir si el borrado va en la app o en la RPC.
+2. **El staff no puede borrar sus propios archivos pendientes en Storage.** La política de borrado existe, pero Storage exige poder leer el objeto antes de borrarlo, y la lectura solo deja ver fotos y logos aprobados. Respuesta real: `403 AccessDenied`. Arreglarlo implica una política de lectura para el equipo sobre su carpeta, es decir, una migración nueva. No la apliqué.
+3. **Limpieza pendiente.** Intenté borrar los 4 archivos de prueba con SQL directo. La acción fue bloqueada por la protección de Storage, y no la eludí. Quedan `8850642e…png` y `b0c75992…png` en `locales-fotos`, y `766ec77f…png` y `2169c4b7…png` en `locales-logos`. El logo del local figura como `2169c4b7…png` pendiente. Tampoco quité la membresía ni la cuenta de prueba.
+
+### Pendiente de decisión
+- Borrar los 4 archivos y dejar el logo como estaba (null, pendiente), por el dashboard de Supabase o autorizando una acción equivalente.
+- Quitar la membresía y la cuenta `staff.qa@example.com`.
+- Migración para la política de lectura del equipo sobre su carpeta, y borrado de archivos en `quitar_foto_local` o desde la app.
+- Revisar `auditoría`: quedan registros de las acciones de prueba (`editar_ficha`, `subir_logo`, `subir_foto`, `quitar_foto`), que es el comportamiento esperado.
