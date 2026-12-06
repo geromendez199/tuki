@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ICONO_SERVICIO, Icono } from '@/components/Icon';
+import { Logo } from '@/components/Logo';
 import { AMENITIES, SUPERFICIES, extrasDelLocal, fechaLocal, horaLocal, obtenerLocal, pesos, slotsDelRecurso } from '@/lib/publico';
 
 type Params = { slug: string };
@@ -42,6 +43,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-12 px-4 pt-6 pb-16 sm:px-6 lg:px-8">
+      <Logo />
       <nav aria-label="Volver">
         <Link href="/explorar" className="inline-flex min-h-12 items-center gap-2 text-base text-texto-2 underline underline-offset-4">
           <Icono nombre="volver" className="size-5" />

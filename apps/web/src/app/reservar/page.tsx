@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { BotonEnviar } from '@/components/BotonEnviar';
 import { Icono } from '@/components/Icon';
+import { Logo } from '@/components/Logo';
 import { Progreso } from '@/components/Progreso';
 import { disponibilidad } from '@tuki/core/src/backend/reservas';
 import { crearHoldAccion } from '@/lib/acciones';
@@ -43,6 +44,7 @@ export default async function Reservar({ searchParams }: { searchParams: Promise
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-10 px-4 pt-6 pb-16 sm:px-6">
+      <Logo />
       <Progreso actual={1} />
 
       <header className="flex flex-col gap-4">

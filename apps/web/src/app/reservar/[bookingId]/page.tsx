@@ -6,6 +6,7 @@ import { horaLocal, pesos } from '@/lib/publico';
 import { fechaLarga, TEXTO_SENA } from '@/lib/reservas-web';
 import { modoCobro } from '@/lib/pagos';
 import { BotonEnviar } from '@/components/BotonEnviar';
+import { Logo } from '@/components/Logo';
 import { Progreso } from '@/components/Progreso';
 import { ContadorHold } from './contador';
 
@@ -37,6 +38,7 @@ export default async function ConfirmarReserva({ params, searchParams }: { param
   const cobro = modoCobro();
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-10 px-4 pt-6 pb-16 sm:px-6">
+      <Logo />
       <Progreso actual={2} />
 
       <header className="flex flex-col gap-4">

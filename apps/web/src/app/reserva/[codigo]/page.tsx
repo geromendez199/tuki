@@ -5,6 +5,7 @@ import { horaLocal, pesos } from '@/lib/publico';
 import { fechaLarga, textoWhatsapp } from '@/lib/reservas-web';
 import { BotonEnviar } from '@/components/BotonEnviar';
 import { Icono } from '@/components/Icon';
+import { Logo } from '@/components/Logo';
 import { Progreso } from '@/components/Progreso';
 import { CopiarTexto } from './copiar';
 
@@ -41,6 +42,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-10 px-4 pt-6 pb-16 sm:px-6">
+      <Logo />
       <Progreso actual={r.estado === 'cancelled' ? 0 : 3} />
 
       <header className="flex flex-col gap-4">

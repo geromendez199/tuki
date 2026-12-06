@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Logo } from '@/components/Logo';
 import { PanelFiltros } from '@/components/PanelFiltros';
 import { ICONO_CATEGORIA, Icono } from '@/components/Icon';
 import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, buscarLocales, fechaLocal, pesos, type Franja, type FiltrosExplorar } from '@/lib/publico';
@@ -111,10 +112,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-10 px-4 pt-6 pb-24 sm:px-6 md:pb-16 lg:px-8">
       <header className="flex flex-col gap-3">
-        <Link href="/" className="inline-flex min-h-12 w-fit items-center gap-2 text-base text-texto-2 underline underline-offset-4">
-          <Icono nombre="volver" className="size-5" />
-          Inicio
-        </Link>
+        <Logo />
         <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Explorar turnos</h1>
         <p className="max-w-prose text-base text-texto-2">Locales publicados en Rafaela. Elegí día, franja y lo que necesitás.</p>
       </header>
