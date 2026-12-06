@@ -123,6 +123,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
         <div className="flex flex-col gap-3">
           <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Explorar turnos</h1>
           <p className="max-w-prose text-base text-texto-2">Locales publicados en {ciudad.nombre}. Elegí deporte, día y franja.</p>
+          <Link href="/ciudad" className="inline-flex min-h-12 w-fit items-center text-base font-semibold text-marca underline underline-offset-4">Cambiar país o ciudad</Link>
         </div>
       </header>
 
