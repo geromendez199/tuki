@@ -136,8 +136,8 @@ function FichaForm({ venueId, ficha, onOk, onError }: { venueId: string; ficha: 
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="ficha-whatsapp" className={ETIQUETA}>WhatsApp del local</label>
-          <input id="ficha-whatsapp" name="whatsapp" type="tel" defaultValue={ficha.whatsapp} placeholder="+549 3492 123456" aria-describedby="ficha-wa-ayuda" className={CAMPO} />
-          <span id="ficha-wa-ayuda" className="text-sm text-texto-2">+549, código de área y número, sin el 15.</span>
+          <input id="ficha-whatsapp" name="whatsapp" type="tel" defaultValue={ficha.whatsapp} placeholder="+549 3492 123456 o +34 612 345 678" aria-describedby="ficha-wa-ayuda" className={CAMPO} />
+          <span id="ficha-wa-ayuda" className="text-sm text-texto-2">+549 para Argentina o +34 para España, con código de área y número.</span>
         </div>
         <label className={CASILLA}>
           <input name="pausado" type="checkbox" defaultChecked={ficha.pausadoWhatsapp} className="size-5 accent-marca" />

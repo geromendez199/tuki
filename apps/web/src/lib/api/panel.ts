@@ -40,7 +40,7 @@ const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel }> = {
   reserva_vencida: { texto: 'El tiempo para cobrar la seña venció y el turno se liberó.', codigo: 'conflicto' },
   hold_vencido: { texto: 'La reserva venció antes de confirmarse. Cargala de nuevo.', codigo: 'conflicto' },
   permiso_denegado: { texto: 'No tenés permiso para cambiar este local.', codigo: 'permiso' },
-  whatsapp_invalido: { texto: 'El WhatsApp tiene que ser +549, código de área y número, sin el 15.', codigo: 'validacion' },
+  whatsapp_invalido: { texto: 'El WhatsApp tiene que ser +549 (Argentina) o +34 (España), con código de área y número.', codigo: 'validacion' },
   amenities_invalidas: { texto: 'Hay un servicio que no reconocemos. Recargá la página.', codigo: 'validacion' },
   archivo_invalido: { texto: 'El archivo no es válido. Revisá el formato y el tamaño.', codigo: 'validacion' },
   ruta_invalida: { texto: 'La carpeta del archivo no corresponde a este local.', codigo: 'validacion' },
@@ -394,8 +394,8 @@ export type DatosFicha = Omit<FichaEditable, 'id' | 'logoEstado' | 'tieneLogo'>;
 
 export async function guardarFichaEditable(venueId: string, d: DatosFicha): Promise<void> {
   const wa = d.whatsapp.replace(/[\s()-]/g, '');
-  if (wa && !/^\+549\d{10,11}$/.test(wa)) {
-    throw new ErrorPanel('El WhatsApp tiene que ser +549, código de área y número, sin el 15. Ejemplo: +5493492123456.', 'validacion');
+  if (wa && !/^\+549\d{10,11}$/.test(wa) && !/^\+34\d{9}$/.test(wa)) {
+    throw new ErrorPanel('El WhatsApp tiene que ser +549 (Argentina) o +34 (España), con código de área y número. Ejemplos: +5493492123456, +34612345678.', 'validacion');
   }
   if (!d.direccion.trim()) throw new ErrorPanel('Escribí la dirección.', 'validacion');
   const lat = d.latitud.trim();
