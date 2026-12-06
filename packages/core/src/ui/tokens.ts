@@ -39,8 +39,10 @@ export interface Colores {
   linea: string;
   lineaFuerte: string;
   controlBorde: string; // borde de campos y botones secundarios: ≥ 3:1 sobre el fondo (WCAG 1.4.11)
-  marca: string; // acción principal
+  marca: string; // texto de marca, enlaces y acción principal
   sobreMarca: string;
+  bloque: string; // fondo de secciones de marca (hero, cabecera de ficha, cuenta regresiva)
+  sobreBloque: string;
   marcaSuave: string; // selección, fondos de énfasis leve
   sobreMarcaSuave: string;
   acento: string; // amarillo del logo
@@ -68,6 +70,8 @@ export const claro: Colores = {
   controlBorde: '#8C846F',
   marca: paleta.marino,
   sobreMarca: paleta.blanco,
+  bloque: paleta.marino,
+  sobreBloque: paleta.blanco,
   marcaSuave: paleta.marinoClaro,
   sobreMarcaSuave: paleta.marino,
   acento: paleta.amarillo,
@@ -93,8 +97,10 @@ export const oscuro: Colores = {
   linea: paleta.nocheLinea,
   lineaFuerte: '#3D4C6E',
   controlBorde: '#7D89A3',
-  marca: paleta.amarillo,
-  sobreMarca: paleta.marino,
+  marca: paleta.claro,
+  sobreMarca: paleta.noche,
+  bloque: '#16244A',
+  sobreBloque: paleta.claro,
   marcaSuave: paleta.noche3,
   sobreMarcaSuave: paleta.amarillo,
   acento: paleta.amarillo,

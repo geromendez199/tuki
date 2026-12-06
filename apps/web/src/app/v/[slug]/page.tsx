@@ -56,7 +56,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
       </nav>
 
       {deporteBanda ? (
-        <div className="-mx-4 flex aspect-[16/9] items-center justify-center bg-marca text-sobre-marca sm:-mx-6 sm:aspect-[3/1] lg:mx-0 lg:rounded-sm">
+        <div className="-mx-4 flex aspect-[16/9] items-center justify-center bg-bloque text-sobre-bloque sm:-mx-6 sm:aspect-[3/1] lg:mx-0 lg:rounded-sm">
           <Cancha deporte={deporteBanda} className="h-2/3 w-auto opacity-40" />
         </div>
       ) : null}

@@ -15,7 +15,7 @@ export function ContadorHold({ expiraEn }: { expiraEn: string }) {
 
   if (ahora === null) {
     return (
-      <div className="flex flex-col gap-2 rounded-sm bg-marca p-5 text-sobre-marca sm:p-6" aria-live="polite">
+      <div className="flex flex-col gap-2 rounded-sm bg-bloque p-5 text-sobre-bloque sm:p-6" aria-live="polite">
         <p className="text-base">Calculando tiempo restante…</p>
       </div>
     );
@@ -25,7 +25,7 @@ export function ContadorHold({ expiraEn }: { expiraEn: string }) {
   const ss = String(resta % 60).padStart(2, '0');
   const pocoTiempo = resta > 0 && resta <= 60;
   return (
-    <div className="flex flex-col gap-2 rounded-sm bg-marca p-5 text-sobre-marca sm:p-6" aria-live="off">
+    <div className="flex flex-col gap-2 rounded-sm bg-bloque p-5 text-sobre-bloque sm:p-6" aria-live="off">
       <p className="text-sm font-semibold">Tiempo para confirmar</p>
       <p className="text-[2.5rem] leading-none font-extrabold tabular-nums text-acento sm:text-5xl">
         {mm}:{ss}

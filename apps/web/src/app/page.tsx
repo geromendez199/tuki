@@ -24,18 +24,18 @@ export default async function Inicio() {
         </Link>
       </header>
 
-      <section className="mt-8 bg-marca text-sobre-marca">
+      <section className="mt-8 bg-bloque text-sobre-bloque">
         <div className="flex flex-col gap-8 px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <h1 className="max-w-3xl text-[2.5rem] leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
             Reservá tu cancha en Rafaela sin llamar.
           </h1>
-          <p className="max-w-prose text-base leading-6 text-sobre-marca/90">
+          <p className="max-w-prose text-base leading-6 text-sobre-bloque/90">
             Elegís deporte y horario. El turno queda bloqueado mientras completás tus datos.
           </p>
           <div>
             <Link
               href="/explorar"
-              className="inline-flex min-h-12 items-center rounded-sm bg-acento px-6 text-base font-semibold text-marca hover:bg-acento/90 active:bg-acento/80"
+              className="inline-flex min-h-12 items-center rounded-sm bg-acento px-6 text-base font-semibold text-sobre-acento hover:bg-acento/90 active:bg-acento/80"
             >
               Buscar turno
             </Link>

@@ -37,6 +37,8 @@
   --tuki-control-borde: #8C846F;
   --tuki-marca: #002D69;
   --tuki-sobre-marca: #FFFFFF;
+  --tuki-bloque: #002D69;
+  --tuki-sobre-bloque: #FFFFFF;
   --tuki-marca-suave: #E8EEF8;
   --tuki-sobre-marca-suave: #002D69;
   --tuki-acento: #FFE374;
@@ -81,8 +83,10 @@
   --tuki-linea: #2C3A58;
   --tuki-linea-fuerte: #3D4C6E;
   --tuki-control-borde: #7D89A3;
-  --tuki-marca: #FFE374;
-  --tuki-sobre-marca: #002D69;
+  --tuki-marca: #F2EEE4;
+  --tuki-sobre-marca: #0B1424;
+  --tuki-bloque: #16244A;
+  --tuki-sobre-bloque: #F2EEE4;
   --tuki-marca-suave: #1B2843;
   --tuki-sobre-marca-suave: #FFE374;
   --tuki-acento: #FFE374;
@@ -110,8 +114,10 @@
     --tuki-linea: #2C3A58;
     --tuki-linea-fuerte: #3D4C6E;
     --tuki-control-borde: #7D89A3;
-    --tuki-marca: #FFE374;
-    --tuki-sobre-marca: #002D69;
+    --tuki-marca: #F2EEE4;
+    --tuki-sobre-marca: #0B1424;
+    --tuki-bloque: #16244A;
+    --tuki-sobre-bloque: #F2EEE4;
     --tuki-marca-suave: #1B2843;
     --tuki-sobre-marca-suave: #FFE374;
     --tuki-acento: #FFE374;

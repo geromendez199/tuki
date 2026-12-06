@@ -16,6 +16,8 @@
   --color-control-borde: var(--tuki-control-borde);
   --color-marca: var(--tuki-marca);
   --color-sobre-marca: var(--tuki-sobre-marca);
+  --color-bloque: var(--tuki-bloque);
+  --color-sobre-bloque: var(--tuki-sobre-bloque);
   --color-marca-suave: var(--tuki-marca-suave);
   --color-sobre-marca-suave: var(--tuki-sobre-marca-suave);
   --color-acento: var(--tuki-acento);
