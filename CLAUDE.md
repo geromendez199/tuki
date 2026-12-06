@@ -31,7 +31,7 @@ Estas directivas aplican a toda modificación de Tuki. Ante la duda, priorizá a
 
 ## Base de datos
 - Una migración aplicada no se edita. Los cambios van en una migración nueva.
-- Ninguna migración se aplica al proyecto remoto sin **autorización explícita del dueño** y un `pg_dump` previo.
+- Ninguna migración se aplica al proyecto remoto sin **autorización explícita del dueño**.
 - Las RPC de escritura son `security definer` con `search_path` vacío. Los helpers internos viven en el esquema `privado`.
 - Dinero en centavos (`bigint`). Horarios en minutos desde medianoche (0..1440). Zona horaria de Rafaela: `America/Argentina/Buenos_Aires`.
 - Las restricciones de solapamiento (`EXCLUDE`) son la fuente de verdad contra dobles reservas. No se reemplazan por validaciones del cliente.
