@@ -25,23 +25,23 @@ const PREGUNTAS = [
 
 export function Preguntas() {
   return (
-    <section id="preguntas" aria-labelledby="preguntas-titulo" className="mx-auto w-full max-w-(--tuki-ancho-escritorio) px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-      <div className="grid gap-10 lg:grid-cols-[1fr_2fr] lg:gap-16">
-        <div className="flex max-w-prose flex-col gap-3">
-          <h2 id="preguntas-titulo" className="text-2xl font-semibold tracking-tight text-texto md:text-3xl">Preguntas frecuentes</h2>
-          <p className="text-base leading-relaxed text-texto-2">Lo que más preguntan antes de reservar.</p>
-        </div>
-        <div className="flex min-w-0 flex-col divide-y divide-linea border-y border-linea">
-          {PREGUNTAS.map((q) => (
-            <details key={q.p} className="group">
-              <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-4 text-left text-base font-medium text-texto focus-visible:outline-none [&::-webkit-details-marker]:hidden">
-                <span className="min-w-0">{q.p}</span>
-                <Icono nombre="abajo" className="size-5 shrink-0 text-texto-2 transition-transform duration-200 group-open:rotate-180 motion-reduce:transition-none" />
-              </summary>
-              <p className="max-w-prose pb-5 text-base leading-relaxed text-texto-2">{q.r}</p>
-            </details>
-          ))}
-        </div>
+    <section id="preguntas" aria-labelledby="preguntas-titulo" className="mx-auto w-full max-w-(--tuki-ancho-escritorio) px-4 py-24 sm:px-6 md:py-36 lg:px-8">
+      <h2 id="preguntas-titulo" className="text-center text-4xl leading-[1.05] font-bold tracking-[-0.03em] text-balance text-texto md:text-6xl">
+        Preguntas frecuentes
+      </h2>
+      <div className="mx-auto mt-16 flex max-w-3xl flex-col border-t border-linea">
+        {PREGUNTAS.map((q) => (
+          <details key={q.p} className="group border-b border-linea">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-medium text-texto [&::-webkit-details-marker]:hidden">
+              <span className="min-w-0">{q.p}</span>
+              <Icono
+                nombre="abajo"
+                className="size-5 shrink-0 text-texto-2 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-open:rotate-180 motion-reduce:transition-none"
+              />
+            </summary>
+            <p className="max-w-prose pb-6 text-base leading-relaxed text-texto-2">{q.r}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

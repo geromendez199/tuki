@@ -7,6 +7,7 @@ import { Caracteristicas } from '@/components/landing/Caracteristicas';
 import { ComoFunciona } from '@/components/landing/ComoFunciona';
 import { Preguntas } from '@/components/landing/Preguntas';
 import { PieLanding } from '@/components/landing/PieLanding';
+import { categoriasActivas } from '@/lib/publico';
 
 export const metadata: Metadata = {
   title: 'Tuki · Reservá tu cancha',
@@ -15,21 +16,22 @@ export const metadata: Metadata = {
 
 // Conteos reales de la base (lectura pública). Si falla o es cero, la sección no muestra ese dato.
 async function conteos() {
-  const [{ count: locales }, { count: ciudades }] = await Promise.all([
+  const [{ count: locales }, { count: ciudades }, categorias] = await Promise.all([
     supabase.from('venues').select('id', { count: 'exact', head: true }).eq('estado', 'activo'),
     supabase.from('cities').select('id', { count: 'exact', head: true }).eq('activa', true),
+    categoriasActivas(),
   ]);
-  return { locales: locales ?? 0, ciudades: ciudades ?? 0 };
+  return { locales: locales ?? 0, ciudades: ciudades ?? 0, deportes: categorias.length };
 }
 
 export default async function Home() {
-  const { locales, ciudades } = await conteos();
+  const { locales, ciudades, deportes } = await conteos();
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden">
       <Navegacion />
       <main className="flex flex-1 flex-col">
         <Hero />
-        <Metricas locales={locales} ciudades={ciudades} />
+        <Metricas deportes={deportes} locales={locales} ciudades={ciudades} />
         <Caracteristicas />
         <ComoFunciona />
         <Preguntas />
