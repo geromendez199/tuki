@@ -28,6 +28,10 @@ export default async function Home() {
   const { locales, ciudades, deportes } = await conteos();
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden">
+      {/* Sin JavaScript no hay revelado: el contenido queda visible. */}
+      <noscript>
+        <style>{'.revelar{opacity:1!important;transform:none!important}'}</style>
+      </noscript>
       <Navegacion />
       <main className="flex flex-1 flex-col">
         <Hero />

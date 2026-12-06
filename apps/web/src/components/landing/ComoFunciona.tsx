@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Revelar } from './Revelar';
+import { SeccionEncabezado } from './SeccionEncabezado';
 
 const PASOS = [
   { titulo: 'Elegí ciudad y deporte', texto: 'Primero el país y la ciudad. Después fútbol 5, pádel o tenis.' },
@@ -10,22 +12,17 @@ export function ComoFunciona() {
   return (
     <section id="como-funciona" aria-labelledby="como-funciona-titulo" className="border-t border-linea bg-superficie">
       <div className="mx-auto w-full max-w-(--tuki-ancho-escritorio) px-4 py-24 sm:px-6 md:py-36 lg:px-8">
-        <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 text-center">
-          <h2 id="como-funciona-titulo" className="text-4xl leading-[1.05] font-bold tracking-[-0.03em] text-balance text-texto md:text-6xl">
-            Tres pasos. Sin cuenta si no la necesitás.
-          </h2>
-          <p className="max-w-2xl text-lg leading-relaxed text-texto-2 md:text-xl">
-            <strong className="font-semibold text-texto">Hoy no se cobra en línea.</strong> Los precios los define cada local.
-          </p>
-        </div>
+        <SeccionEncabezado id="como-funciona-titulo" titulo="Tres pasos. Sin cuenta si no la necesitás.">
+          <strong className="font-semibold text-texto">Hoy no se cobra en línea.</strong> Los precios los define cada local.
+        </SeccionEncabezado>
 
         <ol className="mt-20 grid grid-cols-1 gap-16 text-center md:grid-cols-3 md:gap-10">
           {PASOS.map((p, i) => (
-            <li key={p.titulo} className="flex flex-col items-center gap-4">
+            <Revelar as="li" key={p.titulo} retraso={i * 120} className="flex flex-col items-center gap-4">
               <span aria-hidden="true" className="text-6xl leading-none font-bold tracking-[-0.03em] text-marca tabular-nums">{i + 1}</span>
               <h3 className="text-2xl font-semibold tracking-tight text-texto">{p.titulo}</h3>
               <p className="max-w-xs text-base leading-relaxed text-texto-2">{p.texto}</p>
-            </li>
+            </Revelar>
           ))}
         </ol>
 

@@ -62,3 +62,22 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Revelado al hacer scroll (landing). Una sola vez; sin movimiento si la persona lo pide. */
+.revelar {
+  opacity: 0;
+  transform: translateY(1.5rem);
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.revelar.visible {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .revelar,
+  .revelar.visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

@@ -1,4 +1,6 @@
 import { Icono } from '@/components/Icon';
+import { Revelar } from './Revelar';
+import { SeccionEncabezado } from './SeccionEncabezado';
 
 const PREGUNTAS = [
   {
@@ -26,10 +28,8 @@ const PREGUNTAS = [
 export function Preguntas() {
   return (
     <section id="preguntas" aria-labelledby="preguntas-titulo" className="mx-auto w-full max-w-(--tuki-ancho-escritorio) px-4 py-24 sm:px-6 md:py-36 lg:px-8">
-      <h2 id="preguntas-titulo" className="text-center text-4xl leading-[1.05] font-bold tracking-[-0.03em] text-balance text-texto md:text-6xl">
-        Preguntas frecuentes
-      </h2>
-      <div className="mx-auto mt-16 flex max-w-3xl flex-col border-t border-linea">
+      <SeccionEncabezado id="preguntas-titulo" titulo="Preguntas frecuentes" />
+      <Revelar className="mx-auto mt-16 flex max-w-3xl flex-col border-t border-linea">
         {PREGUNTAS.map((q) => (
           <details key={q.p} className="group border-b border-linea">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-medium text-texto [&::-webkit-details-marker]:hidden">
@@ -42,7 +42,7 @@ export function Preguntas() {
             <p className="max-w-prose pb-6 text-base leading-relaxed text-texto-2">{q.r}</p>
           </details>
         ))}
-      </div>
+      </Revelar>
     </section>
   );
 }
