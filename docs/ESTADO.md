@@ -272,8 +272,9 @@ Bloqueos:
 
 Estado: **Fases 0 y B terminadas en local. Pendiente de aplicar al remoto (requiere pg_dump y autorización). Clientes, /local, /admin y pantallas de buscadores y torneos: pendientes (fases C a F).**
 
-### Fase 0 · lavadero de autos
-- Código, metadata, docs (CLAUDE.md, PROMPT_TUKI.md, README.md) y categoría: quitados.
+### Fase 0 · eliminación de lavadero de autos
+- Código, metadata, docs (CLAUDE.md, PROMPT_TUKI.md, README.md) y categoría: quitados del código vigente.
+- `supabase/legacy/20261124080000_rubros.sql`: quitada la línea "Lubricentros y Lavaderos" (rubro de la taxonomía vieja, no ejecutada).
 - Migración `20261206010000_quitar_categoria_sin_uso.sql`: borra la categoría si ninguna cancha la usa; si la usara, la desactiva. Remoto: la fila existe con 0 canchas, 0 reservas, 0 tarifas (verificado con SQL de solo lectura).
 - Referencias que quedan por diseño: migraciones ya aplicadas `20261205010000` (comentario) y `20261205020000` (seed); `supabase/legacy/` (historia previa); la migración nueva, que nombra el slug para borrarlo.
 

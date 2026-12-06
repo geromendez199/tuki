@@ -57,7 +57,6 @@ insert into public.rubros (nombre, categoria, orden) values
   ('Servicio Técnico de Electrodomésticos', 'Servicios para el Hogar y Mantenimiento', 43),
   ('Talleres Mecánicos y Electricidad', 'Automotor, Motos y Movilidad', 44),
   ('Gomerías y Alineación', 'Automotor, Motos y Movilidad', 45),
-  ('Lubricentros y Lavaderos', 'Automotor, Motos y Movilidad', 46),
   ('Chapa, Pintura y Cristales', 'Automotor, Motos y Movilidad', 47),
   ('Repuestos y Accesorios', 'Automotor, Motos y Movilidad', 48),
   ('Concesionarias y Agencias', 'Automotor, Motos y Movilidad', 49),
