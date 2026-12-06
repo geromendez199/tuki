@@ -83,7 +83,7 @@ export default async function Inicio() {
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="locales" className="text-2xl font-bold text-texto">Locales publicados</h2>
           {locales.length > 0 ? (
-            <Link href="/explorar" className="inline-flex min-h-12 items-center text-base text-texto underline underline-offset-4">
+            <Link href="/explorar" className="inline-flex min-h-12 items-center text-base whitespace-nowrap text-texto underline underline-offset-4">
               Ver todos
             </Link>
           ) : null}
