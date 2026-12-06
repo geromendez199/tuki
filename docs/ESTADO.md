@@ -268,6 +268,13 @@ Bloqueos:
 - **Login sin bloqueo:** el dueño lo pidió así. Supabase Auth mantiene su límite propio de intentos por IP, pero un código de 6 dígitos sin bloqueo es vulnerable a fuerza bruta.
 - **Auth:** para cuentas con DNI hace falta desactivar la confirmación por email en Supabase Auth, o las cuentas quedan sin confirmar. Eso es un cambio de configuración del proyecto que hace el dueño.
 
+## Acceso por DNI · aplicado al remoto (06/12/2026)
+
+- Migración `20261206000000_acceso_dni_perfil` aplicada al remoto con autorización del dueño, sin pg_dump. Verificado: columnas `profiles.dni` y `profiles.email_contacto`; RPC `guardar_perfil`, `mi_perfil`, `mis_locales` y `admin_listar_personas`; `authenticated` sólo puede actualizar `nombre` y `apellido` en `profiles`.
+- Confirmación por email desactivada en Supabase Auth (decisión del dueño).
+- Límite de intentos: **6 máximo** (decisión del dueño). No está implementado: la migración no lo incluye y el ingreso no tiene pantalla todavía. Debe hacerse en el servidor (Route Handler que valide el límite antes de llamar a Auth), no en el cliente.
+- Pendiente: pantalla de ingreso y registro por DNI y clave, sesión en cookies, y la prueba de 6 intentos de punta a punta.
+
 ## Fase C · cierre (06/12/2026)
 
 Estado: **cerrada con pendientes declarados**, por pedido del dueño. Los pendientes necesitan login o decisiones de producto, no código de esta fase.
