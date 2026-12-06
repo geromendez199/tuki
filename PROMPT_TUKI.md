@@ -1,6 +1,6 @@
 # Tuki · Brief de producto
 
-Tuki es un SaaS de turnos y reservas para Rafaela, Santa Fe, Argentina. Conecta a vecinos con canchas, pádel, tenis, básquet, lavaderos de autos y servicios que se reservan por horario. Los locales administran su agenda, cobran la seña y llevan su caja desde la misma app.
+Tuki es un SaaS de turnos y reservas para Rafaela, Santa Fe, Argentina. Conecta a vecinos con canchas, pádel, tenis, básquet y servicios que se reservan por horario. Los locales administran su agenda, cobran la seña y llevan su caja desde la misma app.
 
 Este documento describe qué construir y en qué orden. Las reglas de cómo construirlo están en `CLAUDE.md`.
 

@@ -87,6 +87,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205030000_hold_pagos_extras.sql
       - name: Plataforma 1.1 (ciudades, auditoría, outbox, CRM)
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205040000_plataforma_1_1.sql
+      - name: Quitar categoría retirada del catálogo (desactiva si hay canchas que la usan)
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206010000_quitar_categoria_sin_uso.sql
       - name: Acceso por DNI, perfil y alcance de administración
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206000000_acceso_dni_perfil.sql
       - name: Pruebas SQL de reservas por rol

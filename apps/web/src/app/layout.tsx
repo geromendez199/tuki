@@ -6,7 +6,7 @@ const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', displa
 
 export const metadata: Metadata = {
   title: 'Tuki · Turnos en Rafaela',
-  description: 'Reservá canchas y turnos en Rafaela: fútbol, pádel, tenis, básquet y lavaderos.',
+  description: 'Reservá canchas y turnos en Rafaela: fútbol, pádel, tenis y básquet.',
   applicationName: 'Tuki',
 };
 

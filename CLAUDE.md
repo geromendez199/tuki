@@ -3,7 +3,7 @@
 Estas directivas aplican a toda modificación de Tuki. Ante la duda, priorizá a la persona que usa la app, la seguridad y lo verificado.
 
 ## Producto
-- Tuki es un SaaS de turnos y reservas para Rafaela (Santa Fe, Argentina): fútbol 5 y 7, pádel, tenis, básquet, lavaderos de autos y servicios que se reservan por horario.
+- Tuki es un SaaS de turnos y reservas para Rafaela (Santa Fe, Argentina): fútbol 5 y 7, pádel, tenis, básquet y servicios que se reservan por horario.
 - **Una sola app** (`apps/web`) con tres modos previstos: Cliente (`/`), Equipo del local (`/local`) y Administración de la plataforma (`/admin`). Hoy solo existe una pantalla provisoria; los modos se construyen en la Fase 2. Lógica compartida en `packages/core`.
 - Por ahora solo web: Safari en iPhone, Chrome en Android y navegador en computadora.
 - Español argentino con voseo, sin forzar coloquialismos. Textos breves, humanos y específicos. Nada de frases comerciales vacías.

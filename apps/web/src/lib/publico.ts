@@ -16,7 +16,6 @@ export const CATEGORIAS = [
   ['padel', 'Pádel'],
   ['tenis', 'Tenis'],
   ['basquet', 'Básquet'],
-  ['lavadero-autos', 'Lavadero de autos'],
 ] as const;
 
 export const AMENITIES: Record<string, string> = {

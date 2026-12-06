@@ -5,7 +5,6 @@ import {
   Clock,
   Coffee,
   Copy,
-  Droplets,
   MapPin,
   Search,
   Share2,
@@ -31,7 +30,6 @@ const ICONOS = {
   cronometro: Timer,
   volver: ArrowLeft,
   candado: Lock,
-  lavadero: Droplets,
   vestuarios: Shirt,
   duchas: ShowerHead,
   estacionamiento: Car,
@@ -130,7 +128,6 @@ export const ICONO_CATEGORIA: Record<string, Deporte | keyof typeof ICONOS> = {
   padel: 'padel',
   tenis: 'tenis',
   basquet: 'basquet',
-  'lavadero-autos': 'lavadero',
 };
 
 export const ETIQUETA_DEPORTE_POR_CATEGORIA: Record<string, string> = {
