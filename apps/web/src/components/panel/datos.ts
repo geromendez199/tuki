@@ -51,3 +51,34 @@ export const AJUSTES_EJEMPLO: Ajustes = {
 };
 
 export const turnosActivos = (turnos: Turno[]) => turnos.filter((t) => t.estado !== 'cancelado');
+
+// Transacciones: cobros que registra el local a mano. No hay cobro en línea todavía.
+export type MedioCobro = 'efectivo' | 'transferencia' | 'mercadopago';
+export type ConceptoCobro = 'Seña' | 'Pago total';
+
+export type Transaccion = {
+  id: string;
+  hora: string; // HH:MM
+  cliente: string;
+  concepto: ConceptoCobro;
+  medio: MedioCobro;
+  montoCentavos: number;
+  turnoId?: string;
+};
+
+export const MEDIO_ETIQUETA: Record<MedioCobro, string> = {
+  efectivo: 'Efectivo',
+  transferencia: 'Transferencia',
+  mercadopago: 'Mercado Pago',
+};
+
+export const TRANSACCIONES_EJEMPLO: Transaccion[] = [
+  { id: 'c1', hora: '17:55', cliente: 'Lucía R.', concepto: 'Pago total', medio: 'efectivo', montoCentavos: 1800000, turnoId: 't1' },
+  { id: 'c2', hora: '18:20', cliente: 'Sofía P.', concepto: 'Seña', medio: 'transferencia', montoCentavos: 600000, turnoId: 't3' },
+  { id: 'c3', hora: '18:40', cliente: 'Diego F.', concepto: 'Seña', medio: 'mercadopago', montoCentavos: 600000, turnoId: 't4' },
+  { id: 'c4', hora: '19:05', cliente: 'Valentina L.', concepto: 'Pago total', medio: 'transferencia', montoCentavos: 2400000, turnoId: 't5' },
+  { id: 'c5', hora: '19:30', cliente: 'Tomás A.', concepto: 'Seña', medio: 'efectivo', montoCentavos: 500000, turnoId: 't6' },
+];
+
+export const formatearPesos = (centavos: number) =>
+  new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(centavos / 100);

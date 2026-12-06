@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { CabeceraVista } from './CabeceraVista';
 import { FormularioTurno } from './FormularioTurno';
 import { Hoja } from './Hoja';
-import { DEPORTE_POR_CANCHA, HORAS, CANCHAS, ETIQUETA_ESTADO, turnosActivos, type Turno } from './datos';
+import { DEPORTE_POR_CANCHA, HORAS, CANCHAS, ETIQUETA_ESTADO, formatearPesos, turnosActivos, type Turno } from './datos';
 import { usePanel } from './PanelProvider';
 import { Icono } from '@/components/Icon';
 
@@ -17,7 +17,7 @@ const ESTADO_CLASE = {
 const METRICA = 'flex flex-col gap-2 rounded-2xl border border-linea bg-superficie p-5';
 
 export function PanelHoy() {
-  const { turnos, cambiarEstado, avisar } = usePanel();
+  const { turnos, transacciones, cambiarEstado, avisar } = usePanel();
   const [fecha, setFecha] = useState('');
   const [nuevo, setNuevo] = useState(false);
   const cerrar = useCallback(() => setNuevo(false), []);
@@ -30,7 +30,7 @@ export function PanelHoy() {
 
   const activos = turnosActivos(turnos);
   const pendientes = turnos.filter((t) => t.estado === 'pendiente');
-  const confirmados = turnos.filter((t) => t.estado === 'confirmado');
+  const cobrado = transacciones.reduce((suma, t) => suma + t.montoCentavos, 0);
   const ocupacion = Math.round((activos.length / (CANCHAS.length * HORAS.length)) * 100);
   const cronologia = [...activos].sort((a, b) => a.hora.localeCompare(b.hora) || a.cancha.localeCompare(b.cancha));
 
@@ -62,8 +62,8 @@ export function PanelHoy() {
           <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{pendientes.length}</p>
         </div>
         <div className={METRICA}>
-          <p className="text-sm text-texto-2">Confirmados</p>
-          <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{confirmados.length}</p>
+          <p className="text-sm text-texto-2">Cobrado hoy</p>
+          <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{formatearPesos(cobrado)}</p>
         </div>
         <div className={METRICA}>
           <p className="text-sm text-texto-2">Ocupación de la franja</p>

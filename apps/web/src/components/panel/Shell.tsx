@@ -10,6 +10,7 @@ import { usePanel } from './PanelProvider';
 const SECCIONES = [
   { href: '/panel', texto: 'Hoy', icono: 'inicio' },
   { href: '/panel/turnos', texto: 'Turnos', icono: 'agenda' },
+  { href: '/panel/caja', texto: 'Caja', icono: 'caja' },
   { href: '/panel/ajustes', texto: 'Ajustes', icono: 'ajustes' },
 ] as const;
 
@@ -59,7 +60,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
 
       <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-fondo/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-        <ul className="mx-auto grid max-w-md grid-cols-3">
+        <ul className="mx-auto grid max-w-md grid-cols-4">
           {SECCIONES.map((s) => {
             const activa = esActiva(s.href, ruta);
             return (

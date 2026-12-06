@@ -1,10 +1,12 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { AJUSTES_EJEMPLO, TURNOS_EJEMPLO, type Ajustes, type EstadoTurno, type Turno } from './datos';
+import { AJUSTES_EJEMPLO, TRANSACCIONES_EJEMPLO, TURNOS_EJEMPLO, type Ajustes, type EstadoTurno, type Transaccion, type Turno } from './datos';
 
 type Ctx = {
   turnos: Turno[];
+  transacciones: Transaccion[];
+  registrarTransaccion: (t: Transaccion) => void;
   ajustes: Ajustes;
   cambiarEstado: (id: string, estado: EstadoTurno) => void;
   guardarTurno: (t: Turno) => void;
@@ -18,6 +20,7 @@ const PanelCtx = createContext<Ctx | null>(null);
 
 export function PanelProvider({ children }: { children: ReactNode }) {
   const [turnos, setTurnos] = useState<Turno[]>(TURNOS_EJEMPLO);
+  const [transacciones, setTransacciones] = useState<Transaccion[]>(TRANSACCIONES_EJEMPLO);
   const [ajustes, setAjustesState] = useState<Ajustes>(AJUSTES_EJEMPLO);
   const [mensaje, setMensaje] = useState<string | null>(null);
   const contador = useRef(100);
@@ -41,6 +44,10 @@ export function PanelProvider({ children }: { children: ReactNode }) {
     setTurnos((lista) => (lista.some((x) => x.id === t.id) ? lista.map((x) => (x.id === t.id ? t : x)) : [...lista, t]));
   }, []);
 
+  const registrarTransaccion = useCallback((t: Transaccion) => {
+    setTransacciones((lista) => [t, ...lista]);
+  }, []);
+
   const nuevoId = useCallback(() => {
     contador.current += 1;
     return `n${contador.current}`;
@@ -51,8 +58,8 @@ export function PanelProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const valor = useMemo(
-    () => ({ turnos, ajustes, cambiarEstado, guardarTurno, nuevoId, cambiarAjustes, mensaje, avisar }),
-    [turnos, ajustes, cambiarEstado, guardarTurno, nuevoId, cambiarAjustes, mensaje, avisar],
+    () => ({ turnos, transacciones, registrarTransaccion, ajustes, cambiarEstado, guardarTurno, nuevoId, cambiarAjustes, mensaje, avisar }),
+    [turnos, transacciones, registrarTransaccion, ajustes, cambiarEstado, guardarTurno, nuevoId, cambiarAjustes, mensaje, avisar],
   );
   return <PanelCtx.Provider value={valor}>{children}</PanelCtx.Provider>;
 }
