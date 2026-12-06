@@ -89,6 +89,14 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205040000_plataforma_1_1.sql
       - name: Quitar categoría retirada del catálogo (desactiva si hay canchas que la usan)
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206010000_quitar_categoria_sin_uso.sql
+      - name: Roles de plataforma y ficha del local
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206020000_plataforma_roles_ficha_local.sql
+      - name: Fotos, logos y Storage
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206030000_fotos_logos_storage.sql
+      - name: Compartir turno y buscadores
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206040000_compartir_turno_buscadores.sql
+      - name: Torneos y reportes
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206050000_torneos_reportes.sql
       - name: Acceso por DNI, perfil y alcance de administración
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206000000_acceso_dni_perfil.sql
       - name: Pruebas SQL de reservas por rol
@@ -97,8 +105,12 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/fase_1_1.sql
       - name: Pruebas SQL de acceso por DNI
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/acceso_dni.sql
+      - name: Pruebas SQL de la Fase 2 (ficha, fotos, compartir, buscadores, torneos, reportes)
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/fase_2_producto.sql
       - name: Concurrencia real de holds (dos sesiones)
         run: bash supabase/tests/concurrencia_hold.sh localhost 5432 postgres postgres
+      - name: Concurrencia real de cupos de torneo (dos sesiones)
+        run: bash supabase/tests/concurrencia_torneo.sh localhost 5432 postgres postgres
       - name: Tipos generados al día con la base
         run: |
           npx --yes supabase@latest gen types typescript --db-url "postgresql://postgres:postgres@localhost:5432/postgres" --schema public > /tmp/database.types.ts

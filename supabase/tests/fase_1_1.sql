@@ -52,7 +52,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-0000000000e4', 'plataforma@test.local', '{}'),
   ('00000000-0000-4000-8000-0000000000e5', 'dueno-sur@test.local', '{"nombre":"Dueño Sur"}'),
   ('00000000-0000-4000-8000-0000000000e6', 'cliente-g@test.local', '{"nombre":"Cliente G"}');
-update public.profiles set rol = 'super_admin' where id = '00000000-0000-4000-8000-0000000000e4';
+insert into public.plataforma_roles (user_id, rol) values ('00000000-0000-4000-8000-0000000000e4', 'admin_general');
 
 -- ---------------------------------------------------------------------------------------------
 -- 0. Dos locales creados por sus titulares, activados por la plataforma. Recursos y horarios.

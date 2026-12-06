@@ -12,7 +12,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-00000000d003', 'dni-32333444@cuentas.tuki-app.com.ar', '{}'),
   ('00000000-0000-4000-8000-00000000d0ff', 'dni-99999999@cuentas.tuki-app.com.ar', '{}');
 
-update public.profiles set rol = 'super_admin' where id = '00000000-0000-4000-8000-00000000d0ff';
+insert into public.plataforma_roles (user_id, rol) values ('00000000-0000-4000-8000-00000000d0ff', 'admin_general');
 
 create temp table resultado (paso text, ok boolean, detalle text);
 grant all on resultado to public;

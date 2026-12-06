@@ -55,7 +55,7 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('00000000-0000-4000-8000-00000000000c', 'otro@test.local', '{}'),
   ('00000000-0000-4000-8000-00000000000d', 'admin@test.local', '{}');
 
-update public.profiles set rol = 'super_admin' where id = '00000000-0000-4000-8000-00000000000d';
+insert into public.plataforma_roles (user_id, rol) values ('00000000-0000-4000-8000-00000000000d', 'admin_general');
 
 do $$
 begin

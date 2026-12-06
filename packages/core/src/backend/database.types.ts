@@ -93,6 +93,70 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"busqueda_interes": {
+                  Row: {
+                    "actualizado_en": string,"busqueda_id": string,"creado_en": string,"estado": string,"id": string,"usuario_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"busqueda_id": string,"creado_en"?: string,"estado"?: string,"id"?: string,"usuario_id": string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"busqueda_id"?: string,"creado_en"?: string,"estado"?: string,"id"?: string,"usuario_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "busqueda_interes_busqueda_id_fkey"
+      columns: ["busqueda_id"]
+isOneToOne: false
+      referencedRelation: "busquedas"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "busqueda_interes_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"busquedas": {
+                  Row: {
+                    "actualizado_en": string,"category_id": string,"ciudad_id": string | null,"creado_en": string,"cupos": number,"estado": string,"expira_en": string,"fecha": string,"franja": string,"id": string,"nivel": string,"texto": string | null,"tipo": string,"usuario_id": string,"venue_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"category_id": string,"ciudad_id"?: string | null,"creado_en"?: string,"cupos": number,"estado"?: string,"expira_en": string,"fecha": string,"franja": string,"id"?: string,"nivel": string,"texto"?: string | null,"tipo": string,"usuario_id": string,"venue_id"?: string | null
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"category_id"?: string,"ciudad_id"?: string | null,"creado_en"?: string,"cupos"?: number,"estado"?: string,"expira_en"?: string,"fecha"?: string,"franja"?: string,"id"?: string,"nivel"?: string,"texto"?: string | null,"tipo"?: string,"usuario_id"?: string,"venue_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "busquedas_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "busquedas_ciudad_id_fkey"
+      columns: ["ciudad_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "busquedas_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "busquedas_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"categories": {
                   Row: {
                     "activa": boolean,"creado_en": string,"descripcion": string,"icono": string,"id": string,"nombre": string,"orden": number,"slug": string
@@ -221,6 +285,40 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"plataforma_ajustes": {
+                  Row: {
+                    "actualizado_en": string,"id": number,"moderar_fotos": boolean,"moderar_logos": boolean,"moderar_torneos": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"id"?: number,"moderar_fotos"?: boolean,"moderar_logos"?: boolean,"moderar_torneos"?: boolean
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"id"?: number,"moderar_fotos"?: boolean,"moderar_logos"?: boolean,"moderar_torneos"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"plataforma_roles": {
+                  Row: {
+                    "creado_en": string,"rol": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"rol": string,"user_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"rol"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "plataforma_roles_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"pos_transactions": {
                   Row: {
                     "booking_id": string | null,"concepto": string,"creado_en": string,"id": string,"metodo_pago": string,"monto_centavos": number,"registrado_por": string | null,"tipo": string,"venue_id": string
@@ -325,6 +423,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"reportes": {
+                  Row: {
+                    "creado_en": string,"estado": string,"id": string,"motivo": string,"objeto_id": string,"tipo": string,"usuario_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"estado"?: string,"id"?: string,"motivo": string,"objeto_id": string,"tipo": string,"usuario_id"?: string | null
+                  }
+                  Update: {
+                    "creado_en"?: string,"estado"?: string,"id"?: string,"motivo"?: string,"objeto_id"?: string,"tipo"?: string,"usuario_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reportes_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"resources": {
                   Row: {
                     "activo": boolean,"actualizado_en": string,"caracteristicas": NonNullable<Json>,"category_id": string,"creado_en": string,"duracion_minutos": number,"id": string,"nombre": string,"orden": number,"precio_base_centavos": number,"superficie": string | null,"techada": boolean,"venue_id": string
@@ -383,6 +501,78 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"torneo_inscripciones": {
+                  Row: {
+                    "contacto_whatsapp": string,"creado_en": string,"equipo_nombre": string,"estado": string,"id": string,"torneo_id": string,"usuario_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contacto_whatsapp": string,"creado_en"?: string,"equipo_nombre": string,"estado"?: string,"id"?: string,"torneo_id": string,"usuario_id"?: string | null
+                  }
+                  Update: {
+                    "contacto_whatsapp"?: string,"creado_en"?: string,"equipo_nombre"?: string,"estado"?: string,"id"?: string,"torneo_id"?: string,"usuario_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "torneo_inscripciones_torneo_id_fkey"
+      columns: ["torneo_id"]
+isOneToOne: false
+      referencedRelation: "torneos"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "torneo_inscripciones_usuario_id_fkey"
+      columns: ["usuario_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"torneos": {
+                  Row: {
+                    "actualizado_en": string,"bases": string,"category_id": string,"cierre_inscripcion": string,"creado_en": string,"cupos": number,"estado": string,"fin": string,"id": string,"inicio": string,"nivel": string,"nombre": string,"precio_inscripcion_centavos": number | null,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actualizado_en"?: string,"bases"?: string,"category_id": string,"cierre_inscripcion": string,"creado_en"?: string,"cupos": number,"estado"?: string,"fin": string,"id"?: string,"inicio": string,"nivel": string,"nombre": string,"precio_inscripcion_centavos"?: number | null,"venue_id": string
+                  }
+                  Update: {
+                    "actualizado_en"?: string,"bases"?: string,"category_id"?: string,"cierre_inscripcion"?: string,"creado_en"?: string,"cupos"?: number,"estado"?: string,"fin"?: string,"id"?: string,"inicio"?: string,"nivel"?: string,"nombre"?: string,"precio_inscripcion_centavos"?: number | null,"venue_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "torneos_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "torneos_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"turno_enlaces": {
+                  Row: {
+                    "booking_id": string,"creado_en": string,"expira_en": string,"id": string,"revocado_en": string | null,"token_hash": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "booking_id": string,"creado_en"?: string,"expira_en": string,"id"?: string,"revocado_en"?: string | null,"token_hash": string
+                  }
+                  Update: {
+                    "booking_id"?: string,"creado_en"?: string,"expira_en"?: string,"id"?: string,"revocado_en"?: string | null,"token_hash"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "turno_enlaces_booking_id_fkey"
+      columns: ["booking_id"]
+isOneToOne: true
+      referencedRelation: "bookings"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"venue_blocks": {
                   Row: {
                     "creado_en": string,"creado_por": string | null,"detalle": string,"id": string,"inicia_en": string,"motivo": string,"resource_id": string | null,"termina_en": string,"venue_id": string
@@ -429,6 +619,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "venue_extras_venue_id_fkey"
+      columns: ["venue_id"]
+isOneToOne: false
+      referencedRelation: "venues"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"venue_fotos": {
+                  Row: {
+                    "creado_en": string,"estado": string,"id": string,"orden": number,"path": string,"venue_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "creado_en"?: string,"estado"?: string,"id"?: string,"orden"?: number,"path": string,"venue_id": string
+                  }
+                  Update: {
+                    "creado_en"?: string,"estado"?: string,"id"?: string,"orden"?: number,"path"?: string,"venue_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "venue_fotos_venue_id_fkey"
       columns: ["venue_id"]
 isOneToOne: false
       referencedRelation: "venues"
@@ -509,14 +719,14 @@ isOneToOne: false
                   ]
                 },"venues": {
                   Row: {
-                    "actualizado_en": string,"amenities": NonNullable<Json>,"cancelacion_horas": number,"ciudad_id": string,"creado_en": string,"descripcion": string,"direccion": string,"estado": string,"fotos": (string)[],"id": string,"latitud": number | null,"longitud": number | null,"nombre": string,"politica_cancelacion": string,"sena_porcentaje": number,"slug": string,"whatsapp": string | null,"zona_horaria": string
+                    "actualizado_en": string,"amenities": NonNullable<Json>,"barrio": string | null,"cancelacion_horas": number,"ciudad_id": string,"creado_en": string,"descripcion": string,"direccion": string,"estado": string,"fotos": (string)[],"id": string,"latitud": number | null,"logo_estado": string,"logo_path": string | null,"longitud": number | null,"nombre": string,"pausado_whatsapp": boolean,"politica_cancelacion": string,"referencia_acceso": string | null,"sena_porcentaje": number,"slug": string,"whatsapp": string | null,"zona_horaria": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"amenities"?: NonNullable<Json>,"cancelacion_horas"?: number,"ciudad_id": string,"creado_en"?: string,"descripcion"?: string,"direccion": string,"estado"?: string,"fotos"?: (string)[],"id"?: string,"latitud"?: number | null,"longitud"?: number | null,"nombre": string,"politica_cancelacion"?: string,"sena_porcentaje"?: number,"slug": string,"whatsapp"?: string | null,"zona_horaria"?: string
+                    "actualizado_en"?: string,"amenities"?: NonNullable<Json>,"barrio"?: string | null,"cancelacion_horas"?: number,"ciudad_id": string,"creado_en"?: string,"descripcion"?: string,"direccion": string,"estado"?: string,"fotos"?: (string)[],"id"?: string,"latitud"?: number | null,"logo_estado"?: string,"logo_path"?: string | null,"longitud"?: number | null,"nombre": string,"pausado_whatsapp"?: boolean,"politica_cancelacion"?: string,"referencia_acceso"?: string | null,"sena_porcentaje"?: number,"slug": string,"whatsapp"?: string | null,"zona_horaria"?: string
                   }
                   Update: {
-                    "actualizado_en"?: string,"amenities"?: NonNullable<Json>,"cancelacion_horas"?: number,"ciudad_id"?: string,"creado_en"?: string,"descripcion"?: string,"direccion"?: string,"estado"?: string,"fotos"?: (string)[],"id"?: string,"latitud"?: number | null,"longitud"?: number | null,"nombre"?: string,"politica_cancelacion"?: string,"sena_porcentaje"?: number,"slug"?: string,"whatsapp"?: string | null,"zona_horaria"?: string
+                    "actualizado_en"?: string,"amenities"?: NonNullable<Json>,"barrio"?: string | null,"cancelacion_horas"?: number,"ciudad_id"?: string,"creado_en"?: string,"descripcion"?: string,"direccion"?: string,"estado"?: string,"fotos"?: (string)[],"id"?: string,"latitud"?: number | null,"logo_estado"?: string,"logo_path"?: string | null,"longitud"?: number | null,"nombre"?: string,"pausado_whatsapp"?: boolean,"politica_cancelacion"?: string,"referencia_acceso"?: string | null,"sena_porcentaje"?: number,"slug"?: string,"whatsapp"?: string | null,"zona_horaria"?: string
                   }
                   Relationships: [
                     {
@@ -551,6 +761,7 @@ isOneToOne: false
 { Args: { "p_amenities": Json,"p_cancelacion_horas": number,"p_descripcion": string,"p_fotos": (string)[],"p_politica_cancelacion": string,"p_sena_porcentaje": number,"p_venue_id": string }; Returns: {
               "actualizado_en": string,
 "amenities": NonNullable<Json>,
+"barrio": string | null,
 "cancelacion_horas": number,
 "ciudad_id": string,
 "creado_en": string,
@@ -560,9 +771,13 @@ isOneToOne: false
 "fotos": (string)[],
 "id": string,
 "latitud": number | null,
+"logo_estado": string,
+"logo_path": string | null,
 "longitud": number | null,
 "nombre": string,
+"pausado_whatsapp": boolean,
 "politica_cancelacion": string,
+"referencia_acceso": string | null,
 "sena_porcentaje": number,
 "slug": string,
 "whatsapp": string | null,
@@ -611,10 +826,35 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"cambiar_estado_busqueda":
+{ Args: { "p_busqueda_id": string,"p_estado": string }; Returns: {
+              "actualizado_en": string,
+"category_id": string,
+"ciudad_id": string | null,
+"creado_en": string,
+"cupos": number,
+"estado": string,
+"expira_en": string,
+"fecha": string,
+"franja": string,
+"id": string,
+"nivel": string,
+"texto": string | null,
+"tipo": string,
+"usuario_id": string,
+"venue_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "busquedas"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "cambiar_estado_local":
 { Args: { "p_estado": string,"p_venue_id": string }; Returns: {
               "actualizado_en": string,
 "amenities": NonNullable<Json>,
+"barrio": string | null,
 "cancelacion_horas": number,
 "ciudad_id": string,
 "creado_en": string,
@@ -624,9 +864,13 @@ isOneToOne: false
 "fotos": (string)[],
 "id": string,
 "latitud": number | null,
+"logo_estado": string,
+"logo_path": string | null,
 "longitud": number | null,
 "nombre": string,
+"pausado_whatsapp": boolean,
 "politica_cancelacion": string,
+"referencia_acceso": string | null,
 "sena_porcentaje": number,
 "slug": string,
 "whatsapp": string | null,
@@ -666,6 +910,29 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "bookings"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"cambiar_estado_torneo":
+{ Args: { "p_estado": string,"p_torneo_id": string }; Returns: {
+              "actualizado_en": string,
+"bases": string,
+"category_id": string,
+"cierre_inscripcion": string,
+"creado_en": string,
+"cupos": number,
+"estado": string,
+"fin": string,
+"id": string,
+"inicio": string,
+"nivel": string,
+"nombre": string,
+"precio_inscripcion_centavos": number | null,
+"venue_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "torneos"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -719,6 +986,20 @@ isOneToOne: false
 "cancelar_reserva_recurrente":
 { Args: { "p_recurrente_id": string }; Returns: Json
                            },
+"configurar_moderacion":
+{ Args: { "p_fotos": boolean,"p_logos": boolean,"p_torneos": boolean }; Returns: {
+              "actualizado_en": string,
+"id": number,
+"moderar_fotos": boolean,
+"moderar_logos": boolean,
+"moderar_torneos": boolean
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "plataforma_ajustes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "confirmar_hold":
 { Args: { "p_booking_id": string }; Returns: {
               "actualizado_en": string,
@@ -753,8 +1034,40 @@ isOneToOne: false
 "consultar_reserva":
 { Args: { "p_codigo": string }; Returns: Json
                            },
+"contacto_interes":
+{ Args: { "p_interes_id": string }; Returns: string
+                           },
 "crear_bloqueo":
 { Args: { "p_detalle": string,"p_inicia_en": string,"p_motivo": string,"p_resource_id": string,"p_termina_en": string,"p_venue_id": string }; Returns: Json
+                           },
+"crear_busqueda":
+{ Args: { "p_category_id": string,"p_ciudad_id"?: string,"p_cupos": number,"p_fecha": string,"p_franja": string,"p_nivel": string,"p_texto"?: string,"p_tipo": string,"p_venue_id"?: string }; Returns: {
+              "actualizado_en": string,
+"category_id": string,
+"ciudad_id": string | null,
+"creado_en": string,
+"cupos": number,
+"estado": string,
+"expira_en": string,
+"fecha": string,
+"franja": string,
+"id": string,
+"nivel": string,
+"texto": string | null,
+"tipo": string,
+"usuario_id": string,
+"venue_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "busquedas"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"crear_enlace_turno":
+{ Args: { "p_booking_id": string }; Returns: {
+              "expira_en": string,"token": string
+            }[]
                            },
 "crear_hold":
 { Args: { "p_email"?: string,"p_inicia_en": string,"p_nombre"?: string,"p_notas"?: string,"p_resource_id": string,"p_telefono"?: string }; Returns: {
@@ -791,6 +1104,7 @@ isOneToOne: false
 { Args: { "p_ciudad"?: string,"p_direccion": string,"p_nombre": string,"p_slug": string,"p_whatsapp"?: string,"p_zona_horaria"?: string }; Returns: {
               "actualizado_en": string,
 "amenities": NonNullable<Json>,
+"barrio": string | null,
 "cancelacion_horas": number,
 "ciudad_id": string,
 "creado_en": string,
@@ -800,9 +1114,13 @@ isOneToOne: false
 "fotos": (string)[],
 "id": string,
 "latitud": number | null,
+"logo_estado": string,
+"logo_path": string | null,
 "longitud": number | null,
 "nombre": string,
+"pausado_whatsapp": boolean,
 "politica_cancelacion": string,
+"referencia_acceso": string | null,
 "sena_porcentaje": number,
 "slug": string,
 "whatsapp": string | null,
@@ -856,6 +1174,11 @@ isOneToOne: false
 "disponibilidad":
 { Args: { "p_fecha": string,"p_resource_id": string }; Returns: {
               "disponible": boolean,"precio_centavos": number,"turno_inicia_en": string,"turno_termina_en": string
+            }[]
+                           },
+"enlace_turno_publico":
+{ Args: { "p_token": string }; Returns: {
+              "cancha": string,"complejo": string,"deporte": string,"estado_publico": string,"inicia_en": string,"termina_en": string
             }[]
                            },
 "expirar_reservas_pendientes":
@@ -919,6 +1242,38 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "venue_extras"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"guardar_ficha_local":
+{ Args: { "p_amenities": Json,"p_barrio": string,"p_descripcion": string,"p_direccion": string,"p_latitud": number,"p_longitud": number,"p_pausado_whatsapp": boolean,"p_referencia": string,"p_venue_id": string,"p_whatsapp": string }; Returns: {
+              "actualizado_en": string,
+"amenities": NonNullable<Json>,
+"barrio": string | null,
+"cancelacion_horas": number,
+"ciudad_id": string,
+"creado_en": string,
+"descripcion": string,
+"direccion": string,
+"estado": string,
+"fotos": (string)[],
+"id": string,
+"latitud": number | null,
+"logo_estado": string,
+"logo_path": string | null,
+"longitud": number | null,
+"nombre": string,
+"pausado_whatsapp": boolean,
+"politica_cancelacion": string,
+"referencia_acceso": string | null,
+"sena_porcentaje": number,
+"slug": string,
+"whatsapp": string | null,
+"zona_horaria": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "venues"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -1000,6 +1355,80 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"guardar_torneo":
+{ Args: { "p_bases": string,"p_category_id": string,"p_cierre_inscripcion": string,"p_cupos": number,"p_fin": string,"p_id": string,"p_inicio": string,"p_nivel": string,"p_nombre": string,"p_precio_centavos": number,"p_venue_id": string }; Returns: {
+              "actualizado_en": string,
+"bases": string,
+"category_id": string,
+"cierre_inscripcion": string,
+"creado_en": string,
+"cupos": number,
+"estado": string,
+"fin": string,
+"id": string,
+"inicio": string,
+"nivel": string,
+"nombre": string,
+"precio_inscripcion_centavos": number | null,
+"venue_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "torneos"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"inscribir_equipo":
+{ Args: { "p_equipo": string,"p_torneo_id": string,"p_whatsapp": string }; Returns: {
+              "contacto_whatsapp": string,
+"creado_en": string,
+"equipo_nombre": string,
+"estado": string,
+"id": string,
+"torneo_id": string,
+"usuario_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "torneo_inscripciones"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"listar_busquedas":
+{ Args: { "p_category_id"?: string,"p_franja"?: string,"p_tipo"?: string }; Returns: {
+              "autor": string,"category_id": string,"complejo": string,"cupos": number,"deporte": string,"expira_en": string,"fecha": string,"franja": string,"id": string,"nivel": string,"texto": string,"tipo": string
+            }[]
+                           },
+"listar_inscriptos":
+{ Args: { "p_torneo_id": string }; Returns: {
+              "contacto_whatsapp": string,"creado_en": string,"equipo_nombre": string,"estado": string,"id": string
+            }[]
+                           },
+"listar_reportes":
+{ Args: { "p_estado"?: string }; Returns: {
+              "creado_en": string,"estado": string,"id": string,"motivo": string,"objeto_id": string,"tipo": string
+            }[]
+                           },
+"listar_torneos":
+{ Args: { "p_category_id"?: string,"p_desde"?: string,"p_hasta"?: string,"p_nivel"?: string }; Returns: {
+              "category_id": string,"cierre_inscripcion": string,"complejo": string,"cupos": number,"cupos_libres": number,"deporte": string,"estado": string,"fin": string,"id": string,"inicio": string,"nivel": string,"nombre": string,"precio_inscripcion_centavos": number
+            }[]
+                           },
+"manifestar_interes":
+{ Args: { "p_busqueda_id": string }; Returns: {
+              "actualizado_en": string,
+"busqueda_id": string,
+"creado_en": string,
+"estado": string,
+"id": string,
+"usuario_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "busqueda_interes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "marcar_notificacion":
 { Args: { "p_estado": string,"p_id": string }; Returns: undefined
                            },
@@ -1026,11 +1455,111 @@ isOneToOne: false
               "estado": string,"nombre": string,"rol": string,"slug": string,"venue_id": string
             }[]
                            },
+"moderar_busqueda":
+{ Args: { "p_busqueda_id": string,"p_estado": string }; Returns: {
+              "actualizado_en": string,
+"category_id": string,
+"ciudad_id": string | null,
+"creado_en": string,
+"cupos": number,
+"estado": string,
+"expira_en": string,
+"fecha": string,
+"franja": string,
+"id": string,
+"nivel": string,
+"texto": string | null,
+"tipo": string,
+"usuario_id": string,
+"venue_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "busquedas"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"moderar_foto":
+{ Args: { "p_estado": string,"p_foto_id": string }; Returns: {
+              "creado_en": string,
+"estado": string,
+"id": string,
+"orden": number,
+"path": string,
+"venue_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "venue_fotos"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"moderar_logo":
+{ Args: { "p_estado": string,"p_venue_id": string }; Returns: {
+              "actualizado_en": string,
+"amenities": NonNullable<Json>,
+"barrio": string | null,
+"cancelacion_horas": number,
+"ciudad_id": string,
+"creado_en": string,
+"descripcion": string,
+"direccion": string,
+"estado": string,
+"fotos": (string)[],
+"id": string,
+"latitud": number | null,
+"logo_estado": string,
+"logo_path": string | null,
+"longitud": number | null,
+"nombre": string,
+"pausado_whatsapp": boolean,
+"politica_cancelacion": string,
+"referencia_acceso": string | null,
+"sena_porcentaje": number,
+"slug": string,
+"whatsapp": string | null,
+"zona_horaria": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "venues"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"moderar_torneo":
+{ Args: { "p_accion": string,"p_torneo_id": string }; Returns: {
+              "actualizado_en": string,
+"bases": string,
+"category_id": string,
+"cierre_inscripcion": string,
+"creado_en": string,
+"cupos": number,
+"estado": string,
+"fin": string,
+"id": string,
+"inicio": string,
+"nivel": string,
+"nombre": string,
+"precio_inscripcion_centavos": number | null,
+"venue_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "torneos"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"ordenar_fotos_local":
+{ Args: { "p_ids": (string)[],"p_venue_id": string }; Returns: undefined
+                           },
 "precio_turno":
 { Args: { "p_inicia_en": string,"p_resource_id": string }; Returns: number
                            },
 "puntaje_local":
 { Args: { "p_venue_id": string }; Returns: Json
+                           },
+"quitar_foto_local":
+{ Args: { "p_foto_id": string }; Returns: string
                            },
 "reclamar_notificaciones":
 { Args: { "p_lote"?: number }; Returns: {
@@ -1052,6 +1581,53 @@ isOneToOne: false
 "reemplazar_horarios":
 { Args: { "p_horarios": Json,"p_venue_id": string }; Returns: number
                            },
+"registrar_foto_local":
+{ Args: { "p_path": string,"p_venue_id": string }; Returns: {
+              "creado_en": string,
+"estado": string,
+"id": string,
+"orden": number,
+"path": string,
+"venue_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "venue_fotos"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"registrar_logo_local":
+{ Args: { "p_path": string,"p_venue_id": string }; Returns: {
+              "actualizado_en": string,
+"amenities": NonNullable<Json>,
+"barrio": string | null,
+"cancelacion_horas": number,
+"ciudad_id": string,
+"creado_en": string,
+"descripcion": string,
+"direccion": string,
+"estado": string,
+"fotos": (string)[],
+"id": string,
+"latitud": number | null,
+"logo_estado": string,
+"logo_path": string | null,
+"longitud": number | null,
+"nombre": string,
+"pausado_whatsapp": boolean,
+"politica_cancelacion": string,
+"referencia_acceso": string | null,
+"sena_porcentaje": number,
+"slug": string,
+"whatsapp": string | null,
+"zona_horaria": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "venues"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "registrar_movimiento_caja":
 { Args: { "p_booking_id"?: string,"p_concepto": string,"p_metodo": string,"p_monto_centavos": number,"p_tipo": string,"p_venue_id": string }; Returns: {
               "booking_id": string | null,
@@ -1103,7 +1679,88 @@ isOneToOne: false
         to: "bookings"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"reportar":
+{ Args: { "p_motivo": string,"p_objeto_id": string,"p_tipo": string }; Returns: {
+              "creado_en": string,
+"estado": string,
+"id": string,
+"motivo": string,
+"objeto_id": string,
+"tipo": string,
+"usuario_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "reportes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"resolver_reporte":
+{ Args: { "p_estado": string,"p_reporte_id": string }; Returns: {
+              "creado_en": string,
+"estado": string,
+"id": string,
+"motivo": string,
+"objeto_id": string,
+"tipo": string,
+"usuario_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "reportes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"responder_inscripcion":
+{ Args: { "p_estado": string,"p_inscripcion_id": string }; Returns: {
+              "contacto_whatsapp": string,
+"creado_en": string,
+"equipo_nombre": string,
+"estado": string,
+"id": string,
+"torneo_id": string,
+"usuario_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "torneo_inscripciones"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"responder_interes":
+{ Args: { "p_aceptar": boolean,"p_interes_id": string }; Returns: {
+              "actualizado_en": string,
+"busqueda_id": string,
+"creado_en": string,
+"estado": string,
+"id": string,
+"usuario_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "busqueda_interes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"retirar_interes":
+{ Args: { "p_interes_id": string }; Returns: {
+              "actualizado_en": string,
+"busqueda_id": string,
+"creado_en": string,
+"estado": string,
+"id": string,
+"usuario_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "busqueda_interes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"revocar_enlace_turno":
+{ Args: { "p_booking_id": string }; Returns: undefined
+                           }
           }
           Enums: {
             [_ in never]: never

@@ -267,3 +267,44 @@ Bloqueos:
 - **Remoto:** no se aplicó la migración. La regla exige `pg_dump` previo y no hay credencial de base en el entorno (solo acceso MCP). Falta la cadena de conexión o un respaldo con `pg_dump` del dueño.
 - **Login sin bloqueo:** el dueño lo pidió así. Supabase Auth mantiene su límite propio de intentos por IP, pero un código de 6 dígitos sin bloqueo es vulnerable a fuerza bruta.
 - **Auth:** para cuentas con DNI hace falta desactivar la confirmación por email en Supabase Auth, o las cuentas quedan sin confirmar. Eso es un cambio de configuración del proyecto que hace el dueño.
+
+## Fase 2 · modelo de producto (rama `claude/fase2-producto-1`)
+
+Estado: **Fases 0 y B terminadas en local. Pendiente de aplicar al remoto (requiere pg_dump y autorización). Clientes, /local, /admin y pantallas de buscadores y torneos: pendientes (fases C a F).**
+
+### Fase 0 · lavadero de autos
+- Código, metadata, docs (CLAUDE.md, PROMPT_TUKI.md, README.md) y categoría: quitados.
+- Migración `20261206010000_quitar_categoria_sin_uso.sql`: borra la categoría si ninguna cancha la usa; si la usara, la desactiva. Remoto: la fila existe con 0 canchas, 0 reservas, 0 tarifas (verificado con SQL de solo lectura).
+- Referencias que quedan por diseño: migraciones ya aplicadas `20261205010000` (comentario) y `20261205020000` (seed); `supabase/legacy/` (historia previa); la migración nueva, que nombra el slug para borrarlo.
+
+### Fase B · migraciones y pruebas (local)
+| Migración | Contenido | Estado |
+|---|---|---|
+| `20261206020000_plataforma_roles_ficha_local` | `plataforma_roles` (reemplaza `profiles.rol` como fuente), `plataforma_ajustes` (moderación), ficha del local (barrio, referencia, WhatsApp +549, pausa, logo), catálogo cerrado de amenities, auditoría explícita, RPC `guardar_ficha_local`, `configurar_moderacion` | Local, no aplicada al remoto |
+| `20261206030000_fotos_logos_storage` | `venue_fotos` (máx. 6 activas), buckets privados `locales-fotos` (5 MB, jpeg/png/webp) y `locales-logos` (1 MB, png/webp), políticas de Storage, RPC de alta, orden, quitar, moderación de fotos y logos | Local, no aplicada |
+| `20261206040000_compartir_turno_buscadores` | `turno_enlaces` (token en claro sólo al crear; se guarda sha256), `busquedas`, `busqueda_interes`, RPC de compartir, listado sin contacto, contacto sólo a las partes de un interés aceptado | Local, no aplicada |
+| `20261206050000_torneos_reportes` | `torneos` (estados con transiciones validadas), `torneo_inscripciones` (cupos bajo `FOR UPDATE`), `reportes`, RPC de moderación | Local, no aplicada |
+
+### Pruebas (local, PostgreSQL 17, cadena completa)
+- `supabase/tests/fase_2_producto.sql`: 57 aserciones, todas pasan (acceso cruzado, validaciones, fotos y anonimato, enlace sin datos personales, contacto sólo a las partes, límites, reportes y auditoría).
+- `reservas.sql`, `fase_1_1.sql`, `acceso_dni.sql`: pasan. Se cambió sólo la preparación del admin general (ahora `plataforma_roles`); el negativo de escalar `rol` se mantiene.
+- `concurrencia_torneo.sh`: dos sesiones por el último cupo; la segunda recibe `torneo_completo` y quedan exactamente 2 inscripciones activas.
+- `concurrencia_hold.sh`: pasa (ver corrida de la fase anterior).
+
+### Decisiones tomadas
+- Roles de plataforma en tabla propia; sólo se asigna por SQL del dueño.
+- WhatsApp: `+549` seguido de 10 u 11 dígitos.
+- Límites: 3 búsquedas activas y 5 publicaciones por día por persona; 10 intereses por hora; 20 reportes por día.
+- Enlace de turno: vence al terminar el turno; revocable; sólo se guarda el hash.
+- Las fotos y logos nuevos quedan pendientes de moderación por defecto (ajuste `moderar_fotos` y `moderar_logos`).
+- Torneos: moderación de publicación desactivada por defecto (`moderar_torneos`).
+- `cupos` en las RPC es `integer`; la columna sigue siendo `smallint`.
+
+### Pendientes y bloqueos
+- **Remoto:** ninguna migración de la fase está aplicada. Requiere `pg_dump` previo y autorización. Antes de aplicar hay que verificar que los datos actuales cumplan `venues_whatsapp_check` (+549) y `venues_amenities_catalogo`.
+- **Recorte de fotos a 4:3:** requiere Edge Function (pendiente). Hoy la foto se sube tal cual dentro de los límites de tipo y tamaño.
+- **Storage:** las políticas de Storage no se evalúan en la base local (el stub no tiene RLS en `storage.objects`). Se verifican en el remoto antes de habilitar la subida.
+- **Autenticación por email / SMTP:** pendiente. Sin cuenta no se puede publicar un buscador ni inscribir un equipo.
+- **Pasarela de pago:** pendiente. Las inscripciones a torneo con precio quedan pendientes de confirmación por WhatsApp; no se cobra nada.
+- **Clientes, /local, /admin, /buscar-equipo, /torneos, /t/[token]:** pendientes (fases C a F).
+- **Safari iOS real:** no probado.
