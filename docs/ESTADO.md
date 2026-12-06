@@ -245,3 +245,10 @@ Verificación general: `npm run typecheck` ok; `npm test` 23/23; `npm run build`
 - Dependencia nueva: `lucide-react` 1.88.0 en `apps/web`.
 - Pendiente: revisión visual en 320 y 200% de zoom; prueba en dispositivos reales; aprobación del dueño para merge a `main`.
 - Datos: el recorrido de captura creó holds de prueba ("Prueba Tester") que vencen solos a los 7 minutos. No se confirmaron ni cancelaron.
+
+## Rama diseno-tope-gama-1 (en curso, sin merge)
+- Hecho: tokens (`controlBorde`), geometría de cancha por deporte, home con bloque de marca, explorar con chips/tira de fechas/filtros en vivo, ficha con plano, precio y disponibilidad con texto.
+- Verificado: `npm run typecheck` OK; `npm test` 23/23 OK; `npm run build` OK; sin scroll horizontal en 360/768/1440 (claro y oscuro) tras corregir el desborde de las celdas de horario; consola sin errores.
+- Capturas: `docs/capturas/v2-*-{360,768,1440}-{light,dark}.png`.
+- No verificado: Lighthouse, lector de pantalla, teclado completo, zoom 200 %, anchos 320 y 2560, Safari iOS. Se reportan como pendientes, no como hechos.
+- Pendiente de decisión de Gerónimo: merge a `main` (no mergeado).

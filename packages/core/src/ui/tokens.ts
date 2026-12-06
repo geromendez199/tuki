@@ -38,6 +38,7 @@ export interface Colores {
   texto3: string;
   linea: string;
   lineaFuerte: string;
+  controlBorde: string; // borde de campos y botones secundarios: ≥ 3:1 sobre el fondo (WCAG 1.4.11)
   marca: string; // acción principal
   sobreMarca: string;
   marcaSuave: string; // selección, fondos de énfasis leve
@@ -64,6 +65,7 @@ export const claro: Colores = {
   texto3: paleta.tinta3,
   linea: paleta.linea,
   lineaFuerte: paleta.lineaFuerte,
+  controlBorde: '#8C846F',
   marca: paleta.marino,
   sobreMarca: paleta.blanco,
   marcaSuave: paleta.marinoClaro,
@@ -90,6 +92,7 @@ export const oscuro: Colores = {
   texto3: paleta.claro3,
   linea: paleta.nocheLinea,
   lineaFuerte: '#3D4C6E',
+  controlBorde: '#7D89A3',
   marca: paleta.amarillo,
   sobreMarca: paleta.marino,
   marcaSuave: paleta.noche3,

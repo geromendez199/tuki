@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ICONO_SERVICIO, Icono } from '@/components/Icon';
+import { Cancha, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { AMENITIES, SUPERFICIES, extrasDelLocal, fechaLocal, horaLocal, obtenerLocal, pesos, slotsDelRecurso } from '@/lib/publico';
 
@@ -38,6 +38,10 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   const primero = todos.length ? Math.min(...todos.map((s) => s.inicia.getTime())) : null;
   const ultimo = todos.length ? Math.max(...todos.map((s) => s.inicia.getTime())) : null;
 
+  const primeraCategoria = local.recursos[0]?.categoria?.slug;
+  const deporteBanda: Deporte | null = primeraCategoria === 'futbol-5' ? 'futbol5' : primeraCategoria === 'futbol-7' ? 'futbol7' : primeraCategoria === 'padel' ? 'padel' : primeraCategoria === 'tenis' ? 'tenis' : primeraCategoria === 'basquet' ? 'basquet' : null;
+  const desdeCentavos = local.recursos.length ? Math.min(...local.recursos.map((r) => r.precioBaseCentavos)) : null;
+
   const urlLocal = `${ORIGEN}/v/${local.slug}?fecha=${fecha}`;
   const textoCompartir = `Turnos en ${local.nombre} (Rafaela): ${urlLocal}`;
 
@@ -51,9 +55,22 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
         </Link>
       </nav>
 
+      {deporteBanda ? (
+        <div className="-mx-4 flex aspect-[16/9] items-center justify-center bg-marca text-sobre-marca sm:-mx-6 sm:aspect-[3/1] lg:mx-0 lg:rounded-sm">
+          <Cancha deporte={deporteBanda} className="h-2/3 w-auto opacity-40" />
+        </div>
+      ) : null}
+
       <header className="flex flex-col gap-6 border-b border-linea pb-10">
         <div className="flex flex-col gap-3">
           <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">{local.nombre}</h1>
+          {desdeCentavos !== null ? (
+            <p className="flex flex-col">
+              <span className="text-sm text-texto-2">desde</span>
+              <span className="text-[2.5rem] leading-none font-extrabold tabular-nums text-texto sm:text-5xl">{pesos(desdeCentavos)}</span>
+              <span className="text-sm text-texto-2">por turno</span>
+            </p>
+          ) : null}
           <p className="flex items-start gap-2 text-base text-texto">
             <Icono nombre="ubicacion" className="mt-0.5 size-5 shrink-0" />
             {local.direccion}
@@ -107,7 +124,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
                 name="fecha"
                 type="date"
                 defaultValue={fecha}
-                className="min-h-12 rounded-sm border border-linea-fuerte bg-superficie px-3 text-base font-normal text-texto"
+                className="min-h-12 rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto"
               />
             </label>
             <button type="submit" className="inline-flex min-h-12 items-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80">
@@ -130,7 +147,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
             return (
               <div key={r.id} className="flex flex-col gap-4 border-t border-linea pt-6">
                 <div className="flex flex-col gap-1">
-                  <h3 className="text-xl font-bold text-texto">{r.nombre}</h3>
+                  <h3 className="text-2xl font-bold text-texto">{r.nombre}</h3>
                   <p className="text-sm text-texto-2">{detalle.join(' · ')}</p>
                 </div>
 
@@ -144,18 +161,16 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
                           <Link
                             href={`/reservar?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}`}
                             aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia)}, ${pesos(s.precioCentavos)}`}
-                            className="flex min-h-14 flex-col justify-center gap-0.5 rounded-sm border border-marca bg-superficie px-3 py-2 text-texto hover:bg-marca-suave active:bg-marca-suave"
+                            className="flex min-h-16 flex-col justify-center gap-0.5 rounded-sm border border-marca bg-superficie px-3 py-2 text-texto hover:bg-marca-suave active:bg-marca-suave"
                           >
                             <span className="text-base font-bold tabular-nums">{horaLocal(s.inicia)}</span>
+                            <span className="text-sm font-semibold text-marca">Libre</span>
                             <span className="text-sm text-texto-2 tabular-nums">{pesos(s.precioCentavos)}</span>
                           </Link>
                         ) : (
-                          <span className="flex min-h-14 flex-col justify-center gap-0.5 rounded-sm border border-dashed border-linea-fuerte bg-superficie-hundida px-3 py-2 text-texto-2">
+                          <span className="flex min-h-16 flex-col justify-center gap-0.5 rounded-sm bg-linea px-3 py-2 text-texto-2" aria-disabled="true">
                             <span className="text-base tabular-nums">{horaLocal(s.inicia)}</span>
-                            <span className="inline-flex items-center gap-1 text-sm">
-                              <Icono nombre="cerrar" className="size-3.5" />
-                              Ocupado
-                            </span>
+                            <span className="text-sm font-semibold">Ocupado</span>
                           </span>
                         )}
                       </li>

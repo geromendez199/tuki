@@ -12,7 +12,7 @@ import { modoCobro } from '@/lib/pagos';
 export const metadata = { title: 'Reservar · Tuki' };
 type Busqueda = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const campo = 'min-h-12 w-full rounded-sm border border-linea-fuerte bg-superficie px-3 text-base text-texto';
+const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto';
 const etiqueta = 'text-sm font-semibold text-texto';
 
 export default async function Reservar({ searchParams }: { searchParams: Promise<Busqueda> }) {

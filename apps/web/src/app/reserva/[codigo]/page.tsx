@@ -57,7 +57,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
 
         <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Tu código de reserva</h1>
 
-        <div className="flex flex-col gap-5 rounded-sm border border-linea-fuerte bg-superficie p-5 sm:p-6">
+        <div className="flex flex-col gap-5 rounded-sm border border-control-borde bg-superficie p-5 sm:p-6">
           <p
             className="text-[2.5rem] leading-none font-extrabold tracking-[0.08em] text-marca tabular-nums sm:text-5xl"
             aria-label={`Código ${r.codigo.split('').join(' ')}`}

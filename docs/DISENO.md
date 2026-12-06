@@ -60,3 +60,42 @@ Alcance: solo presentación. No cambian rutas, RPC, validaciones, lógica de res
 ### Verificación
 - Capturas antes: `docs/capturas/antes-*.png`. Después: `docs/capturas/despues-*.png`, en 360, 768 y 1440 px.
 - Sin scroll horizontal en ninguna ruta ni ancho. Consola sin errores en el recorrido.
+
+## Rediseño "tope de gama" (rama diseno-tope-gama-1, en curso)
+
+### Tokens nuevos
+- `controlBorde` (claro `#8C846F`, 3,51:1 sobre papel; oscuro `#7D89A3`, 4,79:1 sobre superficie). Bordes de campos, chips y botones secundarios (WCAG 1.4.11, ≥ 3:1). Reemplaza `linea-fuerte` (1,67:1) en controles.
+- Utilidad Tailwind `border-control-borde`.
+
+### Contraste medido con los tokens (ratio WCAG)
+| Par | Ratio | Uso |
+|---|---|---|
+| tinta `#101B30` / papel `#FBF8F1` | 16,21 | texto principal |
+| texto-2 `#4A5468` / papel | 7,18 | texto secundario |
+| texto-3 `#69728A` / papel | 4,53 | notas (pasa AA justo) |
+| marino `#002D69` / papel | 12,54 | links, títulos |
+| amarillo `#FFE374` / papel | 1,20 | **no usar como texto** |
+| `controlBorde` / papel | 3,51 | bordes de controles |
+| `linea-fuerte` / papel | 1,67 | solo decorativo, no bordes de control |
+| blanco / marino | 13,30 | botón principal |
+| marino / amarillo | 10,44 | precio y CTA del hero |
+| texto-2 / superficie blanca | 7,61 | tarjetas |
+| error `#B3261E` / papel | 6,16 | errores |
+| ok `#1D7046` / papel | 5,72 | confirmaciones |
+| claro `#F2EEE4` / noche `#0B1424` | 15,90 | texto oscuro |
+| claro3 `#8E97AA` / noche | 6,28 | notas en oscuro |
+
+### Decisiones
+- Amarillo solo como relleno con texto marino (CTA del hero, precios en ficha, cuenta regresiva en oscuro). Nunca como texto sobre papel.
+- Deportes con geometría propia de cancha (`LineasCancha` en `Icon.tsx`): fútbol 5 y 7 se distinguen por el tamaño de las áreas; pádel por la red y las líneas de servicio; tenis por las laterales de individuales; básquet por la circunferencia central y las áreas. Lucide no tiene canchas.
+- Cada local muestra el plano de su deporte en la tarjeta y en la cabecera de la ficha. Sin fotos de stock.
+- Disponibilidad con tres señales: "Libre" (borde marino + texto), "Ocupado" (relleno neutro + texto, no seleccionable).
+- Filtros: chips de deporte, tira de 7 días (el día actual dice "Hoy"), segmentos de franja y radios de techada. Se aplican en vivo con `FormularioVivo` (reescribe la URL sin recargar). Sin JavaScript, el formulario GET sigue funcionando.
+- Límite de 4 tamaños tipográficos por pantalla: 40 / 24 / 16 / 14.
+
+### Pendiente (no hecho en esta rama)
+- Modo oscuro: `bg-marca` se resuelve a amarillo en oscuro; los bloques de marca pasan a amarillo. Hay que definir un token de bloque de marca propio para oscuro.
+- Botón "Ver N locales" en la hoja móvil de filtros.
+- Estados de carga con esqueleto; estado "En proceso" (hold) y "Cancelado/bloqueado" en horarios: el dato no llega al cliente hoy.
+- Tarifa pico desde las 18 h: no hay dato de tarifa por franja en la lectura pública.
+- Pie de página y navegación inferior en móvil.
