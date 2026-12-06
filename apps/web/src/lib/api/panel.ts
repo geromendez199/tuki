@@ -463,7 +463,12 @@ export async function subirImagenLocal(venueId: string, tipo: keyof typeof LIMIT
   if (error) throw aErrorPanel(error);
 }
 
+/** Quita la foto del local y borra su archivo de Storage. Si el borrado del archivo falla, la foto ya no se ve. */
 export async function quitarFotoLocal(fotoId: string): Promise<void> {
-  const { error } = await supabase.rpc('quitar_foto_local', { p_foto_id: fotoId });
+  const { data: ruta, error } = await supabase.rpc('quitar_foto_local', { p_foto_id: fotoId });
   if (error) throw aErrorPanel(error);
+  if (typeof ruta === 'string' && ruta) {
+    const { error: errBorrado } = await supabase.storage.from('locales-fotos').remove([ruta]);
+    if (errBorrado) console.warn('No se pudo borrar el archivo de la foto quitada:', errBorrado.message);
+  }
 }

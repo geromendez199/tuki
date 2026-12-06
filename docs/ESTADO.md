@@ -614,3 +614,12 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - Quitar la membresía y la cuenta `staff.qa@example.com`.
 - Migración para la política de lectura del equipo sobre su carpeta, y borrado de archivos en `quitar_foto_local` o desde la app.
 - Revisar `auditoría`: quedan registros de las acciones de prueba (`editar_ficha`, `subir_logo`, `subir_foto`, `quitar_foto`), que es el comportamiento esperado.
+
+## Storage: lectura del equipo y limpieza de la prueba real (2026-12-06)
+
+- Migración `20261206160000_storage_lectura_equipo` aplicada al remoto (`eikipkjfbwibdullbjrh`): política SELECT `equipo del local lee su carpeta` sobre `storage.objects`, solo para `locales-fotos` y `locales-logos`, dentro de la carpeta del local que la persona administra.
+- `quitarFotoLocal` ahora borra también el archivo de `locales-fotos` después de que `quitar_foto_local` responde ok. Si el borrado del archivo falla, se registra en consola y la foto ya quedó quitada en la base.
+- Limpieza con la sesión del staff de prueba: 4 objetos borrados (200). `venues.logo_path` restaurado a null, `logo_estado` sigue en `pendiente` (valor original presumido, sin verificar). Membresía, identidad y cuenta `staff.qa@example.com` eliminadas. Verificado: 0 objetos, 0 cuentas, 0 membresías.
+- `supabase/migrations/20261206150000_quitar_futbol_7.sql`: no aplicada. En el remoto no existen la categoría `futbol-7` ni la cancha "7", así que sería un no-op.
+- Verificación local: `npm run typecheck` sin errores; `npm run lint -w @tuki/web` rc=0; `npm test` con `# fail 0`; `npm run build` rc=0.
+- Pendiente: el borrado del archivo al quitar foto no se probó contra el remoto con una foto nueva. Merge a `main` pendiente de autorización explícita para este cambio.
