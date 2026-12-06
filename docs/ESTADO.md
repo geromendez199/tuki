@@ -523,3 +523,34 @@ Ubicación (dirección, barrio, referencia, coordenadas), WhatsApp directo, prec
 - Verificado: `npm run typecheck` OK, `npm test` OK (0 fallos), `npm run build` OK (`/inicio` estática).
 - Verificado en Chromium (producción local, puerto 3100): sin scroll horizontal en 320, 390, 768, 1280 y 2560 px; sin errores ni advertencias de consola; menú móvil abre y cierra con `aria-expanded`.
 - Sin verificar: Safari iOS y Android (los hace el dueño), lectores de pantalla, tablets reales.
+
+## Conexión de `/panel` al modelo real · análisis (06/12/2026, sin migraciones nuevas)
+Hallazgo: el repo ya tiene el dominio del local (reservas, caja, equipo, ficha). Diseñar RPC nuevas para `/panel` duplicaría lo que existe. Se propone mapear `/panel` a lo existente. No se aplicó nada al remoto.
+
+### Mapa propuesto (panel → backend existente)
+| Panel | Backend existente | Notas |
+|---|---|---|
+| Lista de turnos | `select` sobre `bookings` (RLS "reservas propias o del local") | Filtrar por `venue_id` del local activo (`mis_locales`). |
+| Cancha (`cancha`) | `resources.nombre` vía `bookings.resource_id` | |
+| Hora (`hora`) | `bookings.inicia_en` en zona de `cities.zona_horaria` | Formatear en servidor o cliente con la zona de la ciudad. |
+| Cliente (`cliente`) | `bookings.nombre` | |
+| Estado `pendiente` / `confirmado` / `cancelado` | `pending_payment` / `confirmed` / `cancelled` | Faltan `completed` y `no_show` en el panel. |
+| Confirmar / cancelar | `cambiar_estado_reserva(p_booking_id, p_estado, p_motivo)` | Transiciones válidas: pending_payment→confirmed/cancelled; confirmed→completed/no_show/cancelled. Exige `privado.puede_administrar`. |
+| Crear turno manual | `crear_reserva(...)` | **Sin resolver**: está pensado para clientes; no se verificó si un miembro del local puede crearlo en nombre de un cliente. |
+| Cobro seña | `registrar_sena(p_booking_id, p_metodo)` | |
+| Cobro saldo / movimiento | `registrar_movimiento_caja(p_venue_id, p_tipo, p_monto_centavos, p_metodo, p_concepto, p_booking_id)` | Tipo `cobro_saldo` valida contra saldo. |
+| Caja (lista) | `select` sobre `pos_transactions` (RLS "caja solo equipo del local") | |
+| Medios | `metodo_pago`: `efectivo`, `transferencia`, `mercado_pago`, `tarjeta` | **Discrepancia**: el panel usa `mercadopago`; hay que cambiarlo a `mercado_pago` y sumar `tarjeta`. |
+| Ajustes (nombre) | `actualizar_local` | |
+| Ajustes (reserva mismo día, avisos) | **Sin columna conocida** | Hay que verificar en `venues` antes de conectar. |
+
+### Gaps y decisiones abiertas
+1. **Duplicación:** `/local` (`PanelLocal.tsx`) ya consume el backend real. Decidir si `/panel` reemplaza a `/local` o si `/panel` sólo consume las mismas RPC.
+2. **Crear turno manual:** verificar en `crear_reserva` si el permiso del miembro está contemplado. Si no, hace falta una RPC nueva para el staff (requiere migración y autorización).
+3. **Ajustes de reserva mismo día y avisos:** verificar columnas en `venues`. Si no existen, requieren migración.
+4. **Remoto vs repo:** antes de conectar, comparar `list_migrations` del remoto con `supabase/migrations/`. ESTADO ya registra migraciones pendientes de aplicar.
+
+### Sin verificar
+- Permisos de `crear_reserva` para miembros del local.
+- Que el remoto tenga las mismas funciones que el repo.
+- Que `mis_locales` y los `select` con RLS devuelvan datos para un usuario de prueba.
