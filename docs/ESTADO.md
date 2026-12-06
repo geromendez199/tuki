@@ -484,3 +484,23 @@ Ubicación (dirección, barrio, referencia, coordenadas), WhatsApp directo, prec
 - Carga de datos del local (ubicación, WhatsApp, precio, fotos, logo, servicios): sin pantalla. Es el modo Equipo del local.
 - Íconos propios para servicios nuevos (espacio social, baños, alquileres).
 - Migración `20261206150000_quitar_futbol_7` ya aplicada. Commit de esta etapa sin merge a `main`.
+
+## Equipo del local y servicios con íconos propios · 06/12/2026
+
+### Hecho (typecheck, tests, build y prueba de humo sin sesión)
+- **Pantalla `/local`** (modo Equipo del local). Lista los locales que la cuenta administra (`mis_locales`) y permite:
+  - Datos y ubicación: dirección, barrio, referencia, WhatsApp (+549, validado en servidor), pausar WhatsApp, latitud y longitud, descripción y servicios (`guardar_ficha_local`).
+  - Fotos: subir JPG, PNG o WebP hasta 5 MB, quitar, y ver el estado de revisión (`registrar_foto_local`, `quitar_foto_local`). Storage sólo deja escribir en la carpeta de un local que la persona administra.
+  - Logo: PNG o WebP hasta 1 MB (`registrar_logo_local`).
+  - Canchas y precios: deporte, nombre, precio por turno, duración, techada y activa (`guardar_recurso`). El precio se guarda en centavos.
+- **Íconos propios** en `Icon.tsx` para baño, espacio social, alquiler de raquetas, paletas y pelotas, y también consumición y venta. Misma grilla de 24 px y trazo de Lucide. Se revisaron en captura.
+- Prueba de humo: `/local` responde 200, sin errores de JS, y pide iniciar sesión sin sesión.
+
+### No probado
+- **Panel con sesión de punta a punta** (guardar ficha, subir foto y logo, guardar cancha). Falta cuenta de prueba de un local: sin autorización no se crean cuentas en producción.
+- **Cambios de precio en la ficha pública:** el precio que se muestra sale de `resources.precio_base_centavos`, igual que antes.
+- Safari iOS y Chrome Android.
+
+### Pendientes
+- No hay acceso al panel desde la home para el personal del local; hoy se llega por `/local`.
+- Extras del local (`guardar_extra`) no tienen pantalla.
