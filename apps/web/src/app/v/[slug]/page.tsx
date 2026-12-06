@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Cancha, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
+import { LogoDeporte, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
 import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, fotosDelLocal, horaLocal, importe, logoDelLocal, obtenerLocal, slotsDelRecurso, torneosDelLocal } from '@/lib/publico';
@@ -65,7 +65,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
         <img src={fotos[0].url} alt={`Foto de ${local.nombre}`} className="-mx-4 aspect-[16/9] w-[calc(100%+2rem)] max-w-none object-cover sm:-mx-6 sm:aspect-[3/1] sm:w-[calc(100%+3rem)] lg:mx-0 lg:w-full lg:rounded-sm" />
       ) : deporteBanda ? (
         <div className="-mx-4 flex aspect-[16/9] items-center justify-center bg-bloque text-sobre-bloque sm:-mx-6 sm:aspect-[3/1] lg:mx-0 lg:rounded-sm">
-          <Cancha deporte={deporteBanda} className="h-2/3 w-auto opacity-40" />
+          <LogoDeporte deporte={deporteBanda} className="h-2/3 w-auto" />
         </div>
       ) : null}
 

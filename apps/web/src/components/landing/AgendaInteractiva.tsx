@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { LogoDeporte, type Deporte } from '@/components/Icon';
 
 type Estado = 'libre' | 'ocupado' | 'propio';
 type Vista = { id: string; nombre: string; cancha: string; horas: { hora: string; estado: Estado }[] };
@@ -84,10 +85,11 @@ export function AgendaInteractiva() {
             aria-selected={i === vista}
             aria-controls={`${idBase}-panel`}
             onClick={() => setVista(i)}
-            className={`min-h-11 rounded-full px-4 text-sm font-semibold transition-colors duration-300 ${
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors duration-300 ${
               i === vista ? 'bg-marca text-sobre-marca' : 'border border-control-borde text-texto hover:bg-marca-suave'
             }`}
           >
+            <LogoDeporte deporte={v.id as Deporte} className="size-5" />
             {v.nombre}
           </button>
         ))}

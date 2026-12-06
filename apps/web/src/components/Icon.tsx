@@ -172,41 +172,15 @@ const ICONOS = {
   venta: Venta,
 } satisfies Record<string, LucideIcon | ((p: PropioProps) => ReactElement)>;
 
-// Deportes: geometría propia de cancha, trazo constante. Lucide no tiene canchas.
-// Coordenadas en un rectángulo de 20 × 12 (x 2–22, y 2–14), dibujado dentro de un viewBox 24 × 24.
+// Deportes: logos oficiales en public/categorias (SVG vectorial, fondo transparente).
 export const DEPORTES = ['futbol5', 'padel', 'tenis'] as const;
 export type Deporte = (typeof DEPORTES)[number];
 
-export function LineasCancha({ deporte }: { deporte: Deporte }) {
-  const perimetro = <rect x="2" y="2" width="20" height="12" />;
-  switch (deporte) {
-    case 'futbol5':
-      return (
-        <>
-          {perimetro}
-          <path d="M12 2v12" />
-          <circle cx="12" cy="8" r="1.75" />
-          <path d="M2 5.5h2.5v5H2M22 5.5h-2.5v5H22" />
-        </>
-      );
-    case 'padel':
-      return (
-        <>
-          {perimetro}
-          <path d="M12 2v12" />
-          <path d="M5.5 5h13v6h-13z" />
-        </>
-      );
-    case 'tenis':
-      return (
-        <>
-          {perimetro}
-          <path d="M12 2v12" />
-          <path d="M6 2v12M18 2v12" />
-        </>
-      );
-  }
-}
+const ARCHIVO_LOGO_DEPORTE: Record<Deporte, string> = {
+  futbol5: '/categorias/futbol.svg',
+  padel: '/categorias/padel.svg',
+  tenis: '/categorias/tenis.svg',
+};
 
 const ETIQUETA_DEPORTE: Record<Deporte, string> = {
   futbol5: 'Fútbol 5',
@@ -214,24 +188,17 @@ const ETIQUETA_DEPORTE: Record<Deporte, string> = {
   tenis: 'Tenis',
 };
 
-// Dibujo de la cancha (plano) en el tamaño que le den. Usa currentColor.
-export function Cancha({ deporte, className }: { deporte: Deporte; className?: string }) {
+// Logo del deporte. Es decorativo: el nombre del deporte siempre va como texto al lado.
+export function LogoDeporte({ deporte, className }: { deporte: Deporte; className?: string }) {
   return (
-    <svg viewBox="0 0 24 16" className={className} aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth={1} strokeLinecap="square" vectorEffect="non-scaling-stroke">
-      <LineasCancha deporte={deporte} />
-    </svg>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={ARCHIVO_LOGO_DEPORTE[deporte]} alt="" aria-hidden="true" decoding="async" className={`object-contain ${className ?? 'size-6'}`} />
   );
 }
 
 export function Icono({ nombre, className }: { nombre: keyof typeof ICONOS | Deporte; className?: string }) {
   if ((DEPORTES as readonly string[]).includes(nombre)) {
-    return (
-      <svg viewBox="0 0 24 24" className={className ?? 'size-6'} aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="square">
-        <g transform="translate(0 4)">
-          <LineasCancha deporte={nombre as Deporte} />
-        </g>
-      </svg>
-    );
+    return <LogoDeporte deporte={nombre as Deporte} className={className} />;
   }
   const Componente = ICONOS[nombre as keyof typeof ICONOS] as (p: PropioProps) => ReactElement;
   return <Componente aria-hidden="true" focusable="false" strokeWidth={1.75} className={className ?? 'size-6'} />;

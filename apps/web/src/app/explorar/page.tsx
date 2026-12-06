@@ -4,7 +4,7 @@ import { PanelFiltros } from '@/components/PanelFiltros';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
 import { MisReservas } from '@/components/MisReservas';
-import { Cancha, ETIQUETA_DEPORTE_POR_CATEGORIA, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
+import { LogoDeporte, ETIQUETA_DEPORTE_POR_CATEGORIA, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
 import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, buscarLocales, fechaLocal, importe, type Franja, type FiltrosExplorar } from '@/lib/publico';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { type Ciudad } from '@/lib/ciudad';
@@ -136,7 +136,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
           {CATEGORIAS.map(([slug, nombre]) => (
             <li key={slug}>
               <Link href={`/explorar?${query({ categoria: slug })}`} aria-current={f.categoria === slug ? 'page' : undefined} className={f.categoria === slug ? chipOn : chipOff}>
-                <Icono nombre={ICONO_CATEGORIA[slug]} className="size-5" />
+                <Icono nombre={ICONO_CATEGORIA[slug]} className="size-6" />
                 {nombre}
               </Link>
             </li>
@@ -227,7 +227,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
                   return (
                     <li key={l.id} className="flex flex-col overflow-hidden rounded-sm border border-linea bg-superficie">
                       <div className="flex aspect-[3/2] items-center justify-center bg-marca-suave text-marca">
-                        {grafico ? <Cancha deporte={grafico} className="h-3/5 w-auto" /> : null}
+                        {grafico ? <LogoDeporte deporte={grafico} className="h-3/5 w-auto" /> : null}
                       </div>
                       <div className="flex flex-1 flex-col gap-4 p-5">
                         <div className="flex flex-col gap-2">
