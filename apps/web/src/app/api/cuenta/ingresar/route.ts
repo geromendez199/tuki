@@ -23,10 +23,14 @@ export async function POST(req: Request) {
   const { data: veredicto, error } = await db.rpc('servidor_verificar_clave', { p_user_id: uid, p_clave: clave });
   if (error) return NextResponse.json({ error: 'base', mensaje: 'No pudimos verificar la clave. Probá de nuevo.' }, { status: 500 });
 
-  const estado = (veredicto as { estado: string; intentos_restantes?: number; minutos_restantes?: number }).estado;
+  const v = veredicto as { estado: string; intentos_restantes?: number; minutos_restantes?: number; bloqueado_hasta?: string };
+  const estado = v.estado;
   if (estado === 'bloqueada') {
-    const minutos = (veredicto as { minutos_restantes?: number }).minutos_restantes ?? 20;
-    return NextResponse.json({ error: 'bloqueada', minutos, mensaje: `Demasiados intentos. Esperá ${minutos} minutos.` }, { status: 423 });
+    const minutos = v.minutos_restantes ?? 20;
+    return NextResponse.json(
+      { error: 'bloqueada', minutos, desbloqueaEn: v.bloqueado_hasta ?? null, mensaje: `Demasiados intentos. Esperá ${minutos} minutos.` },
+      { status: 423 },
+    );
   }
   if (estado !== 'ok') {
     const restantes = (veredicto as { intentos_restantes?: number }).intentos_restantes ?? 0;

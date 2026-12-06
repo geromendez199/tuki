@@ -418,3 +418,10 @@ Cuenta de prueba `30999001` (DNI ficticio). Resultado real:
 - Clave correcta durante el bloqueo: 423.
 - Bloqueo vencido (forzado en la base): ingreso correcto 200.
 - Limpieza: cuenta, perfil y clave borrados. Verificado en la base: 0 cuentas, 0 perfiles, 0 claves, 0 sesiones huérfanas.
+
+### Bloqueo con contador y recuperación por WhatsApp (06/12/2026)
+- Migración `20261206100000_clave_bloqueo_hasta.sql` (local, **no aplicada al remoto**): `servidor_verificar_clave` devuelve `bloqueado_hasta`. La ruta lo expone como `desbloqueaEn`.
+- Pantalla `/ingresar`: contador de 20 minutos que baja cada segundo; el botón se libera al llegar a cero. Enlace "Escribinos por WhatsApp" al +54 9 3492 680779 para recuperar la clave.
+- Prueba en Chromium (Playwright, viewport 390, 2x) con la respuesta de bloqueo simulada: el contador bajó de 20:02 a 20:00 en dos segundos, el botón quedó deshabilitado y el enlace apunta al número correcto. Captura: `/tmp/capt/bloqueo_390.png`.
+- **Safari iOS: no probado.** El entorno no tiene WebKit instalado y no se instala navegadores según las reglas del proyecto.
+- Pendiente de producto: la app hoy es sólo Rafaela con moneda ARS. Atender locales en otros países (por ejemplo, España con euros) requiere decidir moneda, proveedor de pago y cómo se elige la ubicación. Ver mensaje.

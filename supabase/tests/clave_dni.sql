@@ -71,6 +71,11 @@ insert into resultado
 select 'sexta incorrecta bloquea 20 min', (r->>'estado' = 'bloqueada' and (r->>'minutos_restantes')::int = 20), r::text
 from (select pg_temp.como('service_role', $q$select public.servidor_verificar_clave('00000000-0000-4000-8000-00000000f001', '000000')$q$) as r) x;
 
+insert into resultado
+select 'bloqueada informa hora de desbloqueo', (r->>'bloqueado_hasta') is not null
+  and (r->>'bloqueado_hasta')::timestamptz > now() + interval '19 minutes', r::text
+from (select pg_temp.como('service_role', $q$select public.servidor_verificar_clave('00000000-0000-4000-8000-00000000f001', '000000')$q$) as r) x;
+
 -- Durante el bloqueo, ni la clave correcta entra.
 insert into resultado
 select 'clave correcta bloqueada', (r->>'estado') = 'bloqueada', r::text

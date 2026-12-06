@@ -2,11 +2,18 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { supabase } from '@tuki/core/src/backend/cliente';
 
 type Modo = 'ingresar' | 'registrarse';
-type Respuesta = { sesion?: { access_token: string; refresh_token: string }; mensaje?: string; error?: string; minutos?: number; intentos_restantes?: number };
+type Respuesta = { sesion?: { access_token: string; refresh_token: string }; mensaje?: string; error?: string; minutos?: number; intentos_restantes?: number; desbloqueaEn?: string | null };
+
+const WHATSAPP_SOPORTE = 'https://wa.me/5493492680779?text=' + encodeURIComponent('Hola, olvidé mi clave de Tuki. ¿Me ayudás a recuperarla?');
+
+function restante(hasta: number) {
+  const seg = Math.max(0, Math.ceil((hasta - Date.now()) / 1000));
+  return `${String(Math.floor(seg / 60)).padStart(2, '0')}:${String(seg % 60).padStart(2, '0')}`;
+}
 
 const CAMPO = 'mt-2 block min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto placeholder:text-texto-2 focus:border-marca focus:outline-none focus-visible:ring-2 focus-visible:ring-marca disabled:opacity-60';
 
@@ -15,6 +22,24 @@ export function FormularioCuenta({ modo }: { modo: Modo }) {
   const id = useId();
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [desbloqueaEn, setDesbloqueaEn] = useState<number | null>(null);
+  const [ahora, setAhora] = useState(() => Date.now());
+
+  // Contador del bloqueo: se actualiza cada segundo y libera el formulario al llegar a cero.
+  useEffect(() => {
+    if (desbloqueaEn === null) return;
+    const t = setInterval(() => {
+      const n = Date.now();
+      setAhora(n);
+      if (n >= desbloqueaEn) {
+        setDesbloqueaEn(null);
+        setError(null);
+        clearInterval(t);
+      }
+    }, 1000);
+    return () => clearInterval(t);
+  }, [desbloqueaEn]);
+  const bloqueado = desbloqueaEn !== null && ahora < desbloqueaEn;
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -29,6 +54,11 @@ export function FormularioCuenta({ modo }: { modo: Modo }) {
       });
       const cuerpo = (await res.json().catch(() => ({}))) as Respuesta;
       if (!res.ok || !cuerpo.sesion) {
+        if (res.status === 423 && cuerpo.desbloqueaEn) {
+          const hasta = Date.parse(cuerpo.desbloqueaEn);
+          setDesbloqueaEn(hasta);
+          setAhora(Date.now());
+        }
         setError(cuerpo.mensaje ?? 'No pudimos completar la operación. Probá de nuevo.');
         setEnviando(false);
         return;
@@ -102,9 +132,15 @@ export function FormularioCuenta({ modo }: { modo: Modo }) {
           <p id={`${id}-error`} role="alert" className="rounded-sm border border-error p-4 text-base text-error">{error}</p>
         ) : null}
 
+        {bloqueado && desbloqueaEn !== null ? (
+          <p className="text-base font-semibold text-texto tabular-nums" aria-live="off">
+            Podés volver a intentar en <span>{restante(desbloqueaEn)}</span>
+          </p>
+        ) : null}
+
         <button
           type="submit"
-          disabled={enviando}
+          disabled={enviando || bloqueado}
           aria-busy={enviando}
           className="inline-flex min-h-12 items-center justify-center rounded-sm bg-acento px-6 text-base font-semibold text-sobre-acento hover:bg-acento/90 active:bg-acento/80 disabled:opacity-60"
         >
@@ -114,7 +150,18 @@ export function FormularioCuenta({ modo }: { modo: Modo }) {
 
       <p className="text-base text-texto-2">
         {modo === 'ingresar' ? (
-          <>¿No tenés cuenta? <Link href="/registro" className="font-semibold text-texto underline underline-offset-4">Crear cuenta</Link></>
+          <>
+            ¿Olvidaste la clave?{' '}
+            <a href={WHATSAPP_SOPORTE} target="_blank" rel="noopener noreferrer" className="font-semibold text-texto underline underline-offset-4">
+              Escribinos por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+            . Te ayudamos a recuperarla.
+          </>
+        ) : null}
+        {modo === 'ingresar' ? (
+          <>
+            <br />
+            ¿No tenés cuenta? <Link href="/registro" className="font-semibold text-texto underline underline-offset-4">Crear cuenta</Link></>
         ) : (
           <>¿Ya tenés cuenta? <Link href="/ingresar" className="font-semibold text-texto underline underline-offset-4">Ingresar</Link></>
         )}
