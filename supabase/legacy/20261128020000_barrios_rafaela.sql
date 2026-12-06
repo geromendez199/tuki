@@ -1,4 +1,0 @@
--- Barrios oficiales de Rafaela (plano municipal, ver packages/core/src/domain/barrios.ts).
--- Cobertura de envío de los locales actuales: toda la ciudad (antes figuraba la zona genérica 'Centro').
-update public.locales set barrios_envio = array['Microcentro', 'Martín Güemes', 'Martín Fierro', 'Luis Fasoli', 'Guillermo Lehmann', 'Barranquitas', 'Villa Dominga', 'Italia', '9 de Julio', '30 de Octubre', 'Alberdi', 'Sarmiento', 'Villa Rosas', 'Belgrano', 'Malvinas Argentinas', 'Los Nogales', 'Juan de Garay', 'San Martín', 'Mosconi', 'Central Córdoba', 'Villa del Parque', 'Fátima', 'Villa Podio', 'Amancay', 'Ilolay', '17 de Octubre', 'Brigadier López', 'Villa Los Álamos', 'Villa Aero Club', 'Antártida Argentina', 'Pablo Pizzurno', 'Jardín', 'Independencia', 'San José', 'Nuestra Señora de Luján', 'Monseñor Zazpe', 'Mora', 'Virgen del Rosario', '2 de Abril']::text[]
-where id in ('loc-el-yagua', 'loc-tu-forma');

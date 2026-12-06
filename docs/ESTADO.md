@@ -268,6 +268,13 @@ Bloqueos:
 - **Login sin bloqueo:** el dueño lo pidió así. Supabase Auth mantiene su límite propio de intentos por IP, pero un código de 6 dígitos sin bloqueo es vulnerable a fuerza bruta.
 - **Auth:** para cuentas con DNI hace falta desactivar la confirmación por email en Supabase Auth, o las cuentas quedan sin confirmar. Eso es un cambio de configuración del proyecto que hace el dueño.
 
+## Limpieza de producto · solo fútbol 5, pádel y tenis
+
+- Quitado del repo: `supabase/legacy/` (54 archivos del modelo de delivery, no ejecutados; la historia queda en git), `docs/arte/` y `packages/core/src/arte/` (portadas "cuadras", sin uso en la app; sus 3 tests salen con el módulo).
+- Conservado: `barrios.ts` (ubicación de complejos), `lib/pagos.ts` y `lib/correo.ts` (seña y avisos de turnos), capturas de `docs/capturas/` (pantallas de turnos).
+- Remoto: no se tocó. Las tablas `public` restantes del modelo anterior (`rubros`, `menu_items`, `locales`, `pedidos`...) y el schema `ops` quedan hasta que haya `pg_dump` y autorización para borrarlas.
+- Verificación: `npm run typecheck` exit 0; `npm test` 20/20 (antes 23, los 3 de `cuadras`); `npm run build` exit 0.
+
 ## Fase 2 · modelo de producto (rama `claude/fase2-producto-1`)
 
 Estado: **Fases 0 y B terminadas en local. Pendiente de aplicar al remoto (requiere pg_dump y autorización). Clientes, /local, /admin y pantallas de buscadores y torneos: pendientes (fases C a F).**
