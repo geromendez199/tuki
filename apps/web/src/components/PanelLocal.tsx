@@ -135,7 +135,7 @@ export function PanelLocal({ categorias }: { categorias: Categoria[] }) {
     return (
       <div className="flex flex-col gap-3 rounded-sm border border-linea bg-marca-suave p-5">
         <p className="text-base text-texto">Para entrar al equipo del local iniciá sesión con tu DNI.</p>
-        <Link href={`/ingresar?volver=${encodeURIComponent('/local')}`} className={primario + ' w-fit'}>Iniciar sesión</Link>
+        <Link href={`/ingresar?volver=${encodeURIComponent('/panel')}`} className={primario + ' w-fit'}>Iniciar sesión</Link>
       </div>
     );
   }

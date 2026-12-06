@@ -92,7 +92,7 @@ export function Navegacion() {
               </li>
             ))}
             <li>
-              <Link href="/local" onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">Soy dueño de un local</Link>
+              <Link href="/panel" onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">Soy dueño de un local</Link>
             </li>
           </ul>
         </nav>

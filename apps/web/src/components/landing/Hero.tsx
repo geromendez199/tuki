@@ -20,7 +20,7 @@ export function Hero() {
           >
             Ver turnos disponibles
           </Link>
-          <Link href="/local" className="group inline-flex min-h-12 items-center gap-1 text-base font-semibold text-marca">
+          <Link href="/panel" className="group inline-flex min-h-12 items-center gap-1 text-base font-semibold text-marca">
             Soy dueño de un local
             <span aria-hidden="true" className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">›</span>
           </Link>

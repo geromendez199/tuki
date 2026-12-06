@@ -573,3 +573,10 @@ Reemplaza al panel en memoria. Las escrituras pasan por las RPC existentes; el s
 - Contra la base real con una cuenta de staff: la API anónima recibe `42501` en `bookings` y `pos_transactions`, lo esperado por RLS. Falta probar con una cuenta del equipo.
 - Cuando `crear_reserva` rechace un horario, el mensaje depende del código `turno_ocupado`. Falta comprobarlo contra el remoto.
 - Que el remoto tenga las mismas RPC que el repo (ver el análisis anterior de esta sección).
+
+### Panel como entrada principal del equipo (06/12/2026)
+- El inicio y el menú de la landing ("Soy dueño de un local") y el pie ("Panel del local") apuntan a `/panel`.
+- Al ingresar desde el panel la persona vuelve a `/panel`.
+- `/local` sigue existiendo para editar la ficha, las fotos, el logo y las canchas. Se llega desde Ajustes del panel.
+- Verificado en Chromium contra el build local: `/` → `/panel`; `/panel` sin sesión → `/ingresar?volver=%2Fpanel`.
+- Corrección: una prueba anterior corrió contra un servidor viejo que seguía ocupando el puerto 3100. La prueba completa se repitió con el build actual y dio el mismo resultado.
