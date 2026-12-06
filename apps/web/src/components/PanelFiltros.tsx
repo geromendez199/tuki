@@ -42,7 +42,7 @@ export function PanelFiltros({ activos, resultados, children }: { activos: numbe
         className={
           abierto
             ? 'hidden'
-            : 'fixed inset-x-4 bottom-4 z-40 flex min-h-12 items-center justify-center gap-2 rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca md:hidden'
+            : 'fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex min-h-12 items-center justify-center gap-2 rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca md:hidden'
         }
       >
         <Icono nombre="filtros" className="size-5" />
