@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { ICONO_SERVICIO, Icono } from '@/components/Icon';
 import { AMENITIES, SUPERFICIES, extrasDelLocal, fechaLocal, horaLocal, obtenerLocal, pesos, slotsDelRecurso } from '@/lib/publico';
 
 type Params = { slug: string };
 type Busqueda = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const fechaValida = (f: string | undefined) => (f && /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : fechaLocal(0));
+const ORIGEN = 'https://tuki-app.com.ar';
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
@@ -28,30 +30,87 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   if (!local) notFound();
   const extras = await extrasDelLocal(local.id);
   const disponibilidad = await Promise.all(local.recursos.map((r) => slotsDelRecurso(r.id, fecha)));
-  const servicios = Object.entries(AMENITIES).filter(([k]) => local.amenities[k]).map(([, t]) => t);
+  const servicios = Object.entries(AMENITIES).filter(([k]) => local.amenities[k]);
+
+  // Rango de horas del día: primer y último turno cargado entre todas las canchas.
+  const todos = disponibilidad.flat();
+  const primero = todos.length ? Math.min(...todos.map((s) => s.inicia.getTime())) : null;
+  const ultimo = todos.length ? Math.max(...todos.map((s) => s.inicia.getTime())) : null;
+
+  const urlLocal = `${ORIGEN}/v/${local.slug}?fecha=${fecha}`;
+  const textoCompartir = `Turnos en ${local.nombre} (Rafaela): ${urlLocal}`;
 
   return (
-    <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-10 px-4 py-8 sm:px-6">
+    <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-12 px-4 pt-6 pb-16 sm:px-6 lg:px-8">
       <nav aria-label="Volver">
-        <Link href="/explorar" className="inline-flex min-h-12 items-center text-base text-texto-2 underline">Volver a explorar</Link>
+        <Link href="/explorar" className="inline-flex min-h-12 items-center gap-2 text-base text-texto-2 underline underline-offset-4">
+          <Icono nombre="volver" className="size-5" />
+          Volver a explorar
+        </Link>
       </nav>
 
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl font-semibold tracking-tight text-marca">{local.nombre}</h1>
-        <p className="text-base text-texto-2">{local.direccion}</p>
-        {local.descripcion ? <p className="max-w-prose text-base text-texto">{local.descripcion}</p> : null}
-        {servicios.length > 0 ? <p className="text-sm text-texto-2">Servicios: {servicios.join(', ')}</p> : null}
+      <header className="flex flex-col gap-6 border-b border-linea pb-10">
+        <div className="flex flex-col gap-3">
+          <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">{local.nombre}</h1>
+          <p className="flex items-start gap-2 text-base text-texto">
+            <Icono nombre="ubicacion" className="mt-0.5 size-5 shrink-0" />
+            {local.direccion}
+          </p>
+          {primero !== null && ultimo !== null ? (
+            <p className="flex items-center gap-2 text-base text-texto">
+              <Icono nombre="horario" className="size-5 shrink-0" />
+              <span>
+                Turnos entre <span className="tabular-nums">{horaLocal(new Date(primero))}</span> y{' '}
+                <span className="tabular-nums">{horaLocal(new Date(ultimo))}</span>
+              </span>
+            </p>
+          ) : null}
+        </div>
+
+        {local.descripcion ? <p className="max-w-prose text-base leading-6 text-texto-2">{local.descripcion}</p> : null}
+
+        {servicios.length > 0 ? (
+          <ul aria-label="Servicios del local" className="flex flex-wrap gap-x-6 gap-y-3">
+            {servicios.map(([k, t]) => (
+              <li key={k} className="inline-flex items-center gap-2 text-base text-texto">
+                <Icono nombre={ICONO_SERVICIO[k] ?? 'actividad'} className="size-5 text-marca" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <div>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(textoCompartir)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-marca px-5 text-base font-semibold text-marca hover:bg-marca-suave active:bg-marca-suave"
+          >
+            <Icono nombre="compartir" className="size-5" />
+            Compartir por WhatsApp
+            <span className="sr-only">(se abre en otra pestaña)</span>
+          </a>
+        </div>
       </header>
 
-      <section aria-labelledby="disp" className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3">
-          <h2 id="disp" className="text-xl font-semibold text-texto">Horarios del día</h2>
+      <section aria-labelledby="disp" className="flex flex-col gap-8">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <h2 id="disp" className="text-2xl font-bold text-texto">Horarios del día</h2>
           <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Elegir día">
-            <label htmlFor="fecha" className="flex flex-col gap-1 text-sm font-medium text-texto">
+            <label htmlFor="fecha" className="flex flex-col gap-2 text-sm font-semibold text-texto">
               Día
-              <input id="fecha" name="fecha" type="date" defaultValue={fecha} className="min-h-12 rounded-md border border-linea bg-superficie px-3 text-base text-texto" />
+              <input
+                id="fecha"
+                name="fecha"
+                type="date"
+                defaultValue={fecha}
+                className="min-h-12 rounded-sm border border-linea-fuerte bg-superficie px-3 text-base font-normal text-texto"
+              />
             </label>
-            <button type="submit" className="min-h-12 rounded-md bg-marca px-5 text-base font-semibold text-sobre-marca">Ver horarios</button>
+            <button type="submit" className="inline-flex min-h-12 items-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80">
+              Ver horarios
+            </button>
           </form>
         </div>
 
@@ -60,32 +119,41 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
         ) : (
           local.recursos.map((r, i) => {
             const slots = disponibilidad[i];
+            const detalle = [
+              r.categoria?.nombre,
+              r.techada ? 'Techada' : 'Descubierta',
+              r.superficie ? (SUPERFICIES[r.superficie] ?? r.superficie) : null,
+              `Turnos de ${r.duracionMinutos} min`,
+            ].filter(Boolean);
             return (
-              <div key={r.id} className="flex flex-col gap-2 border-t border-linea pt-4">
-                <h3 className="text-lg font-semibold text-texto">{r.nombre}</h3>
-                <p className="text-sm text-texto-2">
-                  {r.categoria?.nombre ?? ''}{r.categoria ? ' · ' : ''}{r.techada ? 'Techada' : 'Descubierta'}
-                  {r.superficie ? ` · ${SUPERFICIES[r.superficie] ?? r.superficie}` : ''}<br />Turnos de {r.duracionMinutos} min
-                </p>
+              <div key={r.id} className="flex flex-col gap-4 border-t border-linea pt-6">
+                <div className="flex flex-col gap-1">
+                  <h3 className="text-xl font-bold text-texto">{r.nombre}</h3>
+                  <p className="text-sm text-texto-2">{detalle.join(' · ')}</p>
+                </div>
+
                 {slots.length === 0 ? (
                   <p className="text-base text-texto-2">No hay horarios cargados para este día.</p>
                 ) : (
-                  <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={`Horarios de ${r.nombre}`}>
+                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6" aria-label={`Horarios de ${r.nombre}`}>
                     {slots.map((s) => (
                       <li key={s.inicia.toISOString()}>
                         {s.disponible ? (
                           <Link
                             href={`/reservar?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}`}
-                            className="flex min-h-12 flex-col justify-center rounded-md border border-marca px-3 text-sm text-texto hover:bg-marca-suave focus-visible:outline-none"
                             aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia)}, ${pesos(s.precioCentavos)}`}
+                            className="flex min-h-14 flex-col justify-center gap-0.5 rounded-sm border border-marca bg-superficie px-3 py-2 text-texto hover:bg-marca-suave active:bg-marca-suave"
                           >
-                            <span className="font-semibold">{horaLocal(s.inicia)}</span>
-                            <span className="text-texto-2">{pesos(s.precioCentavos)}</span>
+                            <span className="text-base font-bold tabular-nums">{horaLocal(s.inicia)}</span>
+                            <span className="text-sm text-texto-2 tabular-nums">{pesos(s.precioCentavos)}</span>
                           </Link>
                         ) : (
-                          <span className="flex min-h-12 flex-col justify-center rounded-md border border-linea px-3 text-sm text-texto-2">
-                            <span>{horaLocal(s.inicia)}</span>
-                            <span>Ocupado</span>
+                          <span className="flex min-h-14 flex-col justify-center gap-0.5 rounded-sm border border-dashed border-linea-fuerte bg-superficie-hundida px-3 py-2 text-texto-2">
+                            <span className="text-base tabular-nums">{horaLocal(s.inicia)}</span>
+                            <span className="inline-flex items-center gap-1 text-sm">
+                              <Icono nombre="cerrar" className="size-3.5" />
+                              Ocupado
+                            </span>
                           </span>
                         )}
                       </li>
@@ -100,13 +168,13 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
       </section>
 
       {extras.length > 0 ? (
-        <section aria-labelledby="extras" className="flex flex-col gap-2">
-          <h2 id="extras" className="text-xl font-semibold text-texto">Extras</h2>
-          <ul className="flex flex-col divide-y divide-linea border-y border-linea">
+        <section aria-labelledby="extras" className="flex flex-col gap-4">
+          <h2 id="extras" className="text-2xl font-bold text-texto">Extras</h2>
+          <ul className="grid gap-x-8 sm:grid-cols-2">
             {extras.map((e) => (
-              <li key={e.id} className="flex justify-between py-3 text-base text-texto">
+              <li key={e.id} className="flex items-baseline justify-between gap-4 border-t border-linea py-4 text-base text-texto">
                 <span>{e.nombre}</span>
-                <span className="text-texto-2">{pesos(e.precioCentavos)}</span>
+                <span className="font-semibold tabular-nums">{pesos(e.precioCentavos)}</span>
               </li>
             ))}
           </ul>

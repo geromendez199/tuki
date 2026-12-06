@@ -10,6 +10,15 @@ export const FRANJAS: Record<Franja, { etiqueta: string; desde: number; hasta: n
   noche: { etiqueta: 'Noche (18 a 24)', desde: 1080, hasta: 1440 },
 };
 
+export const CATEGORIAS = [
+  ['futbol-5', 'Fútbol 5'],
+  ['futbol-7', 'Fútbol 7'],
+  ['padel', 'Pádel'],
+  ['tenis', 'Tenis'],
+  ['basquet', 'Básquet'],
+  ['lavadero-autos', 'Lavadero de autos'],
+] as const;
+
 export const AMENITIES: Record<string, string> = {
   vestuarios: 'Vestuarios',
   duchas: 'Duchas',

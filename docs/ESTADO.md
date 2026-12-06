@@ -238,3 +238,10 @@ Verificación general: `npm run typecheck` ok; `npm test` 23/23; `npm run build`
 ### /mis-turnos
 - Pendiente. Depende de la sesión por cookie (`@supabase/ssr`) y de que `crear_hold` reciba el JWT del usuario. No está en preview ni en producción.
 - Sin captura de `/mis-turnos` en producción: no se mergea a `main`.
+
+## Rediseño visual (rama fase-2-nextjs, sin merge)
+- Alcance: solo presentación de `/`, `/explorar`, `/v/[slug]` y flujo de reserva. Sin cambios de rutas, RPC, validaciones ni leyenda de seña.
+- Verificación: `npm run typecheck` OK; `npm test` 23/23 OK; `npm run build` OK; capturas antes y después en 360/768/1440 en `docs/capturas/`; sin scroll horizontal; consola sin errores.
+- Dependencia nueva: `lucide-react` 1.88.0 en `apps/web`.
+- Pendiente: revisión visual en 320 y 200% de zoom; prueba en dispositivos reales; aprobación del dueño para merge a `main`.
+- Datos: el recorrido de captura creó holds de prueba ("Prueba Tester") que vencen solos a los 7 minutos. No se confirmaron ni cancelaron.
