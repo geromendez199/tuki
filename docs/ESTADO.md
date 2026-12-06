@@ -87,7 +87,7 @@ Los buckets `documentos_comercio` y `perfil` no existen en el remoto.
 ### Plan de alineación (propuesto, NO ejecutado)
 
 - **Preferido: base nueva con baseline.** Crear un proyecto o base limpia; aplicar una migración baseline con `010000`, `020000`, `030000`, `040000` y lo que se agregue. Archivar las 54 migraciones viejas en el tag git `legacy-delivery` (tag no creado). Requiere autorización del dueño.
-- **Alternativa in-place:** `pg_dump` completo (esquemas `public`, `ops`, `privado`, `cron`) → aplicar `20261205000000` → aplicar `010000` a `040000` → regenerar tipos. Requiere autorización del dueño y `pg_dump` previo guardado fuera del repo.
+- **Alternativa in-place:** aplicar `20261205000000` (borra `ops`, `privado` y objetos de `public`: destructivo sobre datos del remoto) → aplicar `010000` a `040000` → regenerar tipos. Requiere autorización explícita del dueño. No ejecutada: el dueño decidió no hacer respaldo `pg_dump`.
 
 Ninguna opción se ejecutó. Ninguna migración se aplicó al remoto.
 
@@ -101,7 +101,7 @@ Ninguna opción se ejecutó. Ninguna migración se aplicó al remoto.
 
 | Bloqueo | Efecto | Qué hace falta |
 |---|---|---|
-| Migraciones no aplicadas al remoto | El remoto sigue con el esquema de delivery (`public` y `ops`) | Autorización explícita, `pg_dump` previo y elección de plan (baseline o in-place) |
+| Migraciones no aplicadas al remoto | El remoto sigue con el esquema de delivery (`public` y `ops`) | Elección de plan (baseline o in-place) y autorización explícita del dueño |
 | Mercado Pago (seña) | No hay cobro en línea. Las reservas nacen en `pending_payment` o `hold` y vencen | Credenciales en Vault o Edge Function. Hasta entonces, la UI debe decir que la seña no se cobra en línea |
 | Worker de avisos | `notification_outbox` se llena, pero ningún proceso envía correos ni push | Definir proveedor (SMTP o servicio) y desplegar el worker que usa `reclamar_notificaciones` |
 | Textos legales | Sin redactar | Los redacta el dueño |
@@ -301,7 +301,7 @@ Estado: **Fases 0 y B terminadas en local. Pendiente de aplicar al remoto (requi
 - `cupos` en las RPC es `integer`; la columna sigue siendo `smallint`.
 
 ### Pendientes y bloqueos
-- **Remoto:** ninguna migración de la fase está aplicada. Requiere `pg_dump` previo y autorización. Antes de aplicar hay que verificar que los datos actuales cumplan `venues_whatsapp_check` (+549) y `venues_amenities_catalogo`.
+- **Remoto:** ninguna migración de la fase está aplicada. Requiere elegir plan (baseline o rama de prueba) y autorización explícita del dueño. Antes de aplicar hay que verificar que los datos actuales cumplan `venues_whatsapp_check` (+549) y `venues_amenities_catalogo`.
 - **Recorte de fotos a 4:3:** requiere Edge Function (pendiente). Hoy la foto se sube tal cual dentro de los límites de tipo y tamaño.
 - **Storage:** las políticas de Storage no se evalúan en la base local (el stub no tiene RLS en `storage.objects`). Se verifican en el remoto antes de habilitar la subida.
 - **Autenticación por email / SMTP:** pendiente. Sin cuenta no se puede publicar un buscador ni inscribir un equipo.
