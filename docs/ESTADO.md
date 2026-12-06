@@ -268,6 +268,25 @@ Bloqueos:
 - **Login sin bloqueo:** el dueño lo pidió así. Supabase Auth mantiene su límite propio de intentos por IP, pero un código de 6 dígitos sin bloqueo es vulnerable a fuerza bruta.
 - **Auth:** para cuentas con DNI hace falta desactivar la confirmación por email en Supabase Auth, o las cuentas quedan sin confirmar. Eso es un cambio de configuración del proyecto que hace el dueño.
 
+## Fase C · cierre (06/12/2026)
+
+Estado: **cerrada con pendientes declarados**, por pedido del dueño. Los pendientes necesitan login o decisiones de producto, no código de esta fase.
+
+Hecho y verificado:
+- Home, ficha del local, `/torneos`, `/torneos/[id]`, `/buscar-equipo` y `/t/[token]` (tramo 1).
+- Matriz de capturas en 320, 360, 768, 1024, 1440 y 2560 px, claro y oscuro: 48 PNG en `docs/capturas/fase-c/`. Todas responden 200, sin scroll horizontal y sin errores de consola.
+- Lighthouse móvil (simulado, Chromium headless, sin red de teléfono real): home 95 rendimiento, 100 accesibilidad, 100 buenas prácticas, 100 SEO (LCP 2,1 s, CLS 0, TBT 240 ms). `/torneos`: 97, 100, 100, 100 (LCP 1,6 s).
+- Modo oscuro por `prefers-color-scheme`, como lo define `tokens.css`.
+
+Pendientes declarados (no se cierran en esta fase):
+- **Login por email**: sin SMTP ni flujo de autenticación. Bloquea publicar en buscadores, interesarse, inscribir equipos y compartir turno.
+- **Compartir turno en `/reservar/[bookingId]`**: el RPC `crear_enlace_turno` exige sesión del cliente o del local. Bloqueado por login.
+- **Fotos y logos aprobados**: no se renderizan todavía. Requieren URLs firmadas (los buckets son privados).
+- **Íconos propios**: los servicios nuevos del catálogo (consumición, espacio social, baños, alquileres) no tienen ícono. La ficha usa un ícono genérico de confirmación.
+- **Acciones de inscripción y publicación**: la UI muestra el estado honesto, sin botones. Se activan con login.
+- **Verificación con datos**: detalle de torneo y enlace de turno compartido no tienen datos en el remoto.
+- **Safari iOS y Chrome Android reales**: no probados (sin dispositivo).
+
 ## Fase C · superficie cliente, tramo 1 (06/12/2026)
 
 - Home: bloque de marca con "Buscar turno" y tres accesos (Torneos, Buscar equipo, Buscar rival). Tarjetas de local con barrio, servicios marcados, "Cómo llegar" y WhatsApp (oculto si está pausado).
