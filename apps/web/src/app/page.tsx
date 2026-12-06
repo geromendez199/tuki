@@ -11,7 +11,7 @@ export default async function Inicio() {
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-16 px-4 pt-6 pb-16 sm:px-6 lg:px-8">
       <header className="flex items-center justify-between gap-4">
         <Link href="/" aria-label="Tuki, inicio" className="inline-flex min-h-12 items-center rounded-sm">
-          <Image src="/tuki-logo.svg" alt="" width={96} height={96} priority className="h-auto w-20" />
+          <Image src="/tuki-logo.svg" alt="" width={96} height={96} priority className="h-auto w-28" />
         </Link>
         <Link href="/explorar" className="inline-flex min-h-12 items-center text-base font-semibold text-marca underline underline-offset-4">
           Explorar turnos

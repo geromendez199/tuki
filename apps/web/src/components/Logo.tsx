@@ -5,7 +5,7 @@ import Link from 'next/link';
 export function Logo() {
   return (
     <Link href="/" aria-label="Tuki, inicio" className="inline-flex min-h-12 items-center rounded-sm">
-      <Image src="/tuki-logo.svg" alt="" width={96} height={96} className="h-auto w-20" />
+      <Image src="/tuki-logo.svg" alt="" width={96} height={96} className="h-auto w-28" />
     </Link>
   );
 }
