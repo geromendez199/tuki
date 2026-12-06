@@ -268,6 +268,15 @@ Bloqueos:
 - **Login sin bloqueo:** el dueño lo pidió así. Supabase Auth mantiene su límite propio de intentos por IP, pero un código de 6 dígitos sin bloqueo es vulnerable a fuerza bruta.
 - **Auth:** para cuentas con DNI hace falta desactivar la confirmación por email en Supabase Auth, o las cuentas quedan sin confirmar. Eso es un cambio de configuración del proyecto que hace el dueño.
 
+## Fase C · superficie cliente, tramo 1 (06/12/2026)
+
+- Home: bloque de marca con "Buscar turno" y tres accesos (Torneos, Buscar equipo, Buscar rival). Tarjetas de local con barrio, servicios marcados, "Cómo llegar" y WhatsApp (oculto si está pausado).
+- Ficha `/v/[slug]`: barrio, referencia de acceso, "Cómo llegar", WhatsApp y lista de torneos del local. Corregido un ícono de fallback inexistente (`actividad`).
+- Nuevas: `/torneos` (filtros por deporte y nivel; cupos libres del servidor), `/torneos/[id]` (bases; inscripción con estado honesto, sin botón), `/buscar-equipo` (filtros; publicar e interesarse muestran el estado "necesitás iniciar sesión", sin botones), `/t/[token]` (datos sanitizados; enlace inválido con mensaje).
+- Verificado: build y 20/20 tests; servidor de producción, rutas 200, sin scroll horizontal en 360 y 1440, sin errores de consola. Capturas de home, torneos y buscar equipo en 360 y 1440.
+- Sin verificar con datos: detalle de torneo, enlace de turno compartido (no hay torneos ni publicaciones en el remoto; crear un enlace requiere una reserva de sesión de usuario).
+- Pendiente de fase C: login (sin SMTP ni flujo de auth), compartir turno en `/reservar/[bookingId]`, fotos y logos aprobados (render con URLs firmadas), íconos propios para servicios sin Lucide, modo oscuro, capturas en 320/768/2560 y claro/oscuro, Lighthouse.
+
 ## Fase 2 · aplicación al remoto (06/12/2026)
 
 Autorizado por el dueño, sin pg_dump (decisión registrada en CLAUDE.md, commit 5c1935c).

@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { CATEGORIAS, buscarLocales, fechaLocal, pesos } from '@/lib/publico';
+import { CATEGORIAS, SERVICIOS_TARJETA, AMENITIES, buscarLocales, enlaceMapa, enlaceWhatsapp, fechaLocal, pesos } from '@/lib/publico';
 import { Cancha, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
 import { Pie } from '@/components/Pie';
 
@@ -9,6 +9,12 @@ const deporteDeCategoria = (slug: string | undefined): Deporte | null => {
   const icono = slug ? ICONO_CATEGORIA[slug] : undefined;
   return icono === 'futbol5' || icono === 'padel' || icono === 'tenis' ? icono : null;
 };
+
+const ACCESOS = [
+  { href: '/torneos', titulo: 'Torneos', detalle: 'Inscribí a tu equipo' },
+  { href: '/buscar-equipo', titulo: 'Buscar equipo', detalle: 'Sumá jugadores a tu equipo' },
+  { href: '/buscar-equipo?tipo=buscar_rival', titulo: 'Buscar rival', detalle: 'Encontrá con quién jugar' },
+] as const;
 
 export default async function Inicio() {
   const hoy = fechaLocal(0);
@@ -25,9 +31,9 @@ export default async function Inicio() {
         </Link>
       </header>
 
-      <section className="mt-4 bg-bloque text-sobre-bloque">
+      <section aria-labelledby="inicio-titulo" className="mt-4 bg-bloque text-sobre-bloque">
         <div className="flex flex-col gap-8 px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
-          <h1 className="max-w-3xl text-[2.5rem] leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
+          <h1 id="inicio-titulo" className="max-w-3xl text-[2.5rem] leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
             Reservá tu cancha en Rafaela sin llamar.
           </h1>
           <p className="max-w-prose text-base leading-6 text-sobre-bloque/90">
@@ -41,12 +47,24 @@ export default async function Inicio() {
               Buscar turno
             </Link>
           </div>
+          <nav aria-label="Torneos y jugadores" className="grid gap-2 sm:grid-cols-3">
+            {ACCESOS.map((a) => (
+              <Link
+                key={a.href}
+                href={a.href}
+                className="flex min-h-12 flex-col justify-center gap-1 rounded-sm border border-sobre-bloque/40 px-4 py-3 hover:bg-sobre-bloque/10 active:bg-sobre-bloque/20"
+              >
+                <span className="text-base font-semibold">{a.titulo}</span>
+                <span className="text-sm text-sobre-bloque/80">{a.detalle}</span>
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
 
       <section aria-labelledby="deportes" className="flex flex-col gap-6 px-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
         <h2 id="deportes" className="text-2xl font-bold text-texto">Qué querés reservar</h2>
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {CATEGORIAS.map(([slug, nombre]) => (
             <li key={slug}>
               <Link
@@ -83,6 +101,7 @@ export default async function Inicio() {
             {locales.map((l) => {
               const desde = Math.min(...l.recursos.map((r) => r.precioBaseCentavos));
               const deporte = deporteDeCategoria(l.recursos[0]?.categoria?.slug);
+              const servicios = SERVICIOS_TARJETA.filter((k) => l.amenities[k]);
               return (
                 <li key={l.id} className="flex flex-col overflow-hidden rounded-sm border border-linea bg-superficie">
                   <div className="flex aspect-[3/2] items-center justify-center bg-marca-suave text-marca">
@@ -95,9 +114,18 @@ export default async function Inicio() {
                       </Link>
                       <p className="flex items-start gap-2 text-sm text-texto-2">
                         <Icono nombre="ubicacion" className="mt-0.5 size-4 shrink-0" />
-                        {l.direccion}
+                        <span>{[l.barrio, l.direccion].filter(Boolean).join(' · ')}</span>
                       </p>
                     </div>
+                    {servicios.length > 0 ? (
+                      <ul aria-label="Servicios" className="flex flex-wrap gap-2">
+                        {servicios.map((k) => (
+                          <li key={k} className="rounded-sm bg-marca-suave px-2 py-1 text-sm text-texto">
+                            {AMENITIES[k]}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
                     <div className="mt-auto flex items-end justify-between gap-4 border-t border-linea pt-4">
                       <p className="flex flex-col">
                         <span className="text-sm text-texto-2">desde</span>
@@ -107,6 +135,26 @@ export default async function Inicio() {
                       <p className="text-sm text-texto-2">
                         {l.recursos.length} {l.recursos.length === 1 ? 'cancha' : 'canchas'}
                       </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <a
+                        href={enlaceMapa(l.direccion)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex min-h-12 items-center rounded-sm border border-control-borde px-4 text-base font-semibold text-texto hover:bg-marca-suave active:bg-marca-suave"
+                      >
+                        Cómo llegar<span className="sr-only"> a {l.nombre} (se abre en otra pestaña)</span>
+                      </a>
+                      {l.whatsapp ? (
+                        <a
+                          href={enlaceWhatsapp(l.whatsapp, `Hola, te escribo por Tuki por una cancha en ${l.nombre}.`)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-12 items-center rounded-sm border border-control-borde px-4 text-base font-semibold text-texto hover:bg-marca-suave active:bg-marca-suave"
+                        >
+                          Escribir por WhatsApp<span className="sr-only"> a {l.nombre} (se abre en otra pestaña)</span>
+                        </a>
+                      ) : null}
                     </div>
                   </div>
                 </li>

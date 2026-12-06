@@ -1,0 +1,95 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { supabase } from '@tuki/core/src/backend/cliente';
+import { Logo } from '@/components/Logo';
+import { Pie } from '@/components/Pie';
+import { fechaHoraRafaela, pesos } from '@/lib/publico';
+
+type Params = { id: string };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const NIVELES: Record<string, string> = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado', libre: 'Libre' };
+
+async function cargarTorneo(id: string) {
+  if (!UUID.test(id)) return null;
+  const { data, error } = await supabase
+    .from('torneos')
+    .select('id, nombre, nivel, inicio, fin, cierre_inscripcion, cupos, precio_inscripcion_centavos, bases, estado, venues(nombre, slug, direccion)')
+    .eq('id', id)
+    .maybeSingle();
+  if (error || !data) return null;
+  return data;
+}
+
+export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  const { id } = await params;
+  const t = await cargarTorneo(id);
+  return { title: t ? `${t.nombre} · Tuki` : 'Torneo no encontrado · Tuki' };
+}
+
+export default async function DetalleTorneo({ params }: { params: Promise<Params> }) {
+  const { id } = await params;
+  const t = await cargarTorneo(id);
+  if (!t) notFound();
+  const venue = t.venues as unknown as { nombre: string; slug: string; direccion: string } | null;
+  const abierto = t.estado === 'inscripciones_abiertas' && new Date(t.cierre_inscripcion).getTime() > Date.now();
+  const precio = t.precio_inscripcion_centavos === null ? null : Number(t.precio_inscripcion_centavos);
+
+  return (
+    <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6">
+      <Logo />
+      <nav aria-label="Volver">
+        <Link href="/torneos" className="inline-flex min-h-12 items-center text-base text-texto-2 underline underline-offset-4">Volver a torneos</Link>
+      </nav>
+
+      <header className="flex flex-col gap-3 border-b border-linea pb-8">
+        <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">{t.nombre}</h1>
+        {venue ? (
+          <p className="text-base text-texto">
+            <Link href={`/v/${venue.slug}`} className="underline underline-offset-4">{venue.nombre}</Link>
+            <span className="text-texto-2"> · {venue.direccion}</span>
+          </p>
+        ) : null}
+        <p className="text-base text-texto-2">{NIVELES[t.nivel] ?? t.nivel}</p>
+      </header>
+
+      <dl className="grid gap-4 sm:grid-cols-2">
+        <div><dt className="text-sm text-texto-2">Inicio</dt><dd className="text-base font-semibold text-texto">{fechaHoraRafaela(t.inicio)}</dd></div>
+        <div><dt className="text-sm text-texto-2">Fin</dt><dd className="text-base font-semibold text-texto">{fechaHoraRafaela(t.fin)}</dd></div>
+        <div><dt className="text-sm text-texto-2">Cierre de inscripciones</dt><dd className="text-base font-semibold text-texto">{fechaHoraRafaela(t.cierre_inscripcion)}</dd></div>
+        <div><dt className="text-sm text-texto-2">Equipos</dt><dd className="text-base font-semibold text-texto tabular-nums">{t.cupos} en total</dd></div>
+        <div><dt className="text-sm text-texto-2">Inscripción</dt><dd className="text-base font-semibold text-texto tabular-nums">{precio === null || precio === 0 ? 'Sin costo' : pesos(precio)}</dd></div>
+      </dl>
+
+      <section aria-labelledby="bases" className="flex flex-col gap-3">
+        <h2 id="bases" className="text-2xl font-bold text-texto">Bases</h2>
+        {t.bases ? (
+          <p className="max-w-prose text-base leading-6 whitespace-pre-line text-texto">{t.bases}</p>
+        ) : (
+          <p className="text-base text-texto-2">El local todavía no cargó las bases.</p>
+        )}
+      </section>
+
+      <section aria-labelledby="inscribir" className="flex flex-col gap-3 rounded-sm border border-linea p-5">
+        <h2 id="inscribir" className="text-2xl font-bold text-texto">Inscribir un equipo</h2>
+        {!abierto ? (
+          <p className="text-base text-texto-2">
+            {t.estado === 'inscripciones_abiertas' ? 'Las inscripciones ya cerraron.' : 'Las inscripciones todavía no están abiertas.'}
+          </p>
+        ) : (
+          <>
+            <p className="text-base text-texto">
+              {precio && precio > 0
+                ? 'Inscripción pendiente de confirmación por WhatsApp. No se cobra nada en línea.'
+                : 'Inscripción sin costo, confirmada por WhatsApp con el local.'}
+            </p>
+            <p role="status" className="text-base text-texto-2">
+              Para inscribir un equipo necesitás iniciar sesión (en configuración). Esta función todavía no está activa.
+            </p>
+          </>
+        )}
+      </section>
+      <Pie />
+    </main>
+  );
+}

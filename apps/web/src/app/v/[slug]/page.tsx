@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Cancha, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
-import { AMENITIES, SUPERFICIES, extrasDelLocal, fechaLocal, horaLocal, obtenerLocal, pesos, slotsDelRecurso } from '@/lib/publico';
+import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraRafaela, fechaLocal, horaLocal, obtenerLocal, pesos, slotsDelRecurso, torneosDelLocal } from '@/lib/publico';
 
 type Params = { slug: string };
 type Busqueda = Record<string, string | string[] | undefined>;
@@ -31,6 +31,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   const local = await obtenerLocal(slug);
   if (!local) notFound();
   const extras = await extrasDelLocal(local.id);
+  const torneos = await torneosDelLocal(local.id);
   const disponibilidad = await Promise.all(local.recursos.map((r) => slotsDelRecurso(r.id, fecha)));
   const servicios = Object.entries(AMENITIES).filter(([k]) => local.amenities[k]);
 
@@ -74,8 +75,9 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
           ) : null}
           <p className="flex items-start gap-2 text-base text-texto">
             <Icono nombre="ubicacion" className="mt-0.5 size-5 shrink-0" />
-            {local.direccion}
+            <span>{[local.barrio, local.direccion].filter(Boolean).join(' · ')}</span>
           </p>
+          {local.referenciaAcceso ? <p className="text-base text-texto-2">Cómo entrar: {local.referenciaAcceso}</p> : null}
           {primero !== null && ultimo !== null ? (
             <p className="flex items-center gap-2 text-base text-texto">
               <Icono nombre="horario" className="size-5 shrink-0" />
@@ -93,14 +95,32 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
           <ul aria-label="Servicios del local" className="flex flex-wrap gap-x-6 gap-y-3">
             {servicios.map(([k, t]) => (
               <li key={k} className="inline-flex items-center gap-2 text-base text-texto">
-                <Icono nombre={ICONO_SERVICIO[k] ?? 'actividad'} className="size-5 text-marca" />
+                <Icono nombre={ICONO_SERVICIO[k] ?? 'ok'} className="size-5 text-marca" />
                 {t}
               </li>
             ))}
           </ul>
         ) : null}
 
-        <div>
+        <div className="flex flex-wrap gap-3">
+          <a
+            href={enlaceMapa(local.direccion)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-control-borde px-5 text-base font-semibold text-texto hover:bg-marca-suave active:bg-marca-suave"
+          >
+            Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
+          </a>
+          {local.whatsapp ? (
+            <a
+              href={enlaceWhatsapp(local.whatsapp, `Hola, te escribo por Tuki por una cancha en ${local.nombre}.`)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-marca px-5 text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80"
+            >
+              Escribir por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+          ) : null}
           <a
             href={`https://wa.me/?text=${encodeURIComponent(textoCompartir)}`}
             target="_blank"
@@ -186,6 +206,20 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
         )}
         <p className="text-sm text-texto-2">Elegí un horario libre para reservar. Tenés 7 minutos para completar los datos.</p>
       </section>
+
+      {torneos.length > 0 ? (
+        <section aria-labelledby="torneos-local" className="flex flex-col gap-4">
+          <h2 id="torneos-local" className="text-2xl font-bold text-texto">Torneos</h2>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {torneos.map((t) => (
+              <li key={t.id} className="flex flex-col gap-2 border-t border-linea pt-4">
+                <Link href={`/torneos/${t.id}`} className="text-lg font-semibold text-marca underline-offset-4 hover:underline">{t.nombre}</Link>
+                <p className="text-sm text-texto-2">{fechaHoraRafaela(t.inicio)} · {t.cupos} equipos · {t.precioCentavos ? pesos(t.precioCentavos) : 'Sin costo'}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {extras.length > 0 ? (
         <section aria-labelledby="extras" className="flex flex-col gap-4">
