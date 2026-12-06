@@ -20,6 +20,7 @@ const esActiva = (href: string, ruta: string) => (href === '/panel' ? ruta === '
 export function Shell({ children }: { children: ReactNode }) {
   const ruta = usePathname();
   const { ajustes, mensaje } = usePanel();
+  const nombreLocal = ajustes?.nombreLocal ?? '';
 
   return (
     <div className="min-h-dvh bg-fondo text-texto">
@@ -45,13 +46,13 @@ export function Shell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <p className="mt-auto px-6 pb-6 text-sm text-texto-2">{ajustes.nombreLocal}</p>
+        <p className="mt-auto px-6 pb-6 text-sm text-texto-2">{nombreLocal}</p>
       </aside>
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-linea bg-fondo/70 px-4 backdrop-blur-xl lg:hidden">
           <Logo />
-          <span className="max-w-[55%] truncate text-sm font-medium text-texto-2">{ajustes.nombreLocal}</span>
+          <span className="max-w-[55%] truncate text-sm font-medium text-texto-2">{nombreLocal}</span>
         </header>
 
         <main id="contenido" className="mx-auto w-full max-w-6xl p-4 pb-28 sm:p-6 lg:p-8 lg:pb-8">
@@ -83,8 +84,13 @@ export function Shell({ children }: { children: ReactNode }) {
 
       <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex justify-center px-4 lg:justify-end lg:pr-8">
         {mensaje ? (
-          <p role="status" className="pointer-events-auto rounded-full bg-texto px-5 py-3 text-sm font-medium text-fondo shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-xl">
-            {mensaje}
+          <p
+            role={mensaje.tono === 'error' ? 'alert' : 'status'}
+            className={`pointer-events-auto rounded-full px-5 py-3 text-sm font-medium shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-xl ${
+              mensaje.tono === 'error' ? 'bg-error text-fondo' : 'bg-texto text-fondo'
+            }`}
+          >
+            {mensaje.texto}
           </p>
         ) : null}
       </div>

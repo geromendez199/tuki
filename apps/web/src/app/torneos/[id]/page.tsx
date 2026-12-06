@@ -1,3 +1,4 @@
+import { instanteActual } from '@/lib/instante';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -38,7 +39,7 @@ export default async function DetalleTorneo({ params }: { params: Promise<Params
   if (!ciudadLocal) notFound();
   const zona = ciudadLocal.zona_horaria;
   const moneda = ciudadLocal.moneda as Moneda;
-  const abierto = t.estado === 'inscripciones_abiertas' && new Date(t.cierre_inscripcion).getTime() > Date.now();
+  const abierto = t.estado === 'inscripciones_abiertas' && new Date(t.cierre_inscripcion).getTime() > (await instanteActual());
   const precio = t.precio_inscripcion_centavos === null ? null : Number(t.precio_inscripcion_centavos);
 
   return (

@@ -1,3 +1,4 @@
+import { instanteActual } from '@/lib/instante';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { consultarReserva } from '@tuki/core/src/backend/reservas';
@@ -24,7 +25,7 @@ export default async function ConfirmarReserva({ params, searchParams }: { param
 
   if (r && r.estado !== 'hold') redirect(`/reserva/${r.codigo}`);
 
-  const vencido = !r || !r.expiraEn || r.expiraEn.getTime() <= Date.now();
+  const vencido = !r || !r.expiraEn || r.expiraEn.getTime() <= (await instanteActual());
   if (!r || !r.expiraEn || vencido) {
     return (
       <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-6 pb-16 sm:px-6">

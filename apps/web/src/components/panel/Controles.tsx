@@ -36,11 +36,13 @@ export function Interruptor({
   etiqueta,
   descripcion,
   activo,
+  ocupado = false,
   onCambio,
 }: {
   etiqueta: string;
   descripcion?: string;
   activo: boolean;
+  ocupado?: boolean;
   onCambio: (v: boolean) => void;
 }) {
   return (
@@ -54,8 +56,10 @@ export function Interruptor({
         role="switch"
         aria-checked={activo}
         aria-labelledby={`${etiqueta}-lbl`}
+        disabled={ocupado}
+        aria-busy={ocupado}
         onClick={() => onCambio(!activo)}
-        className="inline-flex min-h-11 w-16 shrink-0 items-center justify-center rounded-full transition-colors duration-300"
+        className="inline-flex min-h-11 w-16 shrink-0 items-center justify-center rounded-full transition-opacity duration-300 disabled:opacity-60"
       >
         <span
           aria-hidden="true"

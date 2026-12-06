@@ -3,43 +3,63 @@
 import { useState, type FormEvent } from 'react';
 import { CANCHAS, ETIQUETA_ESTADO, HORAS, type EstadoTurno, type Turno } from './datos';
 import { usePanel } from './PanelProvider';
+import { ErrorPanel } from '@/types/panel';
 
 const CAMPO = 'h-11 w-full rounded-xl border border-control-borde bg-superficie px-3 text-base text-texto';
 const ETIQUETA = 'text-sm font-medium text-texto';
+const BOTON_PRIMARIO = 'inline-flex min-h-12 items-center justify-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60';
 
 type Props = { turno?: Turno; inicial?: { cancha: string; hora: string }; onGuardado: () => void; onCancelar: () => void };
+type Errores = { cliente?: string; hora?: string };
 
-/** Alta o edición de un turno. Valida en el cliente y repite la regla de conflicto contra la lista de la sesión. */
+/** Alta o edición de un turno. La validación de negocio (conflictos) la decide el servicio; acá solo se muestra. */
 export function FormularioTurno({ turno, inicial, onGuardado, onCancelar }: Props) {
-  const { turnos, guardarTurno, cambiarEstado, nuevoId, avisar } = usePanel();
+  const { guardarTurno, cambiarEstado, avisar } = usePanel();
   const [cliente, setCliente] = useState(turno?.cliente ?? '');
   const [cancha, setCancha] = useState<string>(turno?.cancha ?? inicial?.cancha ?? CANCHAS[0]);
   const [hora, setHora] = useState<string>(turno?.hora ?? inicial?.hora ?? HORAS[0]);
   const [estado, setEstado] = useState<EstadoTurno>(turno?.estado ?? 'pendiente');
-  const [errores, setErrores] = useState<{ cliente?: string; hora?: string }>({});
+  const [errores, setErrores] = useState<Errores>({});
+  const [enviando, setEnviando] = useState(false);
 
-  const enviar = (e: FormEvent) => {
+  const enviar = async (e: FormEvent) => {
     e.preventDefault();
-    const nuevo: Partial<{ cliente: string; hora: string }> = {};
-    if (cliente.trim().length < 2) nuevo.cliente = 'Escribí el nombre de quien reserva.';
-    const choca = turnos.some((t) => t.id !== turno?.id && t.cancha === cancha && t.hora === hora && t.estado !== 'cancelado');
-    if (choca) nuevo.hora = 'Esa cancha ya tiene un turno a esa hora.';
-    setErrores(nuevo);
-    if (nuevo.cliente || nuevo.hora) return;
-    guardarTurno({ id: turno?.id ?? nuevoId(), cliente: cliente.trim(), cancha, hora, estado });
-    avisar(turno ? 'Turno actualizado en esta vista de ejemplo' : 'Turno creado en esta vista de ejemplo');
-    onGuardado();
+    if (enviando) return;
+    if (cliente.trim().length < 2) {
+      setErrores({ cliente: 'Escribí el nombre de quien reserva.' });
+      return;
+    }
+    setErrores({});
+    setEnviando(true);
+    try {
+      await guardarTurno({ id: turno?.id, cliente, cancha, hora, estado });
+      avisar(turno ? 'Turno actualizado' : 'Turno creado');
+      onGuardado();
+    } catch (err) {
+      if (err instanceof ErrorPanel && err.codigo === 'conflicto') setErrores({ hora: err.message });
+      else if (err instanceof ErrorPanel && err.codigo === 'validacion') setErrores({ cliente: err.message });
+      else avisar('No pudimos guardar el turno. Probá de nuevo.', 'error');
+    } finally {
+      setEnviando(false);
+    }
   };
 
-  const cancelarTurno = () => {
-    if (!turno) return;
-    cambiarEstado(turno.id, 'cancelado');
-    avisar('Turno cancelado en esta vista de ejemplo');
-    onGuardado();
+  const cancelarTurno = async () => {
+    if (!turno || enviando) return;
+    setEnviando(true);
+    try {
+      await cambiarEstado(turno.id, 'cancelado');
+      avisar('Turno cancelado');
+      onGuardado();
+    } catch {
+      avisar('No pudimos cancelar el turno. Probá de nuevo.', 'error');
+    } finally {
+      setEnviando(false);
+    }
   };
 
   return (
-    <form onSubmit={enviar} noValidate className="flex flex-col gap-5">
+    <form onSubmit={enviar} noValidate aria-busy={enviando} className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
         <label htmlFor="turno-cliente" className={ETIQUETA}>Cliente</label>
         <input
@@ -86,7 +106,7 @@ export function FormularioTurno({ turno, inicial, onGuardado, onCancelar }: Prop
 
       <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
         {turno && turno.estado !== 'cancelado' ? (
-          <button type="button" onClick={cancelarTurno} className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-base font-semibold text-error transition-colors duration-300 hover:bg-error-suave">
+          <button type="button" disabled={enviando} onClick={cancelarTurno} className="inline-flex min-h-11 items-center justify-center rounded-full px-4 text-base font-semibold text-error transition-colors duration-300 hover:bg-error-suave disabled:opacity-60">
             Cancelar turno
           </button>
         ) : <span />}
@@ -94,8 +114,8 @@ export function FormularioTurno({ turno, inicial, onGuardado, onCancelar }: Prop
           <button type="button" onClick={onCancelar} className="inline-flex min-h-12 items-center justify-center rounded-full border border-control-borde px-6 text-base font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave">
             Volver
           </button>
-          <button type="submit" className="inline-flex min-h-12 items-center justify-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]">
-            Guardar
+          <button type="submit" disabled={enviando} className={BOTON_PRIMARIO}>
+            {enviando ? 'Guardando…' : 'Guardar'}
           </button>
         </div>
       </div>

@@ -15,8 +15,8 @@ export function useVisible<T extends Element>() {
     if (!el) return;
     const reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reducido || !('IntersectionObserver' in window)) {
-      setVisible(true);
-      return;
+      const frame = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(frame);
     }
     const observador = new IntersectionObserver(
       ([entrada]) => {

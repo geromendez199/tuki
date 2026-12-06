@@ -47,7 +47,11 @@ export function Navegacion() {
         <Logo />
         <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
           {ENLACES.map((e) => (
-            <a key={e.href} href={e.href} className={enlace}>{e.texto}</a>
+            e.href.startsWith('#') ? (
+              <a key={e.href} href={e.href} className={enlace}>{e.texto}</a>
+            ) : (
+              <Link key={e.href} href={e.href} className={enlace}>{e.texto}</Link>
+            )
           ))}
         </nav>
         <div className="flex items-center gap-2">
@@ -80,7 +84,11 @@ export function Navegacion() {
           <ul className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col px-4 py-2 sm:px-6">
             {ENLACES.map((e) => (
               <li key={e.href}>
-                <a href={e.href} onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">{e.texto}</a>
+                {e.href.startsWith('#') ? (
+                  <a href={e.href} onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">{e.texto}</a>
+                ) : (
+                  <Link href={e.href} onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">{e.texto}</Link>
+                )}
               </li>
             ))}
             <li>

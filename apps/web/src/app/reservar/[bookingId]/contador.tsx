@@ -8,9 +8,13 @@ export function ContadorHold({ expiraEn }: { expiraEn: string }) {
   const [ahora, setAhora] = useState<number | null>(null);
 
   useEffect(() => {
-    setAhora(Date.now());
-    const id = setInterval(() => setAhora(Date.now()), 1000);
-    return () => clearInterval(id);
+    const tick = () => setAhora(Date.now());
+    const primero = setTimeout(tick, 0);
+    const id = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(primero);
+      clearInterval(id);
+    };
   }, []);
 
   if (ahora === null) {

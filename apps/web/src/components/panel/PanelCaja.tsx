@@ -5,9 +5,13 @@ import { CabeceraVista } from './CabeceraVista';
 import { Segmentado } from './Controles';
 import { FormularioCobro } from './FormularioCobro';
 import { Hoja } from './Hoja';
-import { MEDIO_ETIQUETA, formatearPesos, type MedioCobro } from './datos';
+import { MEDIO_ETIQUETA, formatearPesos } from './datos';
 import { usePanel } from './PanelProvider';
+import type { MedioCobro } from '@/types/panel';
 import { Icono } from '@/components/Icon';
+import { EsqueletoFilas, EsqueletoMetricas } from '@/components/ui/Esqueleto';
+import { EstadoError } from '@/components/ui/EstadoError';
+import { EstadoVacio } from '@/components/ui/EstadoVacio';
 
 type Filtro = 'todos' | MedioCobro;
 
@@ -20,7 +24,7 @@ const FILTROS: { valor: Filtro; texto: string }[] = [
 ];
 
 export function PanelCaja() {
-  const { transacciones } = usePanel();
+  const { transacciones, carga, reintentar } = usePanel();
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [nuevo, setNuevo] = useState(false);
   const cerrar = useCallback(() => setNuevo(false), []);
@@ -33,18 +37,41 @@ export function PanelCaja() {
   }, [transacciones]);
   const visibles = transacciones.filter((t) => filtro === 'todos' || t.medio === filtro);
 
+  const cabecera = (
+    <CabeceraVista
+      titulo="Caja"
+      contexto="Cobros registrados a mano. Datos de ejemplo."
+      acciones={
+        <button type="button" onClick={() => setNuevo(true)} disabled={carga !== 'listo'} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-marca px-5 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] disabled:opacity-60">
+          <Icono nombre="mas" className="size-5" />
+          Registrar cobro
+        </button>
+      }
+    />
+  );
+
+  if (carga === 'error') {
+    return (
+      <div className="flex flex-col gap-8">
+        {cabecera}
+        <EstadoError mensaje="No pudimos traer los cobros." onReintentar={reintentar} />
+      </div>
+    );
+  }
+
+  if (carga === 'cargando') {
+    return (
+      <div className="flex flex-col gap-8">
+        {cabecera}
+        <EsqueletoMetricas />
+        <EsqueletoFilas filas={4} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-8">
-      <CabeceraVista
-        titulo="Caja"
-        contexto="Cobros registrados a mano. Datos de ejemplo."
-        acciones={
-          <button type="button" onClick={() => setNuevo(true)} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-marca px-5 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]">
-            <Icono nombre="mas" className="size-5" />
-            Registrar cobro
-          </button>
-        }
-      />
+      {cabecera}
 
       <section aria-label="Resumen de caja" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={METRICA}>
@@ -69,7 +96,11 @@ export function PanelCaja() {
         </p>
 
         {visibles.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-control-borde p-6 text-base text-texto-2">No hay cobros con ese medio.</p>
+          transacciones.length === 0 ? (
+            <EstadoVacio icono="caja" titulo="Todavía no hay cobros." texto="Registrá la seña o el pago de un turno." accion={{ texto: 'Registrar el primer cobro', onClick: () => setNuevo(true) }} />
+          ) : (
+            <EstadoVacio icono="caja" titulo="No hay cobros con ese medio." accion={{ texto: 'Ver todos los medios', onClick: () => setFiltro('todos') }} />
+          )
         ) : (
           <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
             {visibles.map((t) => (
