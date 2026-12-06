@@ -3,6 +3,7 @@ import { FormularioVivo } from '@/components/FormularioVivo';
 import { PanelFiltros } from '@/components/PanelFiltros';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
+import { MisReservas } from '@/components/MisReservas';
 import { Cancha, ETIQUETA_DEPORTE_POR_CATEGORIA, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
 import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, buscarLocales, fechaLocal, importe, type Franja, type FiltrosExplorar } from '@/lib/publico';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
@@ -265,6 +266,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
           )}
         </section>
       </div>
+      <MisReservas />
       <Pie />
     </main>
   );
