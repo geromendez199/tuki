@@ -1,17 +1,19 @@
 import { Icono } from '@/components/Icon';
 import { Revelar } from './Revelar';
 import { SeccionEncabezado } from './SeccionEncabezado';
-import { BuscarEjemplo, CuposEjemplo, HorariosEjemplo } from './MicrosBento';
+import { HorariosEjemplo } from './MicrosBento';
+import { BusquedasReales, TorneoReal } from './BentoDatos';
+import type { BusquedaPublica, TorneoPublico } from '@/lib/publico';
 
 const CARD =
   'group flex min-h-[20rem] h-full flex-col justify-between gap-10 overflow-hidden rounded-[28px] border border-linea bg-superficie p-8 shadow-[0_8px_30px_rgb(0,0,0,0.04)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-[1.01] md:p-10';
 
 const CHIP = 'inline-flex min-h-11 items-center rounded-full border border-linea px-4 text-sm font-medium text-texto';
 
-type Props = { titulo: string; children: React.ReactNode; extra?: React.ReactNode; ancho?: 1 | 2; retraso?: number };
+type TarjetaProps = { titulo: string; children: React.ReactNode; extra?: React.ReactNode; ancho?: 1 | 2; retraso?: number };
 
 /** Tarjeta del bento: titular, texto y un elemento visual o interactivo abajo. */
-function Tarjeta({ titulo, children, extra, ancho = 1, retraso = 0 }: Props) {
+function Tarjeta({ titulo, children, extra, ancho = 1, retraso = 0 }: TarjetaProps) {
   return (
     <Revelar as="li" retraso={retraso} className={ancho === 2 ? 'md:col-span-2' : ''}>
       <div className={CARD}>
@@ -25,7 +27,9 @@ function Tarjeta({ titulo, children, extra, ancho = 1, retraso = 0 }: Props) {
   );
 }
 
-export function Caracteristicas() {
+type CaracteristicasProps = { torneo: TorneoPublico | null; busquedas: BusquedaPublica[] };
+
+export function Caracteristicas({ torneo, busquedas }: CaracteristicasProps) {
   return (
     <section aria-labelledby="caracteristicas" className="mx-auto w-full max-w-(--tuki-ancho-escritorio) px-4 py-24 sm:px-6 md:py-36 lg:px-8">
       <SeccionEncabezado id="caracteristicas" titulo="Todo lo que pasa antes y después de jugar.">
@@ -55,7 +59,7 @@ export function Caracteristicas() {
 
         <Tarjeta
           titulo="Buscá equipo o rival"
-          extra={<BuscarEjemplo />}
+          extra={<BusquedasReales busquedas={busquedas} />}
         >
           Publicá una búsqueda. <strong className="font-semibold text-texto">Tu teléfono sólo se comparte</strong> cuando aceptás.
         </Tarjeta>
@@ -63,7 +67,7 @@ export function Caracteristicas() {
           ancho={2}
           titulo="Torneos con cupos reales"
           retraso={80}
-          extra={<CuposEjemplo />}
+          extra={<TorneoReal torneo={torneo} />}
         >
           Inscribí a tu equipo en el torneo de tu nivel y <strong className="font-semibold text-texto">mirá los cupos libres</strong> antes de anotarte.
         </Tarjeta>

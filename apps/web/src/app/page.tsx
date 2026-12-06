@@ -7,7 +7,7 @@ import { Caracteristicas } from '@/components/landing/Caracteristicas';
 import { ComoFunciona } from '@/components/landing/ComoFunciona';
 import { Preguntas } from '@/components/landing/Preguntas';
 import { PieLanding } from '@/components/landing/PieLanding';
-import { categoriasActivas } from '@/lib/publico';
+import { categoriasActivas, listarBusquedas, listarTorneos } from '@/lib/publico';
 
 export const metadata: Metadata = {
   title: 'Tuki · Reservá tu cancha',
@@ -24,8 +24,15 @@ async function conteos() {
   return { locales: locales ?? 0, ciudades: ciudades ?? 0, deportes: categorias.length };
 }
 
+// Datos reales para el bento: el torneo más próximo con cupos y las búsquedas publicadas (todas las ciudades).
+async function datosBento() {
+  const [{ torneos }, { busquedas }] = await Promise.all([listarTorneos({}), listarBusquedas({})]);
+  const torneo = torneos.find((t) => t.cuposLibres > 0) ?? torneos[0] ?? null;
+  return { torneo, busquedas: busquedas.slice(0, 2) };
+}
+
 export default async function Home() {
-  const { locales, ciudades, deportes } = await conteos();
+  const [{ locales, ciudades, deportes }, { torneo, busquedas }] = await Promise.all([conteos(), datosBento()]);
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden">
       {/* Sin JavaScript no hay revelado: el contenido queda visible. */}
@@ -36,7 +43,7 @@ export default async function Home() {
       <main className="flex flex-1 flex-col">
         <Hero />
         <Metricas deportes={deportes} locales={locales} ciudades={ciudades} />
-        <Caracteristicas />
+        <Caracteristicas torneo={torneo} busquedas={busquedas} />
         <ComoFunciona />
         <Preguntas />
       </main>

@@ -287,11 +287,11 @@ export async function categoriasActivas(): Promise<Array<{ id: string; slug: str
   return (data ?? []).filter((c) => c.slug !== 'servicio-por-horario');
 }
 
-export async function listarTorneos(f: { categoriaId?: string; nivel?: string; ciudad: string }): Promise<{ torneos: TorneoPublico[]; error: string | null }> {
+export async function listarTorneos(f: { categoriaId?: string; nivel?: string; ciudad?: string }): Promise<{ torneos: TorneoPublico[]; error: string | null }> {
   const { data, error } = await supabase.rpc('listar_torneos', {
     p_category_id: f.categoriaId || undefined,
     p_nivel: f.nivel || undefined,
-    p_ciudad_slug: f.ciudad,
+    p_ciudad_slug: f.ciudad || undefined,
   });
   if (error) return { torneos: [], error: 'No pudimos cargar los torneos. Probá de nuevo en un momento.' };
   const torneos = (data ?? []).map((t) => ({
@@ -333,11 +333,11 @@ export interface BusquedaPublica {
   moneda: Moneda | null;
 }
 
-export async function listarBusquedas(f: { tipo?: string; franja?: string; ciudad: string }): Promise<{ busquedas: BusquedaPublica[]; error: string | null }> {
+export async function listarBusquedas(f: { tipo?: string; franja?: string; ciudad?: string }): Promise<{ busquedas: BusquedaPublica[]; error: string | null }> {
   const { data, error } = await supabase.rpc('listar_busquedas', {
     p_tipo: f.tipo || undefined,
     p_franja: f.franja || undefined,
-    p_ciudad_slug: f.ciudad,
+    p_ciudad_slug: f.ciudad || undefined,
   });
   if (error) return { busquedas: [], error: 'No pudimos cargar las publicaciones. Probá de nuevo en un momento.' };
   return {
