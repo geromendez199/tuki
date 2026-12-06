@@ -1378,9 +1378,6 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
-"hook_verificar_clave":
-{ Args: { "event": Json }; Returns: Json
-                           },
 "inscribir_equipo":
 { Args: { "p_equipo": string,"p_torneo_id": string,"p_whatsapp": string }; Returns: {
               "contacto_whatsapp": string,
@@ -1763,6 +1760,12 @@ isOneToOne: false
       } },
 "revocar_enlace_turno":
 { Args: { "p_booking_id": string }; Returns: undefined
+                           },
+"servidor_definir_clave":
+{ Args: { "p_clave": string,"p_user_id": string }; Returns: undefined
+                           },
+"servidor_verificar_clave":
+{ Args: { "p_clave": string,"p_user_id": string }; Returns: Json
                            }
           }
           Enums: {

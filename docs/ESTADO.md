@@ -365,25 +365,35 @@ Estado: **Fases 0 y B terminadas en local. Pendiente de aplicar al remoto (requi
 - **Clientes, /local, /admin, /buscar-equipo, /torneos, /t/[token]:** pendientes (fases C a F).
 - **Safari iOS real:** no probado.
 
-## Límite de intentos de clave · local (06/12/2026)
+## Ingreso por DNI con clave de 6 dígitos · local (06/12/2026)
 
-Migración `20261206080000_limite_intentos_clave.sql`, **local, no aplicada al remoto**.
+Decisión: sin Password Verification Hook (requiere plan Team o Enterprise; no disponible en el plan actual). El límite se aplica en el servidor.
 
-- Implementación: Password Verification Hook de Supabase Auth, en forma de función Postgres `public.hook_verificar_clave(event jsonb)` (plpgsql, `security definer`, `search_path` vacío). Se eligió Postgres y no Edge Function: el contrato del hook es plpgsql, no depende de red, y el conteo queda en la misma transacción que el `FOR UPDATE`.
-- Tabla `privado.intentos_clave` (`user_id` → `auth.users`, `fallos`, `bloqueado_hasta`). Sin DNI ni datos personales. RLS activo y sin privilegios para `anon`, `authenticated` y `public`; sólo `supabase_auth_admin`.
-- Reglas: 6 fallos seguidos → `reject` con mensaje y bloqueo de 20 minutos. Durante el bloqueo se rechaza también la clave correcta. Un ingreso correcto resetea el conteo. Vencido el bloqueo, el conteo arranca de nuevo.
-- Contrato verificado en la doc oficial: entrada `user_id`, `valid`; salida `decision` (`continue` | `reject`), `message`, `should_logout_user`. La doc también admite `error: {http_code, message}`; no se usa.
-- Entorno local: `entorno_local.sql` crea el rol `supabase_auth_admin` (en Supabase existe; en local no).
+Migración `20261206080000_clave_dni_servidor.sql`, **local, no aplicada al remoto**.
+
+- `privado.clave_dni`: hash bcrypt de la clave (`extensions.crypt`), fallos, bloqueo. RLS activo, sin privilegios para `anon`, `authenticated` ni `public`.
+- `servidor_definir_clave(uuid, text)` y `servidor_verificar_clave(uuid, text)`: sólo `service_role`. 6 fallos → bloqueo de 20 minutos (también rechaza la clave correcta). Ingreso correcto resetea. Vencido el bloqueo, el conteo arranca de nuevo. La verificación va bajo `FOR UPDATE`.
+- Auth nunca recibe la clave de la persona: cada ingreso correcto cambia la contraseña de Auth a una aleatoria, abre la sesión y la descarta.
+
+Rutas del servidor (`apps/web/src/app/api/cuenta/`):
+- `POST /api/cuenta/ingresar`: 400 formato · 401 incorrecta (con `intentos_restantes`) · 423 bloqueada (con `minutos`) · 503 sin configurar.
+- `POST /api/cuenta/registrarse`: crea la cuenta (email interno `dni-{DNI}@cuentas.tuki-app.com.ar`), guarda la clave y el perfil. Si algo falla a mitad, borra la cuenta. 409 genérico si el DNI ya existe.
+- Ambas necesitan `SUPABASE_SERVICE_ROLE_KEY` en el servidor (Vercel, sólo Production y Preview, nunca `NEXT_PUBLIC_`). Sin la clave responden 503.
+
+Interfaz: `/ingresar` y `/registro` (`components/FormularioCuenta.tsx`). Mensajes de error, bloqueo, carga y sin conexión. La sesión se guarda con `supabase.auth.setSession`.
 
 ### Pruebas (local, cadena completa, base limpia por suite)
-- `supabase/tests/limite_intentos_clave.sql`: 10 de 10 pasan (fallos 1 a 5 continúan, fallo 6 bloquea, clave correcta bloqueada, vencimiento, reset por éxito, conteo nuevo tras éxito, fallo tras vencer, sin `user_id` → 500, sin privilegios para `anon` y `authenticated`).
-- `reservas.sql`, `acceso_dni.sql`, `fase_1_1.sql`, `fase_2_producto.sql`: pasan, cada una sobre base limpia. Una corrida previa de `reservas.sql` falló sólo porque reutilicé la base donde había corrido la prueba de hook (la suite espera exactamente 4 perfiles).
-- `npm run typecheck`: pasa. `npm test`: 20 de 20.
-- `packages/core/src/backend/database.types.ts`: agregada la entrada de `hook_verificar_clave` (generada con la CLI sobre la cadena local). Se conserva la línea en blanco previa del archivo comprometido.
+- `supabase/tests/clave_dni.sql`: 19 de 19 pasan (formato, hash sin texto plano, 5 fallos sin bloqueo, 6º bloquea, correcta bloqueada, vencimiento, reset, cuenta sin clave, permisos de anon y authenticated).
+- `reservas.sql`, `acceso_dni.sql`, `fase_1_1.sql`, `fase_2_producto.sql`: pasan.
+- `npm run typecheck`, `npm test` (20/20), `npm run build`: pasan.
+- Rutas en `next start`: sin clave → 503; formato inválido con clave ficticia → 400 sin llamar a la base.
+- Tipos: `database.types.ts` regenerado con la CLI (`servidor_definir_clave`, `servidor_verificar_clave`). Se conserva el encabezado y la línea en blanco previa.
 
 ### Pendientes y límites
-- **Remoto:** la migración no está aplicada. Requiere autorización explícita del dueño. El hook se habilita en el panel (Authentication → Hooks → Password verification → `public.hook_verificar_clave`); lo hace el dueño. No consta que el hook requiera un plan específico: verificar en el panel.
-- **DNI inexistente:** el hook sólo corre para cuentas que existen; no hay bloqueo para DNIs sin cuenta.
-- **Tiempo restante:** el mensaje del bloqueo no incluye el tiempo restante; la UI muestra "20 minutos". Mostrar el tiempo exacto requiere exponer el estado de bloqueo; no se hace sin decisión del dueño.
-- **Versiones de migraciones remotas:** sin cambios; pendiente alinear antes de cualquier `db push`.
-- **Prueba end-to-end contra Auth real:** pendiente hasta que el dueño habilite el hook en un proyecto de prueba o en el remoto autorizado.
+- **Remoto:** la migración no está aplicada. Requiere autorización explícita. Antes de aplicar: confirmar que `pgcrypto` está instalada en el esquema `extensions` del proyecto.
+- **Clave de servicio:** falta `SUPABASE_SERVICE_ROLE_KEY` en Vercel. Lo carga el dueño; no se pega en el chat.
+- **Prueba end-to-end contra Supabase real:** pendiente hasta tener la migración aplicada y la clave de servicio configurada.
+- **Enumeración de DNI:** `/api/cuenta/registrarse` responde 409 genérico, pero `/api/cuenta/ingresar` responde distinto si el bloqueo existe (sólo cuentas reales pueden bloquearse). Se acepta por ahora; revisar si el dueño lo considera riesgo.
+- **Tiempo restante:** el bloqueo informa minutos enteros desde el servidor (20 al disparar; `minutos_restantes` en bloqueos posteriores).
+- **Recuperación de clave:** no existe. Quien olvide la clave no puede recuperarla hoy.
+- **Versiones de migraciones remotas:** sin cambios; alinear antes de cualquier `db push`.
