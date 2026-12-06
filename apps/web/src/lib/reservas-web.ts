@@ -1,4 +1,4 @@
-import { ZONA, horaLocal } from '@/lib/publico';
+import { horaLocal } from '@/lib/publico';
 
 /** Traduce los códigos de error de las funciones de reserva a mensajes para la persona. */
 export function mensajeReserva(error: unknown): string {
@@ -15,21 +15,23 @@ export function mensajeReserva(error: unknown): string {
   return 'No pudimos completar la reserva. Probá de nuevo en un momento.';
 }
 
-export function fechaLarga(d: Date): string {
-  return new Intl.DateTimeFormat('es-AR', { timeZone: ZONA, weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+export function fechaLarga(d: Date, zona: string): string {
+  const locale = zona.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  return new Intl.DateTimeFormat(locale, { timeZone: zona, weekday: 'long', day: 'numeric', month: 'long' }).format(d);
 }
 
-export function fechaCorta(d: Date): string {
-  return new Intl.DateTimeFormat('es-AR', { timeZone: ZONA, day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
+export function fechaCorta(d: Date, zona: string): string {
+  const locale = zona.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  return new Intl.DateTimeFormat(locale, { timeZone: zona, day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
 }
 
 /** Mensaje para copiar y pegar en WhatsApp. Sin emojis; los datos vienen del servidor. */
-export function textoWhatsapp(r: { local: string; recurso: string; inicia: Date; direccion: string | null; codigo: string }): string {
+export function textoWhatsapp(r: { local: string; recurso: string; inicia: Date; direccion: string | null; codigo: string; zona: string }): string {
   return [
     `Hola, reservé en ${r.local}.`,
     `Cancha: ${r.recurso}`,
-    `Día: ${fechaLarga(r.inicia)}`,
-    `Hora: ${horaLocal(r.inicia)}`,
+    `Día: ${fechaLarga(r.inicia, r.zona)}`,
+    `Hora: ${horaLocal(r.inicia, r.zona)}`,
     r.direccion ? `Dirección: ${r.direccion}` : null,
     `Código de reserva: ${r.codigo}`,
   ]
@@ -37,4 +39,3 @@ export function textoWhatsapp(r: { local: string; recurso: string; inicia: Date;
     .join('\n');
 }
 
-export const TEXTO_SENA = 'La seña no se cobra en línea; el local te confirma el pago.';

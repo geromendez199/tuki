@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   for (const n of (lote ?? []) as Array<{ id: string; booking_id: string; tipo: string }>) {
     const { data: r } = await db
       .from('bookings')
-      .select('codigo, contacto_email, inicia_en, venues(nombre, direccion), resources(nombre)')
+      .select('codigo, contacto_email, inicia_en, venues(nombre, direccion, cities(zona_horaria, moneda, pais)), resources(nombre)')
       .eq('id', n.booking_id)
       .maybeSingle();
     if (!r?.contacto_email) {
@@ -32,9 +32,10 @@ export async function POST(req: Request) {
       resultados.push({ id: n.id, estado: 'omitida_sin_email' });
       continue;
     }
-    const v = r.venues as unknown as { nombre: string; direccion: string } | null;
+    const v = r.venues as unknown as { nombre: string; direccion: string; cities: { zona_horaria: string } | null } | null;
+    const zona = v?.cities?.zona_horaria ?? 'America/Argentina/Buenos_Aires';
     const rec = r.resources as unknown as { nombre: string } | null;
-    const cuando = new Date(r.inicia_en).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', dateStyle: 'full', timeStyle: 'short' });
+    const cuando = new Date(r.inicia_en).toLocaleString('es-AR', { timeZone: zona, dateStyle: 'full', timeStyle: 'short' });
     const texto = [
       `Tu turno está confirmado en ${v?.nombre ?? 'el local'}.`,
       `Cancha: ${rec?.nombre ?? ''}`,

@@ -4,15 +4,17 @@ import { PanelFiltros } from '@/components/PanelFiltros';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
 import { Cancha, ETIQUETA_DEPORTE_POR_CATEGORIA, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
-import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, ZONA, buscarLocales, fechaLocal, pesos, type Franja, type FiltrosExplorar } from '@/lib/publico';
+import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, buscarLocales, fechaLocal, importe, type Franja, type FiltrosExplorar } from '@/lib/publico';
+import { ciudadOIr } from '@/lib/ciudad-servidor';
+import { type Ciudad } from '@/lib/ciudad';
 
-export const metadata = { title: 'Explorar · Tuki', description: 'Canchas y turnos disponibles en Rafaela.' };
+export const metadata = { title: 'Explorar · Tuki', description: 'Canchas y turnos disponibles en tu ciudad.' };
 
 type Params = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const DEPORTES_VISUALES = new Set(['futbol5', 'padel', 'tenis']);
 
-function leerFiltros(p: Params): FiltrosExplorar {
+function leerFiltros(p: Params, ciudad: Ciudad): FiltrosExplorar {
   const franja = uno(p.franja);
   const techada = uno(p.techada);
   const superficie = uno(p.superficie);
@@ -22,7 +24,8 @@ function leerFiltros(p: Params): FiltrosExplorar {
     amenities: (Array.isArray(p.amenity) ? p.amenity : p.amenity ? [p.amenity] : []).filter((a) => a in AMENITIES),
     techada: techada === 'si' || techada === 'no' ? techada : undefined,
     superficie: superficie && superficie in SUPERFICIES ? superficie : undefined,
-    fecha: fecha && /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : fechaLocal(0),
+    fecha: fecha && /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha : fechaLocal(ciudad.zona, 0),
+    ciudad: ciudad.slug,
     franja: franja && franja in FRANJAS ? (franja as Franja) : undefined,
   };
 }
@@ -34,9 +37,9 @@ function sumarDias(fecha: string, dias: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-const etiquetaDia = (fecha: string) => {
+const etiquetaDia = (fecha: string, zona: string) => {
   const d = new Date(`${fecha}T12:00:00Z`);
-  const semana = new Intl.DateTimeFormat('es-AR', { weekday: 'short', timeZone: ZONA }).format(d).replace('.', '');
+  const semana = new Intl.DateTimeFormat('es-AR', { weekday: 'short', timeZone: zona }).format(d).replace('.', '');
   return { semana, numero: fecha.slice(8, 10) };
 };
 
@@ -47,8 +50,10 @@ const chipOff = `${chip} border-control-borde text-texto hover:bg-marca-suave ac
 const chipOn = `${chip} border-marca bg-marca text-sobre-marca`;
 
 export default async function Explorar({ searchParams }: { searchParams: Promise<Params> }) {
-  const f = leerFiltros(await searchParams);
-  const hoy = fechaLocal(0);
+  const p = await searchParams;
+  const ciudad = await ciudadOIr();
+  const f = leerFiltros(p, ciudad);
+  const hoy = fechaLocal(ciudad.zona, 0);
   const { locales, error } = await buscarLocales(f);
   const query = (extra: Record<string, string | null> = {}) => {
     const q = new URLSearchParams();
@@ -116,7 +121,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
         <Logo />
         <div className="flex flex-col gap-3">
           <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Explorar turnos</h1>
-          <p className="max-w-prose text-base text-texto-2">Locales publicados en Rafaela. Elegí deporte, día y franja.</p>
+          <p className="max-w-prose text-base text-texto-2">Locales publicados en {ciudad.nombre}. Elegí deporte, día y franja.</p>
         </div>
       </header>
 
@@ -141,7 +146,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
       <nav aria-label="Día" className="-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
         <ul className="flex w-max gap-2 pb-1">
           {dias.map((d) => {
-            const { semana, numero } = etiquetaDia(d);
+            const { semana, numero } = etiquetaDia(d, ciudad.zona);
             const seleccionado = d === f.fecha;
             return (
               <li key={d}>
@@ -244,7 +249,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
                         <div className="mt-auto flex items-end justify-between gap-4 border-t border-linea pt-4">
                           <p className="flex flex-col">
                             <span className="text-sm text-texto-2">desde</span>
-                            <span className="text-2xl font-bold tabular-nums text-texto">{pesos(desde)}</span>
+                            <span className="text-2xl font-bold tabular-nums text-texto">{importe(desde, l.ciudad.moneda)}</span>
                             <span className="text-sm text-texto-2">por turno</span>
                           </p>
                           <p className="text-sm text-texto-2">

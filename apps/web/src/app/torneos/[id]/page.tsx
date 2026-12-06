@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
-import { fechaHoraRafaela, pesos } from '@/lib/publico';
+import { fechaHoraLocal, importe } from '@/lib/publico';
+import { type Moneda } from '@/lib/ciudad';
 
 type Params = { id: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -14,7 +15,7 @@ async function cargarTorneo(id: string) {
   if (!UUID.test(id)) return null;
   const { data, error } = await supabase
     .from('torneos')
-    .select('id, nombre, nivel, inicio, fin, cierre_inscripcion, cupos, precio_inscripcion_centavos, bases, estado, venues(nombre, slug, direccion)')
+    .select('id, nombre, nivel, inicio, fin, cierre_inscripcion, cupos, precio_inscripcion_centavos, bases, estado, venues(nombre, slug, direccion, cities(zona_horaria, moneda))')
     .eq('id', id)
     .maybeSingle();
   if (error || !data) return null;
@@ -31,7 +32,11 @@ export default async function DetalleTorneo({ params }: { params: Promise<Params
   const { id } = await params;
   const t = await cargarTorneo(id);
   if (!t) notFound();
-  const venue = t.venues as unknown as { nombre: string; slug: string; direccion: string } | null;
+  const venue = t.venues as unknown as { nombre: string; slug: string; direccion: string; cities: { zona_horaria: string; moneda: string } | null } | null;
+  const ciudadLocal = venue?.cities;
+  if (!ciudadLocal) notFound();
+  const zona = ciudadLocal.zona_horaria;
+  const moneda = ciudadLocal.moneda as Moneda;
   const abierto = t.estado === 'inscripciones_abiertas' && new Date(t.cierre_inscripcion).getTime() > Date.now();
   const precio = t.precio_inscripcion_centavos === null ? null : Number(t.precio_inscripcion_centavos);
 
@@ -54,11 +59,11 @@ export default async function DetalleTorneo({ params }: { params: Promise<Params
       </header>
 
       <dl className="grid gap-4 sm:grid-cols-2">
-        <div><dt className="text-sm text-texto-2">Inicio</dt><dd className="text-base font-semibold text-texto">{fechaHoraRafaela(t.inicio)}</dd></div>
-        <div><dt className="text-sm text-texto-2">Fin</dt><dd className="text-base font-semibold text-texto">{fechaHoraRafaela(t.fin)}</dd></div>
-        <div><dt className="text-sm text-texto-2">Cierre de inscripciones</dt><dd className="text-base font-semibold text-texto">{fechaHoraRafaela(t.cierre_inscripcion)}</dd></div>
+        <div><dt className="text-sm text-texto-2">Inicio</dt><dd className="text-base font-semibold text-texto">{fechaHoraLocal(t.inicio, zona)}</dd></div>
+        <div><dt className="text-sm text-texto-2">Fin</dt><dd className="text-base font-semibold text-texto">{fechaHoraLocal(t.fin, zona)}</dd></div>
+        <div><dt className="text-sm text-texto-2">Cierre de inscripciones</dt><dd className="text-base font-semibold text-texto">{fechaHoraLocal(t.cierre_inscripcion, zona)}</dd></div>
         <div><dt className="text-sm text-texto-2">Equipos</dt><dd className="text-base font-semibold text-texto tabular-nums">{t.cupos} en total</dd></div>
-        <div><dt className="text-sm text-texto-2">Inscripción</dt><dd className="text-base font-semibold text-texto tabular-nums">{precio === null || precio === 0 ? 'Sin costo' : pesos(precio)}</dd></div>
+        <div><dt className="text-sm text-texto-2">Inscripción</dt><dd className="text-base font-semibold text-texto tabular-nums">{precio === null || precio === 0 ? 'Sin costo' : importe(precio, moneda)}</dd></div>
       </dl>
 
       <section aria-labelledby="bases" className="flex flex-col gap-3">

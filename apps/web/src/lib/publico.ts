@@ -1,7 +1,7 @@
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { disponibilidad, type SlotDisponible } from '@tuki/core/src/backend/reservas';
 
-export const ZONA = 'America/Argentina/Buenos_Aires';
+import { type Ciudad, type Moneda } from '@/lib/ciudad';
 
 export type Franja = 'manana' | 'tarde' | 'noche';
 export const FRANJAS: Record<Franja, { etiqueta: string; desde: number; hasta: number }> = {
@@ -46,36 +46,38 @@ export const SUPERFICIES: Record<string, string> = {
   otra: 'Otra',
 };
 
-/** Fecha de hoy o de mañana en hora de Rafaela, formato YYYY-MM-DD. */
-export function fechaLocal(desplazarDias = 0): string {
+/** Fecha de hoy o de mañana en la zona indicada, formato YYYY-MM-DD. */
+export function fechaLocal(zona: string, desplazarDias = 0): string {
   const d = new Date(Date.now() + desplazarDias * 86_400_000);
-  const partes = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+  const partes = new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
   const v = (t: string) => partes.find((p) => p.type === t)?.value ?? '';
   return `${v('year')}-${v('month')}-${v('day')}`;
 }
 
 /** Fecha local YYYY-MM-DD de un instante concreto. */
-export function fechaDeInstante(d: Date): string {
-  const partes = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
+export function fechaDeInstante(d: Date, zona: string): string {
+  const partes = new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
   const v = (t: string) => partes.find((x) => x.type === t)?.value ?? '';
   return `${v('year')}-${v('month')}-${v('day')}`;
 }
 
-/** Minutos desde medianoche en hora de Rafaela. */
-export function minutosLocales(fecha: Date): number {
-  const partes = new Intl.DateTimeFormat('en-GB', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(fecha);
+/** Minutos desde medianoche en la zona indicada. */
+export function minutosLocales(fecha: Date, zona: string): number {
+  const partes = new Intl.DateTimeFormat('en-GB', { timeZone: zona, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(fecha);
   const h = Number(partes.find((p) => p.type === 'hour')?.value ?? 0);
   const m = Number(partes.find((p) => p.type === 'minute')?.value ?? 0);
   return h * 60 + m;
 }
 
-export function horaLocal(fecha: Date): string {
-  const m = minutosLocales(fecha);
+export function horaLocal(fecha: Date, zona: string): string {
+  const m = minutosLocales(fecha, zona);
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 }
 
-export function pesos(centavos: number): string {
-  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(centavos / 100);
+/** Importe en centavos con la moneda de la ciudad: "$ 15.000" o "15 €". */
+export function importe(centavos: number, moneda: Moneda): string {
+  const locale = moneda === 'EUR' ? 'es-ES' : 'es-AR';
+  return new Intl.NumberFormat(locale, { style: 'currency', currency: moneda, maximumFractionDigits: 0 }).format(centavos / 100);
 }
 
 export interface FiltrosExplorar {
@@ -85,6 +87,8 @@ export interface FiltrosExplorar {
   superficie?: string;
   fecha: string;
   franja?: Franja;
+  /** Slug de la ciudad (cities.slug). Los locales se listan por ciudad. */
+  ciudad: string;
 }
 
 export interface RecursoPublico {
@@ -111,6 +115,9 @@ export interface LocalPublico {
   whatsapp: string | null;
   amenities: Record<string, boolean>;
   recursos: RecursoPublico[];
+  ciudad: Ciudad;
+  /** Medios de cobro del local: mercadopago, transferencia, efectivo. */
+  medios: string[];
 }
 
 type FilaLocal = {
@@ -126,6 +133,8 @@ type FilaLocal = {
   whatsapp: string | null;
   pausado_whatsapp: boolean;
   amenities: Record<string, boolean>;
+  medios_cobro: string[];
+  cities: { slug: string; nombre: string; provincia: string; pais: 'AR' | 'ES'; moneda: Moneda; zona_horaria: string };
   resources: Array<{
     id: string;
     nombre: string;
@@ -138,7 +147,7 @@ type FilaLocal = {
   }>;
 };
 
-const SELECT_LOCAL = 'id, slug, nombre, descripcion, direccion, barrio, referencia_acceso, latitud, longitud, whatsapp, pausado_whatsapp, amenities, resources(id, nombre, techada, superficie, duracion_minutos, precio_base_centavos, activo, categories(slug, nombre))';
+const SELECT_LOCAL = 'id, slug, nombre, descripcion, direccion, barrio, referencia_acceso, latitud, longitud, whatsapp, pausado_whatsapp, amenities, medios_cobro, cities!inner(slug, nombre, provincia, pais, moneda, zona_horaria), resources(id, nombre, techada, superficie, duracion_minutos, precio_base_centavos, activo, categories(slug, nombre))';
 
 const numero = (v: number | string | null): number | null => (v === null ? null : Number(v));
 
@@ -154,6 +163,15 @@ const aLocal = (f: FilaLocal): LocalPublico => ({
   longitud: numero(f.longitud),
   whatsapp: f.pausado_whatsapp ? null : f.whatsapp,
   amenities: f.amenities ?? {},
+  medios: f.medios_cobro ?? [],
+  ciudad: {
+    slug: f.cities.slug,
+    nombre: f.cities.nombre,
+    provincia: f.cities.provincia,
+    pais: f.cities.pais,
+    moneda: f.cities.moneda,
+    zona: f.cities.zona_horaria,
+  },
   recursos: (f.resources ?? [])
     .filter((r) => r.activo)
     .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
@@ -170,7 +188,7 @@ const aLocal = (f: FilaLocal): LocalPublico => ({
 
 /** Locales publicados que cumplen los filtros. Amenities usa el índice GIN de venues.amenities. */
 export async function buscarLocales(f: FiltrosExplorar): Promise<{ locales: LocalPublico[]; error: string | null }> {
-  let q = supabase.from('venues').select(SELECT_LOCAL).eq('estado', 'activo');
+  let q = supabase.from('venues').select(SELECT_LOCAL).eq('estado', 'activo').eq('cities.slug', f.ciudad);
   for (const a of f.amenities) q = q.contains('amenities', { [a]: true });
   const { data, error } = await q.order('nombre');
   if (error) return { locales: [], error: 'No pudimos cargar los locales. Probá de nuevo en un momento.' };
@@ -195,7 +213,7 @@ export async function buscarLocales(f: FiltrosExplorar): Promise<{ locales: Loca
       const recursos: RecursoPublico[] = [];
       for (const r of l.recursos) {
         const slots = await disponibilidad(r.id, f.fecha);
-        const hay = slots.some((s) => s.disponible && minutosLocales(s.inicia) >= rango.desde && minutosLocales(s.inicia) < rango.hasta);
+        const hay = slots.some((s) => s.disponible && minutosLocales(s.inicia, l.ciudad.zona) >= rango.desde && minutosLocales(s.inicia, l.ciudad.zona) < rango.hasta);
         if (hay) recursos.push(r);
       }
       if (recursos.length > 0) conTurno.push({ ...l, recursos });
@@ -238,6 +256,9 @@ export interface TorneoPublico {
   cuposLibres: number;
   precioCentavos: number | null;
   estado: string;
+  ciudadSlug: string;
+  zona: string;
+  moneda: Moneda;
 }
 
 /** Categorías activas con su id (el filtro del servidor usa el id, no el slug). */
@@ -247,10 +268,11 @@ export async function categoriasActivas(): Promise<Array<{ id: string; slug: str
   return (data ?? []).filter((c) => c.slug !== 'servicio-por-horario');
 }
 
-export async function listarTorneos(f: { categoriaId?: string; nivel?: string }): Promise<{ torneos: TorneoPublico[]; error: string | null }> {
+export async function listarTorneos(f: { categoriaId?: string; nivel?: string; ciudad: string }): Promise<{ torneos: TorneoPublico[]; error: string | null }> {
   const { data, error } = await supabase.rpc('listar_torneos', {
     p_category_id: f.categoriaId || undefined,
     p_nivel: f.nivel || undefined,
+    p_ciudad_slug: f.ciudad,
   });
   if (error) return { torneos: [], error: 'No pudimos cargar los torneos. Probá de nuevo en un momento.' };
   const torneos = (data ?? []).map((t) => ({
@@ -267,6 +289,9 @@ export async function listarTorneos(f: { categoriaId?: string; nivel?: string })
     cuposLibres: Number(t.cupos_libres),
     precioCentavos: t.precio_inscripcion_centavos === null ? null : Number(t.precio_inscripcion_centavos),
     estado: t.estado,
+    ciudadSlug: t.ciudad_slug,
+    zona: t.zona_horaria,
+    moneda: t.moneda as Moneda,
   }));
   return { torneos, error: null };
 }
@@ -284,12 +309,16 @@ export interface BusquedaPublica {
   complejo: string | null;
   autor: string;
   expiraEn: string;
+  ciudadSlug: string | null;
+  zona: string | null;
+  moneda: Moneda | null;
 }
 
-export async function listarBusquedas(f: { tipo?: string; franja?: string }): Promise<{ busquedas: BusquedaPublica[]; error: string | null }> {
+export async function listarBusquedas(f: { tipo?: string; franja?: string; ciudad: string }): Promise<{ busquedas: BusquedaPublica[]; error: string | null }> {
   const { data, error } = await supabase.rpc('listar_busquedas', {
     p_tipo: f.tipo || undefined,
     p_franja: f.franja || undefined,
+    p_ciudad_slug: f.ciudad,
   });
   if (error) return { busquedas: [], error: 'No pudimos cargar las publicaciones. Probá de nuevo en un momento.' };
   return {
@@ -306,6 +335,9 @@ export async function listarBusquedas(f: { tipo?: string; franja?: string }): Pr
       complejo: b.complejo,
       autor: b.autor,
       expiraEn: b.expira_en,
+      ciudadSlug: b.ciudad_slug,
+      zona: b.zona_horaria,
+      moneda: (b.moneda as Moneda | null) ?? null,
     })),
     error: null,
   };
@@ -318,6 +350,7 @@ export interface EnlaceTurno {
   iniciaEn: string;
   terminaEn: string;
   estado: 'confirmado' | 'en_proceso';
+  zona: string;
 }
 
 /** Datos sanitizados de un turno compartido. Null si el enlace no existe, venció o fue revocado. */
@@ -333,14 +366,16 @@ export async function enlaceTurno(token: string): Promise<EnlaceTurno | null> {
     iniciaEn: t.inicia_en,
     terminaEn: t.termina_en,
     estado: t.estado_publico === 'confirmado' ? 'confirmado' : 'en_proceso',
+    zona: t.zona_horaria,
   };
 }
 
-/** Fecha y hora de un instante en hora de Rafaela, p. ej. "sáb 13 dic · 19:00". */
-export function fechaHoraRafaela(iso: string | Date): string {
+/** Fecha y hora de un instante en la zona indicada, p. ej. "sáb 13 dic · 19:00". */
+export function fechaHoraLocal(iso: string | Date, zona: string): string {
   const d = typeof iso === 'string' ? new Date(iso) : iso;
-  const fecha = new Intl.DateTimeFormat('es-AR', { timeZone: ZONA, weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace('.', '');
-  return `${fecha} · ${horaLocal(d)}`;
+  const locale = zona.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  const fecha = new Intl.DateTimeFormat(locale, { timeZone: zona, weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace('.', '');
+  return `${fecha} · ${horaLocal(d, zona)}`;
 }
 
 /** Fecha corta de una fecha YYYY-MM-DD ya en hora local (sin zona horaria del servidor). */
@@ -355,9 +390,10 @@ export function enlaceWhatsapp(numero: string, mensaje: string): string {
   return `https://wa.me/${numero.replace(/\D/g, '')}?text=${encodeURIComponent(mensaje)}`;
 }
 
-/** Enlace para "Cómo llegar": abre el mapa con la dirección cargada por el local. */
-export function enlaceMapa(direccion: string): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${direccion}, Rafaela, Santa Fe, Argentina`)}`;
+/** Enlace para "Cómo llegar": abre el mapa con la dirección cargada por el local y su ciudad. */
+export function enlaceMapa(direccion: string, ciudad: Ciudad): string {
+  const pais = ciudad.pais === 'ES' ? 'España' : 'Argentina';
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${direccion}, ${ciudad.nombre}, ${ciudad.provincia}, ${pais}`)}`;
 }
 
 /** Torneos publicados o con inscripciones del local (lectura pública; sin inscriptos). */

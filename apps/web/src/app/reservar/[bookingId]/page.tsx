@@ -2,8 +2,10 @@ import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { consultarReserva } from '@tuki/core/src/backend/reservas';
 import { confirmarHoldAccion } from '@/lib/acciones';
-import { horaLocal, pesos } from '@/lib/publico';
-import { fechaLarga, TEXTO_SENA } from '@/lib/reservas-web';
+import { horaLocal, importe } from '@/lib/publico';
+import { type Moneda } from '@/lib/ciudad';
+import { fechaLarga } from '@/lib/reservas-web';
+import { textoCobro } from '@/lib/ciudad';
 import { modoCobro } from '@/lib/pagos';
 import { BotonEnviar } from '@/components/BotonEnviar';
 import { Logo } from '@/components/Logo';
@@ -47,8 +49,8 @@ export default async function ConfirmarReserva({ params, searchParams }: { param
           <p className="text-base font-semibold text-texto">{r.local}</p>
           <p className="text-base text-texto">{r.recurso}</p>
           <p className="text-base text-texto">
-            {fechaLarga(r.inicia)}, <span className="tabular-nums">{horaLocal(r.inicia)}</span> · Total{' '}
-            <span className="font-semibold tabular-nums">{pesos(r.montoTotalCentavos)}</span>
+            {fechaLarga(r.inicia, r.zona)}, <span className="tabular-nums">{horaLocal(r.inicia, r.zona)}</span> · Total{' '}
+            <span className="font-semibold tabular-nums">{importe(r.montoTotalCentavos, r.moneda as Moneda)}</span>
           </p>
         </div>
       </header>
@@ -63,7 +65,7 @@ export default async function ConfirmarReserva({ params, searchParams }: { param
         <p className="border-t border-linea pt-4 text-sm text-texto-2" data-cobro={cobro.tipo}>{cobro.mensaje}</p>
         <BotonEnviar pendiente="Confirmando…">Confirmar turno</BotonEnviar>
       </form>
-      <span className="sr-only">{TEXTO_SENA}</span>
+      <span className="sr-only">{textoCobro(r.moneda === 'EUR' ? ['transferencia', 'efectivo'] : ['mercadopago'], r.moneda === 'EUR' ? 'ES' : 'AR')}</span>
     </main>
   );
 }

@@ -3,8 +3,9 @@ import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
 import { fechaCorta, listarBusquedas } from '@/lib/publico';
+import { ciudadOIr } from '@/lib/ciudad-servidor';
 
-export const metadata: Metadata = { title: 'Buscar equipo o rival · Tuki', description: 'Publicaciones de jugadores que buscan equipo o rival en Rafaela.' };
+export const metadata: Metadata = { title: 'Buscar equipo o rival · Tuki', description: 'Publicaciones de jugadores que buscan equipo o rival en tu ciudad.' };
 
 const TIPOS: Record<string, string> = { completar_equipo: 'Completar equipo', buscar_rival: 'Buscar rival' };
 const FRANJAS: Record<string, string> = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' };
@@ -15,7 +16,8 @@ export default async function BuscarEquipo({ searchParams }: { searchParams: Pro
   const f = await searchParams;
   const tipo = uno(f.tipo) ?? '';
   const franja = uno(f.franja) ?? '';
-  const { busquedas, error } = await listarBusquedas({ tipo, franja });
+  const ciudad = await ciudadOIr();
+  const { busquedas, error } = await listarBusquedas({ tipo, franja, ciudad: ciudad.slug });
   const filtrado = tipo || franja;
 
   return (
@@ -27,7 +29,7 @@ export default async function BuscarEquipo({ searchParams }: { searchParams: Pro
 
       <header className="flex flex-col gap-3">
         <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Buscar equipo o rival</h1>
-        <p className="max-w-prose text-base text-texto-2">Publicaciones de jugadores de Rafaela. Los teléfonos no se muestran: el contacto se habilita sólo cuando el interés es aceptado.</p>
+        <p className="max-w-prose text-base text-texto-2">Publicaciones de jugadores de {ciudad.nombre}. Los teléfonos no se muestran: el contacto se habilita sólo cuando el interés es aceptado.</p>
       </header>
 
       <aside aria-label="Publicar" className="flex flex-col gap-2 rounded-sm border border-linea bg-marca-suave p-5">

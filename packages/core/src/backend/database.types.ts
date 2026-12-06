@@ -173,14 +173,14 @@ isOneToOne: false
                   ]
                 },"cities": {
                   Row: {
-                    "activa": boolean,"creado_en": string,"id": string,"nombre": string,"provincia": string,"slug": string
+                    "activa": boolean,"creado_en": string,"id": string,"moneda": string,"nombre": string,"pais": string,"provincia": string,"slug": string,"zona_horaria": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activa"?: boolean,"creado_en"?: string,"id"?: string,"nombre": string,"provincia"?: string,"slug": string
+                    "activa"?: boolean,"creado_en"?: string,"id"?: string,"moneda"?: string,"nombre": string,"pais"?: string,"provincia"?: string,"slug": string,"zona_horaria"?: string
                   }
                   Update: {
-                    "activa"?: boolean,"creado_en"?: string,"id"?: string,"nombre"?: string,"provincia"?: string,"slug"?: string
+                    "activa"?: boolean,"creado_en"?: string,"id"?: string,"moneda"?: string,"nombre"?: string,"pais"?: string,"provincia"?: string,"slug"?: string,"zona_horaria"?: string
                   }
                   Relationships: [
                     
@@ -719,14 +719,14 @@ isOneToOne: false
                   ]
                 },"venues": {
                   Row: {
-                    "actualizado_en": string,"amenities": NonNullable<Json>,"barrio": string | null,"cancelacion_horas": number,"ciudad_id": string,"creado_en": string,"descripcion": string,"direccion": string,"estado": string,"fotos": (string)[],"id": string,"latitud": number | null,"logo_estado": string,"logo_path": string | null,"longitud": number | null,"nombre": string,"pausado_whatsapp": boolean,"politica_cancelacion": string,"referencia_acceso": string | null,"sena_porcentaje": number,"slug": string,"whatsapp": string | null,"zona_horaria": string
+                    "actualizado_en": string,"amenities": NonNullable<Json>,"barrio": string | null,"cancelacion_horas": number,"ciudad_id": string,"creado_en": string,"descripcion": string,"direccion": string,"estado": string,"fotos": (string)[],"id": string,"latitud": number | null,"logo_estado": string,"logo_path": string | null,"longitud": number | null,"medios_cobro": (string)[],"nombre": string,"pausado_whatsapp": boolean,"politica_cancelacion": string,"referencia_acceso": string | null,"sena_porcentaje": number,"slug": string,"whatsapp": string | null,"zona_horaria": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "actualizado_en"?: string,"amenities"?: NonNullable<Json>,"barrio"?: string | null,"cancelacion_horas"?: number,"ciudad_id": string,"creado_en"?: string,"descripcion"?: string,"direccion": string,"estado"?: string,"fotos"?: (string)[],"id"?: string,"latitud"?: number | null,"logo_estado"?: string,"logo_path"?: string | null,"longitud"?: number | null,"nombre": string,"pausado_whatsapp"?: boolean,"politica_cancelacion"?: string,"referencia_acceso"?: string | null,"sena_porcentaje"?: number,"slug": string,"whatsapp"?: string | null,"zona_horaria"?: string
+                    "actualizado_en"?: string,"amenities"?: NonNullable<Json>,"barrio"?: string | null,"cancelacion_horas"?: number,"ciudad_id": string,"creado_en"?: string,"descripcion"?: string,"direccion": string,"estado"?: string,"fotos"?: (string)[],"id"?: string,"latitud"?: number | null,"logo_estado"?: string,"logo_path"?: string | null,"longitud"?: number | null,"medios_cobro"?: (string)[],"nombre": string,"pausado_whatsapp"?: boolean,"politica_cancelacion"?: string,"referencia_acceso"?: string | null,"sena_porcentaje"?: number,"slug": string,"whatsapp"?: string | null,"zona_horaria"?: string
                   }
                   Update: {
-                    "actualizado_en"?: string,"amenities"?: NonNullable<Json>,"barrio"?: string | null,"cancelacion_horas"?: number,"ciudad_id"?: string,"creado_en"?: string,"descripcion"?: string,"direccion"?: string,"estado"?: string,"fotos"?: (string)[],"id"?: string,"latitud"?: number | null,"logo_estado"?: string,"logo_path"?: string | null,"longitud"?: number | null,"nombre"?: string,"pausado_whatsapp"?: boolean,"politica_cancelacion"?: string,"referencia_acceso"?: string | null,"sena_porcentaje"?: number,"slug"?: string,"whatsapp"?: string | null,"zona_horaria"?: string
+                    "actualizado_en"?: string,"amenities"?: NonNullable<Json>,"barrio"?: string | null,"cancelacion_horas"?: number,"ciudad_id"?: string,"creado_en"?: string,"descripcion"?: string,"direccion"?: string,"estado"?: string,"fotos"?: (string)[],"id"?: string,"latitud"?: number | null,"logo_estado"?: string,"logo_path"?: string | null,"longitud"?: number | null,"medios_cobro"?: (string)[],"nombre"?: string,"pausado_whatsapp"?: boolean,"politica_cancelacion"?: string,"referencia_acceso"?: string | null,"sena_porcentaje"?: number,"slug"?: string,"whatsapp"?: string | null,"zona_horaria"?: string
                   }
                   Relationships: [
                     {
@@ -774,6 +774,7 @@ isOneToOne: false
 "logo_estado": string,
 "logo_path": string | null,
 "longitud": number | null,
+"medios_cobro": (string)[],
 "nombre": string,
 "pausado_whatsapp": boolean,
 "politica_cancelacion": string,
@@ -867,6 +868,7 @@ isOneToOne: false
 "logo_estado": string,
 "logo_path": string | null,
 "longitud": number | null,
+"medios_cobro": (string)[],
 "nombre": string,
 "pausado_whatsapp": boolean,
 "politica_cancelacion": string,
@@ -1117,6 +1119,7 @@ isOneToOne: false
 "logo_estado": string,
 "logo_path": string | null,
 "longitud": number | null,
+"medios_cobro": (string)[],
 "nombre": string,
 "pausado_whatsapp": boolean,
 "politica_cancelacion": string,
@@ -1178,7 +1181,7 @@ isOneToOne: false
                            },
 "enlace_turno_publico":
 { Args: { "p_token": string }; Returns: {
-              "cancha": string,"complejo": string,"deporte": string,"estado_publico": string,"inicia_en": string,"termina_en": string
+              "cancha": string,"complejo": string,"deporte": string,"estado_publico": string,"inicia_en": string,"termina_en": string,"zona_horaria": string
             }[]
                            },
 "expirar_reservas_pendientes":
@@ -1262,6 +1265,7 @@ isOneToOne: false
 "logo_estado": string,
 "logo_path": string | null,
 "longitud": number | null,
+"medios_cobro": (string)[],
 "nombre": string,
 "pausado_whatsapp": boolean,
 "politica_cancelacion": string,
@@ -1395,8 +1399,8 @@ isOneToOne: false
         isSetofReturn: false
       } },
 "listar_busquedas":
-{ Args: { "p_category_id"?: string,"p_franja"?: string,"p_tipo"?: string }; Returns: {
-              "autor": string,"category_id": string,"complejo": string,"cupos": number,"deporte": string,"expira_en": string,"fecha": string,"franja": string,"id": string,"nivel": string,"texto": string,"tipo": string
+{ Args: { "p_category_id"?: string,"p_ciudad_slug"?: string,"p_franja"?: string,"p_tipo"?: string }; Returns: {
+              "autor": string,"category_id": string,"ciudad_slug": string,"complejo": string,"cupos": number,"deporte": string,"expira_en": string,"fecha": string,"franja": string,"id": string,"moneda": string,"nivel": string,"texto": string,"tipo": string,"zona_horaria": string
             }[]
                            },
 "listar_inscriptos":
@@ -1410,8 +1414,8 @@ isOneToOne: false
             }[]
                            },
 "listar_torneos":
-{ Args: { "p_category_id"?: string,"p_desde"?: string,"p_hasta"?: string,"p_nivel"?: string }; Returns: {
-              "category_id": string,"cierre_inscripcion": string,"complejo": string,"cupos": number,"cupos_libres": number,"deporte": string,"estado": string,"fin": string,"id": string,"inicio": string,"nivel": string,"nombre": string,"precio_inscripcion_centavos": number
+{ Args: { "p_category_id"?: string,"p_ciudad_slug"?: string,"p_desde"?: string,"p_hasta"?: string,"p_nivel"?: string }; Returns: {
+              "category_id": string,"cierre_inscripcion": string,"ciudad_slug": string,"complejo": string,"cupos": number,"cupos_libres": number,"deporte": string,"estado": string,"fin": string,"id": string,"inicio": string,"moneda": string,"nivel": string,"nombre": string,"precio_inscripcion_centavos": number,"zona_horaria": string
             }[]
                            },
 "manifestar_interes":
@@ -1511,6 +1515,7 @@ isOneToOne: false
 "logo_estado": string,
 "logo_path": string | null,
 "longitud": number | null,
+"medios_cobro": (string)[],
 "nombre": string,
 "pausado_whatsapp": boolean,
 "politica_cancelacion": string,
@@ -1613,6 +1618,7 @@ isOneToOne: false
 "logo_estado": string,
 "logo_path": string | null,
 "longitud": number | null,
+"medios_cobro": (string)[],
 "nombre": string,
 "pausado_whatsapp": boolean,
 "politica_cancelacion": string,

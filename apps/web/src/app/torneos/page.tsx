@@ -2,9 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
-import { categoriasActivas, fechaHoraRafaela, listarTorneos, pesos } from '@/lib/publico';
+import { categoriasActivas, fechaHoraLocal, importe, listarTorneos } from '@/lib/publico';
+import { ciudadOIr } from '@/lib/ciudad-servidor';
 
-export const metadata: Metadata = { title: 'Torneos · Tuki', description: 'Torneos publicados por los locales de Rafaela.' };
+export const metadata: Metadata = { title: 'Torneos · Tuki', description: 'Torneos publicados por los locales de tu ciudad.' };
 
 const NIVELES: Record<string, string> = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado', libre: 'Libre' };
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
@@ -14,7 +15,8 @@ export default async function Torneos({ searchParams }: { searchParams: Promise<
   const categoriaSlug = uno(f.deporte) ?? '';
   const nivel = uno(f.nivel) ?? '';
   const categorias = await categoriasActivas();
-  const { torneos, error } = await listarTorneos({ categoriaId: categorias.find((c) => c.slug === categoriaSlug)?.id, nivel });
+  const ciudad = await ciudadOIr();
+  const { torneos, error } = await listarTorneos({ categoriaId: categorias.find((c) => c.slug === categoriaSlug)?.id, nivel, ciudad: ciudad.slug });
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6 lg:px-8">
@@ -73,7 +75,7 @@ export default async function Torneos({ searchParams }: { searchParams: Promise<
                 <p className="text-sm text-texto-2">{t.complejo} · {t.deporte} · {NIVELES[t.nivel] ?? t.nivel}</p>
               </div>
               <dl className="grid grid-cols-2 gap-3 text-sm">
-                <div><dt className="text-texto-2">Inicio</dt><dd className="font-semibold text-texto">{fechaHoraRafaela(t.inicio)}</dd></div>
+                <div><dt className="text-texto-2">Inicio</dt><dd className="font-semibold text-texto">{fechaHoraLocal(t.inicio, t.zona)}</dd></div>
                 <div>
                   <dt className="text-texto-2">Cupos</dt>
                   <dd className="font-semibold text-texto">
@@ -82,7 +84,7 @@ export default async function Torneos({ searchParams }: { searchParams: Promise<
                 </div>
                 <div>
                   <dt className="text-texto-2">Inscripción</dt>
-                  <dd className="font-semibold text-texto tabular-nums">{t.precioCentavos === null || t.precioCentavos === 0 ? 'Sin costo' : pesos(t.precioCentavos)}</dd>
+                  <dd className="font-semibold text-texto tabular-nums">{t.precioCentavos === null || t.precioCentavos === 0 ? 'Sin costo' : importe(t.precioCentavos, t.moneda)}</dd>
                 </div>
                 <div><dt className="text-texto-2">Estado</dt><dd className="font-semibold text-texto">{t.estado === 'inscripciones_abiertas' ? 'Inscripciones abiertas' : t.estado === 'cerrado' ? 'Inscripciones cerradas' : t.estado === 'en_curso' ? 'En curso' : 'Publicado'}</dd></div>
               </dl>

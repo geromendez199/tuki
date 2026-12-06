@@ -25,6 +25,10 @@ export interface ReservaCliente {
   direccion: string | null;
   whatsapp: string | null;
   recurso: string;
+  /** Zona horaria IANA de la ciudad del local. */
+  zona: string;
+  /** Moneda de la ciudad del local: ARS o EUR. */
+  moneda: string;
 }
 
 type FilaDisponibilidad = {
@@ -47,12 +51,14 @@ type FilaConsulta = {
   direccion: string | null;
   whatsapp: string | null;
   recurso: string;
+  zona_horaria: string;
+  moneda: string;
 };
 
 const aFecha = (s: string) => new Date(s);
 const aEntero = (n: number | string) => (typeof n === 'string' ? Number(n) : n);
 
-/** Turnos del día para un recurso. `fecha` es YYYY-MM-DD en hora de Rafaela. */
+/** Turnos del día para un recurso. `fecha` es YYYY-MM-DD en la zona horaria de la ciudad del local. */
 export async function disponibilidad(recursoId: string, fecha: string): Promise<SlotDisponible[]> {
   const { data, error } = await supabase.rpc('disponibilidad', { p_resource_id: recursoId, p_fecha: fecha });
   if (error) throw aErrorTuki(error);
@@ -107,6 +113,8 @@ export async function consultarReserva(codigo: string): Promise<ReservaCliente |
     direccion: f.direccion,
     whatsapp: f.whatsapp,
     recurso: f.recurso,
+    zona: f.zona_horaria,
+    moneda: f.moneda,
   };
 }
 

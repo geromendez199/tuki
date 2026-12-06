@@ -233,7 +233,7 @@ select pg_temp.afirma('enlace: la respuesta no contiene nombre, teléfono ni có
    from publico p),
   'sin datos personales');
 select pg_temp.afirma('enlace: la firma pública sólo devuelve datos del turno',
-  (select pg_get_function_result(p.oid) = 'TABLE(complejo text, cancha text, deporte text, inicia_en timestamp with time zone, termina_en timestamp with time zone, estado_publico text)'
+  (select pg_get_function_result(p.oid) = 'TABLE(complejo text, cancha text, deporte text, inicia_en timestamp with time zone, termina_en timestamp with time zone, estado_publico text, zona_horaria text)'
    from pg_proc p where p.proname = 'enlace_turno_publico' and p.pronamespace = 'public'::regnamespace),
   'columnas exactas');
 select pg_temp.afirma('enlace: estado público confirmado',

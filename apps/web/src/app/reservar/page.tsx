@@ -5,8 +5,10 @@ import { Logo } from '@/components/Logo';
 import { Progreso } from '@/components/Progreso';
 import { disponibilidad } from '@tuki/core/src/backend/reservas';
 import { crearHoldAccion } from '@/lib/acciones';
-import { fechaDeInstante, fechaLocal, horaLocal, pesos } from '@/lib/publico';
-import { fechaLarga, TEXTO_SENA } from '@/lib/reservas-web';
+import { fechaDeInstante, fechaLocal, horaLocal, importe } from '@/lib/publico';
+import { fechaLarga } from '@/lib/reservas-web';
+import { ciudadOIr } from '@/lib/ciudad-servidor';
+import { textoCobro } from '@/lib/ciudad';
 import { modoCobro } from '@/lib/pagos';
 
 export const metadata = { title: 'Reservar · Tuki' };
@@ -16,17 +18,18 @@ const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superfi
 const etiqueta = 'text-sm font-semibold text-texto';
 
 export default async function Reservar({ searchParams }: { searchParams: Promise<Busqueda> }) {
+  const ciudad = await ciudadOIr();
   const p = await searchParams;
   const recurso = uno(p.recurso) ?? '';
   const inicia = uno(p.inicia) ?? '';
   const slug = uno(p.slug) ?? '';
   const error = uno(p.error);
-  const volverA = slug ? `/v/${encodeURIComponent(slug)}?fecha=${fechaLocal(0)}` : '/explorar';
+  const volverA = slug ? `/v/${encodeURIComponent(slug)}?fecha=${fechaLocal(ciudad.zona, 0)}` : '/explorar';
 
   // El precio y la disponibilidad salen del servidor: se vuelven a consultar, no se confían de la URL.
   const fecha = inicia ? new Date(inicia) : null;
   const valido = fecha && !Number.isNaN(fecha.getTime());
-  const slots = valido && recurso ? await disponibilidad(recurso, fechaDeInstante(fecha)).catch(() => []) : [];
+  const slots = valido && recurso ? await disponibilidad(recurso, fechaDeInstante(fecha, ciudad.zona)).catch(() => []) : [];
   const slot = fecha ? slots.find((s) => s.inicia.getTime() === fecha.getTime()) : undefined;
   const cobro = modoCobro();
 
@@ -51,10 +54,10 @@ export default async function Reservar({ searchParams }: { searchParams: Promise
         <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Tus datos</h1>
         <div className="flex flex-col gap-1 border-l-4 border-marca pl-4">
           <p className="text-base font-semibold text-texto">
-            {fechaLarga(slot.inicia)}, <span className="tabular-nums">{horaLocal(slot.inicia)}</span>
+            {fechaLarga(slot.inicia, ciudad.zona)}, <span className="tabular-nums">{horaLocal(slot.inicia, ciudad.zona)}</span>
           </p>
           <p className="text-base text-texto-2">
-            Total del turno: <span className="font-semibold tabular-nums text-texto">{pesos(slot.precioCentavos)}</span>
+            Total del turno: <span className="font-semibold tabular-nums text-texto">{importe(slot.precioCentavos, ciudad.moneda)}</span>
           </p>
         </div>
         <p className="flex items-start gap-2 text-sm text-texto-2">
@@ -88,7 +91,7 @@ export default async function Reservar({ searchParams }: { searchParams: Promise
 
         <BotonEnviar pendiente="Bloqueando el turno…">Reservar y bloquear 7 minutos</BotonEnviar>
       </form>
-      <span className="sr-only">{TEXTO_SENA}</span>
+      <span className="sr-only">{textoCobro(ciudad.pais === 'ES' ? ['transferencia', 'efectivo'] : ['mercadopago'], ciudad.pais)}</span>
     </main>
   );
 }

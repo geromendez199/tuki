@@ -5,8 +5,8 @@ import './globals.css';
 const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', display: 'swap' });
 
 export const metadata: Metadata = {
-  title: 'Tuki · Turnos en Rafaela',
-  description: 'Reservá canchas y turnos en Rafaela: fútbol 5, pádel y tenis.',
+  title: 'Tuki · Turnos y reservas',
+  description: 'Reservá canchas y turnos en Argentina y España: fútbol 5, pádel y tenis.',
   applicationName: 'Tuki',
 };
 

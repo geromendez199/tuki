@@ -4,19 +4,19 @@ import { notFound } from 'next/navigation';
 import { Cancha, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
-import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraRafaela, fechaLocal, horaLocal, obtenerLocal, pesos, slotsDelRecurso, torneosDelLocal } from '@/lib/publico';
+import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, horaLocal, importe, obtenerLocal, slotsDelRecurso, torneosDelLocal } from '@/lib/publico';
 
 type Params = { slug: string };
 type Busqueda = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const fechaValida = (f: string | undefined) => (f && /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : fechaLocal(0));
+const fechaValida = (f: string | undefined, zona: string) => (f && /^\d{4}-\d{2}-\d{2}$/.test(f) ? f : fechaLocal(zona, 0));
 const ORIGEN = 'https://tuki-app.com.ar';
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const local = await obtenerLocal(slug);
   if (!local) return { title: 'Local no encontrado · Tuki' };
-  const descripcion = `${local.nombre} en ${local.direccion}. Turnos online en Rafaela.`;
+  const descripcion = `${local.nombre} en ${local.direccion}. Turnos online en ${local.ciudad.nombre}.`;
   return {
     title: `${local.nombre} · Tuki`,
     description: descripcion,
@@ -27,9 +27,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 export default async function PaginaLocal({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Busqueda> }) {
   const { slug } = await params;
   const busqueda = await searchParams;
-  const fecha = fechaValida(uno(busqueda.fecha));
   const local = await obtenerLocal(slug);
   if (!local) notFound();
+  const zona = local.ciudad.zona;
+  const fecha = fechaValida(uno(busqueda.fecha), zona);
   const extras = await extrasDelLocal(local.id);
   const torneos = await torneosDelLocal(local.id);
   const disponibilidad = await Promise.all(local.recursos.map((r) => slotsDelRecurso(r.id, fecha)));
@@ -45,7 +46,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   const desdeCentavos = local.recursos.length ? Math.min(...local.recursos.map((r) => r.precioBaseCentavos)) : null;
 
   const urlLocal = `${ORIGEN}/v/${local.slug}?fecha=${fecha}`;
-  const textoCompartir = `Turnos en ${local.nombre} (Rafaela): ${urlLocal}`;
+  const textoCompartir = `Turnos en ${local.nombre} (${local.ciudad.nombre}): ${urlLocal}`;
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6 lg:px-8">
@@ -69,7 +70,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
           {desdeCentavos !== null ? (
             <p className="flex flex-col">
               <span className="text-sm text-texto-2">desde</span>
-              <span className="text-[2.5rem] leading-none font-extrabold tabular-nums text-texto sm:text-5xl">{pesos(desdeCentavos)}</span>
+              <span className="text-[2.5rem] leading-none font-extrabold tabular-nums text-texto sm:text-5xl">{importe(desdeCentavos ?? 0, local.ciudad.moneda)}</span>
               <span className="text-sm text-texto-2">por turno</span>
             </p>
           ) : null}
@@ -82,8 +83,8 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
             <p className="flex items-center gap-2 text-base text-texto">
               <Icono nombre="horario" className="size-5 shrink-0" />
               <span>
-                Turnos entre <span className="tabular-nums">{horaLocal(new Date(primero))}</span> y{' '}
-                <span className="tabular-nums">{horaLocal(new Date(ultimo))}</span>
+                Turnos entre <span className="tabular-nums">{horaLocal(new Date(primero), zona)}</span> y{' '}
+                <span className="tabular-nums">{horaLocal(new Date(ultimo), zona)}</span>
               </span>
             </p>
           ) : null}
@@ -104,7 +105,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
 
         <div className="flex flex-wrap gap-3">
           <a
-            href={enlaceMapa(local.direccion)}
+            href={enlaceMapa(local.direccion, local.ciudad)}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-control-borde px-5 text-base font-semibold text-texto hover:bg-marca-suave active:bg-marca-suave"
@@ -181,18 +182,18 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
                         {s.disponible ? (
                           <Link
                             href={`/reservar?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}`}
-                            aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia)}, ${pesos(s.precioCentavos)}`}
+                            aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia, zona)}, ${importe(s.precioCentavos, local.ciudad.moneda)}`}
                             className="flex min-h-20 flex-col justify-between rounded-sm border border-marca bg-superficie p-3 text-texto hover:bg-marca-suave active:bg-marca-suave"
                           >
-                            <span className="text-base font-bold tabular-nums">{horaLocal(s.inicia)}</span>
+                            <span className="text-base font-bold tabular-nums">{horaLocal(s.inicia, zona)}</span>
                             <span className="flex flex-col text-sm">
                               <span className="font-semibold text-marca">Libre</span>
-                              <span className="tabular-nums text-texto-2">{pesos(s.precioCentavos)}</span>
+                              <span className="tabular-nums text-texto-2">{importe(s.precioCentavos, local.ciudad.moneda)}</span>
                             </span>
                           </Link>
                         ) : (
                           <span className="flex min-h-20 flex-col justify-between rounded-sm bg-linea p-3 text-texto-2" aria-disabled="true">
-                            <span className="text-base tabular-nums">{horaLocal(s.inicia)}</span>
+                            <span className="text-base tabular-nums">{horaLocal(s.inicia, zona)}</span>
                             <span className="text-sm font-semibold">Ocupado</span>
                           </span>
                         )}
@@ -214,7 +215,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
             {torneos.map((t) => (
               <li key={t.id} className="flex flex-col gap-2 border-t border-linea pt-4">
                 <Link href={`/torneos/${t.id}`} className="text-lg font-semibold text-marca underline-offset-4 hover:underline">{t.nombre}</Link>
-                <p className="text-sm text-texto-2">{fechaHoraRafaela(t.inicio)} · {t.cupos} equipos · {t.precioCentavos ? pesos(t.precioCentavos) : 'Sin costo'}</p>
+                <p className="text-sm text-texto-2">{fechaHoraLocal(t.inicio, zona)} · {t.cupos} equipos · {t.precioCentavos ? importe(t.precioCentavos, local.ciudad.moneda) : 'Sin costo'}</p>
               </li>
             ))}
           </ul>
@@ -228,7 +229,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
             {extras.map((e) => (
               <li key={e.id} className="flex items-baseline justify-between gap-4 border-t border-linea py-4 text-base text-texto">
                 <span>{e.nombre}</span>
-                <span className="font-semibold tabular-nums">{pesos(e.precioCentavos)}</span>
+                <span className="font-semibold tabular-nums">{importe(e.precioCentavos, local.ciudad.moneda)}</span>
               </li>
             ))}
           </ul>

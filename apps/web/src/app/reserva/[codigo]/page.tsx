@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { consultarReserva } from '@tuki/core/src/backend/reservas';
 import { cancelarAccion } from '@/lib/acciones';
-import { horaLocal, pesos } from '@/lib/publico';
+import { horaLocal, importe } from '@/lib/publico';
+import { type Moneda } from '@/lib/ciudad';
 import { fechaLarga, textoWhatsapp } from '@/lib/reservas-web';
 import { BotonEnviar } from '@/components/BotonEnviar';
 import { Icono } from '@/components/Icon';
@@ -37,7 +38,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
   }
 
   const cancelable = r.estado === 'confirmed' || r.estado === 'pending_payment';
-  const msg = textoWhatsapp({ local: r.local, recurso: r.recurso, inicia: r.inicia, direccion: r.direccion, codigo: r.codigo });
+  const msg = textoWhatsapp({ local: r.local, recurso: r.recurso, inicia: r.inicia, direccion: r.direccion, codigo: r.codigo, zona: r.zona });
   const reciencreada = Boolean(uno(p.nueva));
 
   return (
@@ -79,7 +80,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
           <dd className="text-base text-texto">{r.recurso}</dd>
           <dt className="text-sm text-texto-2">Día y hora</dt>
           <dd className="text-base text-texto">
-            {fechaLarga(r.inicia)}, <span className="tabular-nums">{horaLocal(r.inicia)}</span> a <span className="tabular-nums">{horaLocal(r.termina)}</span>
+            {fechaLarga(r.inicia, r.zona)}, <span className="tabular-nums">{horaLocal(r.inicia, r.zona)}</span> a <span className="tabular-nums">{horaLocal(r.termina, r.zona)}</span>
           </dd>
           {r.direccion ? (
             <>
@@ -88,7 +89,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
             </>
           ) : null}
           <dt className="text-sm text-texto-2">Total</dt>
-          <dd className="text-base font-semibold text-texto tabular-nums">{pesos(r.montoTotalCentavos)}</dd>
+          <dd className="text-base font-semibold text-texto tabular-nums">{importe(r.montoTotalCentavos, r.moneda as Moneda)}</dd>
         </dl>
       </section>
 

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { CATEGORIAS, SERVICIOS_TARJETA, AMENITIES, buscarLocales, enlaceMapa, enlaceWhatsapp, fechaLocal, pesos } from '@/lib/publico';
+import { CATEGORIAS, SERVICIOS_TARJETA, AMENITIES, buscarLocales, enlaceMapa, enlaceWhatsapp, fechaLocal, importe } from '@/lib/publico';
+import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { Cancha, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
 import { Pie } from '@/components/Pie';
 
@@ -17,8 +18,9 @@ const ACCESOS = [
 ] as const;
 
 export default async function Inicio() {
-  const hoy = fechaLocal(0);
-  const { locales, error } = await buscarLocales({ fecha: hoy, amenities: [] });
+  const ciudad = await ciudadOIr();
+  const hoy = fechaLocal(ciudad.zona, 0);
+  const { locales, error } = await buscarLocales({ fecha: hoy, amenities: [], ciudad: ciudad.slug });
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col pb-12">
@@ -34,7 +36,7 @@ export default async function Inicio() {
       <section aria-labelledby="inicio-titulo" className="mt-4 bg-bloque text-sobre-bloque">
         <div className="flex flex-col gap-8 px-4 py-12 sm:px-6 sm:py-20 lg:px-8">
           <h1 id="inicio-titulo" className="max-w-3xl text-[2.5rem] leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
-            Reservá tu cancha en Rafaela sin llamar.
+            Reservá tu cancha en {ciudad.nombre} sin llamar.
           </h1>
           <p className="max-w-prose text-base leading-6 text-sobre-bloque/90">
             Elegís deporte y horario. El turno queda bloqueado mientras completás tus datos.
@@ -93,7 +95,7 @@ export default async function Inicio() {
           <p role="alert" className="rounded-sm border border-error p-4 text-base text-error">{error}</p>
         ) : locales.length === 0 ? (
           <div className="flex flex-col gap-3 rounded-sm border border-dashed border-control-borde p-6">
-            <p className="text-base font-semibold text-texto">Todavía no hay locales publicados en Rafaela.</p>
+            <p className="text-base font-semibold text-texto">Todavía no hay locales publicados en {ciudad.nombre}.</p>
             <p className="max-w-prose text-base text-texto-2">Cuando un local cargue sus canchas y horarios, aparece acá.</p>
           </div>
         ) : (
@@ -129,7 +131,7 @@ export default async function Inicio() {
                     <div className="mt-auto flex items-end justify-between gap-4 border-t border-linea pt-4">
                       <p className="flex flex-col">
                         <span className="text-sm text-texto-2">desde</span>
-                        <span className="text-2xl font-bold tabular-nums text-texto">{pesos(desde)}</span>
+                        <span className="text-2xl font-bold tabular-nums text-texto">{importe(desde, l.ciudad.moneda)}</span>
                         <span className="text-sm text-texto-2">por turno</span>
                       </p>
                       <p className="text-sm text-texto-2">
@@ -138,7 +140,7 @@ export default async function Inicio() {
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <a
-                        href={enlaceMapa(l.direccion)}
+                        href={enlaceMapa(l.direccion, l.ciudad)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex min-h-12 items-center rounded-sm border border-control-borde px-4 text-base font-semibold text-texto hover:bg-marca-suave active:bg-marca-suave"

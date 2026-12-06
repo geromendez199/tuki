@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
-import { enlaceTurno, fechaHoraRafaela } from '@/lib/publico';
+import { enlaceTurno, fechaHoraLocal } from '@/lib/publico';
 
 // El enlace de un turno no debe indexarse. Sólo muestra datos sanitizados (sin nombre, teléfono, email ni código).
 export const metadata: Metadata = { title: 'Turno compartido · Tuki', robots: { index: false, follow: false } };
@@ -23,8 +23,8 @@ export default async function TurnoCompartido({ params }: { params: Promise<{ to
           <dl className="grid gap-4 sm:grid-cols-2">
             <div><dt className="text-sm text-texto-2">Cancha</dt><dd className="text-base font-semibold text-texto">{turno.cancha}</dd></div>
             <div><dt className="text-sm text-texto-2">Deporte</dt><dd className="text-base font-semibold text-texto">{turno.deporte}</dd></div>
-            <div><dt className="text-sm text-texto-2">Desde</dt><dd className="text-base font-semibold text-texto">{fechaHoraRafaela(turno.iniciaEn)}</dd></div>
-            <div><dt className="text-sm text-texto-2">Hasta</dt><dd className="text-base font-semibold text-texto">{fechaHoraRafaela(turno.terminaEn)}</dd></div>
+            <div><dt className="text-sm text-texto-2">Desde</dt><dd className="text-base font-semibold text-texto">{fechaHoraLocal(turno.iniciaEn, turno.zona)}</dd></div>
+            <div><dt className="text-sm text-texto-2">Hasta</dt><dd className="text-base font-semibold text-texto">{fechaHoraLocal(turno.terminaEn, turno.zona)}</dd></div>
           </dl>
           <p className="text-sm text-texto-2">Este enlace no muestra datos personales ni el código de reserva.</p>
         </section>

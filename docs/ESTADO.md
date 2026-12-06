@@ -425,3 +425,23 @@ Cuenta de prueba `30999001` (DNI ficticio). Resultado real:
 - Prueba en Chromium (Playwright, viewport 390, 2x) con la respuesta de bloqueo simulada: el contador bajó de 20:02 a 20:00 en dos segundos, el botón quedó deshabilitado y el enlace apunta al número correcto. Captura: `/tmp/capt/bloqueo_390.png`.
 - **Safari iOS: no probado.** El entorno no tiene WebKit instalado y no se instala navegadores según las reglas del proyecto.
 - Pendiente de producto: la app hoy es sólo Rafaela con moneda ARS. Atender locales en otros países (por ejemplo, España con euros) requiere decidir moneda, proveedor de pago y cómo se elige la ubicación. Ver mensaje.
+
+## Países y ciudades · España y mundo (06/12/2026, sin aplicar al remoto)
+
+Alcance ampliado por el dueño: Argentina y España, y después el mundo. La persona elige **primero el país** (Argentina o España) y **después la ciudad** (Rafaela o Madrid). Cada ciudad fija moneda y zona horaria; cada local cobra con sus medios.
+
+### Qué cambió
+- Migración `20261206110000_paises_ciudades.sql`: `cities` agrega `pais` (AR|ES), `moneda` (ARS|EUR), `zona_horaria` y la restricción `cities_pais_moneda`. Alta de Madrid (Comunidad de Madrid, ES, EUR, Europe/Madrid). `venues.medios_cobro` (1 a 3 de `mercadopago`, `transferencia`, `efectivo`; por defecto `{mercadopago}`). Locales de ciudades ES: `{transferencia,efectivo}`.
+- Migración `20261206120000_zonas_en_listados.sql`: `consultar_reserva`, `enlace_turno_publico`, `listar_torneos(…, p_ciudad_slug)` y `listar_busquedas(…, p_ciudad_slug)` devuelven zona y moneda, y filtran por ciudad.
+- Web: ruta `/ciudad` (paso 1 país, paso 2 ciudad desde la tabla `cities`), `/ciudad/elegir` valida el slug contra ciudades activas y guarda la cookie `tuki_ciudad`. Las páginas de turnos redirigen a `/ciudad` si no hay cookie (`ciudadOIr`). Fechas, horas e importes usan la zona y la moneda de la ciudad del local (`fechaHoraLocal`, `importe`). El aviso por email usa la zona del local.
+- Textos de cobro según medios (`textoCobro`): en España no se menciona Mercado Pago.
+
+### Pruebas (local, base limpia, todas las migraciones en orden)
+Todas rc=0: `entorno_local.sql`, migraciones en orden, `reservas.sql`, `acceso_dni.sql`, `clave_dni.sql`, `cuentas_dni_servidor.sql`, `ciudades_paises.sql` (6 aserciones), `fase_2_producto.sql`, `fase_1_1.sql`. Web: `npm run typecheck` rc=0, `npm test` rc=0 (`# fail 0`), `npm run build` rc=0.
+
+### Pendientes y bloqueos
+- **No aplicado al remoto.** Falta autorización explícita del dueño para `20261206110000_paises_ciudades.sql` y `20261206120000_zonas_en_listados.sql`. Sin ellas, la web nueva no encuentra ciudades en producción.
+- **No mergeado a `main`.** Falta autorización explícita.
+- Proveedor de cobro para España: hoy sólo transferencia y efectivo, sin pasarela. Decisión del dueño.
+- Pruebas visuales y en dispositivo (Safari iOS, Chrome Android) sin hacer.
+- `packages/core/src/domain/barrios.ts` y `clock.ts` siguen con datos de Rafaela. No los usa la interfaz (sólo sus propios tests); se deciden aparte.
