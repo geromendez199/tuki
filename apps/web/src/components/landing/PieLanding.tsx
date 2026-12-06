@@ -3,7 +3,7 @@ import { Logo } from '@/components/Logo';
 
 const COLUMNAS = [
   { titulo: 'Producto', enlaces: [{ href: '/explorar', t: 'Turnos' }, { href: '/torneos', t: 'Torneos' }, { href: '/buscar-equipo', t: 'Buscar equipo o rival' }] },
-  { titulo: 'Recursos', enlaces: [{ href: '#como-funciona', t: 'Cómo funciona' }, { href: '#preguntas', t: 'Preguntas' }, { href: '/ciudad', t: 'Elegir ciudad' }] },
+  { titulo: 'Recursos', enlaces: [{ href: '#como-funciona', t: 'Cómo funciona' }, { href: '/ciudad', t: 'Elegir ciudad' }] },
   { titulo: 'Cuenta', enlaces: [{ href: '/ingresar', t: 'Ingresar' }, { href: '/registro', t: 'Crear cuenta' }, { href: '/panel', t: 'Panel del local' }] },
 ] as const;
 

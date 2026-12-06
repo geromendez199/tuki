@@ -6,9 +6,7 @@ import { Icono } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 
 const ENLACES = [
-  { href: '#como-funciona', texto: 'Cómo funciona' },
-  { href: '#preguntas', texto: 'Preguntas' },
-  { href: '/explorar', texto: 'Turnos' },
+  { href: '#como-funciona', texto: 'Cómo reservás' },
   { href: '/torneos', texto: 'Torneos' },
 ] as const;
 
@@ -56,10 +54,10 @@ export function Navegacion() {
         </nav>
         <div className="flex items-center gap-2">
           <Link
-            href="/explorar"
+            href="/ciudad"
             className={`inline-flex h-12 shrink-0 items-center rounded-full bg-marca px-5 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 ${CURVA} hover:bg-marca/90 active:scale-[0.98]`}
           >
-            Reservar turno
+            Reservar
           </Link>
           <button
             type="button"

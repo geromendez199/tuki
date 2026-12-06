@@ -1,38 +1,71 @@
 import Link from 'next/link';
-import { AgendaInteractiva } from './AgendaInteractiva';
-import { Revelar } from './Revelar';
+
+const CAMINOS = [
+  {
+    href: '/ciudad',
+    titulo: 'Reservar una cancha',
+    texto: 'Elegís país, ciudad y horario. Para confirmar te pedimos iniciar sesión o crear una cuenta.',
+    accion: 'Elegir ciudad',
+  },
+  {
+    href: '/panel',
+    titulo: 'Registrar mi cancha',
+    texto: 'Si tenés un local, cargá tus canchas, precios y horarios. Si ya tenés cuenta, iniciá sesión.',
+    accion: 'Entrar o registrar mi local',
+  },
+] as const;
+
+const PASOS = [
+  { titulo: 'Elegís el lugar', texto: 'País, ciudad, deporte y día.' },
+  { titulo: 'Elegís el horario', texto: 'Queda reservado 7 minutos mientras confirmás.' },
+  { titulo: 'Confirmás con el local', texto: 'Pagás la seña o el turno según el local.' },
+] as const;
 
 export function Hero() {
   return (
-    <section className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col items-center gap-20 px-4 pt-24 pb-24 text-center sm:px-6 md:gap-28 md:pt-36 md:pb-36 lg:px-8">
-      <Revelar className="flex max-w-4xl flex-col items-center gap-8">
-        <h1 className="text-[2.5rem] leading-[1.05] font-bold tracking-[-0.03em] text-balance text-texto sm:text-5xl md:text-7xl">
-          Reservá tu cancha en menos de un minuto.
-        </h1>
-        <p className="max-w-2xl text-lg leading-relaxed text-texto-2 md:text-xl">
-          Fútbol 5, pádel y tenis en Rafaela y Madrid. Elegís el horario, <strong className="font-semibold text-texto">lo reservás por 7 minutos</strong> y{' '}
-          <strong className="font-semibold text-texto">confirmás con el local</strong>.
-        </p>
-        <div className="flex w-full flex-col items-center gap-4 sm:w-auto sm:flex-row sm:gap-8">
-          <Link
-            href="/explorar"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-marca px-8 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-marca/90 active:scale-[0.98] sm:w-auto"
-          >
-            Ver turnos disponibles
-          </Link>
-          <Link href="/panel" className="group inline-flex min-h-12 items-center gap-1 text-base font-semibold text-marca">
-            Soy dueño de un local
-            <span aria-hidden="true" className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1">›</span>
-          </Link>
+    <>
+      <section className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-10 px-4 pt-12 pb-16 sm:px-6 md:pt-20 md:pb-20 lg:px-8">
+        <div className="flex max-w-3xl flex-col gap-4">
+          <h1 className="text-[2.5rem] leading-[1.05] font-bold tracking-[-0.03em] text-balance text-texto sm:text-5xl">
+            Canchas de fútbol 5, pádel y tenis
+          </h1>
+          <p className="max-w-2xl text-lg leading-relaxed text-texto-2">Reservá en Rafaela o en Madrid. Si tenés un local, también lo podés cargar acá.</p>
         </div>
-      </Revelar>
 
-      <Revelar className="relative w-full max-w-3xl">
-        <AgendaInteractiva />
-        <p aria-hidden="true" className="absolute right-4 -bottom-5 rounded-full border border-linea bg-fondo/70 px-4 py-2 text-sm font-medium text-texto backdrop-blur-xl md:right-8">
-          Cada horario se bloquea mientras lo reservás
-        </p>
-      </Revelar>
-    </section>
+        <ul className="grid gap-4 md:grid-cols-2">
+          {CAMINOS.map((c) => (
+            <li key={c.href}>
+              <Link
+                href={c.href}
+                className="flex h-full min-h-44 flex-col justify-between gap-6 rounded-2xl border border-linea bg-superficie p-6 transition-colors duration-300 hover:bg-superficie-hundida focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
+              >
+                <span className="flex flex-col gap-2">
+                  <span className="text-2xl font-semibold tracking-tight text-texto">{c.titulo}</span>
+                  <span className="text-base text-texto-2">{c.texto}</span>
+                </span>
+                <span className="inline-flex min-h-12 w-fit items-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca">{c.accion}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="como-funciona" aria-labelledby="pasos-titulo" className="border-t border-linea">
+        <div className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
+          <h2 id="pasos-titulo" className="text-2xl font-semibold tracking-tight text-texto">Cómo reservás</h2>
+          <ol className="grid gap-6 md:grid-cols-3">
+            {PASOS.map((p, i) => (
+              <li key={p.titulo} className="flex gap-4">
+                <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-suave text-base font-semibold text-marca">{i + 1}</span>
+                <div className="flex flex-col gap-1">
+                  <p className="text-base font-semibold text-texto">{p.titulo}</p>
+                  <p className="text-base text-texto-2">{p.texto}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+    </>
   );
 }
