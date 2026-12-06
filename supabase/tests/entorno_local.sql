@@ -9,6 +9,7 @@
 --   psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205010000_reservas_esquema.sql
 --   psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261205020000_reservas_funciones.sql
 --   psql -v ON_ERROR_STOP=1 -f supabase/tests/reservas.sql
+--   psql -v ON_ERROR_STOP=1 -f supabase/tests/acceso_dni.sql
 
 do $$
 begin

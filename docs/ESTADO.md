@@ -252,3 +252,18 @@ Verificación general: `npm run typecheck` ok; `npm test` 23/23; `npm run build`
 - Capturas: `docs/capturas/v2-*-{360,768,1440}-{light,dark}.png`.
 - No verificado: Lighthouse, lector de pantalla, teclado completo, zoom 200 %, anchos 320 y 2560, Safari iOS. Se reportan como pendientes, no como hechos.
 - Pendiente de decisión de Gerónimo: merge a `main` (no mergeado).
+
+## Acceso por DNI, perfil y alcance de administración (rama `claude/acceso-roles-dni-1`)
+
+Estado: **base de datos lista y probada en local (PostgreSQL 17). Pendiente: aplicar al remoto, tipos generados desde el remoto, pantallas de acceso y administración.**
+
+- Migración `supabase/migrations/20261206000000_acceso_dni_perfil.sql`: `profiles.dni` (único, 7 u 8 dígitos), `profiles.email_contacto`; RPC `guardar_perfil`, `mi_perfil`, `mis_locales`, `admin_listar_personas`. Los campos de identidad no tienen grant de escritura directa.
+- Pruebas: `supabase/tests/acceso_dni.sql` (16 casos: validaciones, DNI único, aislamiento de perfil y de local, alcance de plataforma, permisos de columna). Pasan en la cadena completa de migraciones local.
+- Concurrencia de holds: `supabase/tests/concurrencia_hold.sh` pasa con la cadena nueva.
+- Login: DNI + código de 6 dígitos, sin vencimiento y sin bloqueo por decisión del dueño. Pendiente: pantallas y configuración de Supabase Auth (ver bloqueos).
+- Alcance: admin de local = `venue_members` (solo su local). Admin de plataforma = `profiles.rol = 'super_admin'` (ve todo). Asignar `super_admin` solo por SQL del dueño.
+
+Bloqueos:
+- **Remoto:** no se aplicó la migración. La regla exige `pg_dump` previo y no hay credencial de base en el entorno (solo acceso MCP). Falta la cadena de conexión o un respaldo con `pg_dump` del dueño.
+- **Login sin bloqueo:** el dueño lo pidió así. Supabase Auth mantiene su límite propio de intentos por IP, pero un código de 6 dígitos sin bloqueo es vulnerable a fuerza bruta.
+- **Auth:** para cuentas con DNI hace falta desactivar la confirmación por email en Supabase Auth, o las cuentas quedan sin confirmar. Eso es un cambio de configuración del proyecto que hace el dueño.
