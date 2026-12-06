@@ -364,3 +364,26 @@ Estado: **Fases 0 y B terminadas en local. Pendiente de aplicar al remoto (requi
 - **Pasarela de pago:** pendiente. Las inscripciones a torneo con precio quedan pendientes de confirmación por WhatsApp; no se cobra nada.
 - **Clientes, /local, /admin, /buscar-equipo, /torneos, /t/[token]:** pendientes (fases C a F).
 - **Safari iOS real:** no probado.
+
+## Límite de intentos de clave · local (06/12/2026)
+
+Migración `20261206080000_limite_intentos_clave.sql`, **local, no aplicada al remoto**.
+
+- Implementación: Password Verification Hook de Supabase Auth, en forma de función Postgres `public.hook_verificar_clave(event jsonb)` (plpgsql, `security definer`, `search_path` vacío). Se eligió Postgres y no Edge Function: el contrato del hook es plpgsql, no depende de red, y el conteo queda en la misma transacción que el `FOR UPDATE`.
+- Tabla `privado.intentos_clave` (`user_id` → `auth.users`, `fallos`, `bloqueado_hasta`). Sin DNI ni datos personales. RLS activo y sin privilegios para `anon`, `authenticated` y `public`; sólo `supabase_auth_admin`.
+- Reglas: 6 fallos seguidos → `reject` con mensaje y bloqueo de 20 minutos. Durante el bloqueo se rechaza también la clave correcta. Un ingreso correcto resetea el conteo. Vencido el bloqueo, el conteo arranca de nuevo.
+- Contrato verificado en la doc oficial: entrada `user_id`, `valid`; salida `decision` (`continue` | `reject`), `message`, `should_logout_user`. La doc también admite `error: {http_code, message}`; no se usa.
+- Entorno local: `entorno_local.sql` crea el rol `supabase_auth_admin` (en Supabase existe; en local no).
+
+### Pruebas (local, cadena completa, base limpia por suite)
+- `supabase/tests/limite_intentos_clave.sql`: 10 de 10 pasan (fallos 1 a 5 continúan, fallo 6 bloquea, clave correcta bloqueada, vencimiento, reset por éxito, conteo nuevo tras éxito, fallo tras vencer, sin `user_id` → 500, sin privilegios para `anon` y `authenticated`).
+- `reservas.sql`, `acceso_dni.sql`, `fase_1_1.sql`, `fase_2_producto.sql`: pasan, cada una sobre base limpia. Una corrida previa de `reservas.sql` falló sólo porque reutilicé la base donde había corrido la prueba de hook (la suite espera exactamente 4 perfiles).
+- `npm run typecheck`: pasa. `npm test`: 20 de 20.
+- `packages/core/src/backend/database.types.ts`: agregada la entrada de `hook_verificar_clave` (generada con la CLI sobre la cadena local). Se conserva la línea en blanco previa del archivo comprometido.
+
+### Pendientes y límites
+- **Remoto:** la migración no está aplicada. Requiere autorización explícita del dueño. El hook se habilita en el panel (Authentication → Hooks → Password verification → `public.hook_verificar_clave`); lo hace el dueño. No consta que el hook requiera un plan específico: verificar en el panel.
+- **DNI inexistente:** el hook sólo corre para cuentas que existen; no hay bloqueo para DNIs sin cuenta.
+- **Tiempo restante:** el mensaje del bloqueo no incluye el tiempo restante; la UI muestra "20 minutos". Mostrar el tiempo exacto requiere exponer el estado de bloqueo; no se hace sin decisión del dueño.
+- **Versiones de migraciones remotas:** sin cambios; pendiente alinear antes de cualquier `db push`.
+- **Prueba end-to-end contra Auth real:** pendiente hasta que el dueño habilite el hook en un proyecto de prueba o en el remoto autorizado.

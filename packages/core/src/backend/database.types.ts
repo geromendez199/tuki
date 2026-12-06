@@ -1378,6 +1378,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"hook_verificar_clave":
+{ Args: { "event": Json }; Returns: Json
+                           },
 "inscribir_equipo":
 { Args: { "p_equipo": string,"p_torneo_id": string,"p_whatsapp": string }; Returns: {
               "contacto_whatsapp": string,
