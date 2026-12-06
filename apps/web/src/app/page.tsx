@@ -7,7 +7,7 @@ import { Pie } from '@/components/Pie';
 // Deporte visual de cada local: el de su primera cancha. Si no hay categoría, no se dibuja plano.
 const deporteDeCategoria = (slug: string | undefined): Deporte | null => {
   const icono = slug ? ICONO_CATEGORIA[slug] : undefined;
-  return icono === 'futbol5' || icono === 'futbol7' || icono === 'padel' || icono === 'tenis' || icono === 'basquet' ? icono : null;
+  return icono === 'futbol5' || icono === 'padel' || icono === 'tenis' ? icono : null;
 };
 
 export default async function Inicio() {

@@ -12,10 +12,8 @@ export const FRANJAS: Record<Franja, { etiqueta: string; desde: number; hasta: n
 
 export const CATEGORIAS = [
   ['futbol-5', 'Fútbol 5'],
-  ['futbol-7', 'Fútbol 7'],
   ['padel', 'Pádel'],
   ['tenis', 'Tenis'],
-  ['basquet', 'Básquet'],
 ] as const;
 
 export const AMENITIES: Record<string, string> = {

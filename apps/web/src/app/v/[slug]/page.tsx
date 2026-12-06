@@ -40,7 +40,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   const ultimo = todos.length ? Math.max(...todos.map((s) => s.inicia.getTime())) : null;
 
   const primeraCategoria = local.recursos[0]?.categoria?.slug;
-  const deporteBanda: Deporte | null = primeraCategoria === 'futbol-5' ? 'futbol5' : primeraCategoria === 'futbol-7' ? 'futbol7' : primeraCategoria === 'padel' ? 'padel' : primeraCategoria === 'tenis' ? 'tenis' : primeraCategoria === 'basquet' ? 'basquet' : null;
+  const deporteBanda: Deporte | null = primeraCategoria === 'futbol-5' ? 'futbol5' : primeraCategoria === 'padel' ? 'padel' : primeraCategoria === 'tenis' ? 'tenis' : null;
   const desdeCentavos = local.recursos.length ? Math.min(...local.recursos.map((r) => r.precioBaseCentavos)) : null;
 
   const urlLocal = `${ORIGEN}/v/${local.slug}?fecha=${fecha}`;

@@ -10,7 +10,7 @@ export const metadata = { title: 'Explorar · Tuki', description: 'Canchas y tur
 
 type Params = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const DEPORTES_VISUALES = new Set(['futbol5', 'futbol7', 'padel', 'tenis', 'basquet']);
+const DEPORTES_VISUALES = new Set(['futbol5', 'padel', 'tenis']);
 
 function leerFiltros(p: Params): FiltrosExplorar {
   const franja = uno(p.franja);
