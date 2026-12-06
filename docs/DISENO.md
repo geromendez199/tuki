@@ -87,7 +87,7 @@ Alcance: solo presentación. No cambian rutas, RPC, validaciones, lógica de res
 
 ### Decisiones
 - Amarillo solo como relleno con texto marino (CTA del hero, precios en ficha, cuenta regresiva en oscuro). Nunca como texto sobre papel.
-- Deportes con geometría propia de cancha (`LineasCancha` en `Icon.tsx`): fútbol 5 y 7 se distinguen por el tamaño de las áreas; pádel por la red y las líneas de servicio; tenis por las laterales de individuales; básquet por la circunferencia central y las áreas. Lucide no tiene canchas.
+- Deportes con geometría propia de cancha (`LineasCancha` en `Icon.tsx`): fútbol 5 por la línea central y las áreas; pádel por la red y las líneas de servicio; tenis por las laterales de individuales. Lucide no tiene canchas.
 - Cada local muestra el plano de su deporte en la tarjeta y en la cabecera de la ficha. Sin fotos de stock.
 - Disponibilidad con tres señales: "Libre" (borde marino + texto), "Ocupado" (relleno neutro + texto, no seleccionable).
 - Filtros: chips de deporte, tira de 7 días (el día actual dice "Hoy"), segmentos de franja y radios de techada. Se aplican en vivo con `FormularioVivo` (reescribe la URL sin recargar). Sin JavaScript, el formulario GET sigue funcionando.

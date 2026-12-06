@@ -1,6 +1,6 @@
 # Tuki
 
-Turnos y reservas para Rafaela, Santa Fe: fútbol 5 y 7, pádel, tenis, básquet y servicios por horario. Estado, pendientes y bloqueos en [`docs/ESTADO.md`](docs/ESTADO.md).
+Turnos y reservas para Rafaela, Santa Fe: fútbol 5, pádel, tenis y servicios por horario. Estado, pendientes y bloqueos en [`docs/ESTADO.md`](docs/ESTADO.md).
 
 Los locales, precios y personas son ficticios; las referencias geográficas son reales.
 
