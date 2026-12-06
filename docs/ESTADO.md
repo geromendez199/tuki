@@ -505,8 +505,17 @@ Ubicación (dirección, barrio, referencia, coordenadas), WhatsApp directo, prec
 - No hay acceso al panel desde la home para el personal del local; hoy se llega por `/local`.
 - Extras del local (`guardar_extra`) no tienen pantalla.
 
-## Landing pública (`/inicio`)
-- Rutas: `/inicio` (landing nueva). `/` sigue siendo el listado de locales para no romper el flujo de reserva.
+## Landing pública, panel interno y producción (merge a `main`, 06/12/2026)
+- Rutas: `/` es la landing. `/explorar` tiene el listado de locales y las reservas personales. `/inicio` redirige a `/`.
+- Panel interno `/panel` (Hoy, Turnos, Caja, Ajustes): datos ficticios en memoria, con latencia simulada de 300 a 500 ms en `apps/web/src/lib/api/panel.ts`. Sin conexión a Supabase todavía.
+- Páginas de sistema: 404, error y error global, con la misma tipografía. Metadatos SEO completos y `opengraph-image` 1200×630. Dominio base `https://tuki-app.com.ar` (confirmado por el dueño; se puede cambiar con `NEXT_PUBLIC_SITE_URL`).
+- Merge: `claude/optimistic-wright-bd9wd9` (`827d690`) fue fast-forward a `main` con autorización explícita del dueño. Despliegue de producción de `827d690`: READY (Vercel).
+- Verificado antes del merge: `npm run typecheck` rc=0; `npm run lint -w @tuki/web` rc=0; `npm test` con `# pass 20` y `# fail 0`; `npm run build` rc=0 sin advertencias.
+- La migración `20261206150000_quitar_futbol_7.sql` llegó a `main` en el repo. NO se aplicó al remoto: requiere autorización del dueño.
+- Pendiente: conectar `/panel` a Supabase con RPC y RLS (requiere autorización para migraciones); bento con filas reales cuando haya torneos o búsquedas (hoy el remoto tiene 0); pruebas en Safari iOS y Android; lectores de pantalla; vista previa de compartir en WhatsApp y LinkedIn.
+
+### Landing: detalle previo (sigue vigente en lo visual)
+- Componentes en `apps/web/src/components/landing/`: `Navegacion`, `Hero`, `Metricas`, `Caracteristicas`, `ComoFunciona`, `Preguntas`, `PieLanding`.
 - Componentes en `apps/web/src/components/landing/`: `Navegacion`, `Hero`, `Metricas`, `Caracteristicas`, `ComoFunciona`, `Preguntas`, `PieLanding`.
 - Datos: métricas tomadas de la base (locales activos y ciudades activas). Un dato con valor 0 no se muestra.
 - Sin precios ni planes inventados. Sin página Legal: la columna se omite y no hay enlaces a textos legales inexistentes.
