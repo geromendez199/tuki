@@ -1,0 +1,92 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Icono } from '@/components/Icon';
+import { Logo } from '@/components/Logo';
+import { usePanel } from './PanelProvider';
+
+const SECCIONES = [
+  { href: '/panel', texto: 'Hoy', icono: 'inicio' },
+  { href: '/panel/turnos', texto: 'Turnos', icono: 'agenda' },
+  { href: '/panel/ajustes', texto: 'Ajustes', icono: 'ajustes' },
+] as const;
+
+const esActiva = (href: string, ruta: string) => (href === '/panel' ? ruta === '/panel' : ruta.startsWith(href));
+
+/** Shell del panel: barra lateral en escritorio, cabecera y Tab Bar en móvil, avisos arriba. */
+export function Shell({ children }: { children: ReactNode }) {
+  const ruta = usePathname();
+  const { ajustes, mensaje } = usePanel();
+
+  return (
+    <div className="min-h-dvh bg-fondo text-texto">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-linea bg-fondo/70 backdrop-blur-xl lg:flex">
+        <div className="px-6 pt-6 pb-8">
+          <Logo />
+        </div>
+        <nav aria-label="Panel" className="flex flex-col gap-1 px-3">
+          {SECCIONES.map((s) => {
+            const activa = esActiva(s.href, ruta);
+            return (
+              <Link
+                key={s.href}
+                href={s.href}
+                aria-current={activa ? 'page' : undefined}
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-base transition-colors duration-300 ${
+                  activa ? 'bg-marca-suave font-semibold text-marca' : 'text-texto-2 hover:bg-superficie-hundida hover:text-texto'
+                }`}
+              >
+                <Icono nombre={s.icono} className="size-5" />
+                {s.texto}
+              </Link>
+            );
+          })}
+        </nav>
+        <p className="mt-auto px-6 pb-6 text-sm text-texto-2">{ajustes.nombreLocal}</p>
+      </aside>
+
+      <div className="lg:pl-64">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-linea bg-fondo/70 px-4 backdrop-blur-xl lg:hidden">
+          <Logo />
+          <span className="max-w-[55%] truncate text-sm font-medium text-texto-2">{ajustes.nombreLocal}</span>
+        </header>
+
+        <main id="contenido" className="mx-auto w-full max-w-6xl p-4 pb-28 sm:p-6 lg:p-8 lg:pb-8">
+          {children}
+        </main>
+      </div>
+
+      <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-fondo/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+        <ul className="mx-auto grid max-w-md grid-cols-3">
+          {SECCIONES.map((s) => {
+            const activa = esActiva(s.href, ruta);
+            return (
+              <li key={s.href}>
+                <Link
+                  href={s.href}
+                  aria-current={activa ? 'page' : undefined}
+                  className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-300 ${
+                    activa ? 'text-marca' : 'text-texto-2'
+                  }`}
+                >
+                  <Icono nombre={s.icono} className="size-6" />
+                  {s.texto}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-4 z-[60] flex justify-center px-4 lg:justify-end lg:pr-8">
+        {mensaje ? (
+          <p role="status" className="pointer-events-auto rounded-full bg-texto px-5 py-3 text-sm font-medium text-fondo shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-xl">
+            {mensaje}
+          </p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
