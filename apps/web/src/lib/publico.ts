@@ -229,6 +229,24 @@ export async function obtenerLocal(slug: string): Promise<LocalPublico | null> {
   return aLocal(data as unknown as FilaLocal);
 }
 
+/** Fotos aprobadas del local, con URL firmada. El bucket es privado: la política sólo deja leer las aprobadas. */
+export async function fotosDelLocal(venueId: string): Promise<Array<{ url: string }>> {
+  const { data, error } = await supabase.from('venue_fotos').select('path').eq('venue_id', venueId).eq('estado', 'aprobada').order('orden');
+  if (error || !data?.length) return [];
+  const firmadas = await Promise.all(
+    data.map((f) => supabase.storage.from('locales-fotos').createSignedUrl(f.path, 3600)),
+  );
+  return firmadas.flatMap((r) => (r.data ? [{ url: r.data.signedUrl }] : []));
+}
+
+/** Logo aprobado del local, con URL firmada, o null si no hay uno aprobado. */
+export async function logoDelLocal(venueId: string): Promise<string | null> {
+  const { data, error } = await supabase.from('venues').select('logo_path').eq('id', venueId).eq('logo_estado', 'aprobado').maybeSingle();
+  if (error || !data?.logo_path) return null;
+  const { data: firmada } = await supabase.storage.from('locales-logos').createSignedUrl(data.logo_path, 3600);
+  return firmada?.signedUrl ?? null;
+}
+
 export async function extrasDelLocal(venueId: string): Promise<Array<{ id: string; nombre: string; precioCentavos: number }>> {
   const { data, error } = await supabase.from('venue_extras').select('id, nombre, precio_centavos').eq('venue_id', venueId).eq('activo', true).order('nombre');
   if (error) return [];

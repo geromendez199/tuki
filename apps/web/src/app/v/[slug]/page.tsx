@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { Cancha, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { Pie } from '@/components/Pie';
-import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, horaLocal, importe, obtenerLocal, slotsDelRecurso, torneosDelLocal } from '@/lib/publico';
+import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, fotosDelLocal, horaLocal, importe, logoDelLocal, obtenerLocal, slotsDelRecurso, torneosDelLocal } from '@/lib/publico';
 
 type Params = { slug: string };
 type Busqueda = Record<string, string | string[] | undefined>;
@@ -32,6 +32,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   const zona = local.ciudad.zona;
   const fecha = fechaValida(uno(busqueda.fecha), zona);
   const extras = await extrasDelLocal(local.id);
+  const [fotos, logoUrl] = await Promise.all([fotosDelLocal(local.id), logoDelLocal(local.id)]);
   const torneos = await torneosDelLocal(local.id);
   const disponibilidad = await Promise.all(local.recursos.map((r) => slotsDelRecurso(r.id, fecha)));
   const servicios = Object.entries(AMENITIES).filter(([k]) => local.amenities[k]);
@@ -58,7 +59,11 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
         </Link>
       </nav>
 
-      {deporteBanda ? (
+      {fotos[0] ? (
+        // Foto aprobada por Tuki. Se muestra tal cual, sin recorte.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={fotos[0].url} alt={`Foto de ${local.nombre}`} className="-mx-4 aspect-[16/9] w-[calc(100%+2rem)] max-w-none object-cover sm:-mx-6 sm:aspect-[3/1] sm:w-[calc(100%+3rem)] lg:mx-0 lg:w-full lg:rounded-sm" />
+      ) : deporteBanda ? (
         <div className="-mx-4 flex aspect-[16/9] items-center justify-center bg-bloque text-sobre-bloque sm:-mx-6 sm:aspect-[3/1] lg:mx-0 lg:rounded-sm">
           <Cancha deporte={deporteBanda} className="h-2/3 w-auto opacity-40" />
         </div>
@@ -66,7 +71,13 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
 
       <header className="flex flex-col gap-5 border-b border-linea pb-8">
         <div className="flex flex-col gap-3">
-          <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">{local.nombre}</h1>
+          <div className="flex items-center gap-4">
+            {logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logoUrl} alt={`Logo de ${local.nombre}`} className="size-16 shrink-0 rounded-full border border-linea object-contain bg-superficie" />
+            ) : null}
+            <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">{local.nombre}</h1>
+          </div>
           {desdeCentavos !== null ? (
             <p className="flex flex-col">
               <span className="text-sm text-texto-2">desde</span>

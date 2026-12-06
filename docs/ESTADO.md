@@ -445,3 +445,24 @@ Todas rc=0: `entorno_local.sql`, migraciones en orden, `reservas.sql`, `acceso_d
 - Proveedor de cobro para España: hoy sólo transferencia y efectivo, sin pasarela. Decisión del dueño.
 - Pruebas visuales y en dispositivo (Safari iOS, Chrome Android) sin hacer.
 - `packages/core/src/domain/barrios.ts` y `clock.ts` siguen con datos de Rafaela. No los usa la interfaz (sólo sus propios tests); se deciden aparte.
+
+## Pendientes de la lista del dueño · 06/12/2026
+
+### Aplicado
+- Migraciones `20261206110000_paises_ciudades` y `20261206120000_zonas_en_listados` aplicadas al remoto y verificadas (Madrid activa, firmas nuevas, permisos de `anon`). Merge a `main` en `8b396e9`.
+- `20261206150000_quitar_futbol_7` aplicada al remoto: borra la categoría fútbol 7 y su único recurso ("Cancha 7" del local de prueba "Prueba Complejo Sur", sin reservas, búsquedas ni torneos). Verificado: quedan `futbol-5`, `padel` y `tenis`.
+- Lavadero de autos: no queda en código, en base ni en la interfaz. Sólo aparece en migraciones históricas ya aplicadas y en las notas de Fase 0.
+- Ficha del local: foto principal aprobada (bucket `locales-fotos`) y logo aprobado (`locales-logos`) con URL firmada. Sólo se muestran los aprobados. Si no hay foto, queda la banda del deporte.
+
+### Ya existe en base y en la ficha
+Ubicación (dirección, barrio, referencia, coordenadas), WhatsApp directo, precio desde, servicios (consumición, venta, espacio social, baños, duchas, alquiler de raquetas, paletas y pelotas), torneos publicados con listado y detalle, enlace de turno compartido (`/t/[token]`), búsquedas de equipo y rival (listado).
+
+### Falta construir (sólo base o sin pantalla)
+- **Carga de datos del local** (ubicación, WhatsApp, precio, fotos, logo, servicios): sin pantalla. Hoy se cargan por base. Es el modo Equipo del local, Fase 2.
+- **Crear búsqueda de equipo o rival y expresar interés**: sólo hay listado. Falta el formulario y la acción de interés con sesión.
+- **Compartir un turno reservado desde la reserva**: el enlace y `/t/[token]` existen, pero no hay botón para crearlo. Requiere sesión.
+- **Inscribir un equipo a un torneo**: sólo hay listado y detalle, sin inscripción.
+- Los íconos de los servicios nuevos (espacio social, baños, alquileres) usan un ícono genérico.
+
+### Sin verificar
+- Render de fotos y logo: compilado y tipado, sin prueba en navegador ni en Safari iOS.
