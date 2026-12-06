@@ -272,7 +272,9 @@ Bloqueos:
 
 - Quitado del repo: `supabase/legacy/` (54 archivos del modelo de delivery, no ejecutados; la historia queda en git), `docs/arte/` y `packages/core/src/arte/` (portadas "cuadras", sin uso en la app; sus 3 tests salen con el módulo).
 - Conservado: `barrios.ts` (ubicación de complejos), `lib/pagos.ts` y `lib/correo.ts` (seña y avisos de turnos), capturas de `docs/capturas/` (pantallas de turnos).
-- Remoto: no se tocó. Las tablas `public` restantes del modelo anterior (`rubros`, `menu_items`, `locales`, `pedidos`...) y el schema `ops` quedan hasta que haya `pg_dump` y autorización para borrarlas.
+- Remoto (sin pg_dump, por decisión del dueño): el esquema anterior ya no existe (no hay `rubros`, `menu_items`, `locales`, `pedidos` ni `ops`; lo retiró `20261205000000`). Aplicadas con `apply_migration`: `quitar_categoria_sin_uso` (lavadero, borrada: 0 canchas), `quitar_futbol_7_basquet` y `remanente_modelo_anterior`. Resultado verificado: `futbol-5`, `padel` y `tenis` activas; `futbol-7` inactiva con su única cancha (`Cancha 7`, complejo de prueba) desactivada; `basquet`, `lavadero-autos` y `servicio-por-horario` borradas.
+- Remoto pendiente: buckets `kyb-docs` y `avatares`, vacíos (0 objetos). Storage bloquea el borrado por SQL; hay que borrarlos por la API de Storage.
+- Nombres de versión: el remoto registró las migraciones 20261206* con versiones de servidor (`20261206040643`, `20261206040645`, `20261206040707`). Los archivos del repo conservan sus nombres originales; alinear antes del próximo `db push`.
 - Verificación: `npm run typecheck` exit 0; `npm test` 20/20 (antes 23, los 3 de `cuadras`); `npm run build` exit 0.
 
 ## Fase 2 · modelo de producto (rama `claude/fase2-producto-1`)
