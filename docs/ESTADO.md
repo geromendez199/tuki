@@ -397,3 +397,13 @@ Interfaz: `/ingresar` y `/registro` (`components/FormularioCuenta.tsx`). Mensaje
 - **Tiempo restante:** el bloqueo informa minutos enteros desde el servidor (20 al disparar; `minutos_restantes` en bloqueos posteriores).
 - **Recuperación de clave:** no existe. Quien olvide la clave no puede recuperarla hoy.
 - **Versiones de migraciones remotas:** sin cambios; alinear antes de cualquier `db push`.
+
+## Prueba de punta a punta del ingreso por DNI · hallazgo y corrección (06/12/2026)
+
+Prueba contra `https://tuki-app.com.ar` con DNI ficticio `30999001`. Resultado: **el registro devolvía 409 y no creaba cuenta**.
+
+- Causa: `service_role` no tiene `SELECT` ni `UPDATE` sobre `public.profiles` (lo revocó el esquema base). La ruta creaba la cuenta en Auth, fallaba al guardar el perfil y la borraba. Los logs de Auth lo confirman: `user_signedup` seguido de `user_deleted`.
+- Agravante: la búsqueda por DNI también fallaba y la ruta ignoraba el error. **El ingreso nunca habría encontrado un perfil**, ni con cuentas existentes.
+- Corrección: migración `20261206090000_servidor_cuentas_dni.sql` con las RPC `servidor_buscar_cuenta_dni` y `servidor_alta_perfil` (sólo `service_role`, `security definer`). Las rutas usan las RPC y responden 500 ante errores en vez de ignorarlos.
+- Local: `cuentas_dni_servidor.sql` 8/8. Todas las suites sobre base limpia en rc=0. `npm test` 20/20. Build OK.
+- Pendiente: aplicar la migración al remoto (requiere autorización) y volver a probar contra producción. Las cuentas de la prueba fallida quedaron borradas: verificado en la base (0 usuarios, 0 perfiles, 0 claves).

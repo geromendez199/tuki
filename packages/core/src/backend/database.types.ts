@@ -1761,6 +1761,12 @@ isOneToOne: false
 "revocar_enlace_turno":
 { Args: { "p_booking_id": string }; Returns: undefined
                            },
+"servidor_alta_perfil":
+{ Args: { "p_apellido": string,"p_dni": string,"p_nombre": string,"p_user_id": string }; Returns: undefined
+                           },
+"servidor_buscar_cuenta_dni":
+{ Args: { "p_dni": string }; Returns: string
+                           },
 "servidor_definir_clave":
 { Args: { "p_clave": string,"p_user_id": string }; Returns: undefined
                            },

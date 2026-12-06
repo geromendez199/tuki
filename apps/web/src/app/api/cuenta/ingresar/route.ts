@@ -15,11 +15,12 @@ export async function POST(req: Request) {
   if (!dni || !clave) return NextResponse.json({ error: 'formato', mensaje: 'Revisá el DNI y la clave de 6 dígitos.' }, { status: 400 });
 
   const db = clienteServicio(servicio);
-  const { data: perfil } = await db.from('profiles').select('id').eq('dni', dni).maybeSingle();
+  const { data: uid, error: errorBusqueda } = await db.rpc('servidor_buscar_cuenta_dni', { p_dni: dni });
+  if (errorBusqueda) return NextResponse.json({ error: 'base', mensaje: 'No pudimos verificar la clave. Probá de nuevo.' }, { status: 500 });
   // Mismo mensaje si el DNI no existe: no se revela si tiene cuenta.
-  if (!perfil) return NextResponse.json({ error: 'incorrecta', mensaje: 'DNI o clave incorrectos.' }, { status: 401 });
+  if (!uid) return NextResponse.json({ error: 'incorrecta', mensaje: 'DNI o clave incorrectos.' }, { status: 401 });
 
-  const { data: veredicto, error } = await db.rpc('servidor_verificar_clave', { p_user_id: perfil.id, p_clave: clave });
+  const { data: veredicto, error } = await db.rpc('servidor_verificar_clave', { p_user_id: uid, p_clave: clave });
   if (error) return NextResponse.json({ error: 'base', mensaje: 'No pudimos verificar la clave. Probá de nuevo.' }, { status: 500 });
 
   const estado = (veredicto as { estado: string; intentos_restantes?: number; minutos_restantes?: number }).estado;
@@ -32,7 +33,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'incorrecta', intentos_restantes: restantes, mensaje: 'DNI o clave incorrectos.' }, { status: 401 });
   }
 
-  const abierta = await abrirSesion(db, perfil.id);
+  const abierta = await abrirSesion(db, uid as string);
   if (!abierta.ok) return NextResponse.json({ error: 'sesion', mensaje: 'No pudimos abrir tu sesión. Probá de nuevo.' }, { status: 500 });
   return NextResponse.json({ sesion: abierta.sesion });
 }

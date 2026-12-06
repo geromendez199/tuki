@@ -20,7 +20,8 @@ export async function POST(req: Request) {
   }
 
   const db = clienteServicio(servicio);
-  const { data: existente } = await db.from('profiles').select('id').eq('dni', dni).maybeSingle();
+  const { data: existente, error: errorBusqueda } = await db.rpc('servidor_buscar_cuenta_dni', { p_dni: dni });
+  if (errorBusqueda) return NextResponse.json({ error: 'base', mensaje: 'No pudimos crear la cuenta. Probá de nuevo.' }, { status: 500 });
   if (existente) return NextResponse.json({ error: 'no_disponible', mensaje: 'No pudimos crear la cuenta. Si ya tenés una, ingresá.' }, { status: 409 });
 
   const { data: creado, error: errorAlta } = await db.auth.admin.createUser({
@@ -41,10 +42,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'base', mensaje: 'No pudimos guardar la clave. Probá de nuevo.' }, { status: 500 });
   }
 
-  const { error: errorPerfil } = await db.from('profiles').update({ nombre, apellido, dni }).eq('id', uid);
+  const { error: errorPerfil } = await db.rpc('servidor_alta_perfil', { p_user_id: uid, p_nombre: nombre, p_apellido: apellido, p_dni: dni });
   if (errorPerfil) {
     await deshacer();
-    return NextResponse.json({ error: 'no_disponible', mensaje: 'No pudimos crear la cuenta. Si ya tenés una, ingresá.' }, { status: 409 });
+    // DNI duplicado (carrera con otro alta): mismo mensaje genérico.
+    if (/duplicate key|profiles_dni_key/.test(errorPerfil.message)) {
+      return NextResponse.json({ error: 'no_disponible', mensaje: 'No pudimos crear la cuenta. Si ya tenés una, ingresá.' }, { status: 409 });
+    }
+    return NextResponse.json({ error: 'base', mensaje: 'No pudimos crear la cuenta. Probá de nuevo.' }, { status: 500 });
   }
 
   const abierta = await abrirSesion(db, uid);
