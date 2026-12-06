@@ -504,3 +504,13 @@ Ubicación (dirección, barrio, referencia, coordenadas), WhatsApp directo, prec
 ### Pendientes
 - No hay acceso al panel desde la home para el personal del local; hoy se llega por `/local`.
 - Extras del local (`guardar_extra`) no tienen pantalla.
+
+## Landing pública (`/inicio`)
+- Rutas: `/inicio` (landing nueva). `/` sigue siendo el listado de locales para no romper el flujo de reserva.
+- Componentes en `apps/web/src/components/landing/`: `Navegacion`, `Hero`, `Metricas`, `Caracteristicas`, `ComoFunciona`, `Preguntas`, `PieLanding`.
+- Datos: métricas tomadas de la base (locales activos y ciudades activas). Un dato con valor 0 no se muestra.
+- Sin precios ni planes inventados. Sin página Legal: la columna se omite y no hay enlaces a textos legales inexistentes.
+- Paleta de marca (azul marino y amarillo); sin degradados, sin blur, sin emojis.
+- Verificado: `npm run typecheck` OK, `npm test` OK (0 fallos), `npm run build` OK (`/inicio` estática).
+- Verificado en Chromium (producción local, puerto 3100): sin scroll horizontal en 320, 390, 768, 1280 y 2560 px; sin errores ni advertencias de consola; menú móvil abre y cierra con `aria-expanded`.
+- Sin verificar: Safari iOS y Android (los hace el dueño), lectores de pantalla, tablets reales.
