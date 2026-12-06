@@ -369,7 +369,7 @@ Estado: **Fases 0 y B terminadas en local. Pendiente de aplicar al remoto (requi
 
 Decisión: sin Password Verification Hook (requiere plan Team o Enterprise; no disponible en el plan actual). El límite se aplica en el servidor.
 
-Migración `20261206080000_clave_dni_servidor.sql`, **local, no aplicada al remoto**.
+Migración `20261206080000_clave_dni_servidor.sql`, **aplicada al remoto** (06/12/2026, con autorización del dueño, nombre `clave_dni_servidor`). Verificado en remoto: RLS activo en `privado.clave_dni`; `anon` y `authenticated` sin acceso a tabla ni funciones; `service_role` ejecuta ambas; tabla vacía. El comentario de la función de verificación se omitió en la versión aplicada (sólo texto; la lógica es idéntica).
 
 - `privado.clave_dni`: hash bcrypt de la clave (`extensions.crypt`), fallos, bloqueo. RLS activo, sin privilegios para `anon`, `authenticated` ni `public`.
 - `servidor_definir_clave(uuid, text)` y `servidor_verificar_clave(uuid, text)`: sólo `service_role`. 6 fallos → bloqueo de 20 minutos (también rechaza la clave correcta). Ingreso correcto resetea. Vencido el bloqueo, el conteo arranca de nuevo. La verificación va bajo `FOR UPDATE`.
@@ -390,8 +390,8 @@ Interfaz: `/ingresar` y `/registro` (`components/FormularioCuenta.tsx`). Mensaje
 - Tipos: `database.types.ts` regenerado con la CLI (`servidor_definir_clave`, `servidor_verificar_clave`). Se conserva el encabezado y la línea en blanco previa.
 
 ### Pendientes y límites
-- **Remoto:** la migración no está aplicada. Requiere autorización explícita. Antes de aplicar: confirmar que `pgcrypto` está instalada en el esquema `extensions` del proyecto.
-- **Clave de servicio:** falta `SUPABASE_SERVICE_ROLE_KEY` en Vercel. Lo carga el dueño; no se pega en el chat.
+- **Remoto:** aplicada. `pgcrypto` confirmada en el esquema `extensions`.
+- **Clave de servicio:** falta `SUPABASE_SERVICE_ROLE_KEY` en Vercel. Supabase la muestra como clave secreta (`sb_secret_…`) en Project Settings → API Keys; el dueño la carga en Vercel, no se pega en el chat.
 - **Prueba end-to-end contra Supabase real:** pendiente hasta tener la migración aplicada y la clave de servicio configurada.
 - **Enumeración de DNI:** `/api/cuenta/registrarse` responde 409 genérico, pero `/api/cuenta/ingresar` responde distinto si el bloqueo existe (sólo cuentas reales pueden bloquearse). Se acepta por ahora; revisar si el dueño lo considera riesgo.
 - **Tiempo restante:** el bloqueo informa minutos enteros desde el servidor (20 al disparar; `minutos_restantes` en bloqueos posteriores).
