@@ -112,6 +112,8 @@ jobs:
       - name: Concurrencia real de cupos de torneo (dos sesiones)
         run: bash supabase/tests/concurrencia_torneo.sh localhost 5432 postgres postgres
       - name: Tipos generados al día con la base
+        env:
+          PGSSLMODE: disable
         run: |
           npx --yes supabase@latest gen types typescript --db-url "postgresql://postgres:postgres@localhost:5432/postgres" --schema public > /tmp/database.types.ts
           tail -n +4 packages/core/src/backend/database.types.ts > /tmp/committed.ts
