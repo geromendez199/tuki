@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { cerrarSesion } from '@/lib/api/panel';
 import { soyAdmin } from '@/lib/api/admin';
 import { Ajustes, type AjusteId } from './Ajustes';
 import { Cargando, ErrorCarga } from './comun';
@@ -32,6 +33,18 @@ export function PanelAdmin() {
   const [reintentos, setReintentos] = useState(0);
   const [destino, setDestino] = useState<Destino>({ seccion: 'inicio', n: 0 });
   const botones = useRef<Partial<Record<Seccion, HTMLButtonElement | null>>>({});
+  const router = useRouter();
+  const [saliendo, setSaliendo] = useState(false);
+
+  const salir = async () => {
+    setSaliendo(true);
+    try {
+      await cerrarSesion();
+      router.push('/');
+    } catch {
+      setSaliendo(false);
+    }
+  };
 
   useEffect(() => {
     let vigente = true;
@@ -81,12 +94,22 @@ export function PanelAdmin() {
           <h1 className="text-3xl font-bold tracking-tight text-texto">Panel General Tuki</h1>
           <p className="text-base text-texto-2">Administración de la plataforma: clubes, personas y configuración.</p>
         </div>
-        <Link
-          href="/"
-          className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-control-borde px-5 text-base font-medium text-texto hover:bg-marca-suave sm:w-auto"
-        >
-          Volver a la web
-        </Link>
+        <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
+          <Link
+            href="/"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-control-borde px-5 text-base font-medium text-texto hover:bg-marca-suave sm:w-auto"
+          >
+            Volver a la web
+          </Link>
+          <button
+            type="button"
+            onClick={salir}
+            disabled={saliendo}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-control-borde px-5 text-base font-medium text-texto hover:bg-marca-suave disabled:opacity-60 sm:w-auto"
+          >
+            {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
+          </button>
+        </div>
       </header>
 
       <nav aria-label="Secciones del panel">
