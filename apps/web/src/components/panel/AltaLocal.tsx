@@ -93,14 +93,22 @@ export function AltaLocal() {
       <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-16 text-center">
         <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-semibold tracking-tight text-texto">Ingresá para registrar tu local.</h1>
-          <p className="text-base text-texto-2">Así sabemos quién administra el local y a quién le mostramos el panel.</p>
+          <p className="text-base text-texto-2">Así sabemos quién administra el local y a quién le mostramos el panel. Si es tu primera vez, creá tu cuenta de dueño con tu DNI y una clave de 6 dígitos.</p>
         </div>
-        <Link
-          href="/ingresar?volver=%2Fregistrar-local"
-          className="inline-flex min-h-12 items-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]"
-        >
-          Iniciar sesión
-        </Link>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+          <Link
+            href="/registro?volver=%2Fregistrar-local"
+            className="inline-flex min-h-12 items-center justify-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]"
+          >
+            Crear cuenta de dueño
+          </Link>
+          <Link
+            href="/ingresar?volver=%2Fregistrar-local"
+            className="inline-flex min-h-12 items-center justify-center rounded-full border border-control-borde px-6 text-base font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave"
+          >
+            Ya tengo cuenta, ingresar
+          </Link>
+        </div>
       </div>
     );
   }

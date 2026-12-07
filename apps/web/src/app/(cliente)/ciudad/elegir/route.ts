@@ -19,5 +19,9 @@ export async function GET(req: NextRequest) {
     secure: true,
     httpOnly: false,
   });
-  return NextResponse.redirect(new URL('/reservar', req.url), 303);
+  // Desde el buscador de la portada llega además el deporte; se valida con un patrón de slug.
+  const destino = new URL('/reservar', req.url);
+  const categoria = req.nextUrl.searchParams.get('categoria') ?? '';
+  if (/^[a-z0-9-]{1,40}$/.test(categoria)) destino.searchParams.set('categoria', categoria);
+  return NextResponse.redirect(destino, 303);
 }

@@ -81,12 +81,23 @@ export function Shell({ children }: { children: ReactNode }) {
               accion="Iniciar sesión"
             />
           ) : carga === 'sin_local' ? (
-            <Acceso
-              titulo="Tu cuenta no administra ningún local."
-              texto="Si trabajás en un local, pedile a quien lo administra que te sume al equipo."
-              href="/reservar"
-              accion="Ver turnos para reservar"
-            />
+            <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-16 text-center">
+              <span className="inline-flex size-12 items-center justify-center rounded-full bg-marca-suave text-marca">
+                <Icono nombre="ajustes" className="size-6" />
+              </span>
+              <div className="flex flex-col gap-2">
+                <h1 className="text-2xl font-semibold tracking-tight text-texto">Todavía no cargaste tu complejo</h1>
+                <p className="text-base text-texto-2">Cargalo una vez y después administrás canchas, horarios y turnos desde acá. Si trabajás en un local ya cargado, pedile a quien lo administra que te sume al equipo.</p>
+              </div>
+              <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+                <Link href="/registrar-local" className="inline-flex min-h-12 items-center justify-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]">
+                  Cargar mi complejo
+                </Link>
+                <Link href="/reservar" className="inline-flex min-h-12 items-center justify-center rounded-full border border-control-borde px-6 text-base font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave">
+                  Quiero reservar como jugador
+                </Link>
+              </div>
+            </div>
           ) : (
             children
           )}

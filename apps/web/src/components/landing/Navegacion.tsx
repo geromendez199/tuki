@@ -11,8 +11,6 @@ import { Logo } from '@/components/Logo';
 const ENLACES = [
   { href: '/reservar', texto: 'Reservar' },
   { href: '/mis-turnos', texto: 'Mis turnos' },
-  { href: '/torneos', texto: 'Torneos' },
-  { href: '/buscar-equipo', texto: 'Buscar equipo' },
 ] as const;
 
 const enlace =

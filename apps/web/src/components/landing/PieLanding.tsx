@@ -4,7 +4,7 @@ import { Logo } from '@/components/Logo';
 // El pie no repite el menú: solo suma accesos para locales y datos de la plataforma.
 const COLUMNAS = [
   { titulo: 'Para locales', enlaces: [{ href: '/registrar-local', t: 'Registrar mi cancha' }, { href: '/panel', t: 'Panel del local' }] },
-  { titulo: 'Tuki', enlaces: [{ href: '/ciudad', t: 'Cambiar ciudad' }, { href: '/#como-funciona', t: 'Cómo funciona' }] },
+  { titulo: 'Tuki', enlaces: [{ href: '/reservar', t: 'Cambiar ciudad' }, { href: '/torneos', t: 'Torneos' }, { href: '/buscar-equipo', t: 'Buscar equipo' }, { href: '/#como-funciona', t: 'Cómo funciona' }] },
 ] as const;
 
 const enlaceClase = 'inline-flex min-h-12 items-center text-base text-texto-2 transition-colors duration-300 hover:text-texto';
@@ -30,7 +30,7 @@ export function PieLanding() {
       </div>
       <div className="border-t border-linea">
         <p className="mx-auto w-full max-w-(--tuki-ancho-escritorio) px-4 py-8 text-sm text-texto-2 sm:px-6 lg:px-8">
-          © 2026 Tuki. Los locales y datos que se ven acá son de ejemplo.
+          © 2026 Tuki.
         </p>
       </div>
     </footer>
