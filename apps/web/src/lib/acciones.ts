@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { cancelarReserva, confirmarHold, crearHold } from '@tuki/core/src/backend/reservas';
+import { cancelarReserva, confirmarHold, crearHold, reprogramarReserva } from '@tuki/core/src/backend/reservas';
 import { mensajeReserva } from '@/lib/reservas-web';
 
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
@@ -54,4 +54,20 @@ export async function cancelarAccion(formData: FormData): Promise<void> {
     redirect(`/reserva/${codigo}?error=${encodeURIComponent(mensajeReserva(e))}`);
   }
   redirect(`/reserva/${codigo}?cancelada=1`);
+}
+
+/** Reprogramar por código: el servidor valida plazo, horario libre, precio y lo ya pagado. */
+export async function reprogramarAccion(formData: FormData): Promise<void> {
+  const codigo = texto(formData, 'codigo');
+  const inicia = texto(formData, 'inicia');
+  const recurso = texto(formData, 'recurso');
+  if (!ISO.test(inicia) || (recurso && !UUID.test(recurso))) {
+    redirect(`/reserva/${encodeURIComponent(codigo)}?error=${encodeURIComponent('Elegí un horario de nuevo.')}`);
+  }
+  try {
+    await reprogramarReserva({ codigo, inicia: new Date(inicia), recursoId: recurso || undefined });
+  } catch (e) {
+    redirect(`/reserva/${encodeURIComponent(codigo)}?error=${encodeURIComponent(mensajeReserva(e))}`);
+  }
+  redirect(`/reserva/${encodeURIComponent(codigo)}?reprogramada=1`);
 }

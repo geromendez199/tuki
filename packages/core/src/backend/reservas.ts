@@ -28,6 +28,9 @@ export interface ReservaCliente {
   direccion: string | null;
   whatsapp: string | null;
   recurso: string;
+  recursoId: string;
+  venueId: string;
+  categoriaId: string;
   /** Zona horaria IANA de la ciudad del local. */
   zona: string;
   /** Moneda de la ciudad del local: ARS o EUR. */
@@ -56,6 +59,9 @@ type FilaConsulta = {
   direccion: string | null;
   whatsapp: string | null;
   recurso: string;
+  recurso_id: string;
+  venue_id: string;
+  categoria_id: string;
   zona_horaria: string;
   moneda: string;
   cobro: { proveedor: MedioCobroLocal; referencia: string | null } | null;
@@ -127,10 +133,23 @@ export async function consultarReserva(codigo: string): Promise<ReservaCliente |
     direccion: f.direccion,
     whatsapp: f.whatsapp,
     recurso: f.recurso,
+    recursoId: f.recurso_id,
+    venueId: f.venue_id,
+    categoriaId: f.categoria_id,
     zona: f.zona_horaria,
     moneda: f.moneda,
     cobro: f.cobro ?? null,
   };
+}
+
+/** Reprograma un turno por código. El servidor valida plazo, horario libre, precio y que no quede por debajo de lo pagado. */
+export async function reprogramarReserva(opts: { codigo: string; inicia: Date; recursoId?: string }): Promise<void> {
+  const { error } = await supabase.rpc('reprogramar_reserva', {
+    p_codigo: opts.codigo.trim().toUpperCase(),
+    p_nueva_fecha_inicio: opts.inicia.toISOString(),
+    p_nuevo_recurso_id: opts.recursoId,
+  });
+  if (error) throw aErrorTuki(error);
 }
 
 /** Cancela por código (cliente sin cuenta) o por id (staff). */

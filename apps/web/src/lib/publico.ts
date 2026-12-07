@@ -100,6 +100,8 @@ export interface RecursoPublico {
   duracionesPermitidas: number[];
   precioBaseCentavos: number;
   categoria: { slug: string; nombre: string } | null;
+  /** Deporte de la cancha (id de categories). Sirve para ofrecer otras canchas del mismo deporte. */
+  categoriaId: string | null;
 }
 
 export interface LocalPublico {
@@ -119,6 +121,8 @@ export interface LocalPublico {
   ciudad: Ciudad;
   /** Medios de cobro del local: mercadopago, transferencia, efectivo. */
   medios: string[];
+  /** Horas antes del turno hasta las que el jugador puede cancelar o reprogramar. */
+  cancelacionHoras: number;
 }
 
 type FilaLocal = {
@@ -135,6 +139,7 @@ type FilaLocal = {
   pausado_whatsapp: boolean;
   amenities: Record<string, boolean>;
   medios_cobro: string[];
+  cancelacion_horas: number;
   cities: { id: string; slug: string; nombre: string; provincia: string; pais: 'AR' | 'ES'; moneda: Moneda; zona_horaria: string };
   resources: Array<{
     id: string;
@@ -145,11 +150,12 @@ type FilaLocal = {
     duraciones_permitidas: number[] | null;
     precio_base_centavos: number | string;
     activo: boolean;
+    category_id: string;
     categories: { slug: string; nombre: string } | null;
   }>;
 };
 
-const SELECT_LOCAL = 'id, slug, nombre, descripcion, direccion, barrio, referencia_acceso, latitud, longitud, whatsapp, pausado_whatsapp, amenities, medios_cobro, cities!inner(id, slug, nombre, provincia, pais, moneda, zona_horaria), resources(id, nombre, techada, superficie, duracion_minutos, duraciones_permitidas, precio_base_centavos, activo, categories(slug, nombre))';
+const SELECT_LOCAL = 'id, slug, nombre, descripcion, direccion, barrio, referencia_acceso, latitud, longitud, whatsapp, pausado_whatsapp, amenities, medios_cobro, cancelacion_horas, cities!inner(id, slug, nombre, provincia, pais, moneda, zona_horaria), resources(id, nombre, techada, superficie, duracion_minutos, duraciones_permitidas, precio_base_centavos, activo, category_id, categories(slug, nombre))';
 
 const numero = (v: number | string | null): number | null => (v === null ? null : Number(v));
 
@@ -166,6 +172,7 @@ const aLocal = (f: FilaLocal): LocalPublico => ({
   whatsapp: f.pausado_whatsapp ? null : f.whatsapp,
   amenities: f.amenities ?? {},
   medios: f.medios_cobro ?? [],
+  cancelacionHoras: f.cancelacion_horas,
   ciudad: {
     id: f.cities.id,
     slug: f.cities.slug,
@@ -188,6 +195,7 @@ const aLocal = (f: FilaLocal): LocalPublico => ({
       duracionesPermitidas: r.duraciones_permitidas ?? [r.duracion_minutos],
       precioBaseCentavos: Number(r.precio_base_centavos),
       categoria: r.categories,
+      categoriaId: r.category_id,
     })),
 });
 
@@ -226,6 +234,12 @@ export async function buscarLocales(f: FiltrosExplorar): Promise<{ locales: Loca
     locales = conTurno;
   }
   return { locales, error: null };
+}
+
+export async function obtenerLocalPorId(venueId: string): Promise<LocalPublico | null> {
+  const { data, error } = await supabase.from('venues').select(SELECT_LOCAL).eq('id', venueId).eq('estado', 'activo').maybeSingle();
+  if (error || !data) return null;
+  return aLocal(data as unknown as FilaLocal);
 }
 
 export async function obtenerLocal(slug: string): Promise<LocalPublico | null> {

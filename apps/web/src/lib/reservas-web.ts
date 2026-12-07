@@ -11,8 +11,19 @@ export function mensajeReserva(error: unknown): string {
   if (texto.includes('reserva_no_encontrada')) return 'No encontramos esa reserva.';
   if (texto.includes('fuera_de_plazo_cancelacion')) return 'Ya no se puede cancelar: venció el plazo del local.';
   if (texto.includes('estado_no_cancelable')) return 'Esta reserva ya no se puede cancelar.';
+  if (texto.includes('fuera_de_plazo_cambio')) return 'Ya no se puede cambiar el horario: venció el plazo del local.';
+  if (texto.includes('precio_menor_a_lo_pagado')) return 'Ese horario cuesta menos que lo que ya pagaste. Elegí otro.';
+  if (texto.includes('horario_pasado') || texto.includes('fecha_pasada')) return 'Ese horario ya pasó. Elegí otro.';
+  if (texto.includes('estado_no_reprogramable')) return 'Esta reserva ya no se puede cambiar de horario.';
+  if (texto.includes('duracion_no_permitida')) return 'Esa duración no se vende en esa cancha.';
   if (texto.includes('sin_conexion') || texto.includes('Sin conexión')) return 'Sin conexión. Revisá tu internet y probá de nuevo.';
   return 'No pudimos completar la reserva. Probá de nuevo en un momento.';
+}
+
+/** Hasta cuándo se puede cambiar el turno: inicio menos cancelacion_horas del local. Null si ya venció. */
+export function plazoReprogramar(inicia: Date, cancelacionHoras: number): Date | null {
+  const plazo = new Date(inicia.getTime() - cancelacionHoras * 3_600_000);
+  return Date.now() < plazo.getTime() ? plazo : null;
 }
 
 export function fechaLarga(d: Date, zona: string): string {

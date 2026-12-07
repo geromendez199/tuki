@@ -817,4 +817,13 @@ Aplicadas al proyecto remoto, una por una, después de probarlas en transacción
 - Migración `20261208050000_reprogramar_reserva.sql` aplicada en `eikipkjfbwibdullbjrh`. Tipos regenerados (sólo se agrega `reprogramar_reserva`).
 - Reglas: plazo = `cancelacion_horas` del local desde el inicio original; precio = `precio_turno` prorrateado por duración (igual que `crear_hold`); si el nuevo precio es menor a lo ya pagado (seña cobrada + cobros de saldo) se rechaza; la superposición la frena `reservas_sin_solapar`; misma cancha o cancha del mismo deporte del mismo local.
 - Prueba en remoto dentro de transacción revertida: 8/8 casos OK (T1 mismo precio, T2 otra cancha más cara, T3 precio menor a lo pagado, T4 ocupado, T5 fuera de plazo, T6 otro deporte, T7 código inexistente, T8 horario pasado), auditoría registrada y EXECUTE para `anon`.
-- **Pendiente:** la UI en `/reserva/[codigo]`. `consultar_reserva` no devuelve el id de la cancha ni del local, y `disponibilidad` lo necesita. Requiere una migración que amplíe `consultar_reserva` (sin aplicar).
+- **UI resuelta** (ver abajo).
+
+### Cambiar horario desde /reserva/[codigo] (08/12/2026)
+
+- Migración `20261208060000_consultar_reserva_ids_reprogramar.sql` aplicada en remoto: `consultar_reserva` devuelve además `venue_id`, `recurso_id` y `categoria_id`. Prueba en transacción revertida: 18 claves, ids correctos, EXECUTE para `anon`.
+- Selector en `apps/web/src/components/ReprogramarTurno.tsx`: cancha del mismo deporte del local, día, horarios libres con importe prorrateado (`disponibilidad`), resumen con importe antes de confirmar, saldo pendiente y confirmación por `reprogramar_reserva`.
+- Plazo: se muestra la fecha y hora límite (`cancelacion_horas` del local, desde el inicio original). Se calcula en el servidor; la RPC lo vuelve a validar.
+- Limitación conocida: el selector descuenta sólo la seña cobrada. Si hubo cobros de saldo en caja, la RPC rechaza un horario más barato que lo pagado y el mensaje lo explica.
+- Verificado: `typecheck` 0 errores, `eslint src` sin errores, `npm test` 25/25, `npm run build` OK.
+- Sin verificar visualmente en 320 a 2560 px ni de punta a punta con reservas reales (el remoto no tiene locales cargados).

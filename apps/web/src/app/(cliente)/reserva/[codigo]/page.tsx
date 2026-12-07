@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { consultarReserva } from '@tuki/core/src/backend/reservas';
 import { cancelarAccion } from '@/lib/acciones';
-import { horaLocal, importe } from '@/lib/publico';
+import { horaLocal, importe, obtenerLocalPorId } from '@/lib/publico';
 import { type Moneda } from '@/lib/ciudad';
-import { fechaLarga, textoWhatsapp } from '@/lib/reservas-web';
+import { fechaLarga, plazoReprogramar, textoWhatsapp } from '@/lib/reservas-web';
 import { BotonEnviar } from '@/components/BotonEnviar';
+import { ReprogramarTurno } from '@/components/ReprogramarTurno';
 import { Icono } from '@/components/Icon';
 import { Progreso } from '@/components/Progreso';
 import { CopiarTexto } from './copiar';
@@ -46,6 +47,14 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
   const msg = textoWhatsapp({ local: r.local, recurso: r.recurso, inicia: r.inicia, direccion: r.direccion, codigo: r.codigo, zona: r.zona });
   const reciencreada = Boolean(uno(p.nueva));
 
+  // Reprogramar: mismo plazo que cancelar (cancelacion_horas del local, medido desde el inicio original).
+  // El reloj es del servidor; el servidor de la RPC vuelve a validar todo al confirmar.
+  const local = cancelable ? await obtenerLocalPorId(r.venueId) : null;
+  const plazo = local ? plazoReprogramar(r.inicia, local.cancelacionHoras) : null;
+  const canchas = local ? local.recursos.filter((c) => c.categoriaId === r.categoriaId).map((c) => ({ id: c.id, nombre: c.nombre })) : [];
+  const puedeReprogramar = Boolean(plazo && canchas.length > 0);
+  const duracionMinutos = Math.round((r.termina.getTime() - r.inicia.getTime()) / 60_000);
+
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-10 px-4 pt-6 pb-16 sm:px-6">
       {r.estado === 'cancelled' ? null : <Progreso actual={4} />}
@@ -58,6 +67,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
           </p>
         ) : null}
         {uno(p.cancelada) ? <p role="status" className="text-base font-semibold text-texto">Reserva cancelada.</p> : null}
+        {uno(p.reprogramada) ? <p role="status" className="text-base font-semibold text-ok">Turno reprogramado. Revisá el nuevo horario y el importe.</p> : null}
         {uno(p.error) ? <p role="alert" className="text-base text-error">{uno(p.error)}</p> : null}
 
         <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Tu código de reserva</h1>
@@ -141,6 +151,21 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
         <pre className="whitespace-pre-wrap rounded-sm border border-linea bg-superficie p-4 font-sans text-base leading-6 text-texto">{msg}</pre>
         <CopiarTexto texto={msg} etiqueta="Copiar mensaje para WhatsApp" confirmacion="Mensaje copiado." />
       </section>
+
+      {puedeReprogramar && plazo ? (
+        <ReprogramarTurno
+          codigo={r.codigo}
+          zona={r.zona}
+          moneda={r.moneda as Moneda}
+          inicia={r.inicia.toISOString()}
+          duracionMinutos={duracionMinutos}
+          recursoActual={{ id: r.recursoId, nombre: r.recurso }}
+          canchas={canchas}
+          precioActualCentavos={r.montoTotalCentavos}
+          pagadoCentavos={r.senaCobrada ? r.montoSenaCentavos : 0}
+          plazoHasta={plazo.toISOString()}
+        />
+      ) : null}
 
       {cancelable ? (
         <section aria-labelledby="cancelar" className="flex flex-col gap-4 border-t border-linea pt-8">
