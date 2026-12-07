@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { Icono } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
+import { SelectorCiudad, type CiudadOpcion } from './SelectorCiudad';
 
 // Único menú del cliente. Cada destino aparece una sola vez.
 const ENLACES = [
@@ -20,7 +21,7 @@ const CURVA = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
 
 const activo = (href: string, ruta: string) => ruta === href || ruta.startsWith(`${href}/`);
 
-export function Navegacion() {
+export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[]; ciudadSlug: string | null }) {
   const [abierto, setAbierto] = useState(false);
   const [conSesion, setConSesion] = useState<boolean | null>(null);
   const ruta = usePathname();
@@ -87,6 +88,8 @@ export function Navegacion() {
           ))}
           <span className="ml-2 hidden md:inline-flex">{conSesion === null ? null : botonCuenta}</span>
         </nav>
+        <div className="flex shrink-0 items-center gap-2 md:ml-2">
+          <SelectorCiudad ciudades={ciudades} ciudadSlug={ciudadSlug} />
         <button
           type="button"
           aria-expanded={abierto}
@@ -97,6 +100,7 @@ export function Navegacion() {
         >
           <Icono nombre={abierto ? 'cerrar' : 'menu'} className="size-5" />
         </button>
+        </div>
       </div>
 
       {/* Panel del menú móvil: cuando está cerrado queda inerte y fuera del orden de tabulación. */}

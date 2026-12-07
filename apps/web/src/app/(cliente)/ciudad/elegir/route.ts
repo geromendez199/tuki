@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   const ciudades = await listarCiudadesActivas();
   const elegida = ciudades.find((c) => c.slug === slug);
   if (!elegida) {
-    return NextResponse.redirect(new URL('/ciudad?error=1', req.url), 303);
+    return NextResponse.redirect(new URL('/reservar', req.url), 303);
   }
   const almacen = await cookies();
   almacen.set(COOKIE_CIUDAD, elegida.slug, {

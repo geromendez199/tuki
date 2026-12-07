@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { listarCiudadesActivas } from '@/lib/ciudad-servidor';
 import { BuscadorPortada } from './BuscadorPortada';
 
 const DEPORTES = [
@@ -11,13 +10,12 @@ const DEPORTES = [
 ] as const;
 
 const PASOS = [
-  { titulo: 'Buscás la cancha', texto: 'Ciudad, deporte, día y franja horaria.' },
+  { titulo: 'Buscás la cancha', texto: 'Deporte, día y franja horaria.' },
   { titulo: 'Elegís el horario', texto: 'Libre o ocupado, con el precio a la vista.' },
   { titulo: 'Confirmás con tu WhatsApp', texto: 'El comprobante trae el código y la seña, si el local la pide.' },
 ] as const;
 
 export async function Hero() {
-  const ciudades = (await listarCiudadesActivas()).map((c) => ({ slug: c.slug, nombre: c.nombre, provincia: c.provincia }));
 
   return (
     <>
@@ -31,7 +29,7 @@ export async function Hero() {
 
         <ul className="grid gap-4 md:grid-cols-2">
           <li>
-            <BuscadorPortada ciudades={ciudades} deportes={[...DEPORTES]} />
+            <BuscadorPortada deportes={[...DEPORTES]} />
           </li>
           <li>
             <Link

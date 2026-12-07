@@ -8,8 +8,6 @@ type Seleccion = { categoria: string; fecha: string; franja: string };
 type Opcion = { valor: string; texto: string };
 
 type Props = {
-  ciudadSlug: string;
-  paises: { nombre: string; ciudades: { slug: string; nombre: string }[] }[];
   categorias: { slug: string; nombre: string }[];
   dias: Opcion[];
   franjas: Opcion[];
@@ -29,7 +27,7 @@ const chipOff = `${chip} border-control-borde text-texto hover:bg-marca-suave`;
 const chipOn = `${chip} border-marca bg-marca text-sobre-marca`;
 
 // Barra de búsqueda de /reservar. La selección se marca al instante en el cliente y la URL se actualiza en segundo plano.
-export function BuscadorReserva({ ciudadSlug, paises, categorias, dias, franjas, inicial, otros, hayFiltros, hoy, children }: Props) {
+export function BuscadorReserva({ categorias, dias, franjas, inicial, otros, hayFiltros, hoy, children }: Props) {
   const router = useRouter();
   const [pendiente, transicion] = useTransition();
   const [optimista, setOptimista] = useState<Seleccion | null>(null);
@@ -62,26 +60,6 @@ export function BuscadorReserva({ ciudadSlug, paises, categorias, dias, franjas,
 
   return (
     <div className="flex flex-col gap-5">
-      <form action="/ciudad/elegir" method="get" className="flex flex-col gap-2">
-        <label htmlFor="ciudad-elegida" className={etiqueta}>Ciudad</label>
-        <input type="hidden" name="categoria" value={actual.categoria} />
-        <select
-          id="ciudad-elegida"
-          name="slug"
-          defaultValue={ciudadSlug}
-          onChange={(e) => e.currentTarget.form?.requestSubmit()}
-          className={campo}
-        >
-          {paises.map((p) => (
-            <optgroup key={p.nombre} label={p.nombre}>
-              {p.ciudades.map((c) => (
-                <option key={c.slug} value={c.slug}>{c.nombre}</option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </form>
-
       <nav aria-label="Deporte" className="-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
         <ul className="flex w-max gap-2 py-1">
           <li>

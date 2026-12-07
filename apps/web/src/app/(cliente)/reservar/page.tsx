@@ -4,8 +4,8 @@ import { PanelFiltros } from '@/components/PanelFiltros';
 import { BuscadorReserva } from '@/components/BuscadorReserva';
 import { LogoDeporte, ETIQUETA_DEPORTE_POR_CATEGORIA, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
 import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, buscarLocales, fechaLocal, importe, type Franja, type FiltrosExplorar } from '@/lib/publico';
-import { ciudadOIr, listarCiudadesActivas } from '@/lib/ciudad-servidor';
-import { NOMBRE_PAIS, type Ciudad, type Pais } from '@/lib/ciudad';
+import { ciudadOIr } from '@/lib/ciudad-servidor';
+import { type Ciudad } from '@/lib/ciudad';
 
 export const metadata = { title: 'Explorar · Tuki', description: 'Canchas y turnos disponibles en tu ciudad.' };
 
@@ -48,7 +48,6 @@ const etiqueta = 'text-sm font-semibold text-texto';
 export default async function Explorar({ searchParams }: { searchParams: Promise<Params> }) {
   const p = await searchParams;
   const ciudad = await ciudadOIr();
-  const ciudades = await listarCiudadesActivas();
   const f = leerFiltros(p, ciudad);
   const hoy = fechaLocal(ciudad.zona, 0);
   const { locales, error } = await buscarLocales(f);
@@ -80,10 +79,6 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
   });
   // En el selector van nombres cortos; el horario exacto ya figura en cada local.
   const franjas = [{ valor: '', texto: 'Todo el día' }, ...(Object.keys(FRANJAS) as Franja[]).map((k) => ({ valor: k, texto: FRANJAS[k].etiqueta.split(' (')[0] }))];
-  const paises = (['AR', 'ES'] as Pais[]).map((pais) => ({
-    nombre: NOMBRE_PAIS[pais],
-    ciudades: ciudades.filter((c) => c.pais === pais).map((c) => ({ slug: c.slug, nombre: c.nombre })),
-  }));
 
   const controles = (
     <FormularioVivo ariaLabel="Filtros de búsqueda">
@@ -132,8 +127,6 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
       </header>
 
       <BuscadorReserva
-        ciudadSlug={ciudad.slug}
-        paises={paises}
         categorias={CATEGORIAS.map(([slug, nombre]) => ({ slug, nombre }))}
         dias={dias}
         franjas={franjas}

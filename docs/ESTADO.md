@@ -719,3 +719,12 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - **Caja**: el cobro de saldo permite elegir la fecha del turno y buscar por cliente o código. El servidor ya aceptaba cualquier reserva confirmada del local; la restricción era solo de la UI.
 
 Verificación: `npm run typecheck`, `npm test` (20/20), `npm run build` y ESLint sobre los archivos tocados, todo en verde. Pendiente: repetir en producción el flujo de jugador logueado (confirmación sin hold) y el cobro de saldo con fecha futura.
+
+## Ubicación única en la web pública del jugador (sin migraciones)
+
+- **Selector único arriba a la derecha** (`components/landing/SelectorCiudad.tsx`, en `Navegacion`): muestra la ciudad activa o "Elegir ciudad" en la primera visita. Lista Argentina y España con sus ciudades activas de `cities`. Al elegir guarda `tuki_ciudad` y refresca la vista. En 320 px entra junto al logo y el menú.
+- **Sin repeticiones**: se quitó el desplegable de ciudad de la portada (queda deporte) y de `/reservar` (quedan deporte, día y franja). Se quitó "Cambiar ciudad" del pie.
+- **Sin bloqueos**: `ciudadOIr` ya no redirige a `/ciudad`. Sin cookie usa Rafaela por defecto y la pantalla no cambia.
+- **Rutas de compatibilidad**: `/ciudad` redirige a `/reservar`. `/ciudad/elegir` sigue guardando la cookie y, si el slug es inválido, redirige a `/reservar`.
+- Verificación: capturas en 320 px y 1280 px, sin desborde horizontal a 320 px. Cambiar a Madrid guarda la cookie `madrid` y `/reservar` muestra "Locales publicados en Madrid".
+- Pendiente: el modal de bienvenida de primera visita no se implementó. Sin cookie, la lista muestra Rafaela aunque el selector diga "Elegir ciudad".

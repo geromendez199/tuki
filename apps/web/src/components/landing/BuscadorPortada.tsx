@@ -6,7 +6,7 @@ const campo =
   'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca';
 
 // Buscador de la portada. Muestra estado de envío mientras pasa a /ciudad/elegir y luego a /reservar.
-export function BuscadorPortada({ ciudades, deportes }: { ciudades: { slug: string; nombre: string; provincia: string }[]; deportes: { slug: string; texto: string }[] }) {
+export function BuscadorPortada({ deportes }: { deportes: { slug: string; texto: string }[] }) {
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
@@ -18,7 +18,7 @@ export function BuscadorPortada({ ciudades, deportes }: { ciudades: { slug: stri
 
   return (
     <form
-      action="/ciudad/elegir"
+      action="/reservar"
       method="get"
       onSubmit={() => setEnviando(true)}
       aria-label="Buscar una cancha"
@@ -26,26 +26,16 @@ export function BuscadorPortada({ ciudades, deportes }: { ciudades: { slug: stri
     >
       <div className="flex flex-col gap-2">
         <h2 className="text-2xl font-semibold tracking-tight text-texto">Buscar una cancha</h2>
-        <p className="text-base text-texto-2">Elegí ciudad y deporte. Te mostramos los horarios libres.</p>
+        <p className="text-base text-texto-2">Elegí el deporte. Te mostramos los horarios libres de la ciudad que tenés arriba a la derecha.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-2">
-          <label htmlFor="portada-ciudad" className="text-sm font-semibold text-texto">Ciudad</label>
-          <select id="portada-ciudad" name="slug" required defaultValue="" className={campo}>
-            <option value="" disabled>Elegí una ciudad</option>
-            {ciudades.map((c) => (
-              <option key={c.slug} value={c.slug}>{c.nombre}, {c.provincia}</option>
-            ))}
-          </select>
-        </div>
-        <div className="flex min-w-0 flex-col gap-2">
-          <label htmlFor="portada-deporte" className="text-sm font-semibold text-texto">Deporte</label>
-          <select id="portada-deporte" name="categoria" defaultValue="" className={campo}>
-            {deportes.map((d) => (
-              <option key={d.slug} value={d.slug}>{d.texto}</option>
-            ))}
-          </select>
-        </div>
+      <div className="flex min-w-0 flex-col gap-2">
+        <label htmlFor="portada-deporte" className="text-sm font-semibold text-texto">Deporte</label>
+        <select id="portada-deporte" name="categoria" defaultValue="" className={campo}>
+          <option value="">Todos los deportes</option>
+          {deportes.map((d) => (
+            <option key={d.slug} value={d.slug}>{d.texto}</option>
+          ))}
+        </select>
       </div>
       <div className="flex flex-col gap-2">
         <button

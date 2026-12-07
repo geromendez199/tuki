@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { CIUDAD_POR_DEFECTO, COOKIE_CIUDAD, type Ciudad, type Moneda, type Pais } from '@/lib/ciudad';
@@ -36,10 +36,9 @@ export async function tieneCiudadElegida(): Promise<boolean> {
   return almacen.has(COOKIE_CIUDAD);
 }
 
-/** Para páginas de turnos: sin ciudad elegida, manda a elegir país y ciudad. */
+/** Ciudad para las páginas de turnos. Nunca redirige: sin cookie usa la ciudad por defecto, y el selector del menú permite cambiarla. */
 export async function ciudadOIr(): Promise<Ciudad> {
-  if (!(await tieneCiudadElegida())) redirect('/ciudad');
   const ciudad = await ciudadActual();
-  if (!ciudad) redirect('/ciudad');
+  if (!ciudad) notFound();
   return ciudad;
 }
