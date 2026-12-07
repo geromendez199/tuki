@@ -4,6 +4,11 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.18";
+  };
   public: {
     Tables: {
       audit_log: {
@@ -1596,8 +1601,158 @@ export type Database = {
         };
       };
       actualizar_turno_fijo: {
-        Args: { p_nombre: string; p_notas: string; p_recurrente_id: string; p_telefono: string };
+        Args: {
+          p_nombre: string;
+          p_notas: string;
+          p_recurrente_id: string;
+          p_telefono: string;
+        };
         Returns: Json;
+      };
+      admin_buscar_persona_por_email: {
+        Args: { p_email: string };
+        Returns: {
+          apellido: string;
+          creado_en: string;
+          dni: string;
+          es_admin_general: boolean;
+          id: string;
+          nombre: string;
+        }[];
+      };
+      admin_cambiar_estado_local: {
+        Args: { p_estado: string; p_motivo?: string; p_venue_id: string };
+        Returns: {
+          actualizado_en: string;
+          amenities: NonNullable<Json>;
+          barrio: string | null;
+          cancelacion_horas: number;
+          ciudad_id: string;
+          creado_en: string;
+          descripcion: string;
+          direccion: string;
+          estado: string;
+          fotos: string[];
+          id: string;
+          latitud: number | null;
+          logo_estado: string;
+          logo_path: string | null;
+          longitud: number | null;
+          medios_cobro: string[];
+          nombre: string;
+          pausado_whatsapp: boolean;
+          politica_cancelacion: string;
+          referencia_acceso: string | null;
+          sena_porcentaje: number;
+          slug: string;
+          whatsapp: string | null;
+          zona_horaria: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "venues";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_editar_local: {
+        Args: {
+          p_ciudad_id: string;
+          p_nombre: string;
+          p_sena_porcentaje: number;
+          p_slug: string;
+          p_venue_id: string;
+        };
+        Returns: {
+          actualizado_en: string;
+          amenities: NonNullable<Json>;
+          barrio: string | null;
+          cancelacion_horas: number;
+          ciudad_id: string;
+          creado_en: string;
+          descripcion: string;
+          direccion: string;
+          estado: string;
+          fotos: string[];
+          id: string;
+          latitud: number | null;
+          logo_estado: string;
+          logo_path: string | null;
+          longitud: number | null;
+          medios_cobro: string[];
+          nombre: string;
+          pausado_whatsapp: boolean;
+          politica_cancelacion: string;
+          referencia_acceso: string | null;
+          sena_porcentaje: number;
+          slug: string;
+          whatsapp: string | null;
+          zona_horaria: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "venues";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_guardar_ciudad: {
+        Args: {
+          p_activa: boolean;
+          p_id: string;
+          p_moneda: string;
+          p_nombre: string;
+          p_pais: string;
+          p_provincia: string;
+          p_slug: string;
+          p_zona_horaria: string;
+        };
+        Returns: {
+          activa: boolean;
+          creado_en: string;
+          id: string;
+          moneda: string;
+          nombre: string;
+          pais: string;
+          provincia: string;
+          slug: string;
+          zona_horaria: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "cities";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      admin_listar_ciudades: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          activa: boolean;
+          id: string;
+          locales: number;
+          moneda: string;
+          nombre: string;
+          pais: string;
+          provincia: string;
+          slug: string;
+          zona_horaria: string;
+        }[];
+      };
+      admin_listar_locales: {
+        Args: { p_busqueda?: string; p_ciudad_id?: string; p_estado?: string };
+        Returns: {
+          canchas: number;
+          ciudad: string;
+          ciudad_id: string;
+          creado_en: string;
+          estado: string;
+          id: string;
+          nombre: string;
+          pais: string;
+          slug: string;
+          titulares: number;
+        }[];
       };
       admin_listar_personas: {
         Args: { p_busqueda?: string; p_limite?: number };
@@ -1611,6 +1766,32 @@ export type Database = {
           rol: string;
           telefono: string;
         }[];
+      };
+      admin_locales_de_persona: {
+        Args: { p_user_id: string };
+        Returns: {
+          estado: string;
+          nombre: string;
+          rol: string;
+          slug: string;
+          venue_id: string;
+        }[];
+      };
+      admin_reasignar_titular: {
+        Args: { p_user_id: string; p_venue_id: string };
+        Returns: undefined;
+      };
+      admin_registrar_clave_temporal: {
+        Args: { p_user_id: string };
+        Returns: undefined;
+      };
+      admin_resumen_plataforma: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      admin_soy_admin_general: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
       };
       agregar_extra_reserva: {
         Args: { p_booking_id: string; p_cantidad: number; p_extra_id: string };
@@ -1862,7 +2043,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      cancelar_reserva_recurrente: { Args: { p_recurrente_id: string }; Returns: Json };
+      cancelar_reserva_recurrente: {
+        Args: { p_recurrente_id: string };
+        Returns: Json;
+      };
       configurar_moderacion: {
         Args: { p_fotos: boolean; p_logos: boolean; p_torneos: boolean };
         Returns: {
@@ -2120,7 +2304,11 @@ export type Database = {
         }[];
       };
       disponibilidad: {
-        Args: { p_duracion_minutos?: number; p_fecha: string; p_resource_id: string };
+        Args: {
+          p_duracion_minutos?: number;
+          p_fecha: string;
+          p_resource_id: string;
+        };
         Returns: {
           disponible: boolean;
           precio_centavos: number;
@@ -2140,8 +2328,14 @@ export type Database = {
           zona_horaria: string;
         }[];
       };
-      expirar_reservas_pendientes: { Args: Record<PropertyKey, never>; Returns: number };
-      extender_turno_fijo: { Args: { p_recurrente_id: string; p_semanas?: number }; Returns: Json };
+      expirar_reservas_pendientes: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
+      extender_turno_fijo: {
+        Args: { p_recurrente_id: string; p_semanas?: number };
+        Returns: Json;
+      };
       guardar_categoria: {
         Args: {
           p_activa?: boolean;
@@ -2187,7 +2381,11 @@ export type Database = {
         };
       };
       guardar_cuenta_cobro: {
-        Args: { p_cuenta_referencia?: string; p_proveedor: string; p_venue_id: string };
+        Args: {
+          p_cuenta_referencia?: string;
+          p_proveedor: string;
+          p_venue_id: string;
+        };
         Returns: {
           actualizado_en: string;
           cuenta_referencia: string | null;
@@ -2469,7 +2667,10 @@ export type Database = {
         };
       };
       levantar_bloqueo: { Args: { p_bloqueo_id: string }; Returns: Json };
-      liberar_fecha_turno_fijo: { Args: { p_booking_id: string }; Returns: Json };
+      liberar_fecha_turno_fijo: {
+        Args: { p_booking_id: string };
+        Returns: Json;
+      };
       listar_busquedas: {
         Args: {
           p_category_id?: string;
@@ -2571,7 +2772,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      marcar_notificacion: { Args: { p_estado: string; p_id: string }; Returns: undefined };
+      marcar_notificacion: {
+        Args: { p_estado: string; p_id: string };
+        Returns: undefined;
+      };
       mi_perfil: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2705,12 +2909,21 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      ordenar_fotos_local: { Args: { p_ids: string[]; p_venue_id: string }; Returns: undefined };
+      ordenar_fotos_local: {
+        Args: { p_ids: string[]; p_venue_id: string };
+        Returns: undefined;
+      };
       pausar_turno_fijo: { Args: { p_recurrente_id: string }; Returns: Json };
-      precio_turno: { Args: { p_inicia_en: string; p_resource_id: string }; Returns: number };
+      precio_turno: {
+        Args: { p_inicia_en: string; p_resource_id: string };
+        Returns: number;
+      };
       puntaje_local: { Args: { p_venue_id: string }; Returns: Json };
       quitar_foto_local: { Args: { p_foto_id: string }; Returns: string };
-      quitar_miembro_local: { Args: { p_user_id: string; p_venue_id: string }; Returns: undefined };
+      quitar_miembro_local: {
+        Args: { p_user_id: string; p_venue_id: string };
+        Returns: undefined;
+      };
       reactivar_turno_fijo: {
         Args: { p_recurrente_id: string; p_semanas?: number };
         Returns: Json;
@@ -2734,7 +2947,10 @@ export type Database = {
           isSetofReturn: true;
         };
       };
-      reemplazar_horarios: { Args: { p_horarios: Json; p_venue_id: string }; Returns: number };
+      reemplazar_horarios: {
+        Args: { p_horarios: Json; p_venue_id: string };
+        Returns: number;
+      };
       registrar_foto_local: {
         Args: { p_path: string; p_venue_id: string };
         Returns: {
@@ -2946,14 +3162,30 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      revocar_enlace_turno: { Args: { p_booking_id: string }; Returns: undefined };
+      revocar_enlace_turno: {
+        Args: { p_booking_id: string };
+        Returns: undefined;
+      };
       servidor_alta_perfil: {
-        Args: { p_apellido: string; p_dni: string; p_nombre: string; p_user_id: string };
+        Args: {
+          p_apellido: string;
+          p_dni: string;
+          p_nombre: string;
+          p_user_id: string;
+        };
         Returns: undefined;
       };
       servidor_buscar_cuenta_dni: { Args: { p_dni: string }; Returns: string };
-      servidor_definir_clave: { Args: { p_clave: string; p_user_id: string }; Returns: undefined };
-      servidor_verificar_clave: { Args: { p_clave: string; p_user_id: string }; Returns: Json };
+      servidor_definir_clave: {
+        Args: { p_clave: string; p_user_id: string };
+        Returns: undefined;
+      };
+      servidor_verificar_clave: {
+        Args: { p_clave: string; p_user_id: string };
+        Returns: Json;
+      };
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number };
+      show_trgm: { Args: { "": string }; Returns: string[] };
     };
     Enums: {
       [_ in never]: never;
@@ -2978,7 +3210,9 @@ export type Tables<
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
       DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R;
@@ -3002,7 +3236,9 @@ export type TablesInsert<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I;
     }
@@ -3025,7 +3261,9 @@ export type TablesUpdate<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never) = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U;
     }
@@ -3048,7 +3286,9 @@ export type Enums<
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never) = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
@@ -3063,7 +3303,9 @@ export type CompositeTypes<
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never) = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
   ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
