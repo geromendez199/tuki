@@ -2479,6 +2479,12 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      levantar_bloqueo: {
+        Args: {
+          p_bloqueo_id: string
+        }
+        Returns: Json
+      }
       liberar_fecha_turno_fijo: {
         Args: { p_booking_id: string }
         Returns: Json

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { CabeceraVista } from './CabeceraVista';
 import { DetalleTurno } from './DetalleTurno';
 import { FormularioBloqueo } from './FormularioBloqueo';
@@ -11,8 +11,8 @@ import { Segmentado } from './Controles';
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ESTADO_CLASE, ETIQUETA_ESTADO, etiquetaCasillero, fechaLarga, turnosActivos } from './datos';
 import { useConsulta } from './useConsulta';
 import { usePanel } from './PanelProvider';
-import { listarBloqueos, listarHorarios, listarTurnos, MOTIVOS_BLOQUEO, sumarDias } from '@/lib/api/panel';
-import type { Bloqueo, FichaLocal, FiltroEstado, HorarioLibre, Turno } from '@/types/panel';
+import { levantarBloqueo, listarBloqueos, listarHorarios, listarTurnos, MOTIVOS_BLOQUEO, sumarDias } from '@/lib/api/panel';
+import { ErrorPanel, type Bloqueo, type FichaLocal, type FiltroEstado, type HorarioLibre, type Turno } from '@/types/panel';
 import { Icono } from '@/components/Icon';
 import { EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { EstadoError } from '@/components/ui/EstadoError';
@@ -65,7 +65,7 @@ export function PanelTurnos() {
 }
 
 function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
-  const { versionTurnos } = usePanel();
+  const { versionTurnos, avisar } = usePanel();
   const [fecha, setFecha] = useState(hoy);
   const [texto, setTexto] = useState('');
   const [filtro, setFiltro] = useState<FiltroEstado>('todos');
@@ -75,6 +75,14 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
   const [seccion, setSeccion] = useState<Seccion>('agenda');
   const agenda = seccion === 'agenda';
   const cerrar = useCallback(() => setAbierto(null), []);
+  // Levantar un bloqueo pide doble toque: el primero marca, el segundo confirma. Se desarma solo a los 4 segundos.
+  const [confirmarId, setConfirmarId] = useState<string | null>(null);
+  const [levantando, setLevantando] = useState<string | null>(null);
+  useEffect(() => {
+    if (!confirmarId) return;
+    const t = setTimeout(() => setConfirmarId(null), 4000);
+    return () => clearTimeout(t);
+  }, [confirmarId]);
 
   // Cada cambio de fecha o escritura de turnos vuelve a consultar al servidor.
   const consulta = useConsulta(() => listarTurnos(ficha, fecha), JSON.stringify([fecha, versionTurnos, recarga]));
@@ -96,6 +104,25 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
     setFiltro('todos');
   };
   const recargar = () => setRecarga((n) => n + 1);
+  const tocarLevantar = async (b: Bloqueo) => {
+    if (levantando) return;
+    if (confirmarId !== b.id) {
+      setConfirmarId(b.id);
+      return;
+    }
+    setConfirmarId(null);
+    setLevantando(b.id);
+    try {
+      await levantarBloqueo(b.id);
+      avisar('Bloqueo levantado. La cancha vuelve a estar disponible.');
+      recargar();
+    } catch (err) {
+      avisar(err instanceof ErrorPanel ? err.message : 'No pudimos levantar el bloqueo. Probá de nuevo.', 'error');
+    } finally {
+      setLevantando(null);
+    }
+  };
+  const botonLevantar = { confirmarId, levantando, onTocar: tocarLevantar };
 
   return (
     <div className="flex flex-col gap-6">
@@ -153,12 +180,12 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
         <EstadoError mensaje={consulta.error ?? bloqueos.error ?? grilla.error ?? ''} onReintentar={recargar} />
       ) : vista === 'grilla' ? (
         <>
-          <BloqueosDelDia bloqueos={bloqueos.datos ?? []} />
-          <Grilla ficha={ficha} turnos={todos} bloqueos={bloqueos.datos ?? []} horarios={grilla.datos ?? []} onTurno={(t) => setAbierto({ turno: t })} onLibre={(inicial) => setAbierto({ nuevo: true, inicial })} />
+          <BloqueosDelDia bloqueos={bloqueos.datos ?? []} {...botonLevantar} />
+          <Grilla ficha={ficha} turnos={todos} bloqueos={bloqueos.datos ?? []} horarios={grilla.datos ?? []} onTurno={(t) => setAbierto({ turno: t })} onLibre={(inicial) => setAbierto({ nuevo: true, inicial })} {...botonLevantar} />
         </>
       ) : (
         <>
-          <BloqueosDelDia bloqueos={bloqueos.datos ?? []} />
+          <BloqueosDelDia bloqueos={bloqueos.datos ?? []} {...botonLevantar} />
           <p aria-live="polite" className="text-sm text-texto-2">
             {visibles.length} {visibles.length === 1 ? 'turno' : 'turnos'}
           </p>
@@ -204,7 +231,11 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
 }
 
 /** Bloqueos del día, por encima de la agenda. Un bloqueo no cancela turnos: se listan aparte. */
-function BloqueosDelDia({ bloqueos }: { bloqueos: Bloqueo[] }) {
+type LevantarProps = { confirmarId: string | null; levantando: string | null; onTocar: (b: Bloqueo) => void };
+
+const vigente = (b: Bloqueo) => new Date(b.terminaEn).getTime() > Date.now();
+
+function BloqueosDelDia({ bloqueos, ...levantar }: { bloqueos: Bloqueo[] } & LevantarProps) {
   if (bloqueos.length === 0) return null;
   return (
     <section aria-labelledby="bloqueos-dia" className="flex flex-col gap-3">
@@ -217,6 +248,17 @@ function BloqueosDelDia({ bloqueos }: { bloqueos: Bloqueo[] }) {
               <span className="block text-base text-texto">{b.cancha} · {ETIQUETA_MOTIVO[b.motivo] ?? b.motivo}</span>
               {b.detalle ? <span className="block text-sm text-texto-2">{b.detalle}</span> : null}
             </span>
+            {vigente(b) ? (
+              <button
+                type="button"
+                onClick={() => levantar.onTocar(b)}
+                disabled={levantar.levantando !== null}
+                aria-label={`${levantar.confirmarId === b.id ? 'Confirmar: levantar' : 'Levantar'} bloqueo de ${b.cancha}, ${b.hora} a ${b.horaFin}`}
+                className="inline-flex min-h-12 shrink-0 items-center rounded-sm border border-marca px-4 text-sm font-semibold text-marca transition-colors duration-300 hover:bg-marca-suave disabled:opacity-60"
+              >
+                {levantar.levantando === b.id ? 'Levantando…' : levantar.confirmarId === b.id ? 'Tocá otra vez' : 'Levantar bloqueo'}
+              </button>
+            ) : null}
           </li>
         ))}
       </ul>
@@ -228,13 +270,16 @@ type GrillaProps = {
   ficha: FichaLocal;
   turnos: Turno[];
   bloqueos: Bloqueo[];
+  confirmarId: string | null;
+  levantando: string | null;
+  onTocar: (b: Bloqueo) => void;
   horarios: HorarioLibre[][];
   onTurno: (t: Turno) => void;
   onLibre: (inicial: { canchaId: string; iniciaEn: string }) => void;
 };
 
 /** Hora por cancha. Las filas salen de los horarios que publica el servidor para ese día. */
-function Grilla({ ficha, turnos, bloqueos, horarios, onTurno, onLibre }: GrillaProps) {
+function Grilla({ ficha, turnos, bloqueos, horarios, onTurno, onLibre, confirmarId, levantando, onTocar }: GrillaProps) {
   const activos = turnosActivos(turnos);
   const filas = [...new Map(horarios.flat().map((h) => [h.iniciaEn, h.hora])).entries()].sort(([a], [b]) => a.localeCompare(b));
 
@@ -284,13 +329,20 @@ function Grilla({ ficha, turnos, bloqueos, horarios, onTurno, onLibre }: GrillaP
                         <span className="max-w-full truncate text-sm font-semibold">{t.cliente}</span>
                         <span className="text-xs">{etiquetaCasillero(t).texto}{t.recurringId ? ' · Turno fijo' : ''}</span>
                       </button>
-                    ) : bloqueo ? (
-                      <span
-                        aria-label={`${hora}, ${c.nombre}: bloqueado por ${ETIQUETA_MOTIVO[bloqueo.motivo] ?? bloqueo.motivo}`}
-                        className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl bg-superficie-hundida px-3 py-2 text-left"
+                    ) : bloqueo && vigente(bloqueo) ? (
+                      <button
+                        type="button"
+                        onClick={() => onTocar(bloqueo)}
+                        disabled={levantando !== null}
+                        aria-label={`${hora}, ${c.nombre}: bloqueado por ${ETIQUETA_MOTIVO[bloqueo.motivo] ?? bloqueo.motivo}. ${confirmarId === bloqueo.id ? 'Tocá otra vez para levantar el bloqueo' : 'Levantar bloqueo'}`}
+                        className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl bg-superficie-hundida px-3 py-2 text-left transition-colors duration-300 hover:bg-superficie-hundida/70 disabled:opacity-60"
                       >
-                        <span className="text-sm font-semibold text-texto">Bloqueado</span>
+                        <span className="text-sm font-semibold text-texto">{levantando === bloqueo.id ? 'Levantando…' : confirmarId === bloqueo.id ? 'Tocá otra vez' : 'Bloqueado'}</span>
                         <span className="max-w-full truncate text-xs text-texto-2">{ETIQUETA_MOTIVO[bloqueo.motivo] ?? bloqueo.motivo}</span>
+                      </button>
+                    ) : bloqueo ? (
+                      <span className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl bg-superficie-hundida px-3 py-2 text-left">
+                        <span className="text-sm font-semibold text-texto-2">Bloqueo vencido</span>
                       </span>
                     ) : horario?.disponible ? (
                       <button

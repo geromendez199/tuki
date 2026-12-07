@@ -16,7 +16,7 @@ import {
 import { fechaLocal } from '@/lib/publico';
 import type { FichaLocal, Local, MedioCobro, Movimiento, NuevoMovimiento, NuevoTurno, Turno } from '@/types/panel';
 
-export type Tono = 'ok' | 'error';
+export type Tono = 'ok' | 'aviso' | 'error';
 /** Estado del acceso y de la carga inicial del panel. */
 export type Carga = 'cargando' | 'sin_sesion' | 'sin_local' | 'listo' | 'error';
 
@@ -62,7 +62,7 @@ export function PanelProvider({ children }: { children: ReactNode }) {
   const avisar = useCallback((texto: string, tono: Tono = 'ok') => {
     setMensaje({ texto, tono });
     if (temporizador.current) clearTimeout(temporizador.current);
-    temporizador.current = setTimeout(() => setMensaje(null), tono === 'error' ? 5000 : 3500);
+    temporizador.current = setTimeout(() => setMensaje(null), tono === 'ok' ? 3500 : 5000);
   }, []);
 
   useEffect(() => () => {

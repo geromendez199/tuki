@@ -1007,3 +1007,13 @@ export async function crearBloqueoDescubiertas(ficha: FichaLocal, datos: Omit<Nu
   }
   return { reservasAfectadas: afectadas, canchas: ids.length };
 }
+
+/** Levanta un bloqueo vigente. El servidor valida permisos, que siga activo y deja constancia en la auditoría. */
+export async function levantarBloqueo(bloqueoId: string): Promise<void> {
+  const { error } = await supabase.rpc('levantar_bloqueo', { p_bloqueo_id: bloqueoId });
+  if (error) {
+    if (error.message === 'bloqueo_no_activo') throw new ErrorPanel('Ese bloqueo ya terminó.', 'validacion');
+    if (error.message === 'bloqueo_no_encontrado') throw new ErrorPanel('Ese bloqueo ya no existe. Recargá la agenda.', 'validacion');
+    throw aErrorPanel(error);
+  }
+}

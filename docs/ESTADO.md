@@ -669,7 +669,18 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
   - La agenda muestra "Bloqueos del día" sobre la lista y la grilla. En la grilla, el casillero aparece como "Bloqueado · motivo" y no se ofrece como libre.
   - `crear_bloqueo` no cancela turnos. Si el rango tiene turnos activos, el aviso lo dice y pide revisarlos.
   - Las canchas descubiertas se bloquean con una llamada por cancha. Si una falla, las anteriores quedan guardadas y el mensaje indica cuántas.
-- Pendiente: no existe RPC ni política para levantar o borrar un bloqueo. Hace falta definir si se agrega una RPC (migración nueva, requiere autorización).
+- Levantar bloqueos: ver la migración #3 abajo.
 - Pendiente: la grilla pública de `/v/[slug]` depende de `disponibilidad`; confirmar que descuenta bloqueos del servidor antes de dar por cerrado el punto.
 - Verificación: `npm run typecheck` sin errores; `npm run lint -w @tuki/web` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
 - No verificado: pantallas con sesión real (falta cuenta de prueba), auditoría visual en 320 a 2560 px, y el flujo de bloqueo en navegador.
+
+## Migración #3: levantar bloqueos de cancha (07/12/2026)
+
+- Migración `20261207130000_levantar_bloqueo` aplicada al remoto (`eikipkjfbwibdullbjrh`). Agrega `levantar_bloqueo(p_bloqueo_id uuid)`: `security definer`, `search_path = ''`, valida `privado.puede_administrar(venue_id)`, rechaza bloqueos ya terminados (`bloqueo_no_activo`), borra la fila y escribe en `audit_log` (`accion = levantar_bloqueo`) con el bloqueo original. Grants verificados: anon no ejecuta, authenticated sí; `prosecdef = true`; `proconfig = search_path=""`.
+- Verificado en remoto: con un id inexistente devuelve `bloqueo_no_encontrado` (P0002). La rama de permiso denegado no se probó: requiere una sesión autenticada.
+- `disponibilidad` descuenta `venue_blocks` (verificado en la definición vigente: `not exists` sobre `venue_blocks` por cancha o local completo). La grilla pública `/v/[slug]` usa esa función, así que el bloqueo se refleja allí.
+- UI en `/panel/turnos`: "Levantar bloqueo" en "Bloqueos del día" y en el casillero "Bloqueado" de la grilla. Doble toque: el primero marca, el segundo confirma; se desarma a los 4 segundos. Los bloqueos ya terminados no ofrecen la acción.
+- Tono `aviso` (ámbar, `alerta-suave`) agregado a `Tono`. El aviso de bloqueo con turnos reservados lo usa; ya no aparece como error rojo.
+- `database.types.ts`: agregada la entrada de `levantar_bloqueo` a mano, en el orden alfabético del bloque. Pendiente: regenerarlo con CLI o MCP para confirmar que la CI lo acepte.
+- Verificación local: `typecheck` sin errores; `lint` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
+- No verificado: pantallas con sesión real (falta cuenta de prueba), auditoría visual en 320 a 2560 px, y la confirmación de doble toque en navegador.

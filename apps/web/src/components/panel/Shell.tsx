@@ -131,7 +131,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <p
             role={mensaje.tono === 'error' ? 'alert' : 'status'}
             className={`pointer-events-auto rounded-full px-5 py-3 text-sm font-medium shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-xl ${
-              mensaje.tono === 'error' ? 'bg-error text-fondo' : 'bg-texto text-fondo'
+              mensaje.tono === 'error' ? 'bg-error text-fondo' : mensaje.tono === 'aviso' ? 'bg-alerta-suave text-alerta' : 'bg-texto text-fondo'
             }`}
           >
             {mensaje.texto}

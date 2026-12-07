@@ -54,7 +54,7 @@ export function FormularioBloqueo({ ficha, fecha, onGuardado, onCancelar }: Prop
       if (n > 0) {
         avisar(
           `Bloqueo guardado${canchas}. ${n === 1 ? 'Queda 1 turno reservado' : `Quedan ${n} turnos reservados`} dentro del horario: el bloqueo no los cancela. Revisalos en la agenda.`,
-          'error',
+          'aviso',
         );
       } else {
         avisar(`Bloqueo guardado${canchas}.`);
