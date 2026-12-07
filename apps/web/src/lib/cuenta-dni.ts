@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { SUPABASE_CLAVE_PUBLICABLE, SUPABASE_URL } from '@tuki/core/src/backend/config';
+import { clasificarDocumento, normalizarDocumento } from '@tuki/core/src/domain/documento';
 
 // Ingreso por DNI y clave de 6 dígitos. Sólo servidor.
 // La clave de la persona nunca es la contraseña de Auth: Auth recibe una contraseña aleatoria que
@@ -10,12 +11,13 @@ import { SUPABASE_CLAVE_PUBLICABLE, SUPABASE_URL } from '@tuki/core/src/backend/
 export const DOMINIO_CUENTAS = 'cuentas.tuki-app.com.ar';
 
 export function emailDeDni(dni: string) {
-  return `dni-${dni}@${DOMINIO_CUENTAS}`;
+  return `dni-${dni.toLowerCase()}@${DOMINIO_CUENTAS}`;
 }
 
+// DNI argentino, DNI español o NIE. Devuelve el documento normalizado (mayúsculas, sin puntos ni espacios) o null.
 export function validarDni(valor: unknown): string | null {
-  const dni = typeof valor === 'string' ? valor.replace(/\D/g, '') : '';
-  return /^[0-9]{7,8}$/.test(dni) ? dni : null;
+  if (typeof valor !== 'string') return null;
+  return clasificarDocumento(normalizarDocumento(valor))?.valor ?? null;
 }
 
 export function validarClave(valor: unknown): string | null {

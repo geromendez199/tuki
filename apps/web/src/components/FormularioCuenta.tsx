@@ -73,7 +73,7 @@ export function FormularioCuenta({ modo, volver }: { modo: Modo; volver?: string
       if (errorSesion) {
         setError(
           modo === 'registrarse'
-            ? 'Tu cuenta se creó, pero no pudimos abrir la sesión en este navegador. Ingresá con tu DNI y clave.'
+            ? 'Tu cuenta se creó, pero no pudimos abrir la sesión en este navegador. Ingresá con tu DNI o NIE y clave.'
             : 'No pudimos guardar tu sesión en este navegador. Probá de nuevo.',
         );
         setEnviando(false);
@@ -87,7 +87,7 @@ export function FormularioCuenta({ modo, volver }: { modo: Modo; volver?: string
     }
   }
 
-  const titulo = modo === 'ingresar' ? 'Ingresar con tu DNI' : 'Crear cuenta';
+  const titulo = modo === 'ingresar' ? 'Ingresar con tu DNI o NIE' : 'Crear cuenta';
   const boton = modo === 'ingresar' ? 'Ingresar' : 'Crear cuenta';
   const cargando = modo === 'ingresar' ? 'Ingresando…' : 'Creando cuenta…';
 
@@ -97,8 +97,8 @@ export function FormularioCuenta({ modo, volver }: { modo: Modo; volver?: string
         <h1 className="text-3xl font-bold text-texto">{titulo}</h1>
         <p className="text-base text-texto-2">
           {modo === 'ingresar'
-            ? 'Usá el DNI y la clave de 6 dígitos que elegiste.'
-            : 'Necesitamos tu nombre y tu DNI para confirmar tus turnos. La clave de 6 dígitos es sólo para tu cuenta.'}
+            ? 'Usá tu DNI o NIE y la clave de 6 dígitos que elegiste.'
+            : 'Necesitamos tu nombre y tu DNI o NIE para confirmar tus turnos. La clave de 6 dígitos es sólo para tu cuenta.'}
         </p>
       </header>
 
@@ -116,8 +116,8 @@ export function FormularioCuenta({ modo, volver }: { modo: Modo; volver?: string
           </>
         ) : null}
         <div>
-          <label htmlFor={`${id}-dni`} className="text-base font-semibold text-texto">DNI</label>
-          <input id={`${id}-dni`} name="dni" required inputMode="numeric" autoComplete="username" maxLength={10} disabled={enviando} className={CAMPO} />
+          <label htmlFor={`${id}-dni`} className="text-base font-semibold text-texto">DNI o NIE</label>
+          <input id={`${id}-dni`} name="dni" required inputMode="text" autoCapitalize="characters" autoComplete="username" maxLength={12} disabled={enviando} placeholder="Ej.: 30123456 o X1234567L" className={CAMPO} />
         </div>
         <div>
           <label htmlFor={`${id}-clave`} className="text-base font-semibold text-texto">Clave de 6 dígitos</label>
