@@ -25,6 +25,8 @@ import { EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { EstadoError } from '@/components/ui/EstadoError';
 import { EstadoVacio } from '@/components/ui/EstadoVacio';
 import { Icono } from '@/components/Icon';
+import { CobrosLocal } from './CobrosLocal';
+import { TarifasLocal } from './TarifasLocal';
 
 const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
 const TITULO = 'text-lg font-semibold tracking-tight text-texto';
@@ -32,10 +34,11 @@ const CASILLA = 'flex min-h-12 items-center gap-3 text-base text-texto';
 const ESTADO_FOTO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobada: 'Publicada', oculta: 'Oculta' };
 const ESTADO_LOGO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
 const MAX_FOTOS = 6;
-type SeccionLocal = 'general' | 'canchas' | 'horarios' | 'fotos';
+type SeccionLocal = 'general' | 'canchas' | 'tarifas' | 'horarios' | 'fotos';
 const SECCIONES: { valor: SeccionLocal; texto: string }[] = [
   { valor: 'general', texto: 'General' },
   { valor: 'canchas', texto: 'Canchas' },
+  { valor: 'tarifas', texto: 'Tarifas' },
   { valor: 'horarios', texto: 'Horarios' },
   { valor: 'fotos', texto: 'Fotos y logo' },
 ];
@@ -44,7 +47,8 @@ type Estado = { mensaje: string; tono: 'ok' | 'error' } | null;
 
 /** Edición de la ficha del local: datos, fotos, logo y canchas. Usa las mismas RPC que antes tenía /local. */
 export function EdicionLocal() {
-  const { ficha: fichaPanel, carga, reintentar } = usePanel();
+  const { ficha: fichaPanel, carga, reintentar, local } = usePanel();
+  const puedeEditar = local?.rol === 'owner' || local?.rol === 'plataforma';
   const venueId = fichaPanel?.id ?? '';
   const moneda = fichaPanel?.moneda ?? 'ARS';
   const [version, setVersion] = useState(0);
@@ -96,11 +100,17 @@ export function EdicionLocal() {
             <>
               <PublicacionLocal venueId={venueId} canchasActivas={datos.datos.canchas.filter((c) => c.activo).length} onOk={avisar} />
               <FichaForm key={`ficha-${version}`} venueId={venueId} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
+              {fichaPanel ? (
+                <CobrosLocal venueId={venueId} senaInicial={fichaPanel.senaPorcentaje} puedeEditar={puedeEditar} onOk={avisar} onError={fallar} />
+              ) : null}
               <CuentaLocal />
             </>
           ) : null}
           {seccion === 'canchas' ? (
             <CanchasSeccion venueId={venueId} canchas={datos.datos.canchas} categorias={datos.datos.categorias} moneda={moneda} onOk={avisar} />
+          ) : null}
+          {seccion === 'tarifas' && fichaPanel ? (
+            <TarifasLocal ficha={fichaPanel} canchas={datos.datos.canchas} puedeEditar={puedeEditar} onOk={avisar} onError={fallar} />
           ) : null}
           {seccion === 'horarios' ? <HorariosLocal venueId={venueId} onOk={avisar} /> : null}
           {seccion === 'fotos' ? (

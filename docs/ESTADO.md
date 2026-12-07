@@ -647,3 +647,16 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - Verificación: `npm run typecheck` sin errores; `npm run lint -w @tuki/web` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
 - No verificado: pantallas de turnos fijos con sesión real (falta cuenta de prueba) y auditoría visual en 320 a 2560 px. Tampoco se probó en Safari iOS ni en Android.
 - Pendiente: `database.types.ts` fue regenerado con el MCP de Supabase, no con la CLI; confirmar que la CI lo acepte.
+
+## Tarifas por franja y cobros en `/panel/local` (07/12/2026, sin migraciones nuevas)
+
+- Usa las funciones ya existentes en la base: `guardar_tarifa` (tabla `pricing_rules`), `guardar_cuenta_cobro` (tabla `venue_payment_accounts`) y `actualizar_local` para la seña.
+- Tarifas (sección "Tarifas"): alta y edición por nombre, cancha (o todas), días, franja (00:00 = medianoche), precio en la moneda del local, prioridad y vigencia. No se borran: se activan o desactivan.
+- Precios dinámicos: ya estaban conectados en el servidor. `precio_turno` lee `pricing_rules`; `disponibilidad` (grilla pública `/v/[slug]`) y `crear_hold` (reserva) usan `precio_turno`. No hubo que cambiar nada para que la grilla refleje las tarifas.
+- Cobros y señas (sección "General"): medio de cobro (transferencia, Mercado Pago o efectivo) y alias o CBU (120 caracteres). Porcentaje de seña (0 a 100). Solo el titular edita; el resto ve los datos en lectura.
+- `guardarSenaPorcentaje` lee los campos actuales de `venues` y los devuelve a `actualizar_local`, porque esa RPC reemplaza todos sus campos.
+- Limitación: el comprobante `/reserva/[codigo]` todavía no muestra alias ni CBU. `consultar_reserva` no devuelve datos de cobro; agregarlo exige una migración nueva, pendiente de autorización.
+- Limitación: el aviso de seña en el formulario de turnos (`ficha.senaPorcentaje`) se actualiza al recargar el panel.
+- Limitación: la base permite una sola cuenta de cobro por local (`venue_payment_accounts` tiene clave primaria `venue_id`).
+- Verificación: `npm run typecheck` sin errores; `npm run lint -w @tuki/web` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
+- No verificado: las pantallas con sesión real (falta cuenta de prueba), la auditoría visual en 320 a 2560 px, y que la seña se refleje en el formulario de turnos sin recargar.

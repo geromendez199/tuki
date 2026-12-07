@@ -150,3 +150,29 @@ export type TramoHorario = { diaSemana: number; abreMin: number; cierraMin: numb
 
 /** Estado del local en la base. Pendiente = oculto; activo = publicado. Suspendido y archivado los administra Tuki. */
 export type EstadoLocal = 'pendiente' | 'activo' | 'suspendido' | 'archivado';
+
+/** Regla de precio por franja: sobreescribe el precio base de una cancha o de todo el local. */
+export type Tarifa = {
+  readonly id: string;
+  /** null = aplica a todas las canchas del local. */
+  canchaId: string | null;
+  cancha: string;
+  etiqueta: string;
+  /** 0 = domingo ... 6 = sábado. null = todos los días. */
+  dias: number[] | null;
+  /** Minutos desde medianoche en la zona del local. */
+  desdeMin: number;
+  hastaMin: number;
+  precioCentavos: number;
+  /** Si dos reglas coinciden, gana la de mayor prioridad. */
+  prioridad: number;
+  vigenteDesde: string | null;
+  vigenteHasta: string | null;
+  activa: boolean;
+};
+
+export type NuevaTarifa = Omit<Tarifa, 'cancha' | 'id'> & { id: string | null };
+
+export type ProveedorCobro = 'mercado_pago' | 'transferencia' | 'efectivo';
+export type CuentaCobro = { proveedor: ProveedorCobro | null; referencia: string };
+

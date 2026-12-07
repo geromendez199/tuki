@@ -21,6 +21,10 @@ import type {
   Movimiento,
   NuevoMovimiento,
   NuevoTurno,
+  NuevaTarifa,
+  ProveedorCobro,
+  CuentaCobro,
+  Tarifa,
   TipoMovimiento,
   Turno,
   TurnoFijo,
@@ -62,6 +66,8 @@ const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel }> = {
   ciudad_no_disponible: { texto: 'Esa ciudad todavía no recibe locales.', codigo: 'validacion' },
   zona_horaria_invalida: { texto: 'La zona horaria de la ciudad no es válida.', codigo: 'validacion' },
   sesion_requerida: { texto: 'Tu sesión venció. Volvé a ingresar.', codigo: 'sesion' },
+  tarifa_no_encontrada: { texto: 'Esa tarifa ya no existe. Recargá la lista.', codigo: 'no_encontrado' },
+  local_no_encontrado: { texto: 'No encontramos el local.', codigo: 'no_encontrado' },
   turno_fijo_solapado: { texto: 'Ese horario ya tiene un turno fijo en esa cancha. Elegí otra hora o cancha.', codigo: 'conflicto' },
   falta_telefono: { texto: 'Para un turno fijo hace falta un teléfono de contacto.', codigo: 'validacion' },
   telefono_invalido: { texto: 'El teléfono no es válido. Escribilo con código de área.', codigo: 'validacion' },
@@ -750,3 +756,127 @@ export async function darDeBajaTurnoFijo(recurrenteId: string): Promise<void> {
   if (error) throw aErrorPanel(error);
 }
 
+
+// ---- Tarifas por franja y cobros del local ----
+
+/** Las RPC declaran algunos parámetros opcionales como obligatorios; en SQL aceptan null. */
+const sinValor = <T,>(v: T | null): T => v as T;
+
+const COLUMNAS_TARIFA =
+  'id, resource_id, etiqueta, dias_semana, desde_min, hasta_min, precio_centavos, prioridad, vigente_desde, vigente_hasta, activa, resources(nombre)';
+
+type FilaTarifa = {
+  id: string;
+  resource_id: string | null;
+  etiqueta: string;
+  dias_semana: number[] | null;
+  desde_min: number;
+  hasta_min: number;
+  precio_centavos: number;
+  prioridad: number;
+  vigente_desde: string | null;
+  vigente_hasta: string | null;
+  activa: boolean;
+  resources: { nombre: string } | null;
+};
+
+/** Tarifas del local: activas primero, después por prioridad. Las inactivas se conservan como historial. */
+export async function listarTarifas(ficha: FichaLocal): Promise<Tarifa[]> {
+  const { data, error } = await supabase
+    .from('pricing_rules')
+    .select(COLUMNAS_TARIFA)
+    .eq('venue_id', ficha.id)
+    .order('activa', { ascending: false })
+    .order('prioridad', { ascending: false })
+    .order('creado_en');
+  if (error) throw aErrorPanel(error);
+  return ((data ?? []) as unknown as FilaTarifa[]).map((f) => ({
+    id: f.id,
+    canchaId: f.resource_id,
+    cancha: f.resources?.nombre ?? 'Todas las canchas',
+    etiqueta: f.etiqueta,
+    dias: f.dias_semana ? f.dias_semana.map(Number) : null,
+    desdeMin: f.desde_min,
+    hastaMin: f.hasta_min,
+    precioCentavos: Number(f.precio_centavos),
+    prioridad: f.prioridad,
+    vigenteDesde: f.vigente_desde,
+    vigenteHasta: f.vigente_hasta,
+    activa: f.activa,
+  }));
+}
+
+/** Crea o actualiza una tarifa. El servidor valida permisos, franja y precio; no se borra: se desactiva. */
+export async function guardarTarifa(ficha: FichaLocal, t: NuevaTarifa): Promise<void> {
+  const etiqueta = t.etiqueta.trim();
+  if (etiqueta.length < 2) throw new ErrorPanel('Ponele un nombre a la tarifa, por ejemplo "Tarde" o "Nocturna con luz".', 'validacion');
+  if (!Number.isInteger(t.precioCentavos) || t.precioCentavos < 0) throw new ErrorPanel('El precio no es válido.', 'validacion');
+  if (t.hastaMin <= t.desdeMin) throw new ErrorPanel('La franja tiene que terminar después de empezar.', 'validacion');
+  const { error } = await supabase.rpc('guardar_tarifa', {
+    p_venue_id: ficha.id,
+    p_id: sinValor<string>(t.id),
+    p_resource_id: sinValor<string>(t.canchaId),
+    p_etiqueta: etiqueta,
+    p_dias_semana: sinValor<number[]>(t.dias),
+    p_desde_min: t.desdeMin,
+    p_hasta_min: t.hastaMin,
+    p_precio_centavos: t.precioCentavos,
+    p_prioridad: t.prioridad,
+    p_vigente_desde: sinValor<string>(t.vigenteDesde),
+    p_vigente_hasta: sinValor<string>(t.vigenteHasta),
+    p_activa: t.activa,
+  });
+  if (error) throw aErrorPanel(error);
+}
+
+/** Cuenta de cobro del local. Solo el titular la lee completa: el resto recibe vacío. */
+export async function obtenerCuentaCobro(venueId: string): Promise<CuentaCobro> {
+  const { data, error } = await supabase
+    .from('venue_payment_accounts')
+    .select('proveedor, cuenta_referencia')
+    .eq('venue_id', venueId)
+    .maybeSingle();
+  if (error) throw aErrorPanel(error);
+  return {
+    proveedor: (data?.proveedor as ProveedorCobro | undefined) ?? null,
+    referencia: data?.cuenta_referencia ?? '',
+  };
+}
+
+/** Guarda alias o CBU y el medio de cobro. La base admite una sola cuenta por local. */
+export async function guardarCuentaCobro(venueId: string, proveedor: ProveedorCobro, referencia: string): Promise<void> {
+  const ref = referencia.trim();
+  if (ref.length > 120) throw new ErrorPanel('El alias o CBU no puede superar los 120 caracteres.', 'validacion');
+  const { error } = await supabase.rpc('guardar_cuenta_cobro', {
+    p_venue_id: venueId,
+    p_proveedor: proveedor,
+    p_cuenta_referencia: ref === '' ? undefined : ref,
+  });
+  if (error) throw aErrorPanel(error);
+}
+
+/**
+ * Cambia el porcentaje de seña. `actualizar_local` reemplaza todos sus campos, así que se leen
+ * los actuales y se devuelven sin cambios: solo cambia la seña.
+ */
+export async function guardarSenaPorcentaje(venueId: string, porcentaje: number): Promise<void> {
+  if (!Number.isInteger(porcentaje) || porcentaje < 0 || porcentaje > 100) {
+    throw new ErrorPanel('La seña tiene que ser un número entero entre 0 y 100.', 'validacion');
+  }
+  const { data: actual, error: errorLectura } = await supabase
+    .from('venues')
+    .select('descripcion, cancelacion_horas, politica_cancelacion, amenities, fotos')
+    .eq('id', venueId)
+    .single();
+  if (errorLectura) throw aErrorPanel(errorLectura);
+  const { error } = await supabase.rpc('actualizar_local', {
+    p_venue_id: venueId,
+    p_descripcion: actual.descripcion,
+    p_sena_porcentaje: porcentaje,
+    p_cancelacion_horas: actual.cancelacion_horas,
+    p_politica_cancelacion: actual.politica_cancelacion,
+    p_amenities: actual.amenities,
+    p_fotos: actual.fotos,
+  });
+  if (error) throw aErrorPanel(error);
+}
