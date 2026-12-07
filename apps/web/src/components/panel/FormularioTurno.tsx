@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA, fechaLarga } from './datos';
 import { usePanel } from './PanelProvider';
 import { useConsulta } from './useConsulta';
-import { listarHorarios } from '@/lib/api/panel';
+import { crearTurnoFijo, listarHorarios, SEMANAS_ABONO, type SemanasAbono } from '@/lib/api/panel';
 import { importe } from '@/lib/publico';
 import { ErrorPanel, type FichaLocal } from '@/types/panel';
 
@@ -15,13 +15,15 @@ type Props = {
   onGuardado: () => void;
   onCancelar: () => void;
 };
-type Errores = { cliente?: string; hora?: string };
+type Errores = { cliente?: string; telefono?: string; hora?: string };
 
 /** Alta de un turno a nombre de un cliente. Horarios, precio, seña y solapamientos los decide el servidor. */
 export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar }: Props) {
-  const { crearTurno, avisar, versionTurnos } = usePanel();
+  const { crearTurno, refrescarTurnos, avisar, versionTurnos } = usePanel();
   const [cliente, setCliente] = useState('');
   const [telefono, setTelefono] = useState('');
+  const [fijo, setFijo] = useState(false);
+  const [semanas, setSemanas] = useState<SemanasAbono>(8);
   const [canchaId, setCanchaId] = useState(inicial?.canchaId ?? ficha.canchas[0]?.id ?? '');
   const [elegido, setElegido] = useState(inicial?.iniciaEn ?? '');
   const [confirmar, setConfirmar] = useState(true);
@@ -43,16 +45,23 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
     const nuevos: Errores = {};
     if (cliente.trim().length < 2) nuevos.cliente = 'Escribí el nombre de quien reserva.';
     if (!iniciaEn) nuevos.hora = 'Elegí un horario libre.';
+    if (fijo && telefono.trim().length < 8) nuevos.telefono = 'Para un turno fijo necesitamos un teléfono con código de área.';
     setErrores(nuevos);
-    if (nuevos.cliente || nuevos.hora) return;
+    if (nuevos.cliente || nuevos.hora || nuevos.telefono) return;
     setEnviando(true);
     try {
-      const t = await crearTurno({ canchaId, iniciaEn, cliente, telefono, confirmar });
-      avisar(t.estado === 'pendiente' ? 'Turno cargado. Queda esperando la seña.' : 'Turno cargado y confirmado');
+      if (fijo) {
+        const { turnosCreados } = await crearTurnoFijo(ficha, { canchaId, fecha, iniciaEn, cliente, telefono, semanas });
+        refrescarTurnos();
+        avisar(`Turno fijo cargado: ${turnosCreados} ${turnosCreados === 1 ? 'semana' : 'semanas'} reservadas`);
+      } else {
+        const t = await crearTurno({ canchaId, iniciaEn, cliente, telefono, confirmar });
+        avisar(t.estado === 'pendiente' ? 'Turno cargado. Queda esperando la seña.' : 'Turno cargado y confirmado');
+      }
       onGuardado();
     } catch (err) {
       if (err instanceof ErrorPanel && err.codigo === 'conflicto') setErrores({ hora: err.message });
-      else if (err instanceof ErrorPanel && err.codigo === 'validacion') setErrores({ cliente: err.message });
+      else if (err instanceof ErrorPanel && err.codigo === 'validacion') setErrores(err.message.includes('teléfono') ? { telefono: err.message } : { cliente: err.message });
       else avisar(err instanceof ErrorPanel ? err.message : 'No pudimos cargar el turno. Probá de nuevo.', 'error');
     } finally {
       setEnviando(false);
@@ -82,8 +91,20 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
       </div>
 
       <div className="flex flex-col gap-2">
-        <label htmlFor="turno-telefono" className={ETIQUETA}>Teléfono (opcional)</label>
-        <input id="turno-telefono" value={telefono} onChange={(e) => setTelefono(e.target.value)} type="tel" inputMode="tel" autoComplete="off" className={CAMPO} />
+        <label htmlFor="turno-telefono" className={ETIQUETA}>{fijo ? 'Teléfono' : 'Teléfono (opcional)'}</label>
+        <input
+          id="turno-telefono"
+          value={telefono}
+          onChange={(e) => setTelefono(e.target.value)}
+          type="tel"
+          inputMode="tel"
+          autoComplete="off"
+          required={fijo}
+          aria-invalid={Boolean(errores.telefono)}
+          aria-describedby={errores.telefono ? 'turno-telefono-error' : undefined}
+          className={CAMPO}
+        />
+        {errores.telefono ? <p id="turno-telefono-error" role="alert" className="text-sm text-error">{errores.telefono}</p> : null}
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -114,7 +135,25 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
         {errores.hora ?? horarios.error ?? (horario ? `Precio del turno: ${importe(horario.precioCentavos, ficha.moneda)}` : 'Elegí otra cancha u otro día.')}
       </p>
 
-      {pideSena ? (
+      <div className="flex flex-col gap-3 rounded-2xl bg-superficie-hundida p-4">
+        <label className="flex min-h-11 items-start gap-3 text-base text-texto">
+          <input type="checkbox" checked={fijo} onChange={(e) => setFijo(e.target.checked)} className="mt-1 size-5 shrink-0 accent-marca" />
+          <span>
+            Repetir todas las semanas (Turno fijo)
+            <span className="block text-sm text-texto-2">Reserva este mismo día y hora cada semana. Si una fecha ya está ocupada, el turno no se carga.</span>
+          </span>
+        </label>
+        {fijo ? (
+          <div className="flex flex-col gap-2">
+            <label htmlFor="turno-semanas" className={ETIQUETA}>Cantidad de semanas</label>
+            <select id="turno-semanas" value={semanas} onChange={(e) => setSemanas(Number(e.target.value) as SemanasAbono)} className={CAMPO}>
+              {SEMANAS_ABONO.map((n) => <option key={n} value={n}>{n} semanas</option>)}
+            </select>
+          </div>
+        ) : null}
+      </div>
+
+      {pideSena && !fijo ? (
         <label className="flex min-h-11 items-start gap-3 text-base text-texto">
           <input type="checkbox" checked={confirmar} onChange={(e) => setConfirmar(e.target.checked)} className="mt-1 size-5 shrink-0 accent-marca" />
           <span>
@@ -129,7 +168,7 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
       <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-end">
         <button type="button" onClick={onCancelar} className={BOTON_SECUNDARIO}>Volver</button>
         <button type="submit" disabled={enviando || horarios.cargando} className={BOTON_PRIMARIO}>
-          {enviando ? 'Cargando…' : 'Cargar turno'}
+          {enviando ? 'Cargando…' : fijo ? 'Cargar turno fijo' : 'Cargar turno'}
         </button>
       </div>
     </form>

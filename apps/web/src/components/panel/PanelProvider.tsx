@@ -38,6 +38,8 @@ type Ctx = {
   /** Cambia con cada escritura de turnos para que las vistas vuelvan a consultar. */
   versionTurnos: number;
   crearTurno: (datos: NuevoTurno) => Promise<Turno>;
+  /** Vuelve a consultar la agenda y los turnos de hoy tras una escritura hecha fuera del provider (turnos fijos). */
+  refrescarTurnos: () => void;
   cambiarEstado: (turno: Turno, estado: EstadoDestino) => Promise<Turno>;
   registrarSena: (turno: Turno, medio: MedioCobro) => Promise<Turno>;
   registrarMovimiento: (datos: NuevoMovimiento) => Promise<Movimiento>;
@@ -132,6 +134,8 @@ export function PanelProvider({ children }: { children: ReactNode }) {
     [ficha, reflejar],
   );
 
+  const refrescarTurnos = useCallback(() => setVersionTurnos((v) => v + 1), []);
+
   const cambiarEstado = useCallback(
     async (turno: Turno, estado: EstadoDestino) => {
       if (!ficha) throw new Error('Panel sin local cargado');
@@ -176,13 +180,14 @@ export function PanelProvider({ children }: { children: ReactNode }) {
       movimientos: datos?.movimientos ?? [],
       versionTurnos,
       crearTurno,
+      refrescarTurnos,
       cambiarEstado,
       registrarSena,
       registrarMovimiento,
       mensaje,
       avisar,
     }),
-    [carga, reintentar, locales, elegirLocal, ficha, hoy, datos, versionTurnos, crearTurno, cambiarEstado, registrarSena, registrarMovimiento, mensaje, avisar],
+    [carga, reintentar, locales, elegirLocal, ficha, hoy, datos, versionTurnos, crearTurno, refrescarTurnos, cambiarEstado, registrarSena, registrarMovimiento, mensaje, avisar],
   );
   return <PanelCtx.Provider value={valor}>{children}</PanelCtx.Provider>;
 }

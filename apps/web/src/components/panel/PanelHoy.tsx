@@ -17,7 +17,7 @@ import { Icono } from '@/components/Icon';
 type Abierto = { nuevo: true } | { turno: Turno } | null;
 
 export function PanelHoy() {
-  const { ficha, hoy, turnos, movimientos, carga, reintentar } = usePanel();
+  const { ficha, hoy, turnos, movimientos, carga, reintentar, refrescarTurnos } = usePanel();
   const [abierto, setAbierto] = useState<Abierto>(null);
   const cerrar = useCallback(() => setAbierto(null), []);
 
@@ -128,7 +128,7 @@ export function PanelHoy() {
 
       <Hoja abierta={abierto !== null} onCerrar={cerrar} titulo={abierto && 'turno' in abierto ? 'Turno' : 'Nuevo turno'}>
         {abierto && 'turno' in abierto ? (
-          <DetalleTurno key={abierto.turno.id} ficha={ficha} turno={abierto.turno} onCerrar={cerrar} />
+          <DetalleTurno key={abierto.turno.id} ficha={ficha} turno={abierto.turno} onCerrar={cerrar} onCambio={refrescarTurnos} />
         ) : abierto ? (
           <FormularioTurno ficha={ficha} fecha={hoy} onGuardado={cerrar} onCancelar={cerrar} />
         ) : null}

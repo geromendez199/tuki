@@ -23,6 +23,7 @@ import type {
   NuevoTurno,
   TipoMovimiento,
   Turno,
+  TurnoFijo,
 } from '@/types/panel';
 import { ErrorPanel } from '@/types/panel';
 
@@ -61,6 +62,19 @@ const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel }> = {
   ciudad_no_disponible: { texto: 'Esa ciudad todavía no recibe locales.', codigo: 'validacion' },
   zona_horaria_invalida: { texto: 'La zona horaria de la ciudad no es válida.', codigo: 'validacion' },
   sesion_requerida: { texto: 'Tu sesión venció. Volvé a ingresar.', codigo: 'sesion' },
+  turno_fijo_solapado: { texto: 'Ese horario ya tiene un turno fijo en esa cancha. Elegí otra hora o cancha.', codigo: 'conflicto' },
+  falta_telefono: { texto: 'Para un turno fijo hace falta un teléfono de contacto.', codigo: 'validacion' },
+  telefono_invalido: { texto: 'El teléfono no es válido. Escribilo con código de área.', codigo: 'validacion' },
+  nombre_invalido: { texto: 'Escribí el nombre de quien reserva (al menos 2 letras).', codigo: 'validacion' },
+  notas_muy_largas: { texto: 'Las notas son demasiado largas. Acortalas.', codigo: 'validacion' },
+  abono_vencido: { texto: 'El abono ya venció. Cargá un turno fijo nuevo.', codigo: 'conflicto' },
+  ya_es_turno_fijo: { texto: 'Este turno ya es parte de un turno fijo.', codigo: 'conflicto' },
+  no_es_turno_fijo: { texto: 'Este turno no es parte de un turno fijo.', codigo: 'validacion' },
+  sena_cobrada: { texto: 'Ya se cobró la seña de este abono. No se puede pausar: cancelalo o seguí con el turno.', codigo: 'conflicto' },
+  turno_pasado: { texto: 'Ese turno ya pasó.', codigo: 'validacion' },
+  fuera_de_horario: { texto: 'Ese horario queda fuera del horario de atención del local.', codigo: 'validacion' },
+  turno_fijo_no_encontrado: { texto: 'Ese turno fijo ya no existe.', codigo: 'no_encontrado' },
+  semanas_fuera_de_rango: { texto: 'Elegí 8, 12 o 26 semanas.', codigo: 'validacion' },
 };
 
 type ErrorServidor = { code?: string; message?: string; name?: string; status?: number };
@@ -173,7 +187,7 @@ const ESTADO_A_BASE = {
 export type EstadoDestino = keyof typeof ESTADO_A_BASE;
 
 const COLUMNAS_TURNO =
-  'id, codigo, resource_id, contacto_nombre, contacto_telefono, inicia_en, termina_en, estado, monto_total_centavos, monto_sena_centavos, sena_cobrada_en, resources(nombre)';
+  'id, codigo, resource_id, contacto_nombre, contacto_telefono, inicia_en, termina_en, estado, monto_total_centavos, monto_sena_centavos, sena_cobrada_en, recurring_booking_id, resources(nombre)';
 
 type FilaTurno = {
   id: string;
@@ -187,6 +201,7 @@ type FilaTurno = {
   monto_total_centavos: number;
   monto_sena_centavos: number;
   sena_cobrada_en: string | null;
+  recurring_booking_id: string | null;
   resources: { nombre: string } | null;
 };
 
@@ -205,6 +220,7 @@ function aTurno(f: FilaTurno, zona: string, cancha?: string): Turno {
     totalCentavos: Number(f.monto_total_centavos),
     senaCentavos: Number(f.monto_sena_centavos),
     senaCobrada: f.sena_cobrada_en !== null,
+    recurringId: f.recurring_booking_id,
   };
 }
 
@@ -575,3 +591,162 @@ export async function crearLocal(d: DatosAltaLocal): Promise<{ id: string; nombr
   const fila = data as unknown as { id: string; nombre: string };
   return { id: fila.id, nombre: fila.nombre };
 }
+
+// ---- Turnos fijos (abonos semanales) ----
+// Las escrituras van por RPC security definer: el servidor valida permisos, solapamientos, seña y plazos.
+// La lectura usa RLS: el personal del local ve sus turnos fijos y sus ocurrencias.
+
+const COLUMNAS_FIJO =
+  'id, resource_id, dia_semana, inicio_min, fin_min, nombre_cliente, telefono, fecha_inicio, fecha_fin, estado, notas, resources(nombre)';
+
+type FilaFijo = {
+  id: string;
+  resource_id: string;
+  dia_semana: number;
+  inicio_min: number;
+  fin_min: number;
+  nombre_cliente: string;
+  telefono: string;
+  fecha_inicio: string;
+  fecha_fin: string | null;
+  estado: string;
+  notas: string | null;
+  resources: { nombre: string } | null;
+};
+
+/** Turnos fijos del local (activos y pausados), por día y hora, con sus semanas que quedan reservadas. */
+export async function listarTurnosFijos(ficha: FichaLocal): Promise<TurnoFijo[]> {
+  const { data, error } = await supabase
+    .from('recurring_bookings')
+    .select(COLUMNAS_FIJO)
+    .eq('venue_id', ficha.id)
+    .neq('estado', 'cancelada')
+    .order('dia_semana')
+    .order('inicio_min');
+  if (error) throw aErrorPanel(error);
+  const filas = (data ?? []) as unknown as FilaFijo[];
+  if (filas.length === 0) return [];
+
+  const { data: futuras, error: errorFuturas } = await supabase
+    .from('bookings')
+    .select('recurring_booking_id, inicia_en')
+    .in('recurring_booking_id', filas.map((f) => f.id))
+    .in('estado', ['pending_payment', 'confirmed'])
+    .gte('inicia_en', new Date().toISOString())
+    .order('inicia_en');
+  if (errorFuturas) throw aErrorPanel(errorFuturas);
+
+  const conteo = new Map<string, { n: number; ultimo: string }>();
+  for (const b of (futuras ?? []) as { recurring_booking_id: string; inicia_en: string }[]) {
+    const previo = conteo.get(b.recurring_booking_id);
+    conteo.set(b.recurring_booking_id, { n: (previo?.n ?? 0) + 1, ultimo: b.inicia_en });
+  }
+
+  return filas.map((f) => {
+    const c = conteo.get(f.id);
+    return {
+      id: f.id,
+      canchaId: f.resource_id,
+      cancha: f.resources?.nombre ?? ficha.canchas.find((k) => k.id === f.resource_id)?.nombre ?? 'Cancha',
+      diaSemana: f.dia_semana,
+      inicioMin: f.inicio_min,
+      finMin: f.fin_min,
+      cliente: f.nombre_cliente,
+      telefono: f.telefono,
+      fechaInicio: f.fecha_inicio,
+      fechaFin: f.fecha_fin,
+      estado: f.estado === 'pausada' ? 'pausada' : 'activa',
+      notas: f.notas,
+      semanasRestantes: c?.n ?? 0,
+      ultimoTurno: c ? fechaDeInstante(new Date(c.ultimo), ficha.zonaHoraria) : null,
+    };
+  });
+}
+
+/** Día de la semana (0 = domingo) de una fecha YYYY-MM-DD, sin depender de la zona del navegador. */
+function diaDeLaSemana(ymd: string): number {
+  const [a, m, d] = ymd.split('-').map(Number);
+  return new Date(Date.UTC(a ?? 1970, (m ?? 1) - 1, d ?? 1)).getUTCDay();
+}
+
+export type DatosTurnoFijo = {
+  canchaId: string;
+  /** Fecha YYYY-MM-DD del primer turno. Define el día de la semana del abono. */
+  fecha: string;
+  /** Inicio en la zona del local. */
+  iniciaEn: string;
+  cliente: string;
+  telefono: string;
+  semanas: SemanasAbono;
+};
+
+export const SEMANAS_ABONO = [8, 12, 26] as const;
+export type SemanasAbono = (typeof SEMANAS_ABONO)[number];
+
+/** Crea un turno fijo: genera una ocurrencia por semana y rechaza el turno si alguna se pisa. */
+export async function crearTurnoFijo(ficha: FichaLocal, d: DatosTurnoFijo): Promise<{ turnosCreados: number }> {
+  const nombre = d.cliente.trim();
+  if (nombre.length < 2) throw new ErrorPanel('Escribí el nombre de quien reserva.', 'validacion');
+  if (d.telefono.trim() === '') throw new ErrorPanel('Para un turno fijo hace falta un teléfono de contacto.', 'validacion');
+  const { data, error } = await supabase.rpc('crear_reserva_recurrente', {
+    p_resource_id: d.canchaId,
+    p_dia_semana: diaDeLaSemana(d.fecha),
+    p_inicio_min: minutosLocales(new Date(d.iniciaEn), ficha.zonaHoraria),
+    p_nombre: nombre,
+    p_telefono: d.telefono.trim(),
+    p_semanas: d.semanas,
+    p_fecha_inicio: d.fecha,
+  });
+  if (error) throw aErrorPanel(error);
+  return { turnosCreados: Number((data as { turnos_creados?: number } | null)?.turnos_creados ?? 0) };
+}
+
+/** Convierte un turno suelto en turno fijo, tomando su día y hora. Devuelve el id del turno fijo. */
+export async function convertirEnTurnoFijo(bookingId: string, semanas: SemanasAbono): Promise<string> {
+  const { data, error } = await supabase.rpc('convertir_reserva_en_turno_fijo', { p_booking_id: bookingId, p_semanas: semanas });
+  if (error) throw aErrorPanel(error);
+  const id = (data as { turno_fijo_id?: string } | null)?.turno_fijo_id;
+  if (!id) throw new ErrorPanel('No pudimos convertir el turno. Probá de nuevo.', 'servidor');
+  return id;
+}
+
+/** Libera solo esa fecha del abono: el turno se cancela y el resto de las semanas sigue igual. */
+export async function liberarFechaTurnoFijo(bookingId: string): Promise<void> {
+  const { error } = await supabase.rpc('liberar_fecha_turno_fijo', { p_booking_id: bookingId });
+  if (error) throw aErrorPanel(error);
+}
+
+export async function extenderTurnoFijo(recurrenteId: string, semanas: SemanasAbono): Promise<number> {
+  const { data, error } = await supabase.rpc('extender_turno_fijo', { p_recurrente_id: recurrenteId, p_semanas: semanas });
+  if (error) throw aErrorPanel(error);
+  return Number((data as { turnos_creados?: number } | null)?.turnos_creados ?? 0);
+}
+
+export async function pausarTurnoFijo(recurrenteId: string): Promise<void> {
+  const { error } = await supabase.rpc('pausar_turno_fijo', { p_recurrente_id: recurrenteId });
+  if (error) throw aErrorPanel(error);
+}
+
+export async function reactivarTurnoFijo(recurrenteId: string, semanas: SemanasAbono): Promise<number> {
+  const { data, error } = await supabase.rpc('reactivar_turno_fijo', { p_recurrente_id: recurrenteId, p_semanas: semanas });
+  if (error) throw aErrorPanel(error);
+  return Number((data as { turnos_creados?: number } | null)?.turnos_creados ?? 0);
+}
+
+/** Cambia nombre, teléfono y notas del abono y de sus ocurrencias futuras. */
+export async function actualizarTurnoFijo(recurrenteId: string, d: { cliente: string; telefono: string; notas: string }): Promise<void> {
+  const { error } = await supabase.rpc('actualizar_turno_fijo', {
+    p_recurrente_id: recurrenteId,
+    p_nombre: d.cliente.trim(),
+    p_telefono: d.telefono.trim(),
+    p_notas: d.notas.trim(),
+  });
+  if (error) throw aErrorPanel(error);
+}
+
+/** Da de baja el abono: cancela las ocurrencias futuras. Las pasadas quedan como historial. */
+export async function darDeBajaTurnoFijo(recurrenteId: string): Promise<void> {
+  const { error } = await supabase.rpc('cancelar_reserva_recurrente', { p_recurrente_id: recurrenteId });
+  if (error) throw aErrorPanel(error);
+}
+

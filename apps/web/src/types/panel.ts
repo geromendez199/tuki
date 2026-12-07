@@ -38,6 +38,8 @@ export type Turno = {
   totalCentavos: number; // dinero siempre en centavos (bigint en la base)
   senaCentavos: number;
   senaCobrada: boolean;
+  /** Turno fijo al que pertenece este turno (abono semanal), o null si es un turno suelto. */
+  recurringId: string | null;
 };
 
 export type NuevoTurno = {
@@ -47,6 +49,26 @@ export type NuevoTurno = {
   telefono: string;
   /** Si es true y el local pide seña, el turno se confirma sin esperar el cobro. */
   confirmar: boolean;
+};
+
+/** Turno fijo semanal (abono). `diaSemana` sigue la base: 0 = domingo ... 6 = sábado. */
+export type TurnoFijo = {
+  readonly id: string;
+  canchaId: string;
+  cancha: string;
+  diaSemana: number;
+  inicioMin: number;
+  finMin: number;
+  cliente: string;
+  telefono: string;
+  fechaInicio: string;
+  fechaFin: string | null;
+  estado: 'activa' | 'pausada';
+  notas: string | null;
+  /** Ocurrencias futuras todavía reservadas. Cero si está pausado o vencido. */
+  semanasRestantes: number;
+  /** Fecha YYYY-MM-DD en la zona del local de la última ocurrencia futura, o null. */
+  ultimoTurno: string | null;
 };
 
 export type HorarioLibre = { iniciaEn: string; hora: string; precioCentavos: number; disponible: boolean };

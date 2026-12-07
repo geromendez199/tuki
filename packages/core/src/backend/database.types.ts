@@ -1,8 +1,6 @@
 // Generado con: npx supabase gen types typescript --schema public (CLI, sin formatear, como exige la CI).
 // Fuente: cadena de migraciones de supabase/migrations (igual que la CI). Regenerar tras cada migración.
 // No editar a mano: regenerar después de cada migración.
-
-
 export type Json =
   | string
   | number
@@ -828,6 +826,7 @@ export type Database = {
           id: string
           inicio_min: number
           nombre_cliente: string
+          notas: string | null
           resource_id: string
           telefono: string
           venue_id: string
@@ -844,6 +843,7 @@ export type Database = {
           id?: string
           inicio_min: number
           nombre_cliente: string
+          notas?: string | null
           resource_id: string
           telefono: string
           venue_id: string
@@ -859,6 +859,7 @@ export type Database = {
           id?: string
           inicio_min?: number
           nombre_cliente?: string
+          notas?: string | null
           resource_id?: string
           telefono?: string
           venue_id?: string
@@ -1602,6 +1603,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      actualizar_turno_fijo: {
+        Args: {
+          p_nombre: string
+          p_notas: string
+          p_recurrente_id: string
+          p_telefono: string
+        }
+        Returns: Json
+      }
       admin_listar_personas: {
         Args: { p_busqueda?: string; p_limite?: number }
         Returns: {
@@ -1912,6 +1922,10 @@ export type Database = {
       }
       consultar_reserva: { Args: { p_codigo: string }; Returns: Json }
       contacto_interes: { Args: { p_interes_id: string }; Returns: string }
+      convertir_reserva_en_turno_fijo: {
+        Args: { p_booking_id: string; p_semanas?: number }
+        Returns: Json
+      }
       crear_bloqueo: {
         Args: {
           p_detalle: string
@@ -2135,6 +2149,10 @@ export type Database = {
       expirar_reservas_pendientes: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      extender_turno_fijo: {
+        Args: { p_recurrente_id: string; p_semanas?: number }
+        Returns: Json
       }
       guardar_categoria: {
         Args: {
@@ -2461,6 +2479,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      liberar_fecha_turno_fijo: {
+        Args: { p_booking_id: string }
+        Returns: Json
+      }
       listar_busquedas: {
         Args: {
           p_category_id?: string
@@ -2692,12 +2714,17 @@ export type Database = {
         Args: { p_ids: string[]; p_venue_id: string }
         Returns: undefined
       }
+      pausar_turno_fijo: { Args: { p_recurrente_id: string }; Returns: Json }
       precio_turno: {
         Args: { p_inicia_en: string; p_resource_id: string }
         Returns: number
       }
       puntaje_local: { Args: { p_venue_id: string }; Returns: Json }
       quitar_foto_local: { Args: { p_foto_id: string }; Returns: string }
+      reactivar_turno_fijo: {
+        Args: { p_recurrente_id: string; p_semanas?: number }
+        Returns: Json
+      }
       reclamar_notificaciones: {
         Args: { p_lote?: number }
         Returns: {

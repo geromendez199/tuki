@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { CabeceraVista } from './CabeceraVista';
 import { DetalleTurno } from './DetalleTurno';
 import { FormularioTurno } from './FormularioTurno';
+import { TurnosFijos } from './TurnosFijos';
 import { Hoja } from './Hoja';
 import { Segmentado } from './Controles';
 import { BOTON_PRIMARIO, CAMPO, ESTADO_CLASE, ETIQUETA_ESTADO, etiquetaCasillero, fechaLarga, turnosActivos } from './datos';
@@ -23,6 +24,12 @@ const FILTROS: { valor: FiltroEstado; texto: string }[] = [
   { valor: 'todos', texto: 'Todos' },
   { valor: 'activos', texto: 'Activos' },
   { valor: 'pendientes', texto: 'Esperan seña' },
+];
+
+type Seccion = 'agenda' | 'fijos';
+const SECCIONES: { valor: Seccion; texto: string }[] = [
+  { valor: 'agenda', texto: 'Agenda' },
+  { valor: 'fijos', texto: 'Turnos fijos' },
 ];
 
 const VISTAS: { valor: Vista; texto: string }[] = [
@@ -62,6 +69,8 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
   const [vista, setVista] = useState<Vista>('grilla');
   const [abierto, setAbierto] = useState<Abierto>(null);
   const [recarga, setRecarga] = useState(0);
+  const [seccion, setSeccion] = useState<Seccion>('agenda');
+  const agenda = seccion === 'agenda';
   const cerrar = useCallback(() => setAbierto(null), []);
 
   // Cada cambio de fecha o escritura de turnos vuelve a consultar al servidor.
@@ -100,6 +109,9 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
         }
       />
 
+      <Segmentado etiqueta="Sección" opciones={SECCIONES} valor={seccion} onCambio={setSeccion} />
+
+      {agenda ? (
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" onClick={() => setFecha(sumarDias(fecha, -1))} className={BOTON_DIA}>Día anterior</button>
         <label htmlFor="turnos-fecha" className="sr-only">Fecha</label>
@@ -107,8 +119,9 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
         <button type="button" onClick={() => setFecha(sumarDias(fecha, 1))} className={BOTON_DIA}>Día siguiente</button>
         {fecha !== hoy ? <button type="button" onClick={() => setFecha(hoy)} className={BOTON_DIA}>Volver a hoy</button> : null}
       </div>
+      ) : null}
 
-      {vista === 'lista' ? (
+      {agenda && vista === 'lista' ? (
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:max-w-xs">
             <Icono nombre="buscar" className="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-texto-2" />
@@ -125,7 +138,9 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
         </div>
       ) : null}
 
-      {consulta.cargando || (vista === 'grilla' && grilla.cargando) ? (
+      {!agenda ? (
+        <TurnosFijos ficha={ficha} onCambio={recargar} />
+      ) : consulta.cargando || (vista === 'grilla' && grilla.cargando) ? (
         <EsqueletoFilas filas={5} />
       ) : consulta.error || grilla.error ? (
         <EstadoError mensaje={consulta.error ?? grilla.error ?? ''} onReintentar={recargar} />
@@ -150,7 +165,10 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
                     <span className="w-12 shrink-0 text-base font-semibold tabular-nums text-texto">{t.hora}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-base text-texto">{t.cliente}</span>
-                      <span className="block text-sm text-texto-2">{t.cancha}</span>
+                      <span className="block text-sm text-texto-2">
+                        {t.cancha}
+                        {t.recurringId ? <span className="font-medium text-texto"> · Turno fijo</span> : null}
+                      </span>
                     </span>
                     <span className={`shrink-0 rounded-full px-3 py-1 text-sm font-medium ${ESTADO_CLASE[t.estado]}`}>{ETIQUETA_ESTADO[t.estado]}</span>
                   </button>
@@ -163,7 +181,7 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
 
       <Hoja abierta={abierto !== null} onCerrar={cerrar} titulo={abierto && 'turno' in abierto ? 'Turno' : 'Nuevo turno'}>
         {abierto && 'turno' in abierto ? (
-          <DetalleTurno key={abierto.turno.id} ficha={ficha} turno={abierto.turno} onCerrar={cerrar} />
+          <DetalleTurno key={abierto.turno.id} ficha={ficha} turno={abierto.turno} onCerrar={cerrar} onCambio={recargar} />
         ) : abierto ? (
           <FormularioTurno key={`${fecha}-${abierto.inicial?.canchaId}-${abierto.inicial?.iniciaEn}`} ficha={ficha} fecha={fecha} inicial={abierto.inicial} onGuardado={cerrar} onCancelar={cerrar} />
         ) : null}
@@ -224,11 +242,11 @@ function Grilla({ ficha, turnos, horarios, onTurno, onLibre }: GrillaProps) {
                       <button
                         type="button"
                         onClick={() => onTurno(t)}
-                        aria-label={`${hora}, ${c.nombre}: ${t.cliente}, ${etiquetaCasillero(t).texto}. Ver turno`}
+                        aria-label={`${hora}, ${c.nombre}: ${t.cliente}, ${etiquetaCasillero(t).texto}${t.recurringId ? ', turno fijo' : ''}. Ver turno`}
                         className={`flex min-h-14 w-full flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-[transform,filter] duration-300 hover:brightness-95 active:scale-[0.98] ${etiquetaCasillero(t).clase}`}
                       >
                         <span className="max-w-full truncate text-sm font-semibold">{t.cliente}</span>
-                        <span className="text-xs">{etiquetaCasillero(t).texto}</span>
+                        <span className="text-xs">{etiquetaCasillero(t).texto}{t.recurringId ? ' · Turno fijo' : ''}</span>
                       </button>
                     ) : horario?.disponible ? (
                       <button

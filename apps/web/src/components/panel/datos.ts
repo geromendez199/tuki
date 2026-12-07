@@ -59,4 +59,9 @@ export const BOTON_PRIMARIO =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60';
 export const BOTON_SECUNDARIO =
   'inline-flex min-h-12 items-center justify-center rounded-full border border-control-borde px-6 text-base font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave disabled:opacity-60';
+export const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] as const;
+
+/** Minutos desde medianoche a "HH:MM". 1440 se muestra como 24:00. */
+export const horaDeMinutos = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+
 export const METRICA = 'flex flex-col gap-2 rounded-2xl border border-linea bg-superficie p-5';

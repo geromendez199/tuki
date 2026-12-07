@@ -635,3 +635,15 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - UI: "Mi local" incluye Horarios (por día, hasta 3 tramos, "00:00" como cierre = medianoche) y Publicación (interruptor con requisitos visibles).
 - Alta: `/registrar-local` (fuera del layout del panel) llama a `crear_local`; el local queda oculto hasta publicarlo. El CTA "Registrar mi cancha" de la home apunta ahí.
 - Sin verificar en navegador con sesión: el flujo autenticado de horarios, publicación y alta. Falta una cuenta de prueba.
+
+## Migración #1: turnos fijos semanales (07/12/2026)
+
+- Migración `20261207005042_turnos_fijos_gestion` aplicada al remoto (`eikipkjfbwibdullbjrh`). Agrega `recurring_bookings.notas`, `privado.normalizar_telefono`, `privado.generar_ocurrencias_turno_fijo`, reescribe `crear_reserva_recurrente` (solapamiento → `turno_fijo_solapado`) y agrega `liberar_fecha_turno_fijo`, `pausar_turno_fijo`, `reactivar_turno_fijo`, `extender_turno_fijo`, `actualizar_turno_fijo` y `convertir_reserva_en_turno_fijo`. Todas `security definer`, `search_path = ''`, ejecución solo para `authenticated`.
+- Pruebas `supabase/tests/turnos_fijos.sql` en transacción revertida (`begin ... rollback`): 11/11 OK. Sin residuos.
+- UI en `/panel/turnos`:
+  - Agenda: etiqueta "Turno fijo" en la lista y en la grilla; en el detalle, "Ver abono", "Liberar esta fecha" (doble toque) y "Convertir en turno fijo" para turnos sueltos con teléfono.
+  - Alta: casilla "Repetir todas las semanas (Turno fijo)" con 8, 12 o 26 semanas; teléfono obligatorio cuando se marca.
+  - Pestaña "Turnos fijos": orden lunes a domingo por hora; aviso cuando quedan menos de 4 semanas; Extender, Pausar/Reactivar, Editar notas y contacto, Dar de baja (doble toque).
+- Verificación: `npm run typecheck` sin errores; `npm run lint -w @tuki/web` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
+- No verificado: pantallas de turnos fijos con sesión real (falta cuenta de prueba) y auditoría visual en 320 a 2560 px. Tampoco se probó en Safari iOS ni en Android.
+- Pendiente: `database.types.ts` fue regenerado con el MCP de Supabase, no con la CLI; confirmar que la CI lo acepte.
