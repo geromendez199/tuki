@@ -701,3 +701,11 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - Cobro de saldo permitido solo para turnos `confirmed` o `completed`; los extras se agregan en `hold`, `pending_payment` o `confirmed`.
 - Verificación: `typecheck` sin errores; `lint` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
 - Pendiente: verificación con sesión real (falta cuenta de prueba).
+
+## Limpieza total de datos de prueba en producción (07/12/2026)
+
+- Autorizada por el dueño. Estructura, migraciones, `cities` y `categories` se conservan. Config global conservada: `plataforma_ajustes` (1 fila), `plans` y `commission_rules` (vacías).
+- Borrado en una sola transacción: `audit_log`, `booking_extras`, `turno_enlaces`, `pos_transactions`, `payments`, `reviews`, `notification_outbox`, `webhook_events`, `venue_blocks`, `recurring_bookings`, `bookings`, torneos e inscripciones, búsquedas y reportes, `pricing_rules`, `operating_hours`, `venue_extras`, cuentas de cobro, fotos, `venue_members`, `venue_subscriptions`, `resources`, `venues` (incluido `padel-club-usera`), `plataforma_roles`, `privado.clave_dni`, `profiles` y `auth.users`.
+- Conteo posterior: todas las tablas de `public` y `privado` en 0, salvo `categories` (3), `cities` (2) y `plataforma_ajustes` (1). `auth.users` = 0.
+- Storage: queda 1 objeto de prueba en `locales-logos`: `4a6f2b9c-cd0e-49ea-9eb9-8c043a79d144/77eb108c-562e-46a7-9dfe-807b94565b07.png`. El borrado por SQL está bloqueado por Supabase (`storage.protect_delete`). Pendiente: borrarlo con la API de Storage usando service role, que no está disponible en este entorno.
+- Web: `https://tuki-app.com.ar/` responde 200 con título "Tuki · Reservá tu cancha" y sin mensajes de error; `/reservar` responde 200; `/v/padel-club-usera` responde 404.
