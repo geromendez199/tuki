@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { listarCiudadesActivas } from '@/lib/ciudad-servidor';
+import { BuscadorPortada } from './BuscadorPortada';
 
 const DEPORTES = [
   { slug: '', texto: 'Todos los deportes' },
@@ -15,10 +16,8 @@ const PASOS = [
   { titulo: 'Confirmás con tu WhatsApp', texto: 'El comprobante trae el código y la seña, si el local la pide.' },
 ] as const;
 
-const campoSelect = 'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca';
-
 export async function Hero() {
-  const ciudades = await listarCiudadesActivas();
+  const ciudades = (await listarCiudadesActivas()).map((c) => ({ slug: c.slug, nombre: c.nombre, provincia: c.provincia }));
 
   return (
     <>
@@ -32,34 +31,7 @@ export async function Hero() {
 
         <ul className="grid gap-4 md:grid-cols-2">
           <li>
-            <form action="/ciudad/elegir" method="get" className="flex h-full min-h-44 flex-col justify-between gap-6 rounded-2xl border border-linea bg-superficie p-6">
-              <div className="flex flex-col gap-2">
-                <h2 className="text-2xl font-semibold tracking-tight text-texto">Buscar una cancha</h2>
-                <p className="text-base text-texto-2">Elegí ciudad y deporte. Te mostramos los horarios libres.</p>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="flex flex-col gap-2 text-sm font-semibold text-texto">
-                  Ciudad
-                  <select name="slug" required defaultValue="" className={campoSelect}>
-                    <option value="" disabled>Elegí una ciudad</option>
-                    {ciudades.map((c) => (
-                      <option key={c.slug} value={c.slug}>{c.nombre}, {c.provincia}</option>
-                    ))}
-                  </select>
-                </label>
-                <label className="flex flex-col gap-2 text-sm font-semibold text-texto">
-                  Deporte
-                  <select name="categoria" defaultValue="" className={campoSelect}>
-                    {DEPORTES.map((d) => (
-                      <option key={d.slug} value={d.slug}>{d.texto}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <button type="submit" className="inline-flex min-h-12 w-fit items-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca">
-                Ver canchas disponibles
-              </button>
-            </form>
+            <BuscadorPortada ciudades={ciudades} deportes={[...DEPORTES]} />
           </li>
           <li>
             <Link
