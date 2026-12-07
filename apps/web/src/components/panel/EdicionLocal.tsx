@@ -6,6 +6,7 @@ import { Hoja } from './Hoja';
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA } from './datos';
 import { usePanel } from './PanelProvider';
 import { useConsulta } from './useConsulta';
+import { CuentaLocal } from './CuentaLocal';
 import {
   guardarCancha,
   guardarFichaEditable,
@@ -66,7 +67,7 @@ export function EdicionLocal() {
 
   return (
     <div className="flex max-w-3xl flex-col gap-8">
-      <CabeceraVista titulo="Editar local" contexto="Los cambios se guardan al tocar cada botón." />
+      <CabeceraVista titulo="Mi local" contexto="Los cambios se guardan al tocar cada botón." />
 
       {estado ? (
         <p role={estado.tono === 'error' ? 'alert' : 'status'} className={`rounded-2xl px-4 py-3 text-base ${estado.tono === 'error' ? 'bg-error-suave text-error' : 'bg-ok-suave text-ok'}`}>
@@ -83,6 +84,7 @@ export function EdicionLocal() {
           <FichaForm key={`ficha-${version}`} venueId={venueId} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
           <FotosLogo venueId={venueId} fotos={datos.datos.fotos} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
           <CanchasSeccion venueId={venueId} canchas={datos.datos.canchas} categorias={datos.datos.categorias} moneda={moneda} onOk={avisar} />
+          <CuentaLocal />
         </>
       )}
     </div>

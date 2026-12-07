@@ -11,7 +11,7 @@ const SECCIONES = [
   { href: '/panel', texto: 'Hoy', icono: 'inicio' },
   { href: '/panel/turnos', texto: 'Turnos', icono: 'agenda' },
   { href: '/panel/caja', texto: 'Caja', icono: 'caja' },
-  { href: '/panel/ajustes', texto: 'Ajustes', icono: 'ajustes' },
+  { href: '/panel/local', texto: 'Mi local', icono: 'ajustes' },
 ] as const;
 
 const esActiva = (href: string, ruta: string) => (href === '/panel' ? ruta === '/panel' : ruta.startsWith(href));
