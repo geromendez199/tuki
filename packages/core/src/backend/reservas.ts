@@ -65,8 +65,12 @@ const aFecha = (s: string) => new Date(s);
 const aEntero = (n: number | string) => (typeof n === 'string' ? Number(n) : n);
 
 /** Turnos del día para un recurso. `fecha` es YYYY-MM-DD en la zona horaria de la ciudad del local. */
-export async function disponibilidad(recursoId: string, fecha: string): Promise<SlotDisponible[]> {
-  const { data, error } = await supabase.rpc('disponibilidad', { p_resource_id: recursoId, p_fecha: fecha });
+export async function disponibilidad(recursoId: string, fecha: string, duracionMinutos?: number): Promise<SlotDisponible[]> {
+  const { data, error } = await supabase.rpc('disponibilidad', {
+    p_resource_id: recursoId,
+    p_fecha: fecha,
+    p_duracion_minutos: duracionMinutos,
+  });
   if (error) throw aErrorTuki(error);
   return ((data ?? []) as FilaDisponibilidad[]).map((f) => ({
     inicia: aFecha(f.turno_inicia_en),
@@ -85,6 +89,8 @@ export interface DatosReserva {
   notas?: string;
   /** Token de la sesión de la persona: la reserva queda a su nombre (customer_id). */
   accessToken?: string;
+  /** Duración del turno en minutos. Sin valor: la duración base de la cancha. El precio sale del servidor. */
+  duracionMinutos?: number;
 }
 
 /** Crea la reserva en pending_payment con expires_at (15 min) y devuelve el código. */
@@ -157,6 +163,7 @@ export async function crearHold(d: DatosReserva): Promise<HoldCreado> {
     p_telefono: d.telefono ?? undefined,
     p_email: d.email ?? undefined,
     p_notas: d.notas ?? undefined,
+    p_duracion_minutos: d.duracionMinutos,
   });
   if (error) throw aErrorTuki(error);
   const h = data as { id: string; codigo: string; expires_at: string; monto_sena_centavos: number | string };

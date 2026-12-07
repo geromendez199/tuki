@@ -32,7 +32,13 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   const extras = await extrasDelLocal(local.id);
   const [fotos, logoUrl] = await Promise.all([fotosDelLocal(local.id), logoDelLocal(local.id)]);
   const torneos = await torneosDelLocal(local.id);
-  const disponibilidad = await Promise.all(local.recursos.map((r) => slotsDelRecurso(r.id, fecha)));
+  // Duración elegida con el selector (60 o 90). Si la cancha no vende esa duración, muestra su base.
+  const duraciones = [...new Set(local.recursos.flatMap((r) => r.duracionesPermitidas))].sort((a, b) => a - b);
+  const pedida = Number(uno(busqueda.duracion));
+  const duracionVista = duraciones.includes(pedida) ? pedida : (duraciones[0] ?? 0);
+  const duracionDe = (r: { duracionesPermitidas: number[]; duracionMinutos: number }) =>
+    r.duracionesPermitidas.includes(duracionVista) ? duracionVista : r.duracionMinutos;
+  const disponibilidad = await Promise.all(local.recursos.map((r) => slotsDelRecurso(r.id, fecha, duracionDe(r))));
   const servicios = Object.entries(AMENITIES).filter(([k]) => local.amenities[k]);
 
   // Rango de horas del día: primer y último turno cargado entre todas las canchas.
@@ -157,6 +163,14 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
                 className="min-h-12 rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto"
               />
             </label>
+            {duraciones.length > 1 ? (
+              <label htmlFor="duracion" className="flex flex-col gap-2 text-sm font-semibold text-texto">
+                Duración
+                <select id="duracion" name="duracion" defaultValue={duracionVista} className="min-h-12 rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto">
+                  {duraciones.map((d) => <option key={d} value={d}>{d} minutos</option>)}
+                </select>
+              </label>
+            ) : null}
             <button type="submit" className="inline-flex min-h-12 items-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80">
               Ver horarios
             </button>
@@ -172,7 +186,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
               r.categoria?.nombre,
               r.techada ? 'Techada' : 'Descubierta',
               r.superficie ? (SUPERFICIES[r.superficie] ?? r.superficie) : null,
-              `Turnos de ${r.duracionMinutos}\u00a0min`,
+              `Turnos de ${duracionDe(r)}\u00a0min`,
             ].filter(Boolean);
             return (
               <div key={r.id} className="flex flex-col gap-4 border-t border-linea pt-6">
@@ -189,7 +203,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
                       <li key={s.inicia.toISOString()}>
                         {s.disponible ? (
                           <Link
-                            href={`/reservar/turno?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}`}
+                            href={`/reservar/turno?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}&duracion=${duracionDe(r)}`}
                             aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia, zona)}, ${importe(s.precioCentavos, local.ciudad.moneda)}`}
                             className="flex min-h-20 flex-col justify-between rounded-sm border border-marca bg-superficie p-3 text-texto hover:bg-marca-suave active:bg-marca-suave"
                           >

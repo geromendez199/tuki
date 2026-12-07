@@ -31,6 +31,7 @@ import type {
   Bloqueo,
   Extra,
   ExtraDeTurno,
+  MiembroEquipo,
 } from '@/types/panel';
 import { ErrorPanel } from '@/types/panel';
 
@@ -84,6 +85,13 @@ const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel }> = {
   fuera_de_horario: { texto: 'Ese horario queda fuera del horario de atención del local.', codigo: 'validacion' },
   turno_fijo_no_encontrado: { texto: 'Ese turno fijo ya no existe.', codigo: 'no_encontrado' },
   semanas_fuera_de_rango: { texto: 'Elegí 8, 12 o 26 semanas.', codigo: 'validacion' },
+  duracion_no_permitida: { texto: 'Esa duración no se vende en esta cancha. Elegí otra.', codigo: 'validacion' },
+  duraciones_invalidas: { texto: 'Elegí una duración, o dos como máximo.', codigo: 'validacion' },
+  persona_sin_cuenta: { texto: 'Esa persona todavía no creó su cuenta en Tuki. Pedile que se registre con su DNI o NIE y después la sumás.', codigo: 'no_encontrado' },
+  ya_es_miembro: { texto: 'Esa persona ya tiene acceso a este local.', codigo: 'conflicto' },
+  rol_invalido: { texto: 'El rol tiene que ser titular o encargado.', codigo: 'validacion' },
+  no_es_miembro: { texto: 'Esa persona ya no tiene acceso a este local. Recargá el equipo.', codigo: 'no_encontrado' },
+  ultimo_titular: { texto: 'Tiene que quedar al menos un titular en el local.', codigo: 'conflicto' },
 };
 
 type ErrorServidor = { code?: string; message?: string; name?: string; status?: number };
@@ -159,7 +167,7 @@ export async function listarLocales(): Promise<Local[]> {
 export async function obtenerFicha(venueId: string): Promise<FichaLocal> {
   const [local, canchas] = await Promise.all([
     supabase.from('venues').select('id, nombre, zona_horaria, sena_porcentaje, cancelacion_horas, cities(moneda)').eq('id', venueId).single(),
-    supabase.from('resources').select('id, nombre').eq('venue_id', venueId).eq('activo', true).order('orden').order('nombre'),
+    supabase.from('resources').select('id, nombre, duracion_minutos, duraciones_permitidas').eq('venue_id', venueId).eq('activo', true).order('orden').order('nombre'),
   ]);
   if (local.error) throw aErrorPanel(local.error);
   if (canchas.error) throw aErrorPanel(canchas.error);
@@ -171,7 +179,7 @@ export async function obtenerFicha(venueId: string): Promise<FichaLocal> {
     moneda: (ciudad?.moneda === 'EUR' ? 'EUR' : 'ARS') satisfies Moneda,
     senaPorcentaje: local.data.sena_porcentaje,
     cancelacionHoras: local.data.cancelacion_horas,
-    canchas: (canchas.data ?? []).map((c) => ({ id: c.id, nombre: c.nombre })),
+    canchas: (canchas.data ?? []).map((c) => ({ id: c.id, nombre: c.nombre, duraciones: c.duraciones_permitidas ?? [c.duracion_minutos] })),
   };
 }
 
@@ -251,8 +259,12 @@ export async function listarTurnos(ficha: FichaLocal, fecha: string): Promise<Tu
 }
 
 /** Horarios de una cancha para un día, con su precio. La disponibilidad la calcula el servidor. */
-export async function listarHorarios(ficha: FichaLocal, canchaId: string, fecha: string): Promise<HorarioLibre[]> {
-  const { data, error } = await supabase.rpc('disponibilidad', { p_resource_id: canchaId, p_fecha: fecha });
+export async function listarHorarios(ficha: FichaLocal, canchaId: string, fecha: string, duracionMinutos?: number): Promise<HorarioLibre[]> {
+  const { data, error } = await supabase.rpc('disponibilidad', {
+    p_resource_id: canchaId,
+    p_fecha: fecha,
+    p_duracion_minutos: duracionMinutos,
+  });
   if (error) throw aErrorPanel(error);
   return (data ?? []).map((s) => ({
     iniciaEn: new Date(s.turno_inicia_en).toISOString(),
@@ -274,6 +286,7 @@ export async function crearTurno(ficha: FichaLocal, datos: NuevoTurno): Promise<
     p_inicia_en: datos.iniciaEn,
     p_nombre: nombre,
     p_telefono: datos.telefono.trim() || undefined,
+    p_duracion_minutos: datos.duracionMinutos,
   });
   if (error) throw aErrorPanel(error);
   let fila = data as unknown as FilaTurno;
@@ -411,7 +424,7 @@ export async function listarFotosLocal(venueId: string): Promise<FotoLocal[]> {
 export async function listarCanchasEditables(venueId: string): Promise<CanchaEditable[]> {
   const { data, error } = await supabase
     .from('resources')
-    .select('id, nombre, category_id, precio_base_centavos, duracion_minutos, techada, superficie, activo')
+    .select('id, nombre, category_id, precio_base_centavos, duracion_minutos, duraciones_permitidas, techada, superficie, activo')
     .eq('venue_id', venueId)
     .order('orden')
     .order('nombre');
@@ -422,6 +435,7 @@ export async function listarCanchasEditables(venueId: string): Promise<CanchaEdi
     categoriaId: r.category_id,
     precioCentavos: Number(r.precio_base_centavos),
     duracionMinutos: r.duracion_minutos,
+    duracionesPermitidas: r.duraciones_permitidas ?? [r.duracion_minutos],
     techada: r.techada,
     superficie: r.superficie ?? '',
     activo: r.activo,
@@ -457,25 +471,72 @@ export async function guardarFichaEditable(venueId: string, d: DatosFicha): Prom
 
 export type DatosCancha = Omit<CanchaEditable, 'id'>;
 
-/** Crea (id null) o edita una cancha. El precio llega en pesos o euros y se guarda en centavos. */
+/**
+ * Crea (id null) o edita una cancha. El precio llega en pesos o euros y se guarda en centavos.
+ * Las duraciones que se venden van en `duracionesPermitidas`: la base de la cancha es la menor (la que usa el servidor como turno mínimo).
+ */
 export async function guardarCancha(venueId: string, id: string | null, d: DatosCancha): Promise<void> {
   const nombre = d.nombre.trim();
   if (nombre.length < 2) throw new ErrorPanel('Escribí el nombre de la cancha.', 'validacion');
   if (!Number.isInteger(d.precioCentavos) || d.precioCentavos < 0) {
     throw new ErrorPanel('El precio tiene que ser un número igual o mayor a cero.', 'validacion');
   }
-  const { error } = await supabase.rpc('guardar_recurso', {
+  const duraciones = [...new Set(d.duracionesPermitidas)].sort((a, b) => a - b);
+  if (duraciones.length < 1 || duraciones.length > 2) {
+    throw new ErrorPanel('Elegí una duración, o dos como máximo.', 'validacion');
+  }
+  const { data, error } = await supabase.rpc('guardar_recurso', {
     p_venue_id: venueId,
     // null crea una cancha nueva; el tipo generado no lo admite, por eso el cast.
     p_id: id as unknown as string,
     p_category_id: d.categoriaId,
     p_nombre: nombre,
     p_precio_base_centavos: d.precioCentavos,
-    p_duracion_minutos: d.duracionMinutos,
+    p_duracion_minutos: duraciones[0] ?? d.duracionMinutos,
     p_techada: d.techada,
     p_superficie: d.superficie.trim() || undefined,
     p_activo: d.activo,
   });
+  if (error) throw aErrorPanel(error);
+  const canchaId = (data as unknown as { id: string }).id;
+  const { error: errDuraciones } = await supabase.rpc('guardar_duraciones_cancha', {
+    p_resource_id: canchaId,
+    p_duraciones: duraciones as unknown as number[],
+  });
+  if (errDuraciones) throw aErrorPanel(errDuraciones);
+}
+
+// ---- Equipo del local (sólo titular) ----
+
+type FilaEquipo = { user_id: string; rol: string; nombre: string; apellido: string; dni: string; creado_en: string };
+
+/** Lista de personas con acceso al local, con nombre y DNI/NIE. El servidor rechaza a quien no es titular. */
+export async function listarEquipo(venueId: string): Promise<MiembroEquipo[]> {
+  const { data, error } = await supabase.rpc('listar_equipo_local', { p_venue_id: venueId });
+  if (error) throw aErrorPanel(error);
+  return ((data ?? []) as unknown as FilaEquipo[]).map((f) => ({
+    userId: f.user_id,
+    rol: f.rol === 'owner' ? 'owner' : 'staff',
+    nombre: f.nombre,
+    apellido: f.apellido,
+    dni: f.dni,
+    creadoEn: f.creado_en,
+  }));
+}
+
+/** Da acceso al local a una persona que ya tiene cuenta, identificada por su DNI o NIE. */
+export async function agregarMiembro(venueId: string, dni: string, rol: 'owner' | 'staff'): Promise<void> {
+  const { error } = await supabase.rpc('agregar_miembro_local', { p_venue_id: venueId, p_dni: dni.trim(), p_rol: rol });
+  if (error) throw aErrorPanel(error);
+}
+
+export async function cambiarRolMiembro(venueId: string, userId: string, rol: 'owner' | 'staff'): Promise<void> {
+  const { error } = await supabase.rpc('cambiar_rol_miembro', { p_venue_id: venueId, p_user_id: userId, p_rol: rol });
+  if (error) throw aErrorPanel(error);
+}
+
+export async function quitarMiembro(venueId: string, userId: string): Promise<void> {
+  const { error } = await supabase.rpc('quitar_miembro_local', { p_venue_id: venueId, p_user_id: userId });
   if (error) throw aErrorPanel(error);
 }
 

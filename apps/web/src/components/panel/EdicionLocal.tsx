@@ -335,6 +335,9 @@ function CanchasSeccion({ venueId, canchas, categorias, moneda, onOk }: CanchasP
     const d = new FormData(e.currentTarget);
     const precio = Number(String(d.get('precio') ?? '').replace(',', '.'));
     if (!Number.isFinite(precio) || precio < 0) return setAviso('El precio tiene que ser un número igual o mayor a cero.');
+    const duraciones = d.getAll('duracion').map(Number).filter((n) => Number.isInteger(n) && n > 0);
+    if (duraciones.length === 0) return setAviso('Elegí al menos una duración del turno.');
+    if (duraciones.length > 2) return setAviso('Elegí una duración, o dos como máximo.');
     setEnviando(true);
     setAviso(null);
     try {
@@ -342,7 +345,8 @@ function CanchasSeccion({ venueId, canchas, categorias, moneda, onOk }: CanchasP
         nombre: String(d.get('nombre') ?? ''),
         categoriaId: String(d.get('categoria')),
         precioCentavos: Math.round(precio * 100),
-        duracionMinutos: Number(d.get('duracion')),
+        duracionMinutos: Math.min(...duraciones),
+        duracionesPermitidas: duraciones,
         techada: d.get('techada') === 'on',
         superficie: String(d.get('superficie') ?? ''),
         activo: d.get('activo') === 'on',
@@ -366,7 +370,7 @@ function CanchasSeccion({ venueId, canchas, categorias, moneda, onOk }: CanchasP
           {canchas.map((c) => (
             <li key={c.id} className="flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border border-linea px-4 py-2">
               <span className="text-base text-texto">
-                {c.nombre} · {importe(c.precioCentavos, moneda as 'ARS' | 'EUR')} · {c.duracionMinutos} min{c.techada ? ' · techada' : ''}{c.activo ? '' : ' · inactiva'}
+                {c.nombre} · {importe(c.precioCentavos, moneda as 'ARS' | 'EUR')} · {c.duracionesPermitidas.join(' o ')} min{c.techada ? ' · techada' : ''}{c.activo ? '' : ' · inactiva'}
               </span>
               <button type="button" onClick={() => setEditando(c)} className={BOTON_SECUNDARIO}>
                 <Icono nombre="ajustes" className="size-5" />
@@ -400,14 +404,24 @@ function CanchasSeccion({ venueId, canchas, categorias, moneda, onOk }: CanchasP
                 <label htmlFor="cancha-precio" className={ETIQUETA}>Precio por turno</label>
                 <input id="cancha-precio" name="precio" type="number" min={0} step="1" required defaultValue={en ? en.precioCentavos / 100 : ''} className={`${CAMPO} tabular-nums`} />
               </div>
-              <div className="flex flex-col gap-2">
-                <label htmlFor="cancha-duracion" className={ETIQUETA}>Duración del turno</label>
-                <select id="cancha-duracion" name="duracion" defaultValue={en?.duracionMinutos ?? 60} className={CAMPO}>
-                  <option value={60}>60 minutos</option>
-                  <option value={90}>90 minutos</option>
-                  <option value={120}>120 minutos</option>
-                </select>
-              </div>
+              <fieldset className="flex flex-col gap-2 sm:col-span-2">
+                <legend className={ETIQUETA}>Duración de los turnos (elegí una o dos)</legend>
+                <p className="text-sm text-texto-2">Con dos opciones, el turno más corto es el mínimo que se puede reservar. El precio de 90 minutos sale proporcional al de la base.</p>
+                <div className="flex flex-wrap gap-6">
+                  {[60, 90].map((min) => (
+                    <label key={min} className={CASILLA}>
+                      <input
+                        name="duracion"
+                        type="checkbox"
+                        value={min}
+                        defaultChecked={en ? en.duracionesPermitidas.includes(min) : min === 60}
+                        className="size-5 accent-marca"
+                      />
+                      {min} minutos
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
               <div className="flex flex-col gap-2">
                 <label htmlFor="cancha-superficie" className={ETIQUETA}>Superficie (opcional)</label>
                 <input id="cancha-superficie" name="superficie" defaultValue={en?.superficie ?? ''} className={CAMPO} />

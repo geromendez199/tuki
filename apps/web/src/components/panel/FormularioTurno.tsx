@@ -26,13 +26,19 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
   const [semanas, setSemanas] = useState<SemanasAbono>(8);
   const [canchaId, setCanchaId] = useState(inicial?.canchaId ?? ficha.canchas[0]?.id ?? '');
   const [elegido, setElegido] = useState(inicial?.iniciaEn ?? '');
+  const [duracion, setDuracion] = useState<number | undefined>(undefined);
   const [confirmar, setConfirmar] = useState(true);
   const [errores, setErrores] = useState<Errores>({});
   const [enviando, setEnviando] = useState(false);
 
+  // Duración: sólo se elige si la cancha vende dos. Los turnos fijos se cargan con la duración base.
+  const opcionesDuracion = ficha.canchas.find((c) => c.id === canchaId)?.duraciones ?? [];
+  const duracionElegida = duracion !== undefined && opcionesDuracion.includes(duracion) ? duracion : undefined;
+  const duracionEfectiva = fijo ? undefined : duracionElegida;
+
   const horarios = useConsulta(
-    () => (canchaId ? listarHorarios(ficha, canchaId, fecha) : Promise.resolve([])),
-    JSON.stringify([canchaId, fecha, versionTurnos]),
+    () => (canchaId ? listarHorarios(ficha, canchaId, fecha, duracionEfectiva) : Promise.resolve([])),
+    JSON.stringify([canchaId, fecha, versionTurnos, duracionEfectiva]),
   );
   const libres = (horarios.datos ?? []).filter((h) => h.disponible);
   const iniciaEn = libres.some((h) => h.iniciaEn === elegido) ? elegido : (libres[0]?.iniciaEn ?? '');
@@ -55,7 +61,7 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
         refrescarTurnos();
         avisar(`Turno fijo cargado: ${turnosCreados} ${turnosCreados === 1 ? 'semana' : 'semanas'} reservadas`);
       } else {
-        const t = await crearTurno({ canchaId, iniciaEn, cliente, telefono, confirmar });
+        const t = await crearTurno({ canchaId, iniciaEn, cliente, telefono, confirmar, duracionMinutos: duracionEfectiva });
         avisar(t.estado === 'pendiente' ? 'Turno cargado. Queda esperando la seña.' : 'Turno cargado y confirmado');
       }
       onGuardado();
@@ -131,6 +137,22 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
           </select>
         </div>
       </div>
+      {opcionesDuracion.length > 1 && !fijo ? (
+        <div className="-mt-3 flex flex-col gap-2">
+          <label htmlFor="turno-duracion" className={ETIQUETA}>Duración</label>
+          <select
+            id="turno-duracion"
+            value={duracionEfectiva ?? opcionesDuracion[0]}
+            onChange={(e) => {
+              setDuracion(Number(e.target.value));
+              setElegido('');
+            }}
+            className={CAMPO}
+          >
+            {opcionesDuracion.map((m) => <option key={m} value={m}>{m} minutos</option>)}
+          </select>
+        </div>
+      ) : null}
       <p id="turno-hora-ayuda" role={errores.hora || horarios.error ? 'alert' : undefined} className={`-mt-3 text-sm ${errores.hora || horarios.error ? 'text-error' : 'text-texto-2'}`}>
         {errores.hora ?? horarios.error ?? (horario ? `Precio del turno: ${importe(horario.precioCentavos, ficha.moneda)}` : 'Elegí otra cancha u otro día.')}
       </p>

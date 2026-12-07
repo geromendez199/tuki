@@ -31,7 +31,8 @@ export default async function ConfirmarTurno({ searchParams }: { searchParams: P
   // El precio y la disponibilidad salen del servidor: se vuelven a consultar, no se confían de la URL.
   const fecha = inicia ? new Date(inicia) : null;
   const valido = fecha && !Number.isNaN(fecha.getTime());
-  const slots = valido && recurso ? await disponibilidad(recurso, fechaDeInstante(fecha, ciudad.zona)).catch(() => []) : [];
+  const duracionPedida = Number(uno(p.duracion)) || undefined;
+  const slots = valido && recurso ? await disponibilidad(recurso, fechaDeInstante(fecha, ciudad.zona), duracionPedida).catch(() => []) : [];
   const slot = fecha ? slots.find((s) => s.inicia.getTime() === fecha.getTime()) : undefined;
   const cobro = modoCobro();
 
@@ -56,6 +57,7 @@ export default async function ConfirmarTurno({ searchParams }: { searchParams: P
         <div className="flex flex-col gap-1 border-l-4 border-marca pl-4">
           <p className="text-base font-semibold text-texto">
             {fechaLarga(slot.inicia, ciudad.zona)}, <span className="tabular-nums">{horaLocal(slot.inicia, ciudad.zona)}</span>
+            <span className="font-normal text-texto-2"> · turno de {Math.round((slot.termina.getTime() - slot.inicia.getTime()) / 60000)} minutos</span>
           </p>
           <p className="text-base text-texto-2">
             Total del turno: <span className="font-semibold tabular-nums text-texto">{importe(slot.precioCentavos, ciudad.moneda)}</span>
@@ -73,6 +75,7 @@ export default async function ConfirmarTurno({ searchParams }: { searchParams: P
         <input type="hidden" name="recurso" value={recurso} />
         <input type="hidden" name="inicia" value={slot.inicia.toISOString()} />
         <input type="hidden" name="slug" value={slug} />
+        <input type="hidden" name="duracion" value={duracionPedida ?? ''} />
         <SesionOculta />
 
         <div className="flex flex-col gap-2">

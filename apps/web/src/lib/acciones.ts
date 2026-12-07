@@ -22,9 +22,12 @@ export async function reservarAccion(formData: FormData): Promise<void> {
   const slug = texto(formData, 'slug');
   const sesion = texto(formData, 'sesion');
   const accessToken = /^[A-Za-z0-9._-]{20,4096}$/.test(sesion) ? sesion : undefined;
+  // Duración opcional (minutos). El servidor valida que la cancha la venda; si no, rechaza la reserva.
+  const duracionTexto = texto(formData, 'duracion');
+  const duracion = /^\d{2,3}$/.test(duracionTexto) ? Number(duracionTexto) : undefined;
 
   const volver = (error: string): never =>
-    redirect(`/reservar/turno?recurso=${encodeURIComponent(recurso)}&inicia=${encodeURIComponent(inicia)}&slug=${encodeURIComponent(slug)}&error=${encodeURIComponent(error)}`);
+    redirect(`/reservar/turno?recurso=${encodeURIComponent(recurso)}&inicia=${encodeURIComponent(inicia)}&slug=${encodeURIComponent(slug)}${duracion ? `&duracion=${duracion}` : ''}&error=${encodeURIComponent(error)}`);
 
   if (!UUID.test(recurso) || !ISO.test(inicia)) volver('Elegí un horario de nuevo.');
   if (nombre.length < 2) volver('Escribí tu nombre.');
@@ -33,7 +36,7 @@ export async function reservarAccion(formData: FormData): Promise<void> {
 
   let codigo: string;
   try {
-    const hold = await crearHold({ recursoId: recurso, iniciaEn: new Date(inicia), nombre, telefono, email: email || undefined, accessToken });
+    const hold = await crearHold({ recursoId: recurso, iniciaEn: new Date(inicia), nombre, telefono, email: email || undefined, accessToken, duracionMinutos: duracion });
     await confirmarHold(hold.id, accessToken);
     codigo = hold.codigo;
   } catch (e) {

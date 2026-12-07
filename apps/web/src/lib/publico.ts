@@ -97,6 +97,7 @@ export interface RecursoPublico {
   techada: boolean;
   superficie: string | null;
   duracionMinutos: number;
+  duracionesPermitidas: number[];
   precioBaseCentavos: number;
   categoria: { slug: string; nombre: string } | null;
 }
@@ -141,13 +142,14 @@ type FilaLocal = {
     techada: boolean;
     superficie: string | null;
     duracion_minutos: number;
+    duraciones_permitidas: number[] | null;
     precio_base_centavos: number | string;
     activo: boolean;
     categories: { slug: string; nombre: string } | null;
   }>;
 };
 
-const SELECT_LOCAL = 'id, slug, nombre, descripcion, direccion, barrio, referencia_acceso, latitud, longitud, whatsapp, pausado_whatsapp, amenities, medios_cobro, cities!inner(id, slug, nombre, provincia, pais, moneda, zona_horaria), resources(id, nombre, techada, superficie, duracion_minutos, precio_base_centavos, activo, categories(slug, nombre))';
+const SELECT_LOCAL = 'id, slug, nombre, descripcion, direccion, barrio, referencia_acceso, latitud, longitud, whatsapp, pausado_whatsapp, amenities, medios_cobro, cities!inner(id, slug, nombre, provincia, pais, moneda, zona_horaria), resources(id, nombre, techada, superficie, duracion_minutos, duraciones_permitidas, precio_base_centavos, activo, categories(slug, nombre))';
 
 const numero = (v: number | string | null): number | null => (v === null ? null : Number(v));
 
@@ -182,6 +184,8 @@ const aLocal = (f: FilaLocal): LocalPublico => ({
       techada: r.techada,
       superficie: r.superficie,
       duracionMinutos: r.duracion_minutos,
+      // Duraciones que se venden (la base incluida). Sin lista cargada, sólo la base.
+      duracionesPermitidas: r.duraciones_permitidas ?? [r.duracion_minutos],
       precioBaseCentavos: Number(r.precio_base_centavos),
       categoria: r.categories,
     })),
@@ -254,8 +258,8 @@ export async function extrasDelLocal(venueId: string): Promise<Array<{ id: strin
   return (data ?? []).map((e) => ({ id: e.id, nombre: e.nombre, precioCentavos: Number(e.precio_centavos) }));
 }
 
-export async function slotsDelRecurso(recursoId: string, fecha: string): Promise<SlotDisponible[]> {
-  return disponibilidad(recursoId, fecha);
+export async function slotsDelRecurso(recursoId: string, fecha: string, duracionMinutos?: number): Promise<SlotDisponible[]> {
+  return disponibilidad(recursoId, fecha, duracionMinutos);
 }
 
 // ---------------------------------------------------------------------------------------------

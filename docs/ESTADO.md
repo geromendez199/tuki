@@ -729,31 +729,42 @@ Verificación: `npm run typecheck`, `npm test` (20/20), `npm run build` y ESLint
 - Verificación: capturas en 320 px y 1280 px, sin desborde horizontal a 320 px. Cambiar a Madrid guarda la cookie `madrid` y `/reservar` muestra "Locales publicados en Madrid".
 - Pendiente: el modal de bienvenida de primera visita no se implementó. Sin cookie, la lista muestra Rafaela aunque el selector diga "Elegir ciudad".
 
-## Documentos, duración variable y equipo: propuestas pendientes de migración (sin aplicar)
+## Migraciones #1 a #3: DNI/NIE, duración variable y equipo por titular (07/12/2026)
 
-Implementado sin migración:
-- `packages/core/src/domain/documento.ts`: normaliza y valida DNI argentino, DNI español (letra de control) y NIE. Tests en `documento.test.ts`.
-- `validarDni` (cuenta) acepta sólo DNI argentino. Antes quitaba las letras: un NIE como `X1234567L` quedaba como `1234567`, un DNI ajeno. Ahora se rechaza.
-- Sección **Equipo** en Mi local, sólo para el titular. Lista los accesos reales de `venue_members` (rol, fecha; sin nombres, porque `profiles` no es legible desde ahí).
+Aplicadas al proyecto remoto, una por una, después de probarlas en transacción revertida y en una base local Postgres 16 con las 29 migraciones en orden (0 errores).
 
-Propuesto, NO aplicado (requiere OK del dueño):
+### Corrección de un registro anterior
+- El commit `fe72099` y la versión previa de esta sección afirmaban que `validarDni` ya rechazaba los NIE. Ese cambio **no se aplicó** (falló un reemplazo en silencio). Hasta `e355de8`, un NIE como `X1234567L` se guardaba como `1234567`, es decir, un DNI ajeno. Corregido en `e355de8`; la validación real está en `apps/web/src/lib/cuenta-dni.ts`.
 
-1. **DNI español y NIE** (`profiles.dni`): el `CHECK` actual es `^[0-9]{7,8}$`.
-   ```sql
-   alter table public.profiles drop constraint profiles_dni_check;
-   alter table public.profiles add constraint profiles_dni_check
-     check (dni is null or dni ~ '^([0-9]{7,8}|[0-9]{8}[A-Z]|[XYZ][0-9]{7}[A-Z])$');
-   ```
-   Además hay que recrear `servidor_alta_perfil` para que su validación `v_dni !~ '^[0-9]{7,8}$'` use el mismo patrón. Recién después se habilita en la UI la etiqueta "DNI o NIE".
+### Migración #1 · `20261208000000_dni_nie.sql` (aplicada, commit `e355de8`)
+- `profiles_dni_check` acepta DNI argentino (7–8 dígitos), DNI español (8 dígitos + letra) y NIE (X/Y/Z + 7 dígitos + letra).
+- `servidor_alta_perfil` y `servidor_buscar_cuenta_dni` usan el mismo criterio (la búsqueda normaliza mayúsculas y espacios).
+- UI: "DNI o NIE" en `/registro` e `/ingresar`.
 
-2. **Turnos de 60 o 90 minutos**: `resources.duracion_minutos` es un solo valor por cancha, y `disponibilidad`/`crear_hold` no reciben duración. Propuesta:
-   - `resources.duraciones_permitidas smallint[]` (p. ej. `{60,90}`), con `CHECK` de valores múltiplos de 15 entre 30 y 240.
-   - `disponibilidad(p_resource_id, p_fecha, p_duracion_minutos int default null)` y `crear_hold(..., p_duracion_minutos int default null)`, con `coalesce(p_duracion_minutos, r.duracion_minutos)` y validación contra `duraciones_permitidas`.
-   - Precio proporcional calculado en el servidor (`precio_turno × duración / duración_base`), nunca desde el cliente.
-   - Recrear esas funciones completas. No lo aplico sin tu OK.
+### Migración #2 · `20261208010000_duracion_variable.sql` (aplicada)
+- `resources.duraciones_permitidas smallint[]`: una o dos duraciones, de 30 a 240 minutos en múltiplos de 15. La base es la menor.
+- `disponibilidad`, `crear_hold` y `crear_reserva` reciben `p_duracion_minutos` (opcional). El precio es proporcional y lo calcula el servidor: `precio_turno × duración / duración_base`. Una duración no permitida devuelve `duracion_no_permitida`.
+- `guardar_duraciones_cancha(p_resource_id, p_duraciones)`: sólo el titular.
+- Resultados (transacción revertida): 60 min → 14 turnos y 90 min → 9 turnos en el día de prueba; 45 min rechazado; precio 60 = 10000, precio 90 = 15000; hold de 90 min con seña de 15000; `guardar` sin sesión → `sin_permiso`.
+- UI: en `/panel/local` › Canchas, checkboxes 60/90 (una o ambas). En `/v/[slug]`, selector de duración que recalcula horarios y precios. En `/reservar/turno` se muestra la duración del turno. En `/panel/turnos`, al cargar un turno se elige la duración si la cancha vende dos; los turnos fijos usan la base.
 
-3. **Equipo con alta y baja por DNI**, y permisos por rol:
-   - Hoy `privado.puede_administrar` = `es_miembro OR super_admin`. Un encargado (`staff`) puede hacer lo mismo que el titular en las RPC que usan esa función (ficha, canchas, tarifas, horarios, cobros). La regla "encargado sólo agenda y caja" **no está en el servidor**.
-   - Propuesta: `privado.es_titular(venue_id)` para ficha, canchas, tarifas, horarios, cobros y equipo; `puede_administrar` queda sólo para agenda y caja.
-   - RPC `agregar_miembro_local(p_venue_id, p_dni, p_rol)` y `quitar_miembro_local(p_venue_id, p_user_id)`, `security definer`, `search_path = ''`, sólo para el titular. Buscan la persona por DNI en `profiles`, y no permiten quitar al último titular.
-   - Recrear esas funciones completas. No lo aplico sin tu OK.
+### Migración #3 · `20261208020000_equipo_permisos_titular.sql` (aplicada)
+- `privado.puede_gestionar_local` = titular o super admin. Ficha, canchas, tarifas, horarios, extras, publicación y fotos/logo pasan a ser sólo del titular.
+- El encargado conserva agenda, turnos, bloqueos y caja (`puede_administrar`).
+- `listar_equipo_local`, `agregar_miembro_local(p_venue_id, p_dni, p_rol)`, `cambiar_rol_miembro`, `quitar_miembro_local`. Todas `security definer`, `search_path = ''`, auditadas en `audit_log`. Impiden dejar el local sin titular (`ultimo_titular`).
+- Resultados (transacción revertida): lista del titular con 2 personas; alta OK; alta repetida → `ya_es_miembro`; DNI sin cuenta → `persona_sin_cuenta`; cambio de rol y baja OK; quitar o degradar al último titular → `ultimo_titular`; 4 filas en `audit_log`. Encargado: `listar_equipo_local`, `agregar_miembro_local`, `guardar_extra` y `guardar_recurso` → `sin_permiso`; caja OK.
+- UI: `/panel/local` › Equipo, sólo titular. Lista con nombre y DNI/NIE, alta por DNI/NIE con el mensaje de "no tiene cuenta", cambio de rol y baja con doble toque (ventana de 4 segundos).
+
+### Tipos de la base
+- `packages/core/src/backend/database.types.ts` regenerado con la CLI de Supabase contra la base local migrada. Cambia respecto del archivo anterior la forma de `__InternalSupabase` (versión distinta de la CLI), además de las funciones y columnas nuevas.
+
+### Verificación
+- `npm run typecheck`, `npx eslint src` (en `apps/web`), `npm test` (25/25) y `npm run build`: todos con código de salida 0.
+- **No verificado en navegador.** La UI nueva no se probó en un navegador real ni en Safari/Chrome. Queda por revisar: Equipo (doble toque, mensajes), selector de duración en `/v/[slug]` y `/panel/turnos`.
+
+### Pendientes y decisiones abiertas
+- Permisos de **torneos** (`torneos` y `torneo_*`) no se cambiaron: siguen con `puede_administrar`.
+- Al cambiar las duraciones de una cancha, las reservas ya activas conservan su `termina_en`.
+- La grilla de `/panel/turnos` (vista por cancha) muestra la duración base; el selector de 90 minutos está en el alta de turno.
+- Los turnos fijos (`crear_reserva_recurrente`) no reciben duración: se cargan con la base.
+- Logo de prueba en Storage (`locales-logos/4a6f2b9c-…/77eb108c-…png`): sigue pendiente de borrado manual desde el dashboard (`storage.protect_delete` impide borrarlo por SQL).

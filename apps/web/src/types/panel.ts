@@ -12,7 +12,12 @@ export type Local = {
   rol: string;
 };
 
-export type Cancha = { readonly id: string; nombre: string };
+export type Cancha = {
+  readonly id: string;
+  nombre: string;
+  /** Duraciones que se venden en la cancha (una o dos). Permite elegir 60 o 90 al cargar un turno. */
+  duraciones: number[];
+};
 
 export type FichaLocal = {
   readonly id: string;
@@ -49,6 +54,18 @@ export type NuevoTurno = {
   telefono: string;
   /** Si es true y el local pide seña, el turno se confirma sin esperar el cobro. */
   confirmar: boolean;
+  /** Duración elegida (60 o 90 en canchas con dos turnos). Sin valor: la duración base de la cancha. */
+  duracionMinutos?: number;
+};
+
+/** Miembro del equipo del local: sólo la persona titular puede ver y cambiar esta lista. */
+export type MiembroEquipo = {
+  readonly userId: string;
+  rol: 'owner' | 'staff';
+  nombre: string;
+  apellido: string;
+  dni: string;
+  creadoEn: string;
 };
 
 /** Turno fijo semanal (abono). `diaSemana` sigue la base: 0 = domingo ... 6 = sábado. */
@@ -136,6 +153,8 @@ export type CanchaEditable = {
   categoriaId: string;
   precioCentavos: number;
   duracionMinutos: number;
+  /** Duraciones que se venden (una o dos, de la base en adelante). Siempre incluye duracionMinutos. */
+  duracionesPermitidas: number[];
   techada: boolean;
   superficie: string;
   activo: boolean;
