@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { CAMPO, ETIQUETA } from '@/components/panel/datos';
 import { useConsulta } from '@/components/panel/useConsulta';
 import { auditoria } from '@/lib/api/admin';
-import { BOTON_ACCION, Cargando, ErrorCarga, SECCION, TITULO_SECCION, Vacio, fechaCorta } from './comun';
+import { BOTON_ACCION, Cargando, ErrorCarga, SECCION, Vacio, fechaCorta } from './comun';
 
 export function Auditoria() {
   const [textoAccion, setTextoAccion] = useState('');
@@ -19,7 +19,6 @@ export function Auditoria() {
 
   return (
     <div className={SECCION}>
-      <h2 className={TITULO_SECCION}>Auditoría</h2>
       <p className="text-sm text-texto-2">Últimas 100 acciones sensibles. Los emails no se guardan en la auditoría.</p>
       <form onSubmit={filtrar} role="search" className="flex flex-col gap-2 sm:flex-row sm:items-end">
         <div className="flex flex-1 flex-col gap-2">

@@ -4,14 +4,13 @@ import { useState, type FormEvent } from 'react';
 import { BOTON_PRIMARIO, CAMPO, ETIQUETA } from '@/components/panel/datos';
 import { useConsulta } from '@/components/panel/useConsulta';
 import { categorias, guardarCategoria, guardarCiudad, listarCiudades, mensajeAdmin, type FilaCiudad } from '@/lib/api/admin';
-import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, TITULO_SECCION, Vacio } from './comun';
+import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, Vacio } from './comun';
 
 type Mensaje = { tipo: 'ok' | 'error'; texto: string } | null;
 
 export function CiudadesDeportes() {
   return (
     <div className={SECCION}>
-      <h2 className={TITULO_SECCION}>Ciudades y deportes</h2>
       <Ciudades />
       <Deportes />
     </div>

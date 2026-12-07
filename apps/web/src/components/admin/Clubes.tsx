@@ -17,7 +17,15 @@ import {
 } from '@/lib/api/admin';
 import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, TITULO_SECCION, Vacio } from './comun';
 
-const ESTADOS = ['pendiente', 'activo', 'suspendido', 'archivado'] as const;
+export type FiltroClubes = 'todos' | 'pendiente' | 'activo' | 'suspendido';
+
+const FILTROS: { id: FiltroClubes; etiqueta: string }[] = [
+  { id: 'todos', etiqueta: 'Todos' },
+  { id: 'pendiente', etiqueta: 'Pendientes' },
+  { id: 'activo', etiqueta: 'Activos' },
+  { id: 'suspendido', etiqueta: 'Suspendidos' },
+];
+
 const ETIQUETA_ESTADO: Record<string, string> = {
   pendiente: 'Pendiente (oculto)',
   activo: 'Activo (publicado)',
@@ -25,90 +33,129 @@ const ETIQUETA_ESTADO: Record<string, string> = {
   archivado: 'Archivado',
 };
 
-export function Locales() {
+type Mensaje = { tipo: 'ok' | 'error'; texto: string } | null;
+
+export function Clubes({ filtroInicial }: { filtroInicial: FiltroClubes }) {
   const [version, setVersion] = useState(0);
   const [textoBusqueda, setTextoBusqueda] = useState('');
   const [busqueda, setBusqueda] = useState('');
-  const [estado, setEstado] = useState('');
+  const [filtro, setFiltro] = useState<FiltroClubes>(filtroInicial);
   const [ciudadId, setCiudadId] = useState('');
-  const [seleccionadoId, setSeleccionadoId] = useState<string | null>(null);
+  const [abiertoId, setAbiertoId] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<Mensaje>(null);
+  const [enviandoId, setEnviandoId] = useState<string | null>(null);
 
   const ciudades = useConsulta(() => listarCiudades(), 'ciudades');
-  const locales = useConsulta(
-    () => listarLocales({ busqueda, estado: estado || null, ciudadId: ciudadId || null }),
-    JSON.stringify([busqueda, estado, ciudadId, version]),
+  const clubes = useConsulta(
+    () => listarLocales({ busqueda, estado: filtro === 'todos' ? null : filtro, ciudadId: ciudadId || null }),
+    JSON.stringify([busqueda, filtro, ciudadId, version]),
   );
-
-  const lista = locales.datos ?? [];
-  const seleccionado = lista.find((l) => l.id === seleccionadoId) ?? null;
+  const lista = clubes.datos ?? [];
 
   const buscar = (e: FormEvent) => {
     e.preventDefault();
     setBusqueda(textoBusqueda.trim());
   };
 
+  const activar = async (club: FilaLocal) => {
+    setEnviandoId(club.id);
+    setAviso(null);
+    try {
+      await cambiarEstadoLocal(club.id, 'activo');
+      setAviso({ tipo: 'ok', texto: `${club.nombre} quedó activo y visible para la gente.` });
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setAviso({ tipo: 'error', texto: mensajeAdmin(err) });
+    } finally {
+      setEnviandoId(null);
+    }
+  };
+
   return (
     <div className={SECCION}>
-      <h2 className={TITULO_SECCION}>Locales</h2>
+      <h2 className={TITULO_SECCION}>Clubes</h2>
 
-      <form onSubmit={buscar} role="search" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="admin-busqueda" className={ETIQUETA}>Nombre o slug</label>
-          <div className="flex gap-2">
-            <input id="admin-busqueda" type="search" value={textoBusqueda} onChange={(e) => setTextoBusqueda(e.target.value)} className={CAMPO} />
-            <button type="submit" className={BOTON_ACCION}>Buscar</button>
-          </div>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="admin-estado" className={ETIQUETA}>Estado</label>
-          <select id="admin-estado" value={estado} onChange={(e) => setEstado(e.target.value)} className={CAMPO}>
-            <option value="">Todos</option>
-            {ESTADOS.map((s) => <option key={s} value={s}>{ETIQUETA_ESTADO[s]}</option>)}
-          </select>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="admin-ciudad" className={ETIQUETA}>Ciudad</label>
-          <select id="admin-ciudad" value={ciudadId} onChange={(e) => setCiudadId(e.target.value)} className={CAMPO}>
-            <option value="">Todas</option>
-            {(ciudades.datos ?? []).map((c) => <option key={c.id} value={c.id ?? ''}>{c.nombre}</option>)}
-          </select>
+      <form onSubmit={buscar} role="search" className="flex flex-col gap-2">
+        <label htmlFor="clubes-busqueda" className={ETIQUETA}>Buscar por nombre</label>
+        <div className="flex gap-2">
+          <input id="clubes-busqueda" type="search" value={textoBusqueda} onChange={(e) => setTextoBusqueda(e.target.value)} className={CAMPO} />
+          <button type="submit" className={BOTON_ACCION}>Buscar</button>
         </div>
       </form>
 
-      {locales.cargando ? <Cargando texto="Buscando locales…" /> : null}
-      {!locales.cargando && (locales.error || !locales.datos) ? (
-        <ErrorCarga mensaje={locales.error ?? 'No pudimos cargar los locales.'} onReintentar={() => setVersion((v) => v + 1)} />
-      ) : null}
-      {!locales.cargando && locales.datos && lista.length === 0 ? <Vacio>No hay locales con esos filtros.</Vacio> : null}
+      <div role="group" aria-label="Filtrar por estado" className="flex flex-wrap gap-2">
+        {FILTROS.map((f) => {
+          const activo = filtro === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              aria-pressed={activo}
+              onClick={() => setFiltro(f.id)}
+              className={`min-h-12 rounded-full border px-4 text-base font-medium transition-colors duration-300 ${
+                activo ? 'border-marca bg-marca text-sobre-marca' : 'border-control-borde text-texto hover:bg-marca-suave'
+              }`}
+            >
+              {f.etiqueta}
+            </button>
+          );
+        })}
+      </div>
 
-      {!locales.cargando && lista.length > 0 ? (
-        <ul className="flex flex-col divide-y divide-linea border-y border-linea">
-          {lista.map((l) => (
-            <li key={l.id}>
-              <button
-                type="button"
-                onClick={() => setSeleccionadoId(l.id)}
-                aria-current={seleccionadoId === l.id ? 'true' : undefined}
-                className="flex w-full min-h-12 flex-col gap-1 py-3 text-left hover:bg-marca-suave sm:flex-row sm:items-center sm:justify-between"
-              >
-                <span className="text-base font-medium text-texto">{l.nombre}</span>
-                <span className="text-sm text-texto-2">
-                  {l.ciudad} · {ETIQUETA_ESTADO[l.estado] ?? l.estado} · {l.canchas} canchas · {l.titulares} titulares
-                </span>
-              </button>
+      <div className="flex flex-col gap-2 sm:max-w-xs">
+        <label htmlFor="clubes-ciudad" className={ETIQUETA}>Ciudad</label>
+        <select id="clubes-ciudad" value={ciudadId} onChange={(e) => setCiudadId(e.target.value)} className={CAMPO}>
+          <option value="">Todas las ciudades</option>
+          {(ciudades.datos ?? []).map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+        </select>
+      </div>
+
+      {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
+
+      {clubes.cargando ? <Cargando texto="Buscando clubes…" /> : null}
+      {!clubes.cargando && (clubes.error || !clubes.datos) ? (
+        <ErrorCarga mensaje={clubes.error ?? 'No pudimos cargar los clubes.'} onReintentar={() => setVersion((v) => v + 1)} />
+      ) : null}
+      {!clubes.cargando && clubes.datos && lista.length === 0 ? <Vacio>No hay clubes con estos filtros.</Vacio> : null}
+
+      <ul className="flex flex-col gap-3">
+        {lista.map((club) => {
+          const abierto = abiertoId === club.id;
+          return (
+            <li key={club.id}>
+              <article aria-labelledby={`club-${club.id}`} className="flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-4">
+                <div className="flex flex-col gap-1">
+                  <h3 id={`club-${club.id}`} className="text-lg font-semibold text-texto">{club.nombre}</h3>
+                  <p className="text-sm text-texto-2">
+                    {club.ciudad} · {ETIQUETA_ESTADO[club.estado] ?? club.estado} · {club.canchas} {club.canchas === 1 ? 'cancha' : 'canchas'} · {club.titulares} {club.titulares === 1 ? 'titular' : 'titulares'}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                  {club.estado === 'activo' ? null : (
+                    <button type="button" disabled={enviandoId === club.id || club.estado === 'archivado'} onClick={() => activar(club)} className={BOTON_PRIMARIO}>
+                      Activar
+                    </button>
+                  )}
+                  {club.estado === 'archivado' ? null : (
+                    <button type="button" aria-expanded={abierto} onClick={() => setAbiertoId(abierto ? null : club.id)} className={BOTON_ACCION}>
+                      {club.estado === 'activo' ? 'Suspender o editar' : 'Editar'}
+                    </button>
+                  )}
+                  <a href={`/panel?local=${club.id}`} className={BOTON_ACCION}>Abrir panel del club</a>
+                </div>
+                {abierto ? (
+                  <DetalleLocal
+                    key={club.id}
+                    local={club}
+                    ciudades={ciudades.datos ?? []}
+                    onCambio={() => setVersion((v) => v + 1)}
+                  />
+                ) : null}
+              </article>
             </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {seleccionado ? (
-        <DetalleLocal
-          key={seleccionado.id}
-          local={seleccionado}
-          ciudades={ciudades.datos ?? []}
-          onCambio={() => setVersion((v) => v + 1)}
-        />
-      ) : null}
+          );
+        })}
+      </ul>
     </div>
   );
 }

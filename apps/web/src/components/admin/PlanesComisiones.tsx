@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { BOTON_PRIMARIO, CAMPO, ETIQUETA } from '@/components/panel/datos';
 import { useConsulta } from '@/components/panel/useConsulta';
 import { comisionesVigentes, guardarComision, guardarPlan, mensajeAdmin, planes } from '@/lib/api/admin';
-import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, TITULO_SECCION, Vacio, fechaCorta } from './comun';
+import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, Vacio, fechaCorta } from './comun';
 
 type Plan = { id: string; codigo: string; nombre: string; precio_mensual_centavos: number; max_recursos: number; activo: boolean };
 type Mensaje = { tipo: 'ok' | 'error'; texto: string } | null;
@@ -31,7 +31,6 @@ export function PlanesComisiones() {
 
   return (
     <div className={SECCION}>
-      <h2 className={TITULO_SECCION}>Planes y comisiones</h2>
 
       <section aria-labelledby="planes-titulo" className="flex flex-col gap-3">
         <h3 id="planes-titulo" className="text-base font-semibold text-texto">Planes</h3>

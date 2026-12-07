@@ -14,12 +14,11 @@ import {
   resolverReporte,
   type AjustesModeracion,
 } from '@/lib/api/admin';
-import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, TITULO_SECCION, Vacio, fechaCorta } from './comun';
+import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, Vacio, fechaCorta } from './comun';
 
 export function Moderacion() {
   return (
     <div className={SECCION}>
-      <h2 className={TITULO_SECCION}>Moderación y ajustes</h2>
       <Ajustes />
       <ColaFotos />
       <ColaLogos />

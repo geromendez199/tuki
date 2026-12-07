@@ -45,7 +45,7 @@ function BuscarPorDni({ onElegir, seleccionId }: { onElegir: (p: Persona) => voi
 
   return (
     <section aria-labelledby="buscar-dni" className="flex flex-col gap-3">
-      <h3 id="buscar-dni" className="text-base font-semibold text-texto">Buscar por DNI, nombre o apellido</h3>
+      <h3 id="buscar-dni" className="text-base font-semibold text-texto">Buscar por DNI o NIE, nombre o apellido</h3>
       <form onSubmit={buscar} role="search" className="flex gap-2">
         <label htmlFor="buscar-persona" className="sr-only">DNI, nombre o apellido</label>
         <input id="buscar-persona" type="search" value={texto} onChange={(e) => setTexto(e.target.value)} className={CAMPO} />
@@ -199,14 +199,14 @@ function FichaPersona({ persona }: { persona: Persona }) {
       </div>
 
       <div className="flex flex-col gap-3">
-        <h4 className="text-base font-semibold text-texto">Clave temporal</h4>
+        <h4 className="text-base font-semibold text-texto">Blanquear clave (6 dígitos)</h4>
         <p className="text-sm text-texto-2">
-          Genera una clave de 6 dígitos para que la persona pueda ingresar con su DNI. Se muestra una sola vez.
-          Todavía no la obliga a cambiarla al ingresar.
+          Sirve cuando la persona olvidó su clave. Le generamos una clave temporal de 6 dígitos para que entre con su DNI.
+          Se muestra una sola vez: anotala o entregala en persona. Si la perdés, generá otra. Todavía no la obliga a cambiarla al ingresar.
         </p>
         <div>
           <button type="button" onClick={generar} disabled={generando} className={BOTON_PRIMARIO}>
-            {generando ? 'Generando…' : 'Generar clave temporal de 6 dígitos'}
+            {generando ? 'Generando…' : 'Generar clave temporal (6 dígitos)'}
           </button>
         </div>
         {clave ? (
