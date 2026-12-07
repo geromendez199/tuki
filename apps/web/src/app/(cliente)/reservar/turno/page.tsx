@@ -4,7 +4,7 @@ import { Icono } from '@/components/Icon';
 import { Progreso } from '@/components/Progreso';
 import { disponibilidad } from '@tuki/core/src/backend/reservas';
 import { reservarAccion } from '@/lib/acciones';
-import { fechaDeInstante, fechaLocal, horaLocal, importe } from '@/lib/publico';
+import { fechaDeInstante, fechaLocal, horaLocal, importe, obtenerLocal } from '@/lib/publico';
 import { fechaLarga } from '@/lib/reservas-web';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { SesionOculta } from '@/components/SesionOculta';
@@ -19,12 +19,13 @@ const etiqueta = 'text-sm font-semibold text-texto';
 
 /** Paso 4: datos de contacto y confirmación del turno en un solo envío. */
 export default async function ConfirmarTurno({ searchParams }: { searchParams: Promise<Busqueda> }) {
-  const ciudad = await ciudadOIr();
   const p = await searchParams;
   const recurso = uno(p.recurso) ?? '';
   const inicia = uno(p.inicia) ?? '';
   const slug = uno(p.slug) ?? '';
   const error = uno(p.error);
+  // Con el local en la URL, la ciudad sale del propio local: no depende de la cookie ni manda a elegir país.
+  const ciudad = (slug ? (await obtenerLocal(slug))?.ciudad : undefined) ?? (await ciudadOIr());
   const volverA = slug ? `/v/${encodeURIComponent(slug)}?fecha=${fechaLocal(ciudad.zona, 0)}` : '/reservar';
 
   // El precio y la disponibilidad salen del servidor: se vuelven a consultar, no se confían de la URL.

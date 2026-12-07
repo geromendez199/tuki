@@ -64,12 +64,18 @@ export function FormularioCuenta({ modo, volver }: { modo: Modo; volver?: string
         setEnviando(false);
         return;
       }
-      const { error: errorSesion } = await supabase.auth.setSession({
-        access_token: cuerpo.sesion.access_token,
-        refresh_token: cuerpo.sesion.refresh_token,
-      });
+      // setSession puede tardar en redes lentas: si no responde en 6 s, se corta y se avisa, en vez de quedar en "Creando cuenta…".
+      const limite = new Promise<{ error: Error }>((resolver) => setTimeout(() => resolver({ error: new Error('tiempo agotado') }), 6000));
+      const { error: errorSesion } = await Promise.race([
+        supabase.auth.setSession({ access_token: cuerpo.sesion.access_token, refresh_token: cuerpo.sesion.refresh_token }),
+        limite,
+      ]);
       if (errorSesion) {
-        setError('No pudimos guardar tu sesión en este navegador. Probá de nuevo.');
+        setError(
+          modo === 'registrarse'
+            ? 'Tu cuenta se creó, pero no pudimos abrir la sesión en este navegador. Ingresá con tu DNI y clave.'
+            : 'No pudimos guardar tu sesión en este navegador. Probá de nuevo.',
+        );
         setEnviando(false);
         return;
       }

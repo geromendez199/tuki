@@ -125,7 +125,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
           {r.cobro.referencia ? <CopiarTexto texto={r.cobro.referencia} etiqueta="Copiar alias" confirmacion="Alias copiado." /> : null}
           {r.whatsapp ? (
             <a
-              href={`https://wa.me/${r.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola, hice la seña de mi turno ${r.codigo} (${importe(r.montoSenaCentavos, r.moneda as Moneda)}). Te paso el comprobante.`)}`}
+              href={`https://wa.me/${r.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola, reservé el turno ${r.codigo} (${fechaLarga(r.inicia, r.zona)}, ${horaLocal(r.inicia, r.zona)}). Te comparto el comprobante de la seña.`)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex min-h-12 w-fit items-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"

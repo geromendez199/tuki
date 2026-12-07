@@ -709,3 +709,13 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - Conteo posterior: todas las tablas de `public` y `privado` en 0, salvo `categories` (3), `cities` (2) y `plataforma_ajustes` (1). `auth.users` = 0.
 - Storage: queda 1 objeto de prueba en `locales-logos`: `4a6f2b9c-cd0e-49ea-9eb9-8c043a79d144/77eb108c-562e-46a7-9dfe-807b94565b07.png`. El borrado por SQL está bloqueado por Supabase (`storage.protect_delete`). Pendiente: borrarlo con la API de Storage usando service role, que no está disponible en este entorno.
 - Web: `https://tuki-app.com.ar/` responde 200 con título "Tuki · Reservá tu cancha" y sin mensajes de error; `/reservar` responde 200; `/v/padel-club-usera` responde 404.
+
+## Correcciones de la auditoría E2E (sin migraciones, sin cambios de base)
+
+- **Reserva logueada**: `confirmarHold` recibe la sesión del jugador y usa `clienteConSesion`, igual que `crearHold`. Antes confirmaba con el cliente anónimo y `confirmar_hold` rechazaba con `sin_permiso`, dejando el hold huérfano. Causa: `packages/core/src/backend/reservas.ts`, `apps/web/src/lib/acciones.ts`.
+- **`/reservar/turno` sin cookie de ciudad**: si la URL trae `slug` del local, la ciudad sale de `obtenerLocal(slug)`. Ya no redirige a `/ciudad` y pierde el horario.
+- **Registro colgado**: `FormularioCuenta` corta `supabase.auth.setSession` a los 6 s. Si falla después del alta, muestra "Tu cuenta se creó… Ingresá con tu DNI y clave". Causa probable, no reproducida en local.
+- **WhatsApp del comprobante**: el mensaje ya no afirma que la seña está hecha. Dice "reservé el turno {código} ({fecha}, {hora}). Te comparto el comprobante de la seña."
+- **Caja**: el cobro de saldo permite elegir la fecha del turno y buscar por cliente o código. El servidor ya aceptaba cualquier reserva confirmada del local; la restricción era solo de la UI.
+
+Verificación: `npm run typecheck`, `npm test` (20/20), `npm run build` y ESLint sobre los archivos tocados, todo en verde. Pendiente: repetir en producción el flujo de jugador logueado (confirmación sin hold) y el cobro de saldo con fecha futura.

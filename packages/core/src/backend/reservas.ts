@@ -164,8 +164,9 @@ export async function crearHold(d: DatosReserva): Promise<HoldCreado> {
 }
 
 /** Pasa el hold a pending_payment (con seña, 15 min) o a confirmed (sin seña). */
-export async function confirmarHold(bookingId: string): Promise<{ estado: EstadoReserva; expiraEn: Date | null }> {
-  const { data, error } = await supabase.rpc('confirmar_hold', { p_booking_id: bookingId });
+export async function confirmarHold(bookingId: string, accessToken?: string): Promise<{ estado: EstadoReserva; expiraEn: Date | null }> {
+  const cliente = accessToken ? clienteConSesion(accessToken) : supabase;
+  const { data, error } = await cliente.rpc('confirmar_hold', { p_booking_id: bookingId });
   if (error) throw aErrorTuki(error);
   const r = data as { estado: EstadoReserva; expires_at: string | null };
   return { estado: r.estado, expiraEn: r.expires_at ? aFecha(r.expires_at) : null };

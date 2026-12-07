@@ -34,7 +34,7 @@ export async function reservarAccion(formData: FormData): Promise<void> {
   let codigo: string;
   try {
     const hold = await crearHold({ recursoId: recurso, iniciaEn: new Date(inicia), nombre, telefono, email: email || undefined, accessToken });
-    await confirmarHold(hold.id);
+    await confirmarHold(hold.id, accessToken);
     codigo = hold.codigo;
   } catch (e) {
     volver(mensajeReserva(e));
