@@ -70,6 +70,9 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
     };
   }, [abierto]);
 
+  // "Mi perfil" aparece sólo con sesión iniciada; sin sesión el menú queda igual que antes.
+  const enlaces = conSesion ? [...ENLACES, { href: '/mi-perfil', texto: 'Mi perfil' }] : ENLACES;
+
   const botonCuenta = conSesion ? (
     <button type="button" onClick={salir} className={`${enlace} border border-control-borde`}>Salir</button>
   ) : (
@@ -81,7 +84,7 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
       <div className="mx-auto flex h-16 w-full max-w-(--tuki-ancho-escritorio) items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Logo />
         <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
-          {ENLACES.map((e) => (
+          {enlaces.map((e) => (
             <Link key={e.href} href={e.href} aria-current={activo(e.href, ruta) ? 'page' : undefined} className={`${enlace} ${activo(e.href, ruta) ? enlaceActivo : ''}`}>
               {e.texto}
             </Link>
@@ -111,7 +114,7 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
       >
         <nav id="menu-movil" aria-label="Menú" inert={!abierto} className="min-h-0">
           <ul className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col px-4 py-2 sm:px-6">
-            {ENLACES.map((e) => (
+            {enlaces.map((e) => (
               <li key={e.href}>
                 <Link
                   href={e.href}

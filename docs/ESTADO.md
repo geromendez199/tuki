@@ -802,3 +802,12 @@ Aplicadas al proyecto remoto, una por una, después de probarlas en transacción
 - Corrección de `guardar_comision` (arriba).
 - Reportes (`listar_reportes`, `resolver_reporte`) no están en la pantalla todavía.
 - Soporte "abrir /panel en modo lectura" no está construido.
+
+## Bloque 1: autogestión del jugador (08/12/2026)
+
+- **Deploy verificado:** `dpl_HgDanPMVeXHHsyvT3jMppcbWTJuN` (commit `3ca36f4`) READY en producción.
+- **`/mi-perfil`** (visible en el menú sólo con sesión): DNI en sólo lectura; nombre, apellido, WhatsApp y email de contacto por `guardar_perfil` (RPC existente, sin migración nueva).
+- **Cambiar clave** por `POST /api/cuenta/cambiar-clave`: verifica la clave actual con `servidor_verificar_clave` (mismo conteo de fallos y bloqueo de 20 min que el ingreso) y guarda la nueva con `servidor_definir_clave`. Sólo servidor (service role). Sin migración nueva. **Requiere `SUPABASE_SERVICE_ROLE_KEY` en Vercel** (igual que el ingreso por DNI).
+- **Reprogramar turno: pendiente.** No existe RPC. Requiere migración `reprogramar_reserva`; propuesta SQL entregada, sin aplicar hasta autorización explícita.
+- Verificado: `npm run typecheck` OK, `npx eslint src` OK, `npm test` 25/25, `npm run build` OK.
+- Sin verificar: `cambiar-clave` de punta a punta (requiere service role en este entorno) y capturas de `/mi-perfil` en 320–2560 px.
