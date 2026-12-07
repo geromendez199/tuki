@@ -1,0 +1,184 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { useConsulta } from '@/components/panel/useConsulta';
+import {
+  ajustesModeracion,
+  guardarAjustesModeracion,
+  fotosPendientes,
+  logosPendientes,
+  mensajeAdmin,
+  moderarFoto,
+  moderarLogo,
+  type AjustesModeracion,
+} from '@/lib/api/admin';
+import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, TITULO_SECCION, Vacio, fechaCorta } from './comun';
+
+export function Moderacion() {
+  return (
+    <div className={SECCION}>
+      <h2 className={TITULO_SECCION}>Moderación y ajustes</h2>
+      <Ajustes />
+      <ColaFotos />
+      <ColaLogos />
+    </div>
+  );
+}
+
+function Ajustes() {
+  const [version, setVersion] = useState(0);
+  const consulta = useConsulta(() => ajustesModeracion(), String(version));
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [borrador, setBorrador] = useState<AjustesModeracion | null>(null);
+
+  if (consulta.cargando) return <Cargando texto="Cargando ajustes…" />;
+  if (consulta.error || !consulta.datos) {
+    return <ErrorCarga mensaje={consulta.error ?? 'No pudimos cargar los ajustes.'} onReintentar={() => setVersion((v) => v + 1)} />;
+  }
+
+  const actual = borrador ?? consulta.datos;
+
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault();
+    setEnviando(true);
+    setAviso(null);
+    try {
+      await guardarAjustesModeracion(actual);
+      setBorrador(null);
+      setAviso({ tipo: 'ok', texto: 'Ajustes guardados.' });
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setAviso({ tipo: 'error', texto: mensajeAdmin(err) });
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const opciones: { campo: keyof AjustesModeracion; etiqueta: string; ayuda: string }[] = [
+    { campo: 'moderar_fotos', etiqueta: 'Moderar fotos de los locales', ayuda: 'Las fotos nuevas quedan pendientes hasta que las aprobás.' },
+    { campo: 'moderar_logos', etiqueta: 'Moderar logos', ayuda: 'Los logos nuevos no se muestran hasta que los aprobás.' },
+    { campo: 'moderar_torneos', etiqueta: 'Moderar torneos', ayuda: 'Los torneos pasan por revisión antes de publicarse.' },
+  ];
+
+  return (
+    <form onSubmit={guardar} className="flex flex-col gap-4" aria-label="Ajustes de moderación">
+      <h3 className="text-base font-semibold text-texto">Ajustes</h3>
+      {opciones.map((o) => (
+        <label key={o.campo} className="flex min-h-12 items-start gap-3 text-base text-texto">
+          <input
+            type="checkbox"
+            checked={actual[o.campo]}
+            onChange={(e) => setBorrador({ ...actual, [o.campo]: e.target.checked })}
+            className="mt-1 size-5 shrink-0 accent-marca"
+          />
+          <span>
+            {o.etiqueta}
+            <span className="block text-sm text-texto-2">{o.ayuda}</span>
+          </span>
+        </label>
+      ))}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <button type="submit" disabled={enviando || !borrador} className={BOTON_ACCION}>
+          Guardar ajustes
+        </button>
+        {borrador ? <p className="text-sm text-texto-2">Hay cambios sin guardar.</p> : null}
+      </div>
+      {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
+    </form>
+  );
+}
+
+function ColaFotos() {
+  const [version, setVersion] = useState(0);
+  const consulta = useConsulta(() => fotosPendientes(), String(version));
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const decidir = async (id: string, estado: 'aprobada' | 'oculta') => {
+    setEnviando(true);
+    setAviso(null);
+    try {
+      await moderarFoto(id, estado);
+      setAviso({ tipo: 'ok', texto: estado === 'aprobada' ? 'Foto aprobada.' : 'Foto ocultada.' });
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setAviso({ tipo: 'error', texto: mensajeAdmin(err) });
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="cola-fotos" className="flex flex-col gap-3">
+      <h3 id="cola-fotos" className="text-base font-semibold text-texto">Fotos pendientes</h3>
+      {consulta.cargando ? <Cargando texto="Cargando fotos…" /> : null}
+      {!consulta.cargando && (consulta.error || !consulta.datos) ? (
+        <ErrorCarga mensaje={consulta.error ?? 'No pudimos cargar las fotos.'} onReintentar={() => setVersion((v) => v + 1)} />
+      ) : null}
+      {!consulta.cargando && consulta.datos && consulta.datos.length === 0 ? <Vacio>No hay fotos esperando revisión.</Vacio> : null}
+      {consulta.datos && consulta.datos.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-linea border-y border-linea">
+          {consulta.datos.map((f) => (
+            <li key={f.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-base text-texto">
+                {(f.venues as { nombre: string } | null)?.nombre ?? 'Local sin nombre'} · posición {f.orden} · subida {fechaCorta(f.creado_en)}
+              </span>
+              <div className="flex gap-2">
+                <button type="button" disabled={enviando} onClick={() => decidir(f.id, 'aprobada')} className={BOTON_ACCION}>Aprobar</button>
+                <button type="button" disabled={enviando} onClick={() => decidir(f.id, 'oculta')} className={BOTON_ACCION}>Ocultar</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
+    </section>
+  );
+}
+
+function ColaLogos() {
+  const [version, setVersion] = useState(0);
+  const consulta = useConsulta(() => logosPendientes(), String(version));
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const decidir = async (venueId: string, estado: 'aprobado' | 'oculto') => {
+    setEnviando(true);
+    setAviso(null);
+    try {
+      await moderarLogo(venueId, estado);
+      setAviso({ tipo: 'ok', texto: estado === 'aprobado' ? 'Logo aprobado.' : 'Logo ocultado.' });
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setAviso({ tipo: 'error', texto: mensajeAdmin(err) });
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="cola-logos" className="flex flex-col gap-3">
+      <h3 id="cola-logos" className="text-base font-semibold text-texto">Logos pendientes</h3>
+      {consulta.cargando ? <Cargando texto="Cargando logos…" /> : null}
+      {!consulta.cargando && (consulta.error || !consulta.datos) ? (
+        <ErrorCarga mensaje={consulta.error ?? 'No pudimos cargar los logos.'} onReintentar={() => setVersion((v) => v + 1)} />
+      ) : null}
+      {!consulta.cargando && consulta.datos && consulta.datos.length === 0 ? <Vacio>No hay logos esperando revisión.</Vacio> : null}
+      {consulta.datos && consulta.datos.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-linea border-y border-linea">
+          {consulta.datos.map((l) => (
+            <li key={l.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-base text-texto">{l.nombre} <span className="text-sm text-texto-2">/{l.slug}</span></span>
+              <div className="flex gap-2">
+                <button type="button" disabled={enviando} onClick={() => decidir(l.id, 'aprobado')} className={BOTON_ACCION}>Aprobar</button>
+                <button type="button" disabled={enviando} onClick={() => decidir(l.id, 'oculto')} className={BOTON_ACCION}>Ocultar</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
+    </section>
+  );
+}

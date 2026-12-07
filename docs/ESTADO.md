@@ -768,3 +768,37 @@ Aplicadas al proyecto remoto, una por una, después de probarlas en transacción
 - La grilla de `/panel/turnos` (vista por cancha) muestra la duración base; el selector de 90 minutos está en el alta de turno.
 - Los turnos fijos (`crear_reserva_recurrente`) no reciben duración: se cargan con la base.
 - Logo de prueba en Storage (`locales-logos/4a6f2b9c-…/77eb108c-…png`): sigue pendiente de borrado manual desde el dashboard (`storage.protect_delete` impide borrarlo por SQL).
+
+## Íconos de la app y panel de administración /admin (08/12/2026)
+
+### Íconos (commit `2d2434e`, en `main`)
+- `app/icon.svg`, `app/apple-icon.png` (180 px, opaco, para iPhone), `app/favicon.ico` (16 y 32 px, RGBA: Turbopack rechaza PNG RGB dentro del .ico), `app/manifest.ts` e `public/icons/icon-192.png` e `icon-512.png`.
+- Verificado: build compila y las rutas generan. **Sin verificar visualmente** en Chrome, Safari iOS ni Android.
+- Pendiente del dueño: borrar desde el dashboard de Storage el logo de prueba que el borrado por SQL no permite (`storage.protect_delete`).
+
+### Migración `20261208030000_admin_plataforma.sql` (aplicada al remoto)
+- Once funciones `public.admin_*` (security definer, `search_path = ''`), todas validan `privado.es_super_admin()` y registran en `audit_log`:
+  `admin_soy_admin_general`, `admin_resumen_plataforma`, `admin_listar_ciudades`, `admin_guardar_ciudad`, `admin_listar_locales`, `admin_cambiar_estado_local`, `admin_editar_local`, `admin_reasignar_titular`, `admin_buscar_persona_por_email`, `admin_locales_de_persona`, `admin_registrar_clave_temporal`.
+- Helper `privado.exigir_admin_general()`. EXECUTE solo para `authenticated`; revocado de `public` y `anon`.
+- Probada antes en una transacción revertida (33/33 OK). Verificación posterior en remoto: las 11 funciones existen con `search_path=""` y SECURITY DEFINER; ejecutores `authenticated` y `postgres`.
+- Tipos regenerados (`packages/core/src/backend/database.types.ts`). Commit `a4e80e6`.
+
+### Pantalla `/admin` (apps/web/src/app/admin, components/admin, lib/api/admin.ts, lib/admin-clave.ts)
+- Siete pestañas: Resumen, Locales, Moderación y ajustes, Ciudades y deportes, Planes y comisiones, Usuarios y soporte, Auditoría.
+- Acceso: la sesión vive en el navegador, así que el servidor no la puede leer al pedir la página. `PanelAdmin` consulta `admin_soy_admin_general` y, si no es admin_general, muestra 404 con `notFound()`. **Limitación:** la respuesta HTTP sigue siendo 200 porque la comprobación ocurre en el navegador. La protección real son las RPC.
+- Enlace "Admin Tuki" en el pie: solo si hay sesión y la cuenta es admin_general.
+- Clave temporal de 6 dígitos: `generarClaveTemporal` (server action) verifica admin con el token de la persona, registra la auditoría y fija la clave con `service_role`. Se muestra una sola vez. No obliga a cambiarla en el próximo ingreso (requiere una columna nueva, no autorizada).
+- Pruebas: typecheck, lint, `npm test` (25/25) y `npm run build` pasan. En navegador headless, visita anónima a `/admin` muestra el 404 sin errores de consola, y el pie de la portada carga sin el enlace admin.
+- **No probado con una cuenta admin real**: el dueño todavía no tiene la cuenta asignada como admin_general.
+
+### Bloqueo: edición de comisiones
+- `guardar_comision(p_plan_codigo text, p_porcentaje smallint)` no se puede llamar desde el navegador: PostgREST envía números como `integer` y no hay cast implícito a `smallint` (mismo fallo que corregí en `admin_editar_local`).
+- La pestaña muestra las comisiones vigentes en solo lectura y lo dice.
+- Corrección propuesta (migración nueva, **pendiente de OK del dueño**): reemplazar la firma por `integer`, validar 0 a 100 y castear a `smallint` al insertar.
+
+### Pendientes
+- Asignar a la cuenta del dueño el rol admin_general, después de que se registre con su DNI, con esta sentencia (ejecutar en el SQL editor, sin guardar el DNI en el repo):
+  `insert into public.plataforma_roles (user_id, rol) select id, 'admin_general' from public.profiles where dni = '<DNI>' on conflict (user_id) do nothing;`
+- Corrección de `guardar_comision` (arriba).
+- Reportes (`listar_reportes`, `resolver_reporte`) no están en la pantalla todavía.
+- Soporte "abrir /panel en modo lectura" no está construido.
