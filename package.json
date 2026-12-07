@@ -10,6 +10,7 @@
     "dev": "npm run dev -w @tuki/web",
     "build": "npm run build -w @tuki/web",
     "test": "npm test -w @tuki/core",
+    "lint": "npm run lint -w @tuki/core -w @tuki/web",
     "typecheck": "npm run typecheck -w @tuki/core -w @tuki/web"
   }
 }

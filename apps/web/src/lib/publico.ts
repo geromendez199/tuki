@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { disponibilidad, type SlotDisponible } from '@tuki/core/src/backend/reservas';
 
@@ -199,6 +200,21 @@ const aLocal = (f: FilaLocal): LocalPublico => ({
     })),
 });
 
+// Caché de datos casi estáticos de las vistas públicas (ficha del local, fotos, categorías). Los horarios disponibles NO pasan por
+// acá: slotsDelRecurso y buscarLocales con franja siempre consultan la base. Un cambio del local tarda hasta `segundos` en verse.
+// Si la consulta falla, la función interna lanza y Next no guarda nada: el error no queda cacheado.
+const TAG_LOCALES = 'locales';
+function cacheado<A extends unknown[], R>(clave: string, segundos: number, fn: (...a: A) => Promise<R>, alFallar: R): (...a: A) => Promise<R> {
+  const envuelta = unstable_cache(fn, [clave], { revalidate: segundos, tags: [TAG_LOCALES] });
+  return async (...a: A) => {
+    try {
+      return await envuelta(...a);
+    } catch {
+      return alFallar;
+    }
+  };
+}
+
 /** Locales publicados que cumplen los filtros. Amenities usa el índice GIN de venues.amenities. */
 export async function buscarLocales(f: FiltrosExplorar): Promise<{ locales: LocalPublico[]; error: string | null }> {
   let q = supabase.from('venues').select(SELECT_LOCAL).eq('estado', 'activo').eq('cities.slug', f.ciudad);
@@ -242,35 +258,59 @@ export async function obtenerLocalPorId(venueId: string): Promise<LocalPublico |
   return aLocal(data as unknown as FilaLocal);
 }
 
-export async function obtenerLocal(slug: string): Promise<LocalPublico | null> {
+async function consultarLocal(slug: string): Promise<LocalPublico | null> {
   const { data, error } = await supabase.from('venues').select(SELECT_LOCAL).eq('slug', slug).eq('estado', 'activo').maybeSingle();
-  if (error || !data) return null;
-  return aLocal(data as unknown as FilaLocal);
+  if (error) throw error;
+  return data ? aLocal(data as unknown as FilaLocal) : null;
 }
 
-/** Fotos aprobadas del local, con URL firmada. El bucket es privado: la política sólo deja leer las aprobadas. */
-export async function fotosDelLocal(venueId: string): Promise<Array<{ url: string }>> {
-  const { data, error } = await supabase.from('venue_fotos').select('path').eq('venue_id', venueId).eq('estado', 'aprobada').order('orden');
-  if (error || !data?.length) return [];
-  const firmadas = await Promise.all(
-    data.map((f) => supabase.storage.from('locales-fotos').createSignedUrl(f.path, 3600)),
-  );
-  return firmadas.flatMap((r) => (r.data ? [{ url: r.data.signedUrl }] : []));
+/** Ficha pública del local, con hasta 60 s de caché. Para lo que cobra o confirma usar obtenerLocalActual. */
+export const obtenerLocal = cacheado<[string], LocalPublico | null>('obtener-local', 60, consultarLocal, null);
+
+/** Igual que obtenerLocal pero siempre desde la base (flujo de reserva). */
+export async function obtenerLocalActual(slug: string): Promise<LocalPublico | null> {
+  return consultarLocal(slug).catch(() => null);
 }
+
+// La URL firmada dura 1 h y la caché 15 min: nunca se sirve una URL vencida, y la URL se mantiene estable entre visitas
+// (importa para el optimizador de imágenes, que guarda una copia por URL).
+export const fotosDelLocal = cacheado<[string], Array<{ url: string }>>(
+  'fotos-del-local',
+  900,
+  async (venueId) => {
+    const { data, error } = await supabase.from('venue_fotos').select('path').eq('venue_id', venueId).eq('estado', 'aprobada').order('orden');
+    if (error) throw error;
+    if (!data?.length) return [];
+    const firmadas = await Promise.all(data.map((f) => supabase.storage.from('locales-fotos').createSignedUrl(f.path, 3600)));
+    return firmadas.flatMap((r) => (r.data ? [{ url: r.data.signedUrl }] : []));
+  },
+  [],
+);
 
 /** Logo aprobado del local, con URL firmada, o null si no hay uno aprobado. */
-export async function logoDelLocal(venueId: string): Promise<string | null> {
-  const { data, error } = await supabase.from('venues').select('logo_path').eq('id', venueId).eq('logo_estado', 'aprobado').maybeSingle();
-  if (error || !data?.logo_path) return null;
-  const { data: firmada } = await supabase.storage.from('locales-logos').createSignedUrl(data.logo_path, 3600);
-  return firmada?.signedUrl ?? null;
-}
+export const logoDelLocal = cacheado<[string], string | null>(
+  'logo-del-local',
+  900,
+  async (venueId) => {
+    const { data, error } = await supabase.from('venues').select('logo_path').eq('id', venueId).eq('logo_estado', 'aprobado').maybeSingle();
+    if (error) throw error;
+    if (!data?.logo_path) return null;
+    const { data: firmada } = await supabase.storage.from('locales-logos').createSignedUrl(data.logo_path, 3600);
+    return firmada?.signedUrl ?? null;
+  },
+  null,
+);
 
-export async function extrasDelLocal(venueId: string): Promise<Array<{ id: string; nombre: string; precioCentavos: number }>> {
-  const { data, error } = await supabase.from('venue_extras').select('id, nombre, precio_centavos').eq('venue_id', venueId).eq('activo', true).order('nombre');
-  if (error) return [];
-  return (data ?? []).map((e) => ({ id: e.id, nombre: e.nombre, precioCentavos: Number(e.precio_centavos) }));
-}
+export const extrasDelLocal = cacheado<[string], Array<{ id: string; nombre: string; precioCentavos: number }>>(
+  'extras-del-local',
+  60,
+  async (venueId) => {
+    const { data, error } = await supabase.from('venue_extras').select('id, nombre, precio_centavos').eq('venue_id', venueId).eq('activo', true).order('nombre');
+    if (error) throw error;
+    return (data ?? []).map((e) => ({ id: e.id, nombre: e.nombre, precioCentavos: Number(e.precio_centavos) }));
+  },
+  [],
+);
 
 export async function slotsDelRecurso(recursoId: string, fecha: string, duracionMinutos?: number): Promise<SlotDisponible[]> {
   return disponibilidad(recursoId, fecha, duracionMinutos);
@@ -299,11 +339,16 @@ export interface TorneoPublico {
 }
 
 /** Categorías activas con su id (el filtro del servidor usa el id, no el slug). */
-export async function categoriasActivas(): Promise<Array<{ id: string; slug: string; nombre: string }>> {
-  const { data, error } = await supabase.from('categories').select('id, slug, nombre').eq('activa', true).order('nombre');
-  if (error) return [];
-  return (data ?? []).filter((c) => c.slug !== 'servicio-por-horario');
-}
+export const categoriasActivas = cacheado<[], Array<{ id: string; slug: string; nombre: string }>>(
+  'categorias-activas',
+  600,
+  async () => {
+    const { data, error } = await supabase.from('categories').select('id, slug, nombre').eq('activa', true).order('nombre');
+    if (error) throw error;
+    return (data ?? []).filter((c) => c.slug !== 'servicio-por-horario');
+  },
+  [],
+);
 
 export async function listarTorneos(f: { categoriaId?: string; nivel?: string; ciudad?: string }): Promise<{ torneos: TorneoPublico[]; error: string | null }> {
   const { data, error } = await supabase.rpc('listar_torneos', {

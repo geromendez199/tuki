@@ -1,0 +1,38 @@
+name: Avisos (outbox)
+
+# Drena notification_outbox llamando al worker de la web. GitHub Actions no programa por debajo de 5 minutos y puede demorar.
+# Requiere: secreto AVISOS_SECRET (el mismo valor que en Vercel) y variable de repositorio AVISOS_URL (p. ej. https://tuki-app.com.ar).
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: cron-avisos
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  disparar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: POST /api/avisos/enviar
+        env:
+          AVISOS_SECRET: ${{ secrets.AVISOS_SECRET }}
+          AVISOS_URL: ${{ vars.AVISOS_URL }}
+        run: |
+          if [ -z "$AVISOS_SECRET" ] || [ -z "$AVISOS_URL" ]; then
+            echo "::warning::Falta el secreto AVISOS_SECRET o la variable AVISOS_URL: no se disparó el worker."
+            exit 0
+          fi
+          codigo=$(curl -sS -o respuesta.json -w '%{http_code}' --max-time 60 -X POST \
+            -H "x-avisos-secret: $AVISOS_SECRET" "${AVISOS_URL%/}/api/avisos/enviar")
+          echo "HTTP $codigo"; cat respuesta.json; echo
+          # 503 = correo o service role sin configurar en Vercel: se avisa sin romper el cron.
+          case "$codigo" in
+            200) ;;
+            503) echo "::warning::El worker respondió 503 (falta configurar correo o service role en Vercel)." ;;
+            *) echo "::error::El worker respondió $codigo"; exit 1 ;;
+          esac

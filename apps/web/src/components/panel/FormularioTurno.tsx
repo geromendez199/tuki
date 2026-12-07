@@ -158,7 +158,7 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
       </p>
 
       <div className="flex flex-col gap-3 rounded-2xl bg-superficie-hundida p-4">
-        <label className="flex min-h-11 items-start gap-3 text-base text-texto">
+        <label className="flex min-h-12 items-start gap-3 text-base text-texto">
           <input type="checkbox" checked={fijo} onChange={(e) => setFijo(e.target.checked)} className="mt-1 size-5 shrink-0 accent-marca" />
           <span>
             Repetir todas las semanas (Turno fijo)
@@ -176,7 +176,7 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
       </div>
 
       {pideSena && !fijo ? (
-        <label className="flex min-h-11 items-start gap-3 text-base text-texto">
+        <label className="flex min-h-12 items-start gap-3 text-base text-texto">
           <input type="checkbox" checked={confirmar} onChange={(e) => setConfirmar(e.target.checked)} className="mt-1 size-5 shrink-0 accent-marca" />
           <span>
             Confirmar sin esperar la seña

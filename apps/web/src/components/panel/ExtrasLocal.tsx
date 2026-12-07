@@ -132,7 +132,7 @@ function FormExtra({ ficha, extra, onCancelar, onGuardado, onError }: {
         />
         {errorPrecio ? <p id="extra-precio-error" role="alert" className="text-sm text-error">{errorPrecio}</p> : null}
       </div>
-      <label className="flex min-h-11 items-center gap-3 text-base text-texto">
+      <label className="flex min-h-12 items-center gap-3 text-base text-texto">
         <input type="checkbox" checked={activo} onChange={(e) => setActivo(e.target.checked)} className="size-5 accent-marca" />
         Disponible para sumar a turnos
       </label>

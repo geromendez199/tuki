@@ -50,7 +50,7 @@ export function Hoja({ abierta, onCerrar, titulo, children }: Props) {
               type="button"
               onClick={onCerrar}
               aria-label="Cerrar"
-              className="inline-flex size-11 items-center justify-center rounded-full text-texto-2 transition-colors duration-300 hover:bg-superficie-hundida hover:text-texto"
+              className="inline-flex size-12 items-center justify-center rounded-full text-texto-2 transition-colors duration-300 hover:bg-superficie-hundida hover:text-texto"
             >
               <Icono nombre="cerrar" className="size-5" />
             </button>

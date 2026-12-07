@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { SUPABASE_URL } from '@tuki/core/src/backend/config';
+import { secretosIguales } from '@/lib/secreto';
 import { enviarCorreo, correoConfigurado } from '@/lib/correo';
 
 // Worker de avisos. Lo dispara un cron externo con el secreto AVISOS_SECRET.
@@ -8,12 +9,12 @@ import { enviarCorreo, correoConfigurado } from '@/lib/correo';
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
-  const secreto = process.env.AVISOS_SECRET;
-  const servicio = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!secreto || !servicio) {
-    return NextResponse.json({ estado: 'sin_configurar', faltan: ['AVISOS_SECRET', 'SUPABASE_SERVICE_ROLE_KEY'].filter((v) => !process.env[v]) }, { status: 503 });
+  // Sin AVISOS_SECRET configurado o con un secreto distinto: 401, sin pistas de cuál de los dos pasó.
+  if (!secretosIguales(req.headers.get('x-avisos-secret'), process.env.AVISOS_SECRET)) {
+    return NextResponse.json({ error: 'no autorizado' }, { status: 401 });
   }
-  if (req.headers.get('x-avisos-secret') !== secreto) return NextResponse.json({ error: 'no autorizado' }, { status: 401 });
+  const servicio = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!servicio) return NextResponse.json({ estado: 'sin_configurar', faltan: ['SUPABASE_SERVICE_ROLE_KEY'] }, { status: 503 });
   if (!correoConfigurado()) return NextResponse.json({ estado: 'correo_sin_configurar' }, { status: 503 });
 
   const db = createClient(SUPABASE_URL, servicio, { auth: { persistSession: false, autoRefreshToken: false } });

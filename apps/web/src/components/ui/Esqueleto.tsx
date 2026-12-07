@@ -27,3 +27,19 @@ export function EsqueletoFilas({ filas = 5 }: { filas?: number }) {
     </div>
   );
 }
+
+/** Esqueleto de página completa para los loading.tsx de cada ruta. `conMain` va en false dentro de un layout que ya trae <main>. */
+export function EsqueletoPagina({ etiqueta, filas = 5, conMain = true }: { etiqueta: string; filas?: number; conMain?: boolean }) {
+  const contenido = (
+    <>
+      <div aria-hidden="true" className={`${BLOQUE} h-10 w-56 rounded-lg`} />
+      <EsqueletoFilas filas={filas} />
+    </>
+  );
+  const clases = 'mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-6 px-4 pt-4 pb-16 sm:px-6 lg:px-8';
+  return conMain ? (
+    <main className={clases} aria-busy="true" aria-label={etiqueta}>{contenido}</main>
+  ) : (
+    <div className="flex flex-col gap-6" aria-busy="true" aria-label={etiqueta}>{contenido}</div>
+  );
+}

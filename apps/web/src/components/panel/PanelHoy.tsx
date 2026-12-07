@@ -94,7 +94,7 @@ export function PanelHoy() {
                     <p className="truncate text-base font-medium text-texto">{t.cliente}</p>
                     <p className="text-sm text-texto-2 tabular-nums">{t.hora} · {t.cancha}</p>
                   </div>
-                  <button type="button" onClick={() => setAbierto({ turno: t })} className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-marca px-4 text-sm font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]">
+                  <button type="button" onClick={() => setAbierto({ turno: t })} className="inline-flex min-h-12 shrink-0 items-center rounded-full bg-marca px-4 text-sm font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]">
                     Resolver
                   </button>
                 </li>

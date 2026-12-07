@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { limitarPorIp } from '@/lib/rate-limit';
 import { claveServicio, clienteServicio, validarClave } from '@/lib/cuenta-dni';
 
 // POST con `Authorization: Bearer <access_token>` y { actual, nueva } → { ok: true }.
@@ -10,6 +11,9 @@ export const dynamic = 'force-dynamic';
 type Veredicto = { estado: string; intentos_restantes?: number; minutos_restantes?: number };
 
 export async function POST(req: Request) {
+  const limitada = limitarPorIp(req, 'cuenta', 10, 60_000);
+  if (limitada) return limitada;
+
   const servicio = claveServicio();
   if (!servicio) return NextResponse.json({ estado: 'sin_configurar', mensaje: 'El cambio de clave todavía no está disponible.' }, { status: 503 });
 

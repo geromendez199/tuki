@@ -40,7 +40,7 @@ const VISTAS: { valor: Vista; texto: string }[] = [
   { valor: 'grilla', texto: 'Grilla' },
 ];
 
-const BOTON_DIA = 'inline-flex min-h-11 items-center rounded-full border border-control-borde px-4 text-sm font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave';
+const BOTON_DIA = 'inline-flex min-h-12 items-center rounded-full border border-control-borde px-4 text-sm font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave';
 
 export function PanelTurnos() {
   const { carga, reintentar, ficha, hoy } = usePanel();

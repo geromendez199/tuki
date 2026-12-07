@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icono } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
+import { EstadoError } from '@/components/ui/EstadoError';
+import { EsqueletoPagina } from '@/components/ui/Esqueleto';
 import { usePanel } from './PanelProvider';
 
 const SECCIONES = [
@@ -37,7 +39,7 @@ function Acceso({ titulo, texto, href, accion }: { titulo: string; texto: string
 /** Shell del panel: barra lateral en escritorio, cabecera y Tab Bar en móvil, avisos arriba. */
 export function Shell({ children }: { children: ReactNode }) {
   const ruta = usePathname();
-  const { carga, ficha, mensaje } = usePanel();
+  const { carga, ficha, mensaje, reintentar } = usePanel();
   const nombreLocal = ficha?.nombre ?? '';
 
   return (
@@ -54,7 +56,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 key={s.href}
                 href={s.href}
                 aria-current={activa ? 'page' : undefined}
-                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-base transition-colors duration-300 ${
+                className={`flex min-h-12 items-center gap-3 rounded-xl px-3 text-base transition-colors duration-300 ${
                   activa ? 'bg-marca-suave font-semibold text-marca' : 'text-texto-2 hover:bg-superficie-hundida hover:text-texto'
                 }`}
               >
@@ -99,6 +101,11 @@ export function Shell({ children }: { children: ReactNode }) {
                 </Link>
               </div>
             </div>
+          ) : carga === 'error' ? (
+            <EstadoError mensaje="No pudimos verificar tu acceso ni cargar el local. Revisá la conexión." onReintentar={reintentar} />
+          ) : carga === 'cargando' ? (
+            // Mientras se verifica la sesión no se monta ninguna pantalla interna: ni consultas ni datos del local.
+            <EsqueletoPagina etiqueta="Verificando tu acceso" filas={4} conMain={false} />
           ) : (
             children
           )}

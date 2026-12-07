@@ -14,7 +14,7 @@ Este documento describe qué construir y en qué orden. Las reglas de cómo cons
 
 1. El cliente elige categoría, local y fecha. `disponibilidad` muestra los horarios libres de cada recurso con su precio.
 2. Elige un horario. `crear_hold` bloquea el turno 7 minutos. El reloj es el del servidor; el cliente solo muestra el contador.
-3. Si el local cobra seña, `confirmar_hold` la deja en `pending_payment` durante 15 minutos. El cobro se hace con Mercado Pago. El webhook confirma la reserva una sola vez, aunque el proveedor reenvíe el evento.
+3. Si el local cobra seña, `confirmar_hold` la deja en `pending_payment` durante 60 minutos. La seña se cobra por transferencia o en efectivo y la registra a mano el equipo del local desde `/panel/turnos`; Mercado Pago quedó fuera de alcance.
 4. Si no hay seña, la reserva queda `confirmed` al confirmar.
 5. Se encolan avisos: confirmación, recordatorio tres horas antes y cancelación. El envío lo hace un worker con service_role.
 6. Si no se paga o no se confirma a tiempo, el bloqueo vence y el turno vuelve a estar libre.

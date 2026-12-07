@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { limitarPorIp } from '@/lib/rate-limit';
 import { randomBytes } from 'node:crypto';
 import { abrirSesion, claveServicio, clienteServicio, emailDeDni, validarClave, validarDni, validarNombre } from '@/lib/cuenta-dni';
 
@@ -7,6 +8,9 @@ import { abrirSesion, claveServicio, clienteServicio, emailDeDni, validarClave, 
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
+  const limitada = limitarPorIp(req, 'cuenta', 10, 60_000);
+  if (limitada) return limitada;
+
   const servicio = claveServicio();
   if (!servicio) return NextResponse.json({ estado: 'sin_configurar', faltan: ['SUPABASE_SERVICE_ROLE_KEY'] }, { status: 503 });
 

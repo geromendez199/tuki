@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - name: Typecheck (core, web)
         run: npm run typecheck
+      - name: Lint (core, web)
+        run: npm run lint
       - name: Pruebas de dominio
         run: npm test
       - name: Tokens CSS al día con tokens.ts
@@ -121,6 +123,9 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/tests/cuentas_dni_servidor.sql
       - name: Pruebas SQL de turnos fijos
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/turnos_fijos.sql
+      # Termina en ROLLBACK (no borra nada): se corre para verificar que el script de limpieza sigue ejecutando.
+      - name: Pruebas SQL de limpieza de datos de prueba
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/limpieza_datos_prueba.sql
       - name: Concurrencia real de holds (dos sesiones)
         run: bash supabase/tests/concurrencia_hold.sh localhost 5432 postgres postgres
       - name: Concurrencia real de cupos de torneo (dos sesiones)

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-const CHIP = 'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-medium transition-colors duration-300';
+const CHIP = 'inline-flex min-h-12 items-center rounded-full border px-4 text-sm font-medium transition-colors duration-300';
 
 const HORARIOS = [
   { hora: '18:00', libre: true },
