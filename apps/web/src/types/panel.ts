@@ -190,3 +190,19 @@ export type Bloqueo = {
   hora: string;
   horaFin: string;
 };
+
+/** Extra del catálogo del local (alquiler de paletas, pelotas, bebidas). Solo se ven los activos. */
+export type Extra = {
+  readonly id: string;
+  nombre: string;
+  precioCentavos: number;
+  activo: boolean;
+};
+
+/** Extra cargado en un turno. El precio y el nombre se congelan al agregarlo. */
+export type ExtraDeTurno = {
+  readonly id: string;
+  nombre: string;
+  precioCentavos: number;
+  cantidad: number;
+};

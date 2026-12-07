@@ -684,3 +684,13 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - `database.types.ts`: agregada la entrada de `levantar_bloqueo` a mano, en el orden alfabético del bloque. Pendiente: regenerarlo con CLI o MCP para confirmar que la CI lo acepte.
 - Verificación local: `typecheck` sin errores; `lint` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
 - No verificado: pantallas con sesión real (falta cuenta de prueba), auditoría visual en 320 a 2560 px, y la confirmación de doble toque en navegador.
+
+## Extras por reserva y catálogo (07/12/2026, sin migraciones nuevas)
+
+- Base existente, sin cambios: `venue_extras` (catálogo), `booking_extras` (cargos con nombre y precio congelados), `guardar_extra` y `agregar_extra_reserva` (suma el precio al `monto_total_centavos` del turno). Grants a authenticated verificados en la migración `20261205030000`.
+- Detalle de turno (`/panel/turnos`): sección "Extras del turno" con selector de extra y cantidad (1 a 20), botón "Agregar al turno" y lista de extras cargados. Aparece para turnos pendientes o confirmados. El total y el "Queda por cobrar" se actualizan con el monto que devuelve el servidor.
+- Catálogo: sección "Extras" en Mi local (solo titular): alta, edición y disponibilidad. Cambiar el precio no altera extras ya cargados.
+- Limitación: la política RLS de `venue_extras` solo deja leer extras activos al equipo. Un extra desactivado desaparece del panel y no se puede reactivar desde la UI. Corregirlo exige una migración de política (pendiente de autorización).
+- Pendiente: el cobro de extras pasa por Caja (`registrar_movimiento_caja`); no se verificó que el saldo de Caja incluya el extra agregado.
+- Verificación: `typecheck` sin errores; `lint` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
+- No verificado con sesión real: falta cuenta de prueba.

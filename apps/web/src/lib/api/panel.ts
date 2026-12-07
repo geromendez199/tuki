@@ -29,6 +29,8 @@ import type {
   Turno,
   TurnoFijo,
   Bloqueo,
+  Extra,
+  ExtraDeTurno,
 } from '@/types/panel';
 import { ErrorPanel } from '@/types/panel';
 
@@ -1016,4 +1018,58 @@ export async function levantarBloqueo(bloqueoId: string): Promise<void> {
     if (error.message === 'bloqueo_no_encontrado') throw new ErrorPanel('Ese bloqueo ya no existe. Recargá la agenda.', 'validacion');
     throw aErrorPanel(error);
   }
+}
+
+// ---- Extras (catálogo y cargos por turno) ----
+
+/** Catálogo de extras activos del local. La base solo deja leer los activos al equipo. */
+export async function listarExtras(ficha: FichaLocal): Promise<Extra[]> {
+  const { data, error } = await supabase
+    .from('venue_extras')
+    .select('id, nombre, precio_centavos, activo')
+    .eq('venue_id', ficha.id)
+    .order('nombre');
+  if (error) throw aErrorPanel(error);
+  return (data ?? []).map((e) => ({ id: e.id, nombre: e.nombre, precioCentavos: Number(e.precio_centavos), activo: e.activo }));
+}
+
+/** Crea o edita un extra. Cambiar el precio no altera los extras ya cargados en turnos. */
+export async function guardarExtra(ficha: FichaLocal, datos: { id: string | null; nombre: string; precioCentavos: number; activo: boolean }): Promise<void> {
+  const nombre = datos.nombre.trim();
+  if (nombre.length < 1 || nombre.length > 60) throw new ErrorPanel('El nombre tiene entre 1 y 60 caracteres.', 'validacion');
+  if (!Number.isInteger(datos.precioCentavos) || datos.precioCentavos < 0) throw new ErrorPanel('El precio no puede ser negativo.', 'validacion');
+  const { error } = await supabase.rpc('guardar_extra', {
+    p_venue_id: ficha.id,
+    p_id: sinValor<string>(datos.id),
+    p_nombre: nombre,
+    p_precio_centavos: datos.precioCentavos,
+    p_activo: datos.activo,
+  });
+  if (error) throw aErrorPanel(error);
+}
+
+/** Extras cargados en un turno. */
+export async function listarExtrasDeTurno(turnoId: string): Promise<ExtraDeTurno[]> {
+  const { data, error } = await supabase
+    .from('booking_extras')
+    .select('id, nombre_congelado, precio_congelado_centavos, cantidad')
+    .eq('booking_id', turnoId)
+    .order('creado_en');
+  if (error) throw aErrorPanel(error);
+  return (data ?? []).map((x) => ({ id: x.id, nombre: x.nombre_congelado, precioCentavos: Number(x.precio_congelado_centavos), cantidad: x.cantidad }));
+}
+
+/**
+ * Suma un extra a un turno activo. El servidor congela precio y nombre y suma el total del turno.
+ * Devuelve el monto agregado (precio × cantidad) para que la pantalla actualice el total.
+ */
+export async function agregarExtraTurno(turnoId: string, extraId: string, cantidad: number): Promise<number> {
+  if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > 20) throw new ErrorPanel('La cantidad va de 1 a 20.', 'validacion');
+  const { data, error } = await supabase.rpc('agregar_extra_reserva', { p_booking_id: turnoId, p_extra_id: extraId, p_cantidad: cantidad });
+  if (error) {
+    if (error.message === 'extra_no_disponible') throw new ErrorPanel('Ese extra ya no está disponible. Recargá la pantalla.', 'validacion');
+    if (error.message === 'transicion_invalida') throw new ErrorPanel('Este turno ya no admite extras.', 'validacion');
+    throw aErrorPanel(error);
+  }
+  return Number(data.precio_congelado_centavos) * cantidad;
 }

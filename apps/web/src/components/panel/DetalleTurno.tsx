@@ -5,8 +5,11 @@ import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, DIAS, ESTADO_CLASE, ETIQUETA, 
 import { usePanel } from './PanelProvider';
 import { useConsulta } from './useConsulta';
 import {
+  agregarExtraTurno,
   convertirEnTurnoFijo,
   crearEnlaceTurno,
+  listarExtras,
+  listarExtrasDeTurno,
   listarTurnosFijos,
   liberarFechaTurnoFijo,
   SEMANAS_ABONO,
@@ -37,6 +40,10 @@ export function DetalleTurno({
   onCambio: () => void;
 }) {
   const { cambiarEstado, registrarSena, avisar } = usePanel();
+  const sumarExtra = (monto: number) => {
+    setTurno((t) => ({ ...t, totalCentavos: t.totalCentavos + monto }));
+    onCambio();
+  };
   const [turno, setTurno] = useState(inicial);
   const [medio, setMedio] = useState<MedioCobro>('efectivo');
   const [ocupado, setOcupado] = useState(false);
@@ -152,6 +159,10 @@ export function DetalleTurno({
       {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
 
       {turno.estado === 'pendiente' || turno.estado === 'confirmado' ? (
+        <SeccionExtras ficha={ficha} turnoId={turno.id} onAgregado={sumarExtra} />
+      ) : null}
+
+      {turno.estado === 'pendiente' || turno.estado === 'confirmado' ? (
         <div className="flex flex-col gap-3">
           {enlace ? (
             <>
@@ -252,5 +263,79 @@ export function DetalleTurno({
       </div>
       <p aria-live="polite" className="sr-only">{porCancelar ? 'Tocá de nuevo para confirmar la cancelación. No se puede deshacer.' : porLiberar ? 'Tocá de nuevo para liberar esta fecha del abono.' : ''}</p>
     </div>
+  );
+}
+
+/** Extras del catálogo sumados a este turno. El servidor congela precio y suma el total; acá solo se muestra. */
+function SeccionExtras({ ficha, turnoId, onAgregado }: { ficha: FichaLocal; turnoId: string; onAgregado: (monto: number) => void }) {
+  const { avisar, refrescarTurnos, versionTurnos } = usePanel();
+  const catalogo = useConsulta(() => listarExtras(ficha), JSON.stringify([ficha.id, versionTurnos]));
+  const cargados = useConsulta(() => listarExtrasDeTurno(turnoId), JSON.stringify([turnoId, versionTurnos]));
+  const activos = (catalogo.datos ?? []).filter((e) => e.activo);
+  const [extraId, setExtraId] = useState('');
+  const [cantidad, setCantidad] = useState(1);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const elegido = activos.find((e) => e.id === extraId) ?? activos[0];
+
+  const agregar = async () => {
+    if (!elegido || enviando) return;
+    setEnviando(true);
+    setError(null);
+    try {
+      const monto = await agregarExtraTurno(turnoId, elegido.id, cantidad);
+      avisar(`${elegido.nombre} agregado. El total del turno se actualizó`);
+      onAgregado(monto);
+      refrescarTurnos();
+      setCantidad(1);
+    } catch (err) {
+      setError(err instanceof ErrorPanel ? err.message : 'No pudimos agregar el extra. Probá de nuevo.');
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="extras-turno" className="flex flex-col gap-3 rounded-2xl bg-superficie-hundida p-4">
+      <h3 id="extras-turno" className="text-base font-semibold text-texto">Extras del turno</h3>
+      {catalogo.cargando || cargados.cargando ? (
+        <p className="text-sm text-texto-2" aria-live="polite">Cargando extras…</p>
+      ) : catalogo.error || cargados.error ? (
+        <p role="alert" className="text-sm text-error">{catalogo.error ?? cargados.error}</p>
+      ) : activos.length === 0 ? (
+        <p className="text-sm text-texto-2">Este local no tiene extras activos. Cargalos en Mi local, sección Extras.</p>
+      ) : (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_7rem_auto] sm:items-end">
+          <div className="flex flex-col gap-2">
+            <label htmlFor="detalle-extra" className={ETIQUETA}>Extra</label>
+            <select id="detalle-extra" value={elegido?.id ?? ''} onChange={(e) => setExtraId(e.target.value)} className={CAMPO}>
+              {activos.map((e) => <option key={e.id} value={e.id}>{e.nombre} · {importe(e.precioCentavos, ficha.moneda)}</option>)}
+            </select>
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="detalle-cantidad" className={ETIQUETA}>Cantidad</label>
+            <select id="detalle-cantidad" value={cantidad} onChange={(e) => setCantidad(Number(e.target.value))} className={CAMPO}>
+              {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </div>
+          <button type="button" disabled={enviando} onClick={agregar} className={BOTON_SECUNDARIO}>
+            {enviando ? 'Agregando…' : 'Agregar al turno'}
+          </button>
+        </div>
+      )}
+      {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
+      {cargados.datos && cargados.datos.length > 0 ? (
+        <ul className="divide-y divide-linea rounded-xl border border-linea bg-superficie">
+          {cargados.datos.map((x) => (
+            <li key={x.id} className="flex min-h-11 items-center justify-between gap-4 px-4 py-2.5">
+              <span className="text-base text-texto">{x.nombre} × {x.cantidad}</span>
+              <span className="text-base text-texto tabular-nums">{importe(x.precioCentavos * x.cantidad, ficha.moneda)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : cargados.datos ? (
+        <p className="text-sm text-texto-2">Todavía no hay extras en este turno.</p>
+      ) : null}
+    </section>
   );
 }

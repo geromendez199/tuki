@@ -27,6 +27,7 @@ import { EstadoVacio } from '@/components/ui/EstadoVacio';
 import { Icono } from '@/components/Icon';
 import { CobrosLocal } from './CobrosLocal';
 import { TarifasLocal } from './TarifasLocal';
+import { ExtrasLocal } from './ExtrasLocal';
 
 const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
 const TITULO = 'text-lg font-semibold tracking-tight text-texto';
@@ -34,11 +35,12 @@ const CASILLA = 'flex min-h-12 items-center gap-3 text-base text-texto';
 const ESTADO_FOTO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobada: 'Publicada', oculta: 'Oculta' };
 const ESTADO_LOGO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
 const MAX_FOTOS = 6;
-type SeccionLocal = 'general' | 'canchas' | 'tarifas' | 'horarios' | 'fotos';
+type SeccionLocal = 'general' | 'canchas' | 'tarifas' | 'extras' | 'horarios' | 'fotos';
 const SECCIONES: { valor: SeccionLocal; texto: string }[] = [
   { valor: 'general', texto: 'General' },
   { valor: 'canchas', texto: 'Canchas' },
   { valor: 'tarifas', texto: 'Tarifas' },
+  { valor: 'extras', texto: 'Extras' },
   { valor: 'horarios', texto: 'Horarios' },
   { valor: 'fotos', texto: 'Fotos y logo' },
 ];
@@ -111,6 +113,9 @@ export function EdicionLocal() {
           ) : null}
           {seccion === 'tarifas' && fichaPanel ? (
             <TarifasLocal ficha={fichaPanel} canchas={datos.datos.canchas} puedeEditar={puedeEditar} onOk={avisar} onError={fallar} />
+          ) : null}
+          {seccion === 'extras' && fichaPanel ? (
+            <ExtrasLocal ficha={fichaPanel} puedeEditar={puedeEditar} onOk={avisar} onError={fallar} />
           ) : null}
           {seccion === 'horarios' ? <HorariosLocal venueId={venueId} onOk={avisar} /> : null}
           {seccion === 'fotos' ? (
