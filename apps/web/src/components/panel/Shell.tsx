@@ -11,6 +11,7 @@ const SECCIONES = [
   { href: '/panel', texto: 'Hoy', icono: 'inicio' },
   { href: '/panel/turnos', texto: 'Turnos', icono: 'agenda' },
   { href: '/panel/caja', texto: 'Caja', icono: 'caja' },
+  { href: '/panel/clientes', texto: 'Clientes', icono: 'equipo' },
   { href: '/panel/local', texto: 'Mi local', icono: 'ajustes' },
 ] as const;
 

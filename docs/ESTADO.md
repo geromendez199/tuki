@@ -827,3 +827,15 @@ Aplicadas al proyecto remoto, una por una, después de probarlas en transacción
 - Limitación conocida: el selector descuenta sólo la seña cobrada. Si hubo cobros de saldo en caja, la RPC rechaza un horario más barato que lo pagado y el mensaje lo explica.
 - Verificado: `typecheck` 0 errores, `eslint src` sin errores, `npm test` 25/25, `npm run build` OK.
 - Sin verificar visualmente en 320 a 2560 px ni de punta a punta con reservas reales (el remoto no tiene locales cargados).
+
+## Bloque 2: herramientas operativas del panel (08/12/2026)
+
+- **Clientes** (`/panel/clientes`, en el menú del panel): lista de `crm_clientes_local` con buscador por nombre o teléfono (clientes sin cuenta), reservas, faltazos, última visita y alerta por faltazos. Sin migración.
+- **Exportar CSV** en `/panel/caja`: movimientos del día que se ve (la caja sólo muestra hoy) y resumen por medio de pago. UTF-8 con BOM, separador `;`, decimal `,`. Protege contra fórmulas en celdas. Sin migración.
+- **Cambiar horario** desde el detalle del turno (`/panel/turnos`): cancha, día y horario libre con importe, usando `reprogramar_reserva` (el equipo del local no tiene plazo). Sin migración.
+- **Pendiente (requiere migración, sin aplicar):**
+  - Notas y bloqueo de clientes por local (tabla y RPC nuevas). Bloquear no impide reservar hasta cambiar `crear_hold`.
+  - Editar importe y notas de un turno (RPC `editar_reserva_panel`).
+  - Teléfono y DNI en el listado de clientes (cambio de `crm_clientes_local`).
+- Verificado: `typecheck` 0 errores, `eslint src` sin errores, `npm test` 25/25, `npm run build` OK (incluye `/panel/clientes`).
+- Sin verificar visualmente ni con datos reales (el remoto no tiene locales cargados).

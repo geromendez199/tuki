@@ -92,6 +92,9 @@ const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel }> = {
   rol_invalido: { texto: 'El rol tiene que ser titular o encargado.', codigo: 'validacion' },
   no_es_miembro: { texto: 'Esa persona ya no tiene acceso a este local. Recargá el equipo.', codigo: 'no_encontrado' },
   ultimo_titular: { texto: 'Tiene que quedar al menos un titular en el local.', codigo: 'conflicto' },
+  precio_menor_a_lo_pagado: { texto: 'Ese horario cuesta menos que lo que ya se cobró de este turno. Elegí otro.', codigo: 'validacion' },
+  horario_pasado: { texto: 'Ese horario ya pasó. Elegí otro.', codigo: 'validacion' },
+  estado_no_reprogramable: { texto: 'Este turno ya no se puede cambiar de horario.', codigo: 'conflicto' },
 };
 
 type ErrorServidor = { code?: string; message?: string; name?: string; status?: number };
@@ -1133,4 +1136,41 @@ export async function agregarExtraTurno(turnoId: string, extraId: string, cantid
     throw aErrorPanel(error);
   }
   return Number(data.precio_congelado_centavos) * cantidad;
+}
+
+// ---- Clientes (CRM del local) y cambio de horario de un turno ----
+
+export type ClientePanel = {
+  /** id de la cuenta (uuid) o teléfono de quien reservó sin cuenta. */
+  clave: string;
+  nombre: string | null;
+  reservas: number;
+  faltazos: number;
+  ultimaReserva: string | null;
+  /** true cuando los faltazos llegan al umbral del local. */
+  alerta: boolean;
+};
+
+/** Clientes del local con reservas, faltazos y última visita. Sólo el equipo del local (RPC crm_clientes_local). */
+export async function listarClientes(ficha: FichaLocal): Promise<ClientePanel[]> {
+  const { data, error } = await supabase.rpc('crm_clientes_local', { p_venue_id: ficha.id });
+  if (error) throw aErrorPanel(error);
+  return (data ?? []).map((f) => ({
+    clave: f.clave ?? '',
+    nombre: f.nombre ?? null,
+    reservas: Number(f.reservas),
+    faltazos: Number(f.no_shows),
+    ultimaReserva: f.ultima_reserva ?? null,
+    alerta: Boolean(f.alerta),
+  }));
+}
+
+/** Cambia la cancha y/o el horario de un turno existente. El servidor valida horario libre, precio y lo ya cobrado. */
+export async function cambiarHorarioTurno(turno: Turno, datos: { iniciaEn: string; canchaId: string }): Promise<void> {
+  const { error } = await supabase.rpc('reprogramar_reserva', {
+    p_codigo: turno.codigo,
+    p_nueva_fecha_inicio: datos.iniciaEn,
+    p_nuevo_recurso_id: datos.canchaId,
+  });
+  if (error) throw aErrorPanel(error);
 }

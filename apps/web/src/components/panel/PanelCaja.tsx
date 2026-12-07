@@ -5,9 +5,10 @@ import { CabeceraVista } from './CabeceraVista';
 import { Segmentado } from './Controles';
 import { FormularioCobro } from './FormularioCobro';
 import { Hoja } from './Hoja';
-import { BOTON_PRIMARIO, MEDIOS, MEDIO_ETIQUETA, METRICA, fechaLarga } from './datos';
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, MEDIOS, MEDIO_ETIQUETA, METRICA, fechaLarga } from './datos';
 import { usePanel } from './PanelProvider';
 import { importe } from '@/lib/publico';
+import { aCsv, descargarCsv, importeCsv } from '@/lib/csv';
 import type { MedioCobro } from '@/types/panel';
 import { Icono } from '@/components/Icon';
 import { EsqueletoFilas, EsqueletoMetricas } from '@/components/ui/Esqueleto';
@@ -32,15 +33,36 @@ export function PanelCaja() {
   }, [movimientos]);
   const visibles = movimientos.filter((m) => filtro === 'todos' || m.medio === filtro);
 
+  // Exporta el día que se ve (la caja sólo muestra hoy). Incluye todos los movimientos y el resumen por medio.
+  const exportar = () => {
+    if (!hoy) return;
+    const etiquetaTipo: Record<string, string> = { cobro_saldo: 'Cobro de saldo', venta_extra: 'Venta' };
+    const filas: (string | number | null)[][] = [
+      ['Fecha', 'Hora', 'Tipo', 'Concepto', 'Cliente', 'Medio de pago', 'Importe'],
+      ...movimientos.map((m) => [hoy, m.hora, etiquetaTipo[m.tipo] ?? m.tipo, m.concepto, m.cliente, MEDIO_ETIQUETA[m.medio], importeCsv(m.montoCentavos)]),
+      [],
+      ['Resumen por medio de pago', 'Importe'],
+      ...MEDIOS.map((m) => [MEDIO_ETIQUETA[m], importeCsv(porMedio[m])]),
+      ['Total', importeCsv(total)],
+    ];
+    descargarCsv(`caja-${hoy}.csv`, aCsv(filas));
+  };
+
   const cabecera = (
     <CabeceraVista
       titulo="Caja"
       contexto={hoy ? `${fechaLarga(hoy)} · cobros registrados a mano` : undefined}
       acciones={
+        <>
+        <button type="button" onClick={exportar} disabled={carga !== 'listo' || movimientos.length === 0} className={BOTON_SECUNDARIO}>
+          <Icono nombre="compartir" className="size-5" />
+          Exportar CSV
+        </button>
         <button type="button" onClick={() => setNuevo(true)} disabled={carga !== 'listo'} className={BOTON_PRIMARIO}>
           <Icono nombre="mas" className="size-5" />
           Registrar cobro
         </button>
+        </>
       }
     />
   );

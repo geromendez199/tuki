@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, DIAS, ESTADO_CLASE, ETIQUETA, ETIQUETA_ESTADO, MEDIOS, MEDIO_ETIQUETA, fechaLarga, horaDeMinutos } from './datos';
 import { usePanel } from './PanelProvider';
+import { CambiarHorarioTurno } from './CambiarHorarioTurno';
 import { useConsulta } from './useConsulta';
 import {
   agregarExtraTurno,
@@ -50,6 +51,7 @@ export function DetalleTurno({
   const [porCancelar, setPorCancelar] = useState(false);
   const [porLiberar, setPorLiberar] = useState(false);
   const [verAbono, setVerAbono] = useState(false);
+  const [cambiandoHorario, setCambiandoHorario] = useState(false);
   const [semanas, setSemanas] = useState<SemanasAbono>(8);
   const abono = useConsulta(
     () => (verAbono && turno.recurringId ? listarTurnosFijos(ficha).then((l) => l.find((x) => x.id === turno.recurringId) ?? null) : Promise.resolve(null)),
@@ -245,6 +247,25 @@ export function DetalleTurno({
           ) : (
             <p className="text-sm text-texto-2">Para convertirlo en turno fijo, primero cargá un teléfono de contacto.</p>
           )}
+        </div>
+      ) : null}
+
+      {turno.estado === 'pendiente' || turno.estado === 'confirmado' ? (
+        <div className="flex flex-col gap-3">
+          <button type="button" aria-expanded={cambiandoHorario} disabled={ocupado} onClick={() => setCambiandoHorario((v) => !v)} className={`${BOTON_SECUNDARIO} w-fit`}>
+            {cambiandoHorario ? 'Cerrar cambio de horario' : 'Cambiar horario'}
+          </button>
+          {cambiandoHorario ? (
+            <CambiarHorarioTurno
+              ficha={ficha}
+              turno={turno}
+              onCerrar={() => setCambiandoHorario(false)}
+              onHecho={() => {
+                onCambio();
+                onCerrar();
+              }}
+            />
+          ) : null}
         </div>
       ) : null}
 
