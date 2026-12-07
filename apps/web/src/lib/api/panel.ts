@@ -1022,7 +1022,7 @@ export async function levantarBloqueo(bloqueoId: string): Promise<void> {
 
 // ---- Extras (catálogo y cargos por turno) ----
 
-/** Catálogo de extras activos del local. La base solo deja leer los activos al equipo. */
+/** Catálogo del local: activos e inactivos. Los inactivos no se suman a turnos (ver SeccionExtras). */
 export async function listarExtras(ficha: FichaLocal): Promise<Extra[]> {
   const { data, error } = await supabase
     .from('venue_extras')

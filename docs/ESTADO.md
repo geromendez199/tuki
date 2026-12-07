@@ -690,7 +690,14 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - Base existente, sin cambios: `venue_extras` (catálogo), `booking_extras` (cargos con nombre y precio congelados), `guardar_extra` y `agregar_extra_reserva` (suma el precio al `monto_total_centavos` del turno). Grants a authenticated verificados en la migración `20261205030000`.
 - Detalle de turno (`/panel/turnos`): sección "Extras del turno" con selector de extra y cantidad (1 a 20), botón "Agregar al turno" y lista de extras cargados. Aparece para turnos pendientes o confirmados. El total y el "Queda por cobrar" se actualizan con el monto que devuelve el servidor.
 - Catálogo: sección "Extras" en Mi local (solo titular): alta, edición y disponibilidad. Cambiar el precio no altera extras ya cargados.
-- Limitación: la política RLS de `venue_extras` solo deja leer extras activos al equipo. Un extra desactivado desaparece del panel y no se puede reactivar desde la UI. Corregirlo exige una migración de política (pendiente de autorización).
+- Migración `20261207140000_extras_equipo_ve_inactivos` aplicada al remoto: política `extras visibles para el equipo del local` (select, `privado.puede_administrar(venue_id)`). El catálogo de Mi local muestra también los extras inactivos y permite reactivarlos.
 - Pendiente: el cobro de extras pasa por Caja (`registrar_movimiento_caja`); no se verificó que el saldo de Caja incluya el extra agregado.
 - Verificación: `typecheck` sin errores; `lint` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
 - No verificado con sesión real: falta cuenta de prueba.
+
+## Cierre de extras y caja (07/12/2026)
+
+- Caja (solo lectura): `registrar_movimiento_caja` calcula el saldo de `cobro_saldo` como `monto_total_centavos` menos la seña cobrada menos los cobros ya registrados. `agregar_extra_reserva` suma el extra a `monto_total_centavos`, así que el saldo lo incluye. El panel muestra el mismo total en "Queda por cobrar".
+- Cobro de saldo permitido solo para turnos `confirmed` o `completed`; los extras se agregan en `hold`, `pending_payment` o `confirmed`.
+- Verificación: `typecheck` sin errores; `lint` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
+- Pendiente: verificación con sesión real (falta cuenta de prueba).

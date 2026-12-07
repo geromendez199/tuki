@@ -64,7 +64,10 @@ export function ExtrasLocal({ ficha, puedeEditar, onOk, onError }: Props) {
             <li key={e.id} className="flex min-h-14 items-center justify-between gap-4 px-4 py-3">
               <span className="min-w-0">
                 <span className="block truncate text-base text-texto">{e.nombre}</span>
-                <span className="block text-sm text-texto-2 tabular-nums">{importe(e.precioCentavos, ficha.moneda)}</span>
+                <span className="block text-sm text-texto-2 tabular-nums">
+                  {importe(e.precioCentavos, ficha.moneda)}
+                  {e.activo ? null : <span className="font-medium text-texto"> · Inactivo, no se suma a turnos</span>}
+                </span>
               </span>
               {puedeEditar ? (
                 <button type="button" onClick={() => setEditando(e)} aria-label={`Editar ${e.nombre}`} className="inline-flex min-h-12 items-center rounded-sm px-4 text-sm font-semibold text-marca hover:bg-marca-suave">
