@@ -18,14 +18,14 @@ export function FormularioVivo({ children, ariaLabel }: { children: ReactNode; a
       if (typeof v === 'string' && v !== '') pares.push([k, v]);
     });
     const q = new URLSearchParams(pares).toString();
-    transicion(() => router.replace(`/explorar${q ? `?${q}` : ''}`, { scroll: false }));
+    transicion(() => router.replace(`/reservar${q ? `?${q}` : ''}`, { scroll: false }));
   }
 
   return (
     <form
       ref={formRef}
       method="get"
-      action="/explorar"
+      action="/reservar"
       aria-label={ariaLabel}
       onChange={aplicar}
       onSubmit={(e) => {

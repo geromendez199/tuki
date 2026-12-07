@@ -1,10 +1,10 @@
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
 
+// El pie no repite el menú: solo suma accesos para locales y datos de la plataforma.
 const COLUMNAS = [
-  { titulo: 'Producto', enlaces: [{ href: '/explorar', t: 'Turnos' }, { href: '/torneos', t: 'Torneos' }, { href: '/buscar-equipo', t: 'Buscar equipo o rival' }] },
-  { titulo: 'Recursos', enlaces: [{ href: '#como-funciona', t: 'Cómo funciona' }, { href: '/ciudad', t: 'Elegir ciudad' }] },
-  { titulo: 'Cuenta', enlaces: [{ href: '/ingresar', t: 'Ingresar' }, { href: '/registro', t: 'Crear cuenta' }, { href: '/panel', t: 'Panel del local' }] },
+  { titulo: 'Para locales', enlaces: [{ href: '/registrar-local', t: 'Registrar mi cancha' }, { href: '/panel', t: 'Panel del local' }] },
+  { titulo: 'Tuki', enlaces: [{ href: '/ciudad', t: 'Cambiar ciudad' }, { href: '/#como-funciona', t: 'Cómo funciona' }] },
 ] as const;
 
 const enlaceClase = 'inline-flex min-h-12 items-center text-base text-texto-2 transition-colors duration-300 hover:text-texto';
@@ -12,23 +12,21 @@ const enlaceClase = 'inline-flex min-h-12 items-center text-base text-texto-2 tr
 export function PieLanding() {
   return (
     <footer className="border-t border-linea bg-superficie">
-      <div className="mx-auto grid w-full max-w-(--tuki-ancho-escritorio) grid-cols-1 gap-12 px-4 py-20 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid w-full max-w-(--tuki-ancho-escritorio) grid-cols-1 gap-12 px-4 py-16 sm:grid-cols-2 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4">
           <Logo />
           <p className="max-w-xs text-base leading-relaxed text-texto-2">Turnos y reservas de canchas en Argentina y España.</p>
         </div>
-        {COLUMNAS.map((c) => (
-          <nav key={c.titulo} aria-label={c.titulo} className="flex flex-col">
-            <p className="mb-2 text-sm font-semibold text-texto">{c.titulo}</p>
-            {c.enlaces.map((e) =>
-              e.href.startsWith('#') ? (
-                <a key={e.href} href={e.href} className={enlaceClase}>{e.t}</a>
-              ) : (
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2">
+          {COLUMNAS.map((c) => (
+            <nav key={c.titulo} aria-label={c.titulo} className="flex flex-col">
+              <p className="mb-2 text-sm font-semibold text-texto">{c.titulo}</p>
+              {c.enlaces.map((e) => (
                 <Link key={e.href} href={e.href} className={enlaceClase}>{e.t}</Link>
-              ),
-            )}
-          </nav>
-        ))}
+              ))}
+            </nav>
+          ))}
+        </div>
       </div>
       <div className="border-t border-linea">
         <p className="mx-auto w-full max-w-(--tuki-ancho-escritorio) px-4 py-8 text-sm text-texto-2 sm:px-6 lg:px-8">

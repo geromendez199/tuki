@@ -2,8 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { LogoDeporte, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
-import { Logo } from '@/components/Logo';
-import { Pie } from '@/components/Pie';
 import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, fotosDelLocal, horaLocal, importe, logoDelLocal, obtenerLocal, slotsDelRecurso, torneosDelLocal } from '@/lib/publico';
 
 type Params = { slug: string };
@@ -51,9 +49,8 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6 lg:px-8">
-      <Logo />
       <nav aria-label="Volver">
-        <Link href="/explorar" className="inline-flex min-h-12 items-center gap-2 text-base text-texto-2 underline underline-offset-4">
+        <Link href="/reservar" className="inline-flex min-h-12 items-center gap-2 text-base text-texto-2 underline underline-offset-4">
           <Icono nombre="volver" className="size-5" />
           Volver a explorar
         </Link>
@@ -192,7 +189,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
                       <li key={s.inicia.toISOString()}>
                         {s.disponible ? (
                           <Link
-                            href={`/reservar?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}`}
+                            href={`/reservar/turno?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}`}
                             aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia, zona)}, ${importe(s.precioCentavos, local.ciudad.moneda)}`}
                             className="flex min-h-20 flex-col justify-between rounded-sm border border-marca bg-superficie p-3 text-texto hover:bg-marca-suave active:bg-marca-suave"
                           >
@@ -216,7 +213,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
             );
           })
         )}
-        <p className="text-sm text-texto-2">Elegí un horario libre para reservar. Tenés 7 minutos para completar los datos.</p>
+        <p className="text-sm text-texto-2">Elegí un horario libre. El turno se confirma en el paso siguiente.</p>
       </section>
 
       {torneos.length > 0 ? (
@@ -246,7 +243,6 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
           </ul>
         </section>
       ) : null}
-      <Pie />
     </main>
   );
 }

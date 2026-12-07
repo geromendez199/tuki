@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Logo } from '@/components/Logo';
-import { Pie } from '@/components/Pie';
 import { categoriasActivas, fechaHoraLocal, importe, listarTorneos } from '@/lib/publico';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
 
@@ -20,7 +18,6 @@ export default async function Torneos({ searchParams }: { searchParams: Promise<
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6 lg:px-8">
-      <Logo />
       <nav aria-label="Volver">
         <Link href="/" className="inline-flex min-h-12 items-center text-base text-texto-2 underline underline-offset-4">Volver al inicio</Link>
       </nav>
@@ -95,7 +92,6 @@ export default async function Torneos({ searchParams }: { searchParams: Promise<
           ))}
         </ul>
       )}
-      <Pie />
     </main>
   );
 }

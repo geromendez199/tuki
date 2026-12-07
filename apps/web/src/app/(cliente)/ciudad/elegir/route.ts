@@ -19,5 +19,5 @@ export async function GET(req: NextRequest) {
     secure: true,
     httpOnly: false,
   });
-  return NextResponse.redirect(new URL('/', req.url), 303);
+  return NextResponse.redirect(new URL('/reservar', req.url), 303);
 }

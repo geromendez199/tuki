@@ -1,13 +1,10 @@
 import Link from 'next/link';
 import { FormularioVivo } from '@/components/FormularioVivo';
 import { PanelFiltros } from '@/components/PanelFiltros';
-import { Logo } from '@/components/Logo';
-import { Pie } from '@/components/Pie';
-import { MisReservas } from '@/components/MisReservas';
 import { LogoDeporte, ETIQUETA_DEPORTE_POR_CATEGORIA, ICONO_CATEGORIA, Icono, type Deporte } from '@/components/Icon';
 import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, buscarLocales, fechaLocal, importe, type Franja, type FiltrosExplorar } from '@/lib/publico';
-import { ciudadOIr } from '@/lib/ciudad-servidor';
-import { type Ciudad } from '@/lib/ciudad';
+import { ciudadOIr, listarCiudadesActivas } from '@/lib/ciudad-servidor';
+import { NOMBRE_PAIS, type Ciudad, type Pais } from '@/lib/ciudad';
 
 export const metadata = { title: 'Explorar · Tuki', description: 'Canchas y turnos disponibles en tu ciudad.' };
 
@@ -53,6 +50,7 @@ const chipOn = `${chip} border-marca bg-marca text-sobre-marca`;
 export default async function Explorar({ searchParams }: { searchParams: Promise<Params> }) {
   const p = await searchParams;
   const ciudad = await ciudadOIr();
+  const ciudades = await listarCiudadesActivas();
   const f = leerFiltros(p, ciudad);
   const hoy = fechaLocal(ciudad.zona, 0);
   const { locales, error } = await buscarLocales(f);
@@ -109,7 +107,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
         ))}
       </fieldset>
       {hayFiltros ? (
-        <Link href={`/explorar?fecha=${f.fecha}`} className="inline-flex min-h-12 items-center text-base text-texto underline underline-offset-4">
+        <Link href={`/reservar?fecha=${f.fecha}`} className="inline-flex min-h-12 items-center text-base text-texto underline underline-offset-4">
           Quitar filtros
         </Link>
       ) : null}
@@ -118,25 +116,38 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-6 px-4 pt-4 pb-24 sm:px-6 md:pb-12 lg:px-8">
-      <header className="flex flex-col gap-4">
-        <Logo />
+      <header className="flex flex-col gap-5">
         <div className="flex flex-col gap-3">
-          <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Explorar turnos</h1>
+          <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Reservar una cancha</h1>
           <p className="max-w-prose text-base text-texto-2">Locales publicados en {ciudad.nombre}. Elegí deporte, día y franja.</p>
-          <Link href="/ciudad" className="inline-flex min-h-12 w-fit items-center text-base font-semibold text-marca underline underline-offset-4">Cambiar país o ciudad</Link>
         </div>
+        <form action="/ciudad/elegir" method="get" className="flex flex-wrap items-end gap-3" aria-label="País y ciudad">
+          <div className="flex min-w-0 flex-1 flex-col gap-2 sm:max-w-xs">
+            <label htmlFor="ciudad-elegida" className={etiqueta}>País y ciudad</label>
+            <select id="ciudad-elegida" name="slug" defaultValue={ciudad.slug} className={campo}>
+              {(['AR', 'ES'] as Pais[]).map((pais) => (
+                <optgroup key={pais} label={NOMBRE_PAIS[pais]}>
+                  {ciudades.filter((c) => c.pais === pais).map((c) => (
+                    <option key={c.slug} value={c.slug}>{c.nombre}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+          <button type="submit" className="inline-flex min-h-12 items-center rounded-sm border border-control-borde px-5 text-base font-semibold text-texto hover:bg-marca-suave">Cambiar ciudad</button>
+        </form>
       </header>
 
       <nav aria-label="Deporte" className="-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
         <ul className="flex w-max gap-2 pb-1">
           <li>
-            <Link href={`/explorar?${query({ categoria: null })}`} aria-current={f.categoria ? undefined : 'page'} className={f.categoria ? chipOff : chipOn}>
+            <Link href={`/reservar?${query({ categoria: null })}`} aria-current={f.categoria ? undefined : 'page'} className={f.categoria ? chipOff : chipOn}>
               Todos
             </Link>
           </li>
           {CATEGORIAS.map(([slug, nombre]) => (
             <li key={slug}>
-              <Link href={`/explorar?${query({ categoria: slug })}`} aria-current={f.categoria === slug ? 'page' : undefined} className={f.categoria === slug ? chipOn : chipOff}>
+              <Link href={`/reservar?${query({ categoria: slug })}`} aria-current={f.categoria === slug ? 'page' : undefined} className={f.categoria === slug ? chipOn : chipOff}>
                 <Icono nombre={ICONO_CATEGORIA[slug]} className="size-6" />
                 {nombre}
               </Link>
@@ -153,7 +164,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
             return (
               <li key={d}>
                 <Link
-                  href={`/explorar?${query({ fecha: d })}`}
+                  href={`/reservar?${query({ fecha: d })}`}
                   aria-current={seleccionado ? 'date' : undefined}
                   className={`${seleccionado ? chipOn : chipOff} flex-col justify-center gap-0 py-2 min-w-16`}
                 >
@@ -170,7 +181,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
         {[{ k: null, t: 'Cualquier hora' }, ...(Object.keys(FRANJAS) as Franja[]).map((k) => ({ k, t: FRANJAS[k].etiqueta }))].map(({ k, t }) => {
           const on = (f.franja ?? null) === k;
           return (
-            <Link key={t} href={`/explorar?${query({ franja: k })}`} aria-current={on ? 'true' : undefined} className={on ? chipOn : chipOff}>
+            <Link key={t} href={`/reservar?${query({ franja: k })}`} aria-current={on ? 'true' : undefined} className={on ? chipOn : chipOff}>
               {t}
             </Link>
           );
@@ -184,7 +195,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
           {error ? (
             <div role="alert" className="flex flex-col gap-3 rounded-sm border border-error p-5">
               <p className="text-base font-semibold text-error">{error}</p>
-              <Link href={`/explorar?${query()}`} className="inline-flex min-h-12 w-fit items-center rounded-sm border border-marca px-5 text-base font-semibold text-marca">
+              <Link href={`/reservar?${query()}`} className="inline-flex min-h-12 w-fit items-center rounded-sm border border-marca px-5 text-base font-semibold text-marca">
                 Reintentar
               </Link>
             </div>
@@ -195,20 +206,20 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
               <ul className="flex flex-col">
                 {f.franja ? (
                   <li>
-                    <Link href={`/explorar?${query({ franja: null })}`} className="inline-flex min-h-12 items-center text-base font-semibold text-marca underline underline-offset-4">
+                    <Link href={`/reservar?${query({ franja: null })}`} className="inline-flex min-h-12 items-center text-base font-semibold text-marca underline underline-offset-4">
                       Quitar la franja horaria
                     </Link>
                   </li>
                 ) : null}
                 {hayFiltros ? (
                   <li>
-                    <Link href={`/explorar?fecha=${f.fecha}`} className="inline-flex min-h-12 items-center text-base font-semibold text-marca underline underline-offset-4">
+                    <Link href={`/reservar?fecha=${f.fecha}`} className="inline-flex min-h-12 items-center text-base font-semibold text-marca underline underline-offset-4">
                       Ver todos los locales de ese día
                     </Link>
                   </li>
                 ) : null}
                 <li>
-                  <Link href={`/explorar?${query({ fecha: sumarDias(f.fecha, 1) })}`} className="inline-flex min-h-12 items-center text-base font-semibold text-marca underline underline-offset-4">
+                  <Link href={`/reservar?${query({ fecha: sumarDias(f.fecha, 1) })}`} className="inline-flex min-h-12 items-center text-base font-semibold text-marca underline underline-offset-4">
                     Buscar el día siguiente
                   </Link>
                 </li>
@@ -267,8 +278,6 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
           )}
         </section>
       </div>
-      <MisReservas />
-      <Pie />
     </main>
   );
 }

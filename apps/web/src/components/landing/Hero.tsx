@@ -2,10 +2,10 @@ import Link from 'next/link';
 
 const CAMINOS = [
   {
-    href: '/ciudad',
+    href: '/reservar',
     titulo: 'Reservar una cancha',
-    texto: 'Elegís país, ciudad y horario. Para confirmar te pedimos iniciar sesión o crear una cuenta.',
-    accion: 'Elegir ciudad',
+    texto: 'Elegís deporte, día y horario. Confirmás con tu nombre y WhatsApp, sin crear cuenta.',
+    accion: 'Buscar canchas',
   },
   {
     href: '/registrar-local',
@@ -16,9 +16,9 @@ const CAMINOS = [
 ] as const;
 
 const PASOS = [
-  { titulo: 'Elegís el lugar', texto: 'País, ciudad, deporte y día.' },
-  { titulo: 'Elegís el horario', texto: 'Queda reservado 7 minutos mientras confirmás.' },
-  { titulo: 'Confirmás con el local', texto: 'Pagás la seña o el turno según el local.' },
+  { titulo: 'Buscás la cancha', texto: 'Ciudad, deporte, día y franja horaria.' },
+  { titulo: 'Elegís el horario', texto: 'Libre o ocupado, con el precio a la vista.' },
+  { titulo: 'Confirmás con tu WhatsApp', texto: 'El comprobante trae el código y la seña, si el local la pide.' },
 ] as const;
 
 export function Hero() {

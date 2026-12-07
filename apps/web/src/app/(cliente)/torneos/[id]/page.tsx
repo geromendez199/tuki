@@ -3,8 +3,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabase } from '@tuki/core/src/backend/cliente';
-import { Logo } from '@/components/Logo';
-import { Pie } from '@/components/Pie';
 import { InscribirEquipo } from '@/components/InscribirEquipo';
 import { fechaHoraLocal, importe } from '@/lib/publico';
 import { type Moneda } from '@/lib/ciudad';
@@ -44,7 +42,6 @@ export default async function DetalleTorneo({ params }: { params: Promise<Params
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6">
-      <Logo />
       <nav aria-label="Volver">
         <Link href="/torneos" className="inline-flex min-h-12 items-center text-base text-texto-2 underline underline-offset-4">Volver a torneos</Link>
       </nav>
@@ -94,7 +91,6 @@ export default async function DetalleTorneo({ params }: { params: Promise<Params
           </>
         )}
       </section>
-      <Pie />
     </main>
   );
 }

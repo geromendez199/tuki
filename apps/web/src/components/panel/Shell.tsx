@@ -84,7 +84,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Acceso
               titulo="Tu cuenta no administra ningún local."
               texto="Si trabajás en un local, pedile a quien lo administra que te sume al equipo."
-              href="/explorar"
+              href="/reservar"
               accion="Ver turnos para reservar"
             />
           ) : (

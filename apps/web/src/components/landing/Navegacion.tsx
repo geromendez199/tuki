@@ -2,21 +2,53 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { supabase } from '@tuki/core/src/backend/cliente';
 import { Icono } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 
+// Único menú del cliente. Cada destino aparece una sola vez.
 const ENLACES = [
-  { href: '#como-funciona', texto: 'Cómo reservás' },
+  { href: '/reservar', texto: 'Reservar' },
+  { href: '/mis-turnos', texto: 'Mis turnos' },
   { href: '/torneos', texto: 'Torneos' },
+  { href: '/buscar-equipo', texto: 'Buscar equipo' },
 ] as const;
 
 const enlace =
   'inline-flex min-h-12 items-center rounded-full px-4 text-base font-medium text-texto-2 transition-colors duration-300 hover:text-texto';
-
+const enlaceActivo = 'bg-marca-suave font-semibold text-marca';
 const CURVA = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
+
+const activo = (href: string, ruta: string) => ruta === href || ruta.startsWith(`${href}/`);
 
 export function Navegacion() {
   const [abierto, setAbierto] = useState(false);
+  const [conSesion, setConSesion] = useState<boolean | null>(null);
+  const ruta = usePathname();
+  const router = useRouter();
+
+  // Sesión: el botón de la derecha muestra "Ingresar" o "Salir" según el estado real de la cuenta.
+  useEffect(() => {
+    let vivo = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (vivo) setConSesion(Boolean(data.session));
+    });
+    const { data: escucha } = supabase.auth.onAuthStateChange((_evento, sesion) => {
+      setConSesion(Boolean(sesion));
+    });
+    return () => {
+      vivo = false;
+      escucha.subscription.unsubscribe();
+    };
+  }, []);
+
+  async function salir() {
+    setAbierto(false);
+    await supabase.auth.signOut();
+    router.push('/');
+    router.refresh();
+  }
 
   // Con el menú abierto: se bloquea el scroll del fondo, Escape lo cierra y un cambio a escritorio también.
   useEffect(() => {
@@ -39,40 +71,37 @@ export function Navegacion() {
     };
   }, [abierto]);
 
+  const botonCuenta = conSesion ? (
+    <button type="button" onClick={salir} className={`${enlace} border border-control-borde`}>Salir</button>
+  ) : (
+    <Link href="/ingresar" className={`${enlace} border border-control-borde`}>Ingresar</Link>
+  );
+
   return (
     <header className="sticky top-0 z-50 border-b border-linea bg-fondo/70 backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-(--tuki-ancho-escritorio) items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Logo />
         <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
           {ENLACES.map((e) => (
-            e.href.startsWith('#') ? (
-              <a key={e.href} href={e.href} className={enlace}>{e.texto}</a>
-            ) : (
-              <Link key={e.href} href={e.href} className={enlace}>{e.texto}</Link>
-            )
+            <Link key={e.href} href={e.href} aria-current={activo(e.href, ruta) ? 'page' : undefined} className={`${enlace} ${activo(e.href, ruta) ? enlaceActivo : ''}`}>
+              {e.texto}
+            </Link>
           ))}
+          <span className="ml-2 hidden md:inline-flex">{conSesion === null ? null : botonCuenta}</span>
         </nav>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/ciudad"
-            className={`inline-flex h-12 shrink-0 items-center rounded-full bg-marca px-5 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 ${CURVA} hover:bg-marca/90 active:scale-[0.98]`}
-          >
-            Reservar
-          </Link>
-          <button
-            type="button"
-            aria-expanded={abierto}
-            aria-controls="menu-movil"
-            aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
-            onClick={() => setAbierto((v) => !v)}
-            className={`inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-control-borde text-texto transition-transform duration-300 ${CURVA} active:scale-[0.98] md:hidden`}
-          >
-            <Icono nombre={abierto ? 'cerrar' : 'menu'} className="size-5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-expanded={abierto}
+          aria-controls="menu-movil"
+          aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
+          onClick={() => setAbierto((v) => !v)}
+          className={`inline-flex size-12 shrink-0 items-center justify-center rounded-full border border-control-borde text-texto transition-transform duration-300 ${CURVA} active:scale-[0.98] md:hidden`}
+        >
+          <Icono nombre={abierto ? 'cerrar' : 'menu'} className="size-5" />
+        </button>
       </div>
 
-      {/* Panel del menú móvil: se despliega con grid-rows; cuando está cerrado queda inerte y fuera del orden de tabulación. */}
+      {/* Panel del menú móvil: cuando está cerrado queda inerte y fuera del orden de tabulación. */}
       <div
         className={`grid overflow-hidden border-t border-linea bg-fondo/95 backdrop-blur-xl transition-[grid-template-rows,opacity] duration-500 ${CURVA} md:hidden ${
           abierto ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
@@ -82,15 +111,22 @@ export function Navegacion() {
           <ul className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col px-4 py-2 sm:px-6">
             {ENLACES.map((e) => (
               <li key={e.href}>
-                {e.href.startsWith('#') ? (
-                  <a href={e.href} onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">{e.texto}</a>
-                ) : (
-                  <Link href={e.href} onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">{e.texto}</Link>
-                )}
+                <Link
+                  href={e.href}
+                  onClick={() => setAbierto(false)}
+                  aria-current={activo(e.href, ruta) ? 'page' : undefined}
+                  className={`flex min-h-12 items-center text-lg font-medium ${activo(e.href, ruta) ? 'text-marca' : 'text-texto'}`}
+                >
+                  {e.texto}
+                </Link>
               </li>
             ))}
-            <li>
-              <Link href="/panel" onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">Soy dueño de un local</Link>
+            <li className="py-2">
+              {conSesion === null ? null : conSesion ? (
+                <button type="button" onClick={salir} className="flex min-h-12 items-center text-lg font-medium text-texto">Salir</button>
+              ) : (
+                <Link href="/ingresar" onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">Ingresar</Link>
+              )}
             </li>
           </ul>
         </nav>

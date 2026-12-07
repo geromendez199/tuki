@@ -6,7 +6,6 @@ import { type Moneda } from '@/lib/ciudad';
 import { fechaLarga, textoWhatsapp } from '@/lib/reservas-web';
 import { BotonEnviar } from '@/components/BotonEnviar';
 import { Icono } from '@/components/Icon';
-import { Logo } from '@/components/Logo';
 import { Progreso } from '@/components/Progreso';
 import { CopiarTexto } from './copiar';
 
@@ -30,7 +29,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
       <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-6 pb-16 sm:px-6">
         <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">No encontramos esa reserva</h1>
         <p className="text-base text-texto-2">Revisá el código. Está en el mensaje de confirmación.</p>
-        <Link href="/explorar" className="inline-flex min-h-12 w-fit items-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca">
+        <Link href="/reservar" className="inline-flex min-h-12 w-fit items-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca">
           Ver locales
         </Link>
       </main>
@@ -43,8 +42,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-10 px-4 pt-6 pb-16 sm:px-6">
-      <Logo />
-      <Progreso actual={r.estado === 'cancelled' ? 0 : 3} />
+      {r.estado === 'cancelled' ? null : <Progreso actual={4} />}
 
       <header className="flex flex-col gap-4">
         {reciencreada ? (
@@ -90,7 +88,16 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
           ) : null}
           <dt className="text-sm text-texto-2">Total</dt>
           <dd className="text-base font-semibold text-texto tabular-nums">{importe(r.montoTotalCentavos, r.moneda as Moneda)}</dd>
+          {r.montoSenaCentavos > 0 && !r.senaCobrada && r.estado !== 'cancelled' ? (
+            <>
+              <dt className="text-sm text-texto-2">Seña</dt>
+              <dd className="text-base text-texto">
+                <span className="font-semibold tabular-nums">{importe(r.montoSenaCentavos, r.moneda as Moneda)}</span>. La coordinás con el local por WhatsApp. El pago en línea todavía no está disponible.
+              </dd>
+            </>
+          ) : null}
         </dl>
+        <Link href="/mis-turnos" className="inline-flex min-h-12 w-fit items-center text-base font-semibold text-marca underline underline-offset-4">Ver todos mis turnos</Link>
       </section>
 
       <section aria-labelledby="wa" className="flex flex-col gap-4">
