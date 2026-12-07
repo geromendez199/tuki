@@ -9,10 +9,12 @@ import type {
   CanchaEditable,
   CategoriaOpcion,
   CodigoErrorPanel,
+  EstadoLocal,
   FichaEditable,
   FotoLocal,
   EstadoTurno,
   FichaLocal,
+  TramoHorario,
   HorarioLibre,
   Local,
   MedioCobro,
@@ -48,6 +50,16 @@ const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel }> = {
   foto_no_pertenece_al_local: { texto: 'Esa foto ya no está en este local.', codigo: 'no_encontrado' },
   estado_no_cobrable: { texto: 'Solo se cobra el saldo de un turno confirmado o completado.', codigo: 'validacion' },
   supera_saldo: { texto: 'El monto supera el saldo que queda por cobrar de ese turno.', codigo: 'validacion' },
+  horarios_invalidos: { texto: 'Revisá los horarios: cada tramo tiene que cerrar después de abrir.', codigo: 'validacion' },
+  horario_solapado: { texto: 'Hay tramos del mismo día que se pisan. Corregí las horas.', codigo: 'conflicto' },
+  sin_canchas: { texto: 'Para publicar el local, cargá al menos una cancha activa.', codigo: 'validacion' },
+  sin_horarios: { texto: 'Para publicar el local, cargá los horarios de apertura.', codigo: 'validacion' },
+  estado_no_editable: { texto: 'El estado de este local lo administra Tuki. Escribinos si necesitás cambiarlo.', codigo: 'permiso' },
+  local_inexistente: { texto: 'Ese local ya no existe.', codigo: 'no_encontrado' },
+  slug_en_uso: { texto: 'Ese identificador ya está en uso. Cambiá el nombre del local o el identificador.', codigo: 'conflicto' },
+  ciudad_no_disponible: { texto: 'Esa ciudad todavía no recibe locales.', codigo: 'validacion' },
+  zona_horaria_invalida: { texto: 'La zona horaria de la ciudad no es válida.', codigo: 'validacion' },
+  sesion_requerida: { texto: 'Tu sesión venció. Volvé a ingresar.', codigo: 'sesion' },
 };
 
 type ErrorServidor = { code?: string; message?: string; name?: string; status?: number };
@@ -471,4 +483,85 @@ export async function quitarFotoLocal(fotoId: string): Promise<void> {
     const { error: errBorrado } = await supabase.storage.from('locales-fotos').remove([ruta]);
     if (errBorrado) console.warn('No se pudo borrar el archivo de la foto quitada:', errBorrado.message);
   }
+}
+
+// ---- Horarios y publicación del local ----
+// Horarios: la RPC reemplaza la semana completa en una transacción. Los días sin tramos quedan cerrados.
+// Publicar: la RPC exige al menos una cancha activa y un horario; el servidor decide, no la pantalla.
+
+export async function obtenerHorarios(venueId: string): Promise<TramoHorario[]> {
+  const { data, error } = await supabase
+    .from('operating_hours')
+    .select('dia_semana, abre_min, cierra_min')
+    .eq('venue_id', venueId)
+    .order('dia_semana')
+    .order('abre_min');
+  if (error) throw aErrorPanel(error);
+  return (data ?? []).map((h) => ({ diaSemana: h.dia_semana, abreMin: h.abre_min, cierraMin: h.cierra_min }));
+}
+
+export async function guardarHorarios(venueId: string, tramos: TramoHorario[]): Promise<void> {
+  const { error } = await supabase.rpc('guardar_horarios_local', {
+    p_venue_id: venueId,
+    p_horarios: tramos.map((t) => ({ dia_semana: t.diaSemana, abre_min: t.abreMin, cierra_min: t.cierraMin })),
+  });
+  if (error) throw aErrorPanel(error);
+}
+
+export async function obtenerEstadoLocal(venueId: string): Promise<EstadoLocal> {
+  const { data, error } = await supabase.from('venues').select('estado').eq('id', venueId).single();
+  if (error) throw aErrorPanel(error);
+  return data.estado as EstadoLocal;
+}
+
+/** Publica (true) u oculta (false) el local. Solo alterna entre pendiente y activo. */
+export async function cambiarPublicacionLocal(venueId: string, publicado: boolean): Promise<EstadoLocal> {
+  const { data, error } = await supabase.rpc('cambiar_estado_local', { p_venue_id: venueId, p_activo: publicado });
+  if (error) throw aErrorPanel(error);
+  return (data as unknown as { estado: string }).estado as EstadoLocal;
+}
+
+// ---- Alta de local ----
+
+export type CiudadAlta = 'Rafaela' | 'Madrid';
+
+/** Nombre exacto de la ciudad en la base (crear_local lo busca sin distinguir mayúsculas) y su zona horaria. */
+export const CIUDADES_ALTA: Record<CiudadAlta, { nombre: string; zonaHoraria: string; pais: string }> = {
+  Rafaela: { nombre: 'Rafaela', zonaHoraria: 'America/Argentina/Buenos_Aires', pais: 'Argentina' },
+  Madrid: { nombre: 'Madrid', zonaHoraria: 'Europe/Madrid', pais: 'España' },
+};
+
+export type DatosAltaLocal = {
+  nombre: string;
+  slug: string;
+  direccion: string;
+  whatsapp: string;
+  ciudad: CiudadAlta;
+};
+
+/** Crea el local en estado pendiente y deja a la persona como titular. Se publica después desde "Mi local". */
+export async function crearLocal(d: DatosAltaLocal): Promise<{ id: string; nombre: string }> {
+  const nombre = d.nombre.trim();
+  const slug = d.slug.trim().toLowerCase();
+  const direccion = d.direccion.trim();
+  const wa = d.whatsapp.replace(/[\s()-]/g, '');
+  if (nombre.length < 2 || nombre.length > 80) throw new ErrorPanel('El nombre tiene que tener entre 2 y 80 caracteres.', 'validacion');
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || slug.length < 3 || slug.length > 60) {
+    throw new ErrorPanel('El identificador solo puede tener letras sin acento, números y guiones (entre 3 y 60 caracteres).', 'validacion');
+  }
+  if (direccion.length < 3 || direccion.length > 160) throw new ErrorPanel('Escribí la dirección (entre 3 y 160 caracteres).', 'validacion');
+  if (wa && !/^\+549\d{10,11}$/.test(wa) && !/^\+34\d{9}$/.test(wa)) {
+    throw new ErrorPanel('El WhatsApp tiene que ser +549 (Argentina) o +34 (España), con código de área y número.', 'validacion');
+  }
+  const { data, error } = await supabase.rpc('crear_local', {
+    p_nombre: nombre,
+    p_slug: slug,
+    p_direccion: direccion,
+    p_whatsapp: wa || undefined,
+    p_ciudad: CIUDADES_ALTA[d.ciudad].nombre,
+    p_zona_horaria: CIUDADES_ALTA[d.ciudad].zonaHoraria,
+  });
+  if (error) throw aErrorPanel(error);
+  const fila = data as unknown as { id: string; nombre: string };
+  return { id: fila.id, nombre: fila.nombre };
 }

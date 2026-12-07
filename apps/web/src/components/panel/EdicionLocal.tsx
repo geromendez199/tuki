@@ -7,6 +7,7 @@ import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA } from './datos';
 import { usePanel } from './PanelProvider';
 import { useConsulta } from './useConsulta';
 import { CuentaLocal } from './CuentaLocal';
+import { HorariosLocal, PublicacionLocal } from './HorariosLocal';
 import {
   guardarCancha,
   guardarFichaEditable,
@@ -84,6 +85,8 @@ export function EdicionLocal() {
           <FichaForm key={`ficha-${version}`} venueId={venueId} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
           <FotosLogo venueId={venueId} fotos={datos.datos.fotos} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
           <CanchasSeccion venueId={venueId} canchas={datos.datos.canchas} categorias={datos.datos.categorias} moneda={moneda} onOk={avisar} />
+          <HorariosLocal venueId={venueId} onOk={avisar} />
+          <PublicacionLocal venueId={venueId} canchasActivas={datos.datos.canchas.filter((c) => c.activo).length} onOk={avisar} />
           <CuentaLocal />
         </>
       )}

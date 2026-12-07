@@ -623,3 +623,15 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - `supabase/migrations/20261206150000_quitar_futbol_7.sql`: no aplicada. En el remoto no existen la categoría `futbol-7` ni la cancha "7", así que sería un no-op.
 - Verificación local: `npm run typecheck` sin errores; `npm run lint -w @tuki/web` rc=0; `npm test` con `# fail 0`; `npm run build` rc=0.
 - Pendiente: el borrado del archivo al quitar foto no se probó contra el remoto con una foto nueva. Merge a `main` pendiente de autorización explícita para este cambio.
+
+## Horarios, publicación y alta de local (Paso B)
+
+- Migración `20261207001728_guardar_horarios_local.sql` (versión asignada por Supabase al aplicarla):
+  - `guardar_horarios_local(p_venue_id, p_horarios jsonb)`: reemplaza la semana completa en una transacción; días sin tramos = cerrado; hasta 3 tramos por día; solapamiento rechazado por el EXCLUDE (`horario_solapado`); auditoría.
+  - `cambiar_estado_local(p_venue_id, p_activo boolean)`: alterna entre `pendiente` (oculto) y `activo` (publicado); exige al menos una cancha activa y un horario; no toca `suspendido` ni `archivado`.
+  - Ambas `security definer`, `search_path=''`, ejecución solo para `authenticated`.
+- Pruebas manuales en transacción revertida (remoto): dueño guarda tramos válidos ✔; solapamiento rechazado con `horario_solapado` ✔; usuario sin permiso recibe `permiso_denegado` ✔.
+- `database.types.ts` regenerado con el MCP de Supabase; el formato difiere del CLI usado antes (el diff es grande). Pendiente: confirmar que la CI lo acepte.
+- UI: "Mi local" incluye Horarios (por día, hasta 3 tramos, "00:00" como cierre = medianoche) y Publicación (interruptor con requisitos visibles).
+- Alta: `/registrar-local` (fuera del layout del panel) llama a `crear_local`; el local queda oculto hasta publicarlo. El CTA "Registrar mi cancha" de la home apunta ahí.
+- Sin verificar en navegador con sesión: el flujo autenticado de horarios, publicación y alta. Falta una cuenta de prueba.

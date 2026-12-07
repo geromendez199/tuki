@@ -8,7 +8,7 @@ const CAMINOS = [
     accion: 'Elegir ciudad',
   },
   {
-    href: '/panel',
+    href: '/registrar-local',
     titulo: 'Registrar mi cancha',
     texto: 'Si tenés un local, cargá tus canchas, precios y horarios. Si ya tenés cuenta, iniciá sesión.',
     accion: 'Entrar o registrar mi local',

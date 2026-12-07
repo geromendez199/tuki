@@ -120,3 +120,11 @@ export type CanchaEditable = {
 };
 
 export type CategoriaOpcion = { readonly id: string; nombre: string };
+
+// ---- Horarios y publicación ----
+
+/** Un tramo de apertura: día 0 (domingo) a 6 (sábado), minutos desde medianoche en la zona del local. */
+export type TramoHorario = { diaSemana: number; abreMin: number; cierraMin: number };
+
+/** Estado del local en la base. Pendiente = oculto; activo = publicado. Suspendido y archivado los administra Tuki. */
+export type EstadoLocal = 'pendiente' | 'activo' | 'suspendido' | 'archivado';
