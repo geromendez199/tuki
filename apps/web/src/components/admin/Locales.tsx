@@ -187,6 +187,10 @@ function DetalleLocal({
           Estado actual: {ETIQUETA_ESTADO[local.estado] ?? local.estado}. Ficha pública:{' '}
           <a href={`/v/${local.slug}`} className="text-marca underline underline-offset-4">/v/{local.slug}</a>
         </p>
+        <p className="text-sm text-texto-2">
+          <a href={`/panel?local=${local.id}`} className="text-marca underline underline-offset-4">Abrir el panel de este local (modo soporte)</a>
+          {' '}· Entrás como administración de Tuki: los cambios que hagas quedan a tu nombre.
+        </p>
       </div>
 
       {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}

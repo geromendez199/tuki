@@ -52,7 +52,12 @@ const PanelCtx = createContext<Ctx | null>(null);
 export function PanelProvider({ children }: { children: ReactNode }) {
   const [carga, setCarga] = useState<Carga>('cargando');
   const [locales, setLocales] = useState<Local[]>([]);
-  const [localId, setLocalId] = useState<string | null>(null);
+  // Modo soporte: /panel?local=<id> abre ese local (solo lo permite la base si la persona es titular o admin_general).
+  const [localId, setLocalId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const q = new URLSearchParams(window.location.search).get('local');
+    return q && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q) ? q : null;
+  });
   const [datos, setDatos] = useState<Datos | null>(null);
   const [intento, setIntento] = useState(0);
   const [versionTurnos, setVersionTurnos] = useState(0);

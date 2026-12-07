@@ -9,7 +9,9 @@ import {
   logosPendientes,
   mensajeAdmin,
   moderarFoto,
+  listarReportes,
   moderarLogo,
+  resolverReporte,
   type AjustesModeracion,
 } from '@/lib/api/admin';
 import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, TITULO_SECCION, Vacio, fechaCorta } from './comun';
@@ -21,6 +23,7 @@ export function Moderacion() {
       <Ajustes />
       <ColaFotos />
       <ColaLogos />
+      <ColaReportes />
     </div>
   );
 }
@@ -173,6 +176,54 @@ function ColaLogos() {
               <div className="flex gap-2">
                 <button type="button" disabled={enviando} onClick={() => decidir(l.id, 'aprobado')} className={BOTON_ACCION}>Aprobar</button>
                 <button type="button" disabled={enviando} onClick={() => decidir(l.id, 'oculto')} className={BOTON_ACCION}>Ocultar</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
+    </section>
+  );
+}
+
+function ColaReportes() {
+  const [version, setVersion] = useState(0);
+  const consulta = useConsulta(() => listarReportes('abierto'), String(version));
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const decidir = async (id: string, estado: 'resuelto' | 'descartado') => {
+    setEnviando(true);
+    setAviso(null);
+    try {
+      await resolverReporte(id, estado);
+      setAviso({ tipo: 'ok', texto: estado === 'resuelto' ? 'Reporte marcado como resuelto.' : 'Reporte descartado.' });
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setAviso({ tipo: 'error', texto: mensajeAdmin(err) });
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="cola-reportes" className="flex flex-col gap-3">
+      <h3 id="cola-reportes" className="text-base font-semibold text-texto">Reportes abiertos</h3>
+      {consulta.cargando ? <Cargando texto="Cargando reportes…" /> : null}
+      {!consulta.cargando && (consulta.error || !consulta.datos) ? (
+        <ErrorCarga mensaje={consulta.error ?? 'No pudimos cargar los reportes.'} onReintentar={() => setVersion((v) => v + 1)} />
+      ) : null}
+      {!consulta.cargando && consulta.datos && consulta.datos.length === 0 ? <Vacio>No hay reportes abiertos.</Vacio> : null}
+      {consulta.datos && consulta.datos.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-linea border-y border-linea">
+          {consulta.datos.map((r) => (
+            <li key={r.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-base text-texto">
+                {r.tipo} · {r.motivo} <span className="text-sm text-texto-2">· {fechaCorta(r.creado_en)}</span>
+              </span>
+              <div className="flex gap-2">
+                <button type="button" disabled={enviando} onClick={() => decidir(r.id, 'resuelto')} className={BOTON_ACCION}>Resolver</button>
+                <button type="button" disabled={enviando} onClick={() => decidir(r.id, 'descartado')} className={BOTON_ACCION}>Descartar</button>
               </div>
             </li>
           ))}

@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { BOTON_PRIMARIO, CAMPO, ETIQUETA } from '@/components/panel/datos';
 import { useConsulta } from '@/components/panel/useConsulta';
-import { comisionesVigentes, guardarPlan, mensajeAdmin, planes } from '@/lib/api/admin';
+import { comisionesVigentes, guardarComision, guardarPlan, mensajeAdmin, planes } from '@/lib/api/admin';
 import { Aviso, BOTON_ACCION, Cargando, ErrorCarga, SECCION, TITULO_SECCION, Vacio, fechaCorta } from './comun';
 
 type Plan = { id: string; codigo: string; nombre: string; precio_mensual_centavos: number; max_recursos: number; activo: boolean };
@@ -64,20 +64,20 @@ export function PlanesComisiones() {
 
       <section aria-labelledby="comisiones-titulo" className="flex flex-col gap-3">
         <h3 id="comisiones-titulo" className="text-base font-semibold text-texto">Comisiones vigentes</h3>
-        <p className="text-sm text-texto-2">
-          Hoy solo se pueden ver. Cambiar una comisión desde acá todavía no funciona: la función que la guarda recibe un valor
-          que el panel no puede enviar. Está pendiente una corrección de base que se pide aparte.
-        </p>
+        <p className="text-sm text-texto-2">Cada cambio crea una comisión nueva; la última queda vigente.</p>
+        {lista.length === 0 ? <Vacio>Primero cargá un plan para poder definir su comisión.</Vacio> : null}
         {lista.length === 0 ? null : (
           <ul className="flex flex-col divide-y divide-linea border-y border-linea">
             {lista.map((p) => {
               const v = vigentePorPlan.get(p.id);
               return (
-                <li key={p.id} className="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-base text-texto">{p.nombre}</span>
-                  <span className="text-sm text-texto-2">
-                    {v ? `${v.porcentaje}% desde ${fechaCorta(v.vigente_desde)}` : 'Sin comisión cargada'}
-                  </span>
+                <li key={p.id} className="py-3">
+                  <FormularioComision
+                    key={`${p.id}-${v?.vigente_desde ?? 'ninguna'}`}
+                    plan={p}
+                    actual={v ? `${v.porcentaje}% desde ${fechaCorta(v.vigente_desde)}` : 'Sin comisión cargada'}
+                    onGuardado={() => setVersion((n) => n + 1)}
+                  />
                 </li>
               );
             })}
@@ -137,6 +137,49 @@ function FormularioPlan({ plan, onGuardado }: { plan: Plan; onGuardado: () => vo
       <div className="sm:col-span-3">
         <button type="submit" disabled={enviando} className={BOTON_PRIMARIO}>Guardar plan</button>
       </div>
+    </form>
+  );
+}
+
+function FormularioComision({ plan, actual, onGuardado }: { plan: Plan; actual: string; onGuardado: () => void }) {
+  const [porcentaje, setPorcentaje] = useState('');
+  const [aviso, setAviso] = useState<Mensaje>(null);
+  const [enviando, setEnviando] = useState(false);
+
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault();
+    const n = Number(porcentaje);
+    if (porcentaje.trim() === '' || !Number.isInteger(n) || n < 0 || n > 100) {
+      return setAviso({ tipo: 'error', texto: 'La comisión tiene que ser un número entero de 0 a 100.' });
+    }
+    setEnviando(true);
+    setAviso(null);
+    try {
+      await guardarComision(plan.codigo, n);
+      setPorcentaje('');
+      setAviso({ tipo: 'ok', texto: 'Comisión guardada.' });
+      onGuardado();
+    } catch (err) {
+      setAviso({ tipo: 'error', texto: mensajeAdmin(err) });
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <form onSubmit={guardar} aria-label={`Comisión de ${plan.nombre}`} className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+        <span className="text-base text-texto">{plan.nombre}</span>
+        <span className="text-sm text-texto-2">Vigente: {actual}</span>
+      </div>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-2 sm:w-48">
+          <label htmlFor={`comision-${plan.id}`} className={ETIQUETA}>Nueva comisión (%)</label>
+          <input id={`comision-${plan.id}`} inputMode="numeric" value={porcentaje} onChange={(e) => setPorcentaje(e.target.value)} className={CAMPO} />
+        </div>
+        <button type="submit" disabled={enviando} className={BOTON_ACCION}>Guardar comisión</button>
+      </div>
+      {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
     </form>
   );
 }

@@ -9,6 +9,10 @@ type ErrorBase = { message: string; code?: string };
 
 const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel }> = {
   permiso_denegado: { texto: 'Esta cuenta no tiene acceso a la administración.', codigo: 'permiso' },
+  sin_permiso: { texto: 'Esta cuenta no tiene acceso a la administración.', codigo: 'permiso' },
+  porcentaje_invalido: { texto: 'La comisión va de 0 a 100%.', codigo: 'validacion' },
+  plan_no_disponible: { texto: 'Ese plan ya no existe.', codigo: 'no_encontrado' },
+  estado_invalido_reporte: { texto: 'Ese estado de reporte no es válido.', codigo: 'validacion' },
   estado_invalido: { texto: 'Ese estado no es válido.', codigo: 'validacion' },
   local_inexistente: { texto: 'Ese local ya no existe.', codigo: 'no_encontrado' },
   estado_no_editable: { texto: 'Un local archivado no se modifica desde acá.', codigo: 'validacion' },
@@ -251,6 +255,22 @@ export async function guardarPlan(p: {
     p_max_recursos: p.maxRecursos,
     p_activo: p.activo,
   });
+  if (error) throw convertir(error);
+}
+
+export async function guardarComision(planCodigo: string, porcentaje: number): Promise<void> {
+  const { error } = await supabase.rpc('guardar_comision', { p_plan_codigo: planCodigo, p_porcentaje: porcentaje });
+  if (error) throw convertir(error);
+}
+
+export async function listarReportes(estado: string) {
+  const { data, error } = await supabase.rpc('listar_reportes', { p_estado: estado });
+  if (error) throw convertir(error);
+  return data;
+}
+
+export async function resolverReporte(reporteId: string, estado: 'resuelto' | 'descartado'): Promise<void> {
+  const { error } = await supabase.rpc('resolver_reporte', { p_reporte_id: reporteId, p_estado: estado });
   if (error) throw convertir(error);
 }
 
