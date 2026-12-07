@@ -29,6 +29,15 @@ export const MEDIO_ETIQUETA: Record<MedioCobro, string> = {
 
 export const MEDIOS = Object.keys(MEDIO_ETIQUETA) as MedioCobro[];
 
+/** Etiqueta de un casillero de la grilla: Pendiente, Señado, Pagado o Confirmado. Siempre con texto, nunca solo color. */
+export function etiquetaCasillero(t: Turno): { texto: string; clase: string } {
+  const saldo = t.totalCentavos - (t.senaCobrada ? t.senaCentavos : 0);
+  if (t.estado === 'pendiente') return { texto: 'Pendiente', clase: 'bg-alerta-suave text-alerta' };
+  if (t.estado === 'completado' || (t.estado === 'confirmado' && saldo <= 0)) return { texto: 'Pagado', clase: 'bg-ok-suave text-ok' };
+  if (t.senaCobrada) return { texto: 'Señado', clase: 'bg-marca-suave text-marca' };
+  return { texto: 'Confirmado', clase: 'bg-superficie-hundida text-texto' };
+}
+
 /** Turnos que ocupan la cancha: todo menos cancelados y ausentes. */
 export const turnosActivos = (turnos: Turno[]) => turnos.filter((t) => t.estado !== 'cancelado' && t.estado !== 'ausente');
 

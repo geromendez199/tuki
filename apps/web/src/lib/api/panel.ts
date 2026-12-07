@@ -36,6 +36,7 @@ const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel }> = {
   reserva_no_encontrada: { texto: 'Ese turno ya no existe.', codigo: 'no_encontrado' },
   sin_permiso: { texto: 'No tenés permiso para hacer esto en este local.', codigo: 'permiso' },
   transicion_invalida: { texto: 'El turno cambió de estado. Actualizá y probá de nuevo.', codigo: 'conflicto' },
+  turno_no_compartible: { texto: 'Solo se comparten turnos próximos y no cancelados.', codigo: 'validacion' },
   turno_no_terminado: { texto: 'El turno todavía no terminó.', codigo: 'validacion' },
   turno_no_comenzado: { texto: 'El turno todavía no empezó.', codigo: 'validacion' },
   estado_no_valido: { texto: 'Ese turno ya no espera una seña.', codigo: 'conflicto' },
@@ -483,6 +484,15 @@ export async function quitarFotoLocal(fotoId: string): Promise<void> {
     const { error: errBorrado } = await supabase.storage.from('locales-fotos').remove([ruta]);
     if (errBorrado) console.warn('No se pudo borrar el archivo de la foto quitada:', errBorrado.message);
   }
+}
+
+/** Enlace público /t/[token] del turno. Lo crea el servidor; el personal del local también puede hacerlo. */
+export async function crearEnlaceTurno(bookingId: string): Promise<string> {
+  const { data, error } = await supabase.rpc('crear_enlace_turno', { p_booking_id: bookingId });
+  if (error) throw aErrorPanel(error);
+  const fila = Array.isArray(data) ? data[0] : data;
+  if (!fila?.token) throw new ErrorPanel('No pudimos crear el enlace del turno.', 'servidor');
+  return `${window.location.origin}/t/${fila.token}`;
 }
 
 // ---- Horarios y publicación del local ----

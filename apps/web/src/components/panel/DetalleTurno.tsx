@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ESTADO_CLASE, ETIQUETA, ETIQUETA_ESTADO, MEDIOS, MEDIO_ETIQUETA } from './datos';
 import { usePanel } from './PanelProvider';
-import type { EstadoDestino } from '@/lib/api/panel';
+import { crearEnlaceTurno, type EstadoDestino } from '@/lib/api/panel';
 import { importe } from '@/lib/publico';
 import { ErrorPanel, type FichaLocal, type MedioCobro, type Turno } from '@/types/panel';
 
@@ -22,6 +22,20 @@ export function DetalleTurno({ ficha, turno: inicial, onCerrar }: { ficha: Ficha
   const [ocupado, setOcupado] = useState(false);
   const [porCancelar, setPorCancelar] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [enlace, setEnlace] = useState<string | null>(null);
+  const [compartiendo, setCompartiendo] = useState(false);
+
+  const compartir = async () => {
+    setCompartiendo(true);
+    setError(null);
+    try {
+      setEnlace(await crearEnlaceTurno(turno.id));
+    } catch (err) {
+      setError(err instanceof ErrorPanel ? err.message : 'No pudimos crear el enlace. Probá de nuevo.');
+    } finally {
+      setCompartiendo(false);
+    }
+  };
 
   const ejecutar = async (accion: () => Promise<Turno>, hecho: string, cerrar: boolean) => {
     if (ocupado) return;
@@ -71,6 +85,24 @@ export function DetalleTurno({ ficha, turno: inicial, onCerrar }: { ficha: Ficha
       <p className="-mt-2 text-sm text-texto-2">El saldo no descuenta cobros ya registrados en Caja: el servidor los valida al cobrar.</p>
 
       {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
+
+      {turno.estado === 'pendiente' || turno.estado === 'confirmado' ? (
+        <div className="flex flex-col gap-3">
+          {enlace ? (
+            <>
+              <p className="text-sm text-texto">Enlace del turno para el cliente (vale hasta que termine):</p>
+              <p className="break-all rounded-xl border border-control-borde bg-superficie p-3 text-sm text-texto">{enlace}</p>
+              <a href={`https://wa.me/?text=${encodeURIComponent(`Tu turno en ${ficha.nombre}: ${turno.hora}. Seguilo acá: ${enlace}`)}`} target="_blank" rel="noopener noreferrer" className={BOTON_SECUNDARIO}>
+                Enviar por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
+              </a>
+            </>
+          ) : (
+            <button type="button" onClick={compartir} disabled={compartiendo || ocupado} className={BOTON_SECUNDARIO}>
+              {compartiendo ? 'Creando enlace…' : 'Compartir enlace del turno'}
+            </button>
+          )}
+        </div>
+      ) : null}
 
       {turno.estado === 'pendiente' ? (
         <div className="flex flex-col gap-3 rounded-2xl bg-superficie-hundida p-4">

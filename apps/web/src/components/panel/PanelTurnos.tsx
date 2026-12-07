@@ -6,7 +6,7 @@ import { DetalleTurno } from './DetalleTurno';
 import { FormularioTurno } from './FormularioTurno';
 import { Hoja } from './Hoja';
 import { Segmentado } from './Controles';
-import { BOTON_PRIMARIO, CAMPO, ESTADO_CLASE, ETIQUETA_ESTADO, fechaLarga, turnosActivos } from './datos';
+import { BOTON_PRIMARIO, CAMPO, ESTADO_CLASE, ETIQUETA_ESTADO, etiquetaCasillero, fechaLarga, turnosActivos } from './datos';
 import { useConsulta } from './useConsulta';
 import { usePanel } from './PanelProvider';
 import { listarHorarios, listarTurnos, sumarDias } from '@/lib/api/panel';
@@ -59,7 +59,7 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
   const [fecha, setFecha] = useState(hoy);
   const [texto, setTexto] = useState('');
   const [filtro, setFiltro] = useState<FiltroEstado>('todos');
-  const [vista, setVista] = useState<Vista>('lista');
+  const [vista, setVista] = useState<Vista>('grilla');
   const [abierto, setAbierto] = useState<Abierto>(null);
   const [recarga, setRecarga] = useState(0);
   const cerrar = useCallback(() => setAbierto(null), []);
@@ -189,6 +189,17 @@ function Grilla({ ficha, turnos, horarios, onTurno, onLibre }: GrillaProps) {
   if (filas.length === 0) return <EstadoVacio icono="agenda" titulo="El local no abre este día." texto="No hay horarios publicados para esta fecha." />;
 
   return (
+    <div className="flex flex-col gap-3">
+      <ul aria-label="Referencias de la grilla" className="flex flex-wrap gap-2 text-sm">
+        {[
+          ['Libre', 'border border-dashed border-control-borde text-texto-2'],
+          ['Pendiente', 'bg-alerta-suave text-alerta'],
+          ['Señado', 'bg-marca-suave text-marca'],
+          ['Pagado', 'bg-ok-suave text-ok'],
+        ].map(([texto, clase]) => (
+          <li key={texto} className={`rounded-full px-3 py-1 font-medium ${clase}`}>{texto}</li>
+        ))}
+      </ul>
     <div className="overflow-x-auto rounded-2xl border border-linea bg-superficie">
       <table className="w-full min-w-[32rem] border-collapse text-left">
         <caption className="sr-only">Turnos por hora y cancha</caption>
@@ -213,11 +224,11 @@ function Grilla({ ficha, turnos, horarios, onTurno, onLibre }: GrillaProps) {
                       <button
                         type="button"
                         onClick={() => onTurno(t)}
-                        aria-label={`${hora}, ${c.nombre}: ${t.cliente}, ${ETIQUETA_ESTADO[t.estado]}. Ver turno`}
-                        className={`flex min-h-14 w-full flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-[transform,filter] duration-300 hover:brightness-95 active:scale-[0.98] ${ESTADO_CLASE[t.estado]}`}
+                        aria-label={`${hora}, ${c.nombre}: ${t.cliente}, ${etiquetaCasillero(t).texto}. Ver turno`}
+                        className={`flex min-h-14 w-full flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-[transform,filter] duration-300 hover:brightness-95 active:scale-[0.98] ${etiquetaCasillero(t).clase}`}
                       >
                         <span className="max-w-full truncate text-sm font-semibold">{t.cliente}</span>
-                        <span className="text-xs">{ETIQUETA_ESTADO[t.estado]}</span>
+                        <span className="text-xs">{etiquetaCasillero(t).texto}</span>
                       </button>
                     ) : horario?.disponible ? (
                       <button
@@ -240,6 +251,7 @@ function Grilla({ ficha, turnos, horarios, onTurno, onLibre }: GrillaProps) {
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }

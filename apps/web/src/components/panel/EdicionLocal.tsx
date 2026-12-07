@@ -7,6 +7,7 @@ import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA } from './datos';
 import { usePanel } from './PanelProvider';
 import { useConsulta } from './useConsulta';
 import { CuentaLocal } from './CuentaLocal';
+import { Segmentado } from './Controles';
 import { HorariosLocal, PublicacionLocal } from './HorariosLocal';
 import {
   guardarCancha,
@@ -31,6 +32,13 @@ const CASILLA = 'flex min-h-12 items-center gap-3 text-base text-texto';
 const ESTADO_FOTO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobada: 'Publicada', oculta: 'Oculta' };
 const ESTADO_LOGO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
 const MAX_FOTOS = 6;
+type SeccionLocal = 'general' | 'canchas' | 'horarios' | 'fotos';
+const SECCIONES: { valor: SeccionLocal; texto: string }[] = [
+  { valor: 'general', texto: 'General' },
+  { valor: 'canchas', texto: 'Canchas' },
+  { valor: 'horarios', texto: 'Horarios' },
+  { valor: 'fotos', texto: 'Fotos y logo' },
+];
 
 type Estado = { mensaje: string; tono: 'ok' | 'error' } | null;
 
@@ -41,6 +49,7 @@ export function EdicionLocal() {
   const moneda = fichaPanel?.moneda ?? 'ARS';
   const [version, setVersion] = useState(0);
   const [estado, setEstado] = useState<Estado>(null);
+  const [seccion, setSeccion] = useState<SeccionLocal>('general');
   const datos = useConsulta(async () => {
     if (!venueId) throw new Error('Sin local');
     const [{ ficha, categorias }, fotos, canchas] = await Promise.all([
@@ -82,12 +91,21 @@ export function EdicionLocal() {
         <EstadoError mensaje={datos.error ?? 'No pudimos cargar los datos del local.'} onReintentar={() => { setVersion((v) => v + 1); reintentar(); }} />
       ) : (
         <>
-          <FichaForm key={`ficha-${version}`} venueId={venueId} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
-          <FotosLogo venueId={venueId} fotos={datos.datos.fotos} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
-          <CanchasSeccion venueId={venueId} canchas={datos.datos.canchas} categorias={datos.datos.categorias} moneda={moneda} onOk={avisar} />
-          <HorariosLocal venueId={venueId} onOk={avisar} />
-          <PublicacionLocal venueId={venueId} canchasActivas={datos.datos.canchas.filter((c) => c.activo).length} onOk={avisar} />
-          <CuentaLocal />
+          <Segmentado etiqueta="Secciones de Mi local" opciones={SECCIONES} valor={seccion} onCambio={setSeccion} />
+          {seccion === 'general' ? (
+            <>
+              <PublicacionLocal venueId={venueId} canchasActivas={datos.datos.canchas.filter((c) => c.activo).length} onOk={avisar} />
+              <FichaForm key={`ficha-${version}`} venueId={venueId} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
+              <CuentaLocal />
+            </>
+          ) : null}
+          {seccion === 'canchas' ? (
+            <CanchasSeccion venueId={venueId} canchas={datos.datos.canchas} categorias={datos.datos.categorias} moneda={moneda} onOk={avisar} />
+          ) : null}
+          {seccion === 'horarios' ? <HorariosLocal venueId={venueId} onOk={avisar} /> : null}
+          {seccion === 'fotos' ? (
+            <FotosLogo venueId={venueId} fotos={datos.datos.fotos} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
+          ) : null}
         </>
       )}
     </div>
