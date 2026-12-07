@@ -3092,6 +3092,43 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      reprogramar_reserva: {
+        Args: {
+          p_codigo: string;
+          p_nueva_fecha_inicio: string;
+          p_nuevo_recurso_id?: string;
+        };
+        Returns: {
+          actualizado_en: string;
+          cancelado_en: string | null;
+          codigo: string;
+          contacto_email: string | null;
+          contacto_nombre: string | null;
+          contacto_telefono: string | null;
+          creado_en: string;
+          customer_id: string | null;
+          estado: string;
+          expires_at: string | null;
+          id: string;
+          inicia_en: string;
+          metodo_pago: string | null;
+          monto_sena_centavos: number;
+          monto_total_centavos: number;
+          motivo_cancelacion: string | null;
+          notas: string | null;
+          recurring_booking_id: string | null;
+          resource_id: string;
+          sena_cobrada_en: string | null;
+          termina_en: string;
+          venue_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "bookings";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       resolver_reporte: {
         Args: { p_estado: string; p_reporte_id: string };
         Returns: {

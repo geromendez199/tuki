@@ -811,3 +811,10 @@ Aplicadas al proyecto remoto, una por una, después de probarlas en transacción
 - **Reprogramar turno: pendiente.** No existe RPC. Requiere migración `reprogramar_reserva`; propuesta SQL entregada, sin aplicar hasta autorización explícita.
 - Verificado: `npm run typecheck` OK, `npx eslint src` OK, `npm test` 25/25, `npm run build` OK.
 - Sin verificar: `cambiar-clave` de punta a punta (requiere service role en este entorno) y capturas de `/mi-perfil` en 320–2560 px.
+
+### Reprogramar turno: migración aplicada en remoto (08/12/2026)
+
+- Migración `20261208050000_reprogramar_reserva.sql` aplicada en `eikipkjfbwibdullbjrh`. Tipos regenerados (sólo se agrega `reprogramar_reserva`).
+- Reglas: plazo = `cancelacion_horas` del local desde el inicio original; precio = `precio_turno` prorrateado por duración (igual que `crear_hold`); si el nuevo precio es menor a lo ya pagado (seña cobrada + cobros de saldo) se rechaza; la superposición la frena `reservas_sin_solapar`; misma cancha o cancha del mismo deporte del mismo local.
+- Prueba en remoto dentro de transacción revertida: 8/8 casos OK (T1 mismo precio, T2 otra cancha más cara, T3 precio menor a lo pagado, T4 ocupado, T5 fuera de plazo, T6 otro deporte, T7 código inexistente, T8 horario pasado), auditoría registrada y EXECUTE para `anon`.
+- **Pendiente:** la UI en `/reserva/[codigo]`. `consultar_reserva` no devuelve el id de la cancha ni del local, y `disponibilidad` lo necesita. Requiere una migración que amplíe `consultar_reserva` (sin aplicar).
