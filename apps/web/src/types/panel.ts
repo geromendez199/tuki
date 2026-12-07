@@ -45,6 +45,8 @@ export type Turno = {
   senaCobrada: boolean;
   /** Turno fijo al que pertenece este turno (abono semanal), o null si es un turno suelto. */
   recurringId: string | null;
+  /** Notas internas del local para este turno. */
+  notas: string | null;
 };
 
 export type NuevoTurno = {

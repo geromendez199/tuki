@@ -402,6 +402,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      cliente_local: {
+        Row: {
+          actualizado_en: string;
+          bloqueado: boolean;
+          clave: string;
+          nota: string;
+          venue_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          actualizado_en?: string;
+          bloqueado?: boolean;
+          clave: string;
+          nota?: string;
+          venue_id: string;
+        };
+        Update: {
+          actualizado_en?: string;
+          bloqueado?: boolean;
+          clave?: string;
+          nota?: string;
+          venue_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "cliente_local_venue_id_fkey";
+            columns: ["venue_id"];
+            isOneToOne: false;
+            referencedRelation: "venues";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       commission_rules: {
         Row: {
           creado_en: string;
@@ -2296,10 +2329,14 @@ export type Database = {
         Args: { p_umbral_no_show?: number; p_venue_id: string };
         Returns: {
           alerta: boolean;
+          bloqueado: boolean;
           clave: string;
+          dni: string;
           no_shows: number;
           nombre: string;
+          nota: string;
           reservas: number;
+          telefono: string;
           ultima_reserva: string;
         }[];
       };
@@ -2315,6 +2352,39 @@ export type Database = {
           turno_inicia_en: string;
           turno_termina_en: string;
         }[];
+      };
+      editar_reserva_panel: {
+        Args: { p_codigo: string; p_notas?: string; p_total_centavos?: number };
+        Returns: {
+          actualizado_en: string;
+          cancelado_en: string | null;
+          codigo: string;
+          contacto_email: string | null;
+          contacto_nombre: string | null;
+          contacto_telefono: string | null;
+          creado_en: string;
+          customer_id: string | null;
+          estado: string;
+          expires_at: string | null;
+          id: string;
+          inicia_en: string;
+          metodo_pago: string | null;
+          monto_sena_centavos: number;
+          monto_total_centavos: number;
+          motivo_cancelacion: string | null;
+          notas: string | null;
+          recurring_booking_id: string | null;
+          resource_id: string;
+          sena_cobrada_en: string | null;
+          termina_en: string;
+          venue_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "bookings";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       enlace_turno_publico: {
         Args: { p_token: string };
@@ -2359,6 +2429,27 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "categories";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      guardar_cliente_local: {
+        Args: {
+          p_bloqueado: boolean;
+          p_clave: string;
+          p_nota: string;
+          p_venue_id: string;
+        };
+        Returns: {
+          actualizado_en: string;
+          bloqueado: boolean;
+          clave: string;
+          nota: string;
+          venue_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "cliente_local";
           isOneToOne: true;
           isSetofReturn: false;
         };

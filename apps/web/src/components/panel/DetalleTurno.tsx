@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, DIAS, ESTADO_CLASE, ETIQUETA, ETIQUETA_ESTADO, MEDIOS, MEDIO_ETIQUETA, fechaLarga, horaDeMinutos } from './datos';
 import { usePanel } from './PanelProvider';
 import { CambiarHorarioTurno } from './CambiarHorarioTurno';
@@ -9,6 +9,7 @@ import {
   agregarExtraTurno,
   convertirEnTurnoFijo,
   crearEnlaceTurno,
+  editarReservaTurno,
   listarExtras,
   listarExtrasDeTurno,
   listarTurnosFijos,
@@ -159,6 +160,18 @@ export function DetalleTurno({
       <p className="-mt-2 text-sm text-texto-2">El saldo no descuenta cobros ya registrados en Caja: el servidor los valida al cobrar.</p>
 
       {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
+
+      {turno.estado === 'pendiente' || turno.estado === 'confirmado' ? (
+        <EditarTurno
+          key={`${turno.totalCentavos}-${turno.senaCentavos}-${turno.notas ?? ''}`}
+          ficha={ficha}
+          turno={turno}
+          onGuardado={(r) => {
+            setTurno((t) => ({ ...t, totalCentavos: r.totalCentavos, senaCentavos: r.senaCentavos, notas: r.notas }));
+            onCambio();
+          }}
+        />
+      ) : null}
 
       {turno.estado === 'pendiente' || turno.estado === 'confirmado' ? (
         <SeccionExtras ficha={ficha} turnoId={turno.id} onAgregado={sumarExtra} />
@@ -358,5 +371,91 @@ function SeccionExtras({ ficha, turnoId, onAgregado }: { ficha: FichaLocal; turn
         <p className="text-sm text-texto-2">Todavía no hay extras en este turno.</p>
       ) : null}
     </section>
+  );
+}
+
+/** Importe en la moneda del local, con coma o punto decimal (hasta 2). Devuelve centavos o null si no es válido. */
+function aCentavos(texto: string): number | null {
+  const t = texto.trim().replace(',', '.');
+  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+  return Math.round(Number(t) * 100);
+}
+
+function aTextoPesos(centavos: number): string {
+  const pesos = centavos / 100;
+  return Number.isInteger(pesos) ? String(pesos) : pesos.toFixed(2).replace('.', ',');
+}
+
+/** Importe total y notas internas del turno. El servidor no deja bajar el total de lo ya cobrado. */
+function EditarTurno({
+  ficha,
+  turno,
+  onGuardado,
+}: {
+  ficha: FichaLocal;
+  turno: Turno;
+  onGuardado: (r: { totalCentavos: number; senaCentavos: number; notas: string | null }) => void;
+}) {
+  const { avisar } = usePanel();
+  const [importeTexto, setImporteTexto] = useState(aTextoPesos(turno.totalCentavos));
+  const [notas, setNotas] = useState(turno.notas ?? '');
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const guardar = async (e: FormEvent) => {
+    e.preventDefault();
+    if (enviando) return;
+    setError(null);
+    const centavos = aCentavos(importeTexto);
+    if (centavos === null) return setError('Ingresá el importe en pesos, por ejemplo 12000 o 12000,50.');
+    if (notas.trim().length > 500) return setError('Las notas son demasiado largas. Acortalas (máximo 500 caracteres).');
+    setEnviando(true);
+    try {
+      const r = await editarReservaTurno(turno, { totalCentavos: centavos, notas: notas.trim() });
+      onGuardado(r);
+      avisar('Importe y notas guardados');
+    } catch (err) {
+      setError(err instanceof ErrorPanel ? err.message : 'No pudimos guardar el cambio. Probá de nuevo.');
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <form onSubmit={guardar} aria-labelledby="editar-turno" className="flex flex-col gap-4 rounded-2xl bg-superficie-hundida p-4">
+      <h3 id="editar-turno" className="text-base font-semibold text-texto">Editar importe y notas</h3>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="editar-importe" className={ETIQUETA}>Importe total ({ficha.moneda})</label>
+        <input
+          id="editar-importe"
+          inputMode="decimal"
+          autoComplete="off"
+          value={importeTexto}
+          onChange={(e) => setImporteTexto(e.target.value)}
+          aria-describedby="editar-importe-ayuda"
+          className={`${CAMPO} tabular-nums`}
+        />
+        <p id="editar-importe-ayuda" className="text-sm text-texto-2">
+          No puede quedar por debajo de lo ya cobrado. Si la seña no está cobrada, se recalcula con el porcentaje del local.
+        </p>
+      </div>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="editar-notas" className={ETIQUETA}>Notas internas</label>
+        <textarea
+          id="editar-notas"
+          rows={3}
+          maxLength={500}
+          value={notas}
+          onChange={(e) => setNotas(e.target.value)}
+          aria-describedby="editar-notas-ayuda"
+          className="w-full rounded-xl border border-control-borde bg-superficie px-3 py-2 text-base text-texto"
+        />
+        <p id="editar-notas-ayuda" className="text-sm text-texto-2 tabular-nums">Solo las ve el equipo del local. {notas.length}/500</p>
+      </div>
+      {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
+      <div>
+        <button type="submit" disabled={enviando} className={BOTON_SECUNDARIO}>{enviando ? 'Guardando…' : 'Guardar importe y notas'}</button>
+      </div>
+    </form>
   );
 }

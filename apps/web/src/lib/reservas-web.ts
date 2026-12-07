@@ -16,6 +16,7 @@ export function mensajeReserva(error: unknown): string {
   if (texto.includes('horario_pasado') || texto.includes('fecha_pasada')) return 'Ese horario ya pasó. Elegí otro.';
   if (texto.includes('estado_no_reprogramable')) return 'Esta reserva ya no se puede cambiar de horario.';
   if (texto.includes('duracion_no_permitida')) return 'Esa duración no se vende en esa cancha.';
+  if (texto.includes('cliente_bloqueado')) return 'No podemos tomar reservas online en este club para tu cuenta. Comunicate con el local.';
   if (texto.includes('sin_conexion') || texto.includes('Sin conexión')) return 'Sin conexión. Revisá tu internet y probá de nuevo.';
   return 'No pudimos completar la reserva. Probá de nuevo en un momento.';
 }

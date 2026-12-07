@@ -833,9 +833,17 @@ Aplicadas al proyecto remoto, una por una, después de probarlas en transacción
 - **Clientes** (`/panel/clientes`, en el menú del panel): lista de `crm_clientes_local` con buscador por nombre o teléfono (clientes sin cuenta), reservas, faltazos, última visita y alerta por faltazos. Sin migración.
 - **Exportar CSV** en `/panel/caja`: movimientos del día que se ve (la caja sólo muestra hoy) y resumen por medio de pago. UTF-8 con BOM, separador `;`, decimal `,`. Protege contra fórmulas en celdas. Sin migración.
 - **Cambiar horario** desde el detalle del turno (`/panel/turnos`): cancha, día y horario libre con importe, usando `reprogramar_reserva` (el equipo del local no tiene plazo). Sin migración.
-- **Pendiente (requiere migración, sin aplicar):**
-  - Notas y bloqueo de clientes por local (tabla y RPC nuevas). Bloquear no impide reservar hasta cambiar `crear_hold`.
-  - Editar importe y notas de un turno (RPC `editar_reserva_panel`).
-  - Teléfono y DNI en el listado de clientes (cambio de `crm_clientes_local`).
-- Verificado: `typecheck` 0 errores, `eslint src` sin errores, `npm test` 25/25, `npm run build` OK (incluye `/panel/clientes`).
-- Sin verificar visualmente ni con datos reales (el remoto no tiene locales cargados).
+- **Migración `20261208070000_clientes_notas_editar_turno`** aplicada al remoto (`eikipkjfbwibdullbjrh`) con autorización del dueño, tras pruebas en transacción revertida. Contiene:
+  - Tabla `cliente_local` (venue_id, clave, nota ≤500, bloqueado, RLS sin acceso directo). Clave = id de cuenta o teléfono de quien reservó sin cuenta.
+  - `guardar_cliente_local`: nota y bloqueo por cliente, sólo equipo del local o plataforma (`42501` para el resto). Auditoría.
+  - `crm_clientes_local` amplía la salida con teléfono, DNI/NIE, bloqueado y nota. Sólo equipo del local o plataforma.
+  - `editar_reserva_panel(codigo, total, notas)`: edita importe y notas de turnos pendientes o confirmados. El importe no puede bajar de lo ya cobrado (seña + cobros de saldo). La seña se recalcula si no está cobrada.
+  - `crear_hold`: rechaza con `cliente_bloqueado` a quien esté bloqueado en ese local (por id de cuenta o teléfono). Cuerpo igual a la versión anterior más esa validación.
+- **Bloqueo: alcance real.** Sólo bloquea las reservas online que pasan por `crear_hold`. No bloquea `reprogramar_reserva` (el jugador puede cambiar un turno ya reservado) ni las reservas cargadas desde el panel. Pendiente de decisión del dueño si debe extenderse.
+- **UI Bloque 2 completa:**
+  - `/panel/clientes`: ficha con DNI/NIE (o "Sin DNI cargado"), teléfono, nota interna del club (≤500) y botón Bloquear / Desbloquear con texto de estado.
+  - `/panel/turnos`: formulario "Editar importe y notas" (importe en pesos, notas ≤500). Muestra el motivo del servidor si el importe queda por debajo de lo cobrado.
+  - Reserva online bloqueada: mensaje "No podemos tomar reservas online en este club para tu cuenta. Comunicate con el local."
+- Verificado: `npm run typecheck` exit 0, `npx eslint src` exit 0, `npm test` 25/25, `npm run build` OK (incluye `/panel/clientes`). Pruebas SQL de la migración: 10 casos en transacción revertida, todos pasan.
+- Sin verificar visualmente en 320–2560 px ni con datos reales (el remoto no tiene locales cargados).
+- Limitación conocida: el CSV exporta sólo el día que se ve (caja no tiene rango de fechas).
