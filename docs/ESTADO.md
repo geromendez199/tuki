@@ -728,3 +728,32 @@ Verificación: `npm run typecheck`, `npm test` (20/20), `npm run build` y ESLint
 - **Rutas de compatibilidad**: `/ciudad` redirige a `/reservar`. `/ciudad/elegir` sigue guardando la cookie y, si el slug es inválido, redirige a `/reservar`.
 - Verificación: capturas en 320 px y 1280 px, sin desborde horizontal a 320 px. Cambiar a Madrid guarda la cookie `madrid` y `/reservar` muestra "Locales publicados en Madrid".
 - Pendiente: el modal de bienvenida de primera visita no se implementó. Sin cookie, la lista muestra Rafaela aunque el selector diga "Elegir ciudad".
+
+## Documentos, duración variable y equipo: propuestas pendientes de migración (sin aplicar)
+
+Implementado sin migración:
+- `packages/core/src/domain/documento.ts`: normaliza y valida DNI argentino, DNI español (letra de control) y NIE. Tests en `documento.test.ts`.
+- `validarDni` (cuenta) acepta sólo DNI argentino. Antes quitaba las letras: un NIE como `X1234567L` quedaba como `1234567`, un DNI ajeno. Ahora se rechaza.
+- Sección **Equipo** en Mi local, sólo para el titular. Lista los accesos reales de `venue_members` (rol, fecha; sin nombres, porque `profiles` no es legible desde ahí).
+
+Propuesto, NO aplicado (requiere OK del dueño):
+
+1. **DNI español y NIE** (`profiles.dni`): el `CHECK` actual es `^[0-9]{7,8}$`.
+   ```sql
+   alter table public.profiles drop constraint profiles_dni_check;
+   alter table public.profiles add constraint profiles_dni_check
+     check (dni is null or dni ~ '^([0-9]{7,8}|[0-9]{8}[A-Z]|[XYZ][0-9]{7}[A-Z])$');
+   ```
+   Además hay que recrear `servidor_alta_perfil` para que su validación `v_dni !~ '^[0-9]{7,8}$'` use el mismo patrón. Recién después se habilita en la UI la etiqueta "DNI o NIE".
+
+2. **Turnos de 60 o 90 minutos**: `resources.duracion_minutos` es un solo valor por cancha, y `disponibilidad`/`crear_hold` no reciben duración. Propuesta:
+   - `resources.duraciones_permitidas smallint[]` (p. ej. `{60,90}`), con `CHECK` de valores múltiplos de 15 entre 30 y 240.
+   - `disponibilidad(p_resource_id, p_fecha, p_duracion_minutos int default null)` y `crear_hold(..., p_duracion_minutos int default null)`, con `coalesce(p_duracion_minutos, r.duracion_minutos)` y validación contra `duraciones_permitidas`.
+   - Precio proporcional calculado en el servidor (`precio_turno × duración / duración_base`), nunca desde el cliente.
+   - Recrear esas funciones completas. No lo aplico sin tu OK.
+
+3. **Equipo con alta y baja por DNI**, y permisos por rol:
+   - Hoy `privado.puede_administrar` = `es_miembro OR super_admin`. Un encargado (`staff`) puede hacer lo mismo que el titular en las RPC que usan esa función (ficha, canchas, tarifas, horarios, cobros). La regla "encargado sólo agenda y caja" **no está en el servidor**.
+   - Propuesta: `privado.es_titular(venue_id)` para ficha, canchas, tarifas, horarios, cobros y equipo; `puede_administrar` queda sólo para agenda y caja.
+   - RPC `agregar_miembro_local(p_venue_id, p_dni, p_rol)` y `quitar_miembro_local(p_venue_id, p_user_id)`, `security definer`, `search_path = ''`, sólo para el titular. Buscan la persona por DNI en `profiles`, y no permiten quitar al último titular.
+   - Recrear esas funciones completas. No lo aplico sin tu OK.

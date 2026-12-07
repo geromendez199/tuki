@@ -28,6 +28,7 @@ import { Icono } from '@/components/Icon';
 import { CobrosLocal } from './CobrosLocal';
 import { TarifasLocal } from './TarifasLocal';
 import { ExtrasLocal } from './ExtrasLocal';
+import { EquipoLocal } from './EquipoLocal';
 
 const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
 const TITULO = 'text-lg font-semibold tracking-tight text-texto';
@@ -35,7 +36,7 @@ const CASILLA = 'flex min-h-12 items-center gap-3 text-base text-texto';
 const ESTADO_FOTO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobada: 'Publicada', oculta: 'Oculta' };
 const ESTADO_LOGO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
 const MAX_FOTOS = 6;
-type SeccionLocal = 'general' | 'canchas' | 'tarifas' | 'extras' | 'horarios' | 'fotos';
+type SeccionLocal = 'general' | 'canchas' | 'tarifas' | 'extras' | 'horarios' | 'fotos' | 'equipo';
 const SECCIONES: { valor: SeccionLocal; texto: string }[] = [
   { valor: 'general', texto: 'General' },
   { valor: 'canchas', texto: 'Canchas' },
@@ -43,6 +44,7 @@ const SECCIONES: { valor: SeccionLocal; texto: string }[] = [
   { valor: 'extras', texto: 'Extras' },
   { valor: 'horarios', texto: 'Horarios' },
   { valor: 'fotos', texto: 'Fotos y logo' },
+  { valor: 'equipo', texto: 'Equipo' },
 ];
 
 type Estado = { mensaje: string; tono: 'ok' | 'error' } | null;
@@ -97,7 +99,7 @@ export function EdicionLocal() {
         <EstadoError mensaje={datos.error ?? 'No pudimos cargar los datos del local.'} onReintentar={() => { setVersion((v) => v + 1); reintentar(); }} />
       ) : (
         <>
-          <Segmentado etiqueta="Secciones de Mi local" opciones={SECCIONES} valor={seccion} onCambio={setSeccion} />
+          <Segmentado etiqueta="Secciones de Mi local" opciones={local?.rol === 'owner' ? SECCIONES : SECCIONES.filter((s) => s.valor !== 'equipo')} valor={seccion} onCambio={setSeccion} />
           {seccion === 'general' ? (
             <>
               <PublicacionLocal venueId={venueId} canchasActivas={datos.datos.canchas.filter((c) => c.activo).length} onOk={avisar} />
@@ -121,6 +123,7 @@ export function EdicionLocal() {
           {seccion === 'fotos' ? (
             <FotosLogo venueId={venueId} fotos={datos.datos.fotos} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
           ) : null}
+          {seccion === 'equipo' && local?.rol === 'owner' ? <EquipoLocal venueId={venueId} /> : null}
         </>
       )}
     </div>
