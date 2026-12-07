@@ -655,8 +655,21 @@ Cuenta de prueba creada con autorización del dueño: `staff.qa@example.com`, `o
 - Precios dinámicos: ya estaban conectados en el servidor. `precio_turno` lee `pricing_rules`; `disponibilidad` (grilla pública `/v/[slug]`) y `crear_hold` (reserva) usan `precio_turno`. No hubo que cambiar nada para que la grilla refleje las tarifas.
 - Cobros y señas (sección "General"): medio de cobro (transferencia, Mercado Pago o efectivo) y alias o CBU (120 caracteres). Porcentaje de seña (0 a 100). Solo el titular edita; el resto ve los datos en lectura.
 - `guardarSenaPorcentaje` lee los campos actuales de `venues` y los devuelve a `actualizar_local`, porque esa RPC reemplaza todos sus campos.
-- Limitación: el comprobante `/reserva/[codigo]` todavía no muestra alias ni CBU. `consultar_reserva` no devuelve datos de cobro; agregarlo exige una migración nueva, pendiente de autorización.
+- Comprobante `/reserva/[codigo]`: ver la migración #2 abajo.
 - Limitación: el aviso de seña en el formulario de turnos (`ficha.senaPorcentaje`) se actualiza al recargar el panel.
 - Limitación: la base permite una sola cuenta de cobro por local (`venue_payment_accounts` tiene clave primaria `venue_id`).
 - Verificación: `npm run typecheck` sin errores; `npm run lint -w @tuki/web` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
 - No verificado: las pantallas con sesión real (falta cuenta de prueba), la auditoría visual en 320 a 2560 px, y que la seña se refleje en el formulario de turnos sin recargar.
+
+## Migración #2: datos de cobro en `consultar_reserva` y bloqueos de cancha (07/12/2026)
+
+- Migración `20261207120000_consultar_reserva_datos_cobro` aplicada al remoto (`eikipkjfbwibdullbjrh`). Reescribe `consultar_reserva` (`security definer`, `search_path = ''`) y agrega la clave `cobro`: medio y alias o CBU del local, solo cuando la seña está pendiente (`pending_payment`, sin `sena_cobrada_en`, con monto > 0). En los demás casos vale `null`. Grants verificados: anon y authenticated ejecutan; `prosecdef = true`; `proconfig = search_path=""`.
+- Comprobante `/reserva/[codigo]`: tarjeta "Pagá la seña" con monto exacto, medio, alias o CBU, botón "Copiar alias" y botón "Avisar al local por WhatsApp" (`wa.me` con el número del local). Con la seña cobrada o cancelada, la tarjeta no aparece.
+- Bloqueos de cancha en `/panel/turnos`: botón "Bloquear cancha". Destino: todo el local, todas las canchas descubiertas (`techada = false`) o una cancha. Motivo: lluvia, mantenimiento, torneo, cierre temporal u otro. Rango en pasos de 30 minutos y detalle opcional de hasta 300 caracteres.
+  - La agenda muestra "Bloqueos del día" sobre la lista y la grilla. En la grilla, el casillero aparece como "Bloqueado · motivo" y no se ofrece como libre.
+  - `crear_bloqueo` no cancela turnos. Si el rango tiene turnos activos, el aviso lo dice y pide revisarlos.
+  - Las canchas descubiertas se bloquean con una llamada por cancha. Si una falla, las anteriores quedan guardadas y el mensaje indica cuántas.
+- Pendiente: no existe RPC ni política para levantar o borrar un bloqueo. Hace falta definir si se agrega una RPC (migración nueva, requiere autorización).
+- Pendiente: la grilla pública de `/v/[slug]` depende de `disponibilidad`; confirmar que descuenta bloqueos del servidor antes de dar por cerrado el punto.
+- Verificación: `npm run typecheck` sin errores; `npm run lint -w @tuki/web` sin advertencias; `npm test` 20/20; `npm run build` rc=0.
+- No verificado: pantallas con sesión real (falta cuenta de prueba), auditoría visual en 320 a 2560 px, y el flujo de bloqueo en navegador.

@@ -176,3 +176,17 @@ export type NuevaTarifa = Omit<Tarifa, 'cancha' | 'id'> & { id: string | null };
 export type ProveedorCobro = 'mercado_pago' | 'transferencia' | 'efectivo';
 export type CuentaCobro = { proveedor: ProveedorCobro | null; referencia: string };
 
+
+/** Bloqueo de cancha o de todo el local (lluvia, mantenimiento, torneo). No cancela reservas. */
+export type Bloqueo = {
+  readonly id: string;
+  /** null = todo el local. */
+  canchaId: string | null;
+  cancha: string;
+  motivo: string;
+  detalle: string;
+  iniciaEn: string; // instante ISO
+  terminaEn: string;
+  hora: string;
+  horaFin: string;
+};

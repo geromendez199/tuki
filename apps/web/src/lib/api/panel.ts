@@ -28,6 +28,7 @@ import type {
   TipoMovimiento,
   Turno,
   TurnoFijo,
+  Bloqueo,
 } from '@/types/panel';
 import { ErrorPanel } from '@/types/panel';
 
@@ -267,7 +268,7 @@ export async function crearTurno(ficha: FichaLocal, datos: NuevoTurno): Promise<
   const nombre = datos.cliente.trim();
   if (nombre.length < 2) throw new ErrorPanel('Escribí el nombre de quien reserva.', 'validacion');
   const { data, error } = await supabase.rpc('crear_reserva', {
-    p_resource_id: datos.canchaId,
+    p_resource_id: sinValor<string>(datos.canchaId),
     p_inicia_en: datos.iniciaEn,
     p_nombre: nombre,
     p_telefono: datos.telefono.trim() || undefined,
@@ -879,4 +880,130 @@ export async function guardarSenaPorcentaje(venueId: string, porcentaje: number)
     p_fotos: actual.fotos,
   });
   if (error) throw aErrorPanel(error);
+}
+
+// ---- Bloqueos de cancha ----
+
+export const MOTIVOS_BLOQUEO = [
+  { valor: 'lluvia', texto: 'Lluvia' },
+  { valor: 'mantenimiento', texto: 'Mantenimiento' },
+  { valor: 'torneo', texto: 'Torneo' },
+  { valor: 'cierre_temporal', texto: 'Cierre temporal' },
+  { valor: 'otro', texto: 'Otro' },
+] as const;
+
+export type MotivoBloqueo = (typeof MOTIVOS_BLOQUEO)[number]['valor'];
+
+export type NuevoBloqueo = {
+  /** Cancha puntual, o null para todo el local. */
+  canchaId: string | null;
+  motivo: MotivoBloqueo;
+  detalle: string;
+  fecha: string;
+  /** Minutos desde medianoche en la zona del local: 0..1440. */
+  desdeMin: number;
+  hastaMin: number;
+};
+
+export type ResultadoBloqueo = {
+  /** Turnos activos que quedaron dentro del bloqueo. El bloqueo no los cancela. */
+  reservasAfectadas: number;
+};
+
+/** Instante real de un horario local (minutos desde medianoche), correcto también en días con cambio de hora. */
+function instanteLocal(fecha: string, minutos: number, zona: string): Date {
+  let t = aUtc(fecha) + minutos * 60_000;
+  for (let i = 0; i < 2; i += 1) {
+    const d = new Date(t);
+    const dias = Math.round((aUtc(fechaDeInstante(d, zona)) - aUtc(fecha)) / 86_400_000);
+    t -= (dias * 1440 + minutosLocales(d, zona) - minutos) * 60_000;
+  }
+  return new Date(t);
+}
+
+/** Bloqueos que se superponen con el día (YYYY-MM-DD) en la zona del local. */
+export async function listarBloqueos(ficha: FichaLocal, fecha: string): Promise<Bloqueo[]> {
+  const { desde, hasta } = limitesDelDia(fecha, ficha.zonaHoraria);
+  const { data, error } = await supabase
+    .from('venue_blocks')
+    .select('id, resource_id, motivo, detalle, inicia_en, termina_en')
+    .eq('venue_id', ficha.id)
+    .lt('inicia_en', hasta)
+    .gt('termina_en', desde)
+    .order('inicia_en');
+  if (error) throw aErrorPanel(error);
+  const nombres = new Map(ficha.canchas.map((c) => [c.id, c.nombre]));
+  return (data ?? []).map((f) => {
+    const inicio = new Date(f.inicia_en);
+    const fin = new Date(f.termina_en);
+    return {
+      id: f.id,
+      canchaId: f.resource_id,
+      cancha: f.resource_id ? (nombres.get(f.resource_id) ?? 'Cancha') : 'Todo el local',
+      motivo: f.motivo,
+      detalle: f.detalle,
+      iniciaEn: inicio.toISOString(),
+      terminaEn: fin.toISOString(),
+      hora: horaLocal(inicio, ficha.zonaHoraria),
+      horaFin: horaLocal(fin, ficha.zonaHoraria),
+    };
+  });
+}
+
+function validarBloqueo(datos: NuevoBloqueo): string {
+  if (!Number.isInteger(datos.desdeMin) || !Number.isInteger(datos.hastaMin) || datos.desdeMin < 0 || datos.hastaMin > 1440 || datos.hastaMin <= datos.desdeMin) {
+    return 'Revisá el horario: la hora de fin tiene que ser posterior a la de inicio.';
+  }
+  const detalle = datos.detalle.trim();
+  if (detalle.length > 300) return 'El detalle no puede tener más de 300 caracteres.';
+  return '';
+}
+
+/**
+ * Bloquea una cancha o todo el local en un rango horario. Los turnos ya reservados en ese rango
+ * no se cancelan: se devuelven en `reservasAfectadas` para que el equipo los revise.
+ */
+export async function crearBloqueo(ficha: FichaLocal, datos: NuevoBloqueo): Promise<ResultadoBloqueo> {
+  const error = validarBloqueo(datos);
+  if (error) throw new ErrorPanel(error, 'validacion');
+  const { data, error: errorRpc } = await supabase.rpc('crear_bloqueo', {
+    p_venue_id: ficha.id,
+    p_resource_id: sinValor<string>(datos.canchaId),
+    p_motivo: datos.motivo,
+    p_detalle: datos.detalle.trim(),
+    p_inicia_en: instanteLocal(datos.fecha, datos.desdeMin, ficha.zonaHoraria).toISOString(),
+    p_termina_en: instanteLocal(datos.fecha, datos.hastaMin, ficha.zonaHoraria).toISOString(),
+  });
+  if (errorRpc) throw aErrorPanel(errorRpc);
+  const r = data as unknown as { bloqueo_id: string; reservas_afectadas: unknown[] | null };
+  return { reservasAfectadas: Array.isArray(r.reservas_afectadas) ? r.reservas_afectadas.length : 0 };
+}
+
+/**
+ * Bloquea todas las canchas descubiertas (techada = false) con un único motivo y rango.
+ * Son una llamada por cancha: si una falla, las anteriores quedan guardadas y el error lo dice.
+ */
+export async function crearBloqueoDescubiertas(ficha: FichaLocal, datos: Omit<NuevoBloqueo, 'canchaId'>): Promise<ResultadoBloqueo & { canchas: number }> {
+  const error = validarBloqueo({ ...datos, canchaId: null });
+  if (error) throw new ErrorPanel(error, 'validacion');
+  const { data, error: errorCanchas } = await supabase
+    .from('resources')
+    .select('id')
+    .eq('venue_id', ficha.id)
+    .eq('activo', true)
+    .eq('techada', false);
+  if (errorCanchas) throw aErrorPanel(errorCanchas);
+  const ids = (data ?? []).map((c) => c.id);
+  if (ids.length === 0) throw new ErrorPanel('No hay canchas descubiertas activas en este local.', 'validacion');
+  let afectadas = 0;
+  for (let i = 0; i < ids.length; i += 1) {
+    try {
+      const r = await crearBloqueo(ficha, { ...datos, canchaId: ids[i] ?? null });
+      afectadas += r.reservasAfectadas;
+    } catch (err) {
+      const motivo = err instanceof ErrorPanel ? err.message : 'Algo falló de nuestro lado.';
+      throw new ErrorPanel(`Se bloquearon ${i} de ${ids.length} canchas descubiertas. ${motivo}`, 'servidor');
+    }
+  }
+  return { reservasAfectadas: afectadas, canchas: ids.length };
 }

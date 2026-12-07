@@ -3,22 +3,25 @@
 import { useCallback, useState } from 'react';
 import { CabeceraVista } from './CabeceraVista';
 import { DetalleTurno } from './DetalleTurno';
+import { FormularioBloqueo } from './FormularioBloqueo';
 import { FormularioTurno } from './FormularioTurno';
 import { TurnosFijos } from './TurnosFijos';
 import { Hoja } from './Hoja';
 import { Segmentado } from './Controles';
-import { BOTON_PRIMARIO, CAMPO, ESTADO_CLASE, ETIQUETA_ESTADO, etiquetaCasillero, fechaLarga, turnosActivos } from './datos';
+import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ESTADO_CLASE, ETIQUETA_ESTADO, etiquetaCasillero, fechaLarga, turnosActivos } from './datos';
 import { useConsulta } from './useConsulta';
 import { usePanel } from './PanelProvider';
-import { listarHorarios, listarTurnos, sumarDias } from '@/lib/api/panel';
-import type { FichaLocal, FiltroEstado, HorarioLibre, Turno } from '@/types/panel';
+import { listarBloqueos, listarHorarios, listarTurnos, MOTIVOS_BLOQUEO, sumarDias } from '@/lib/api/panel';
+import type { Bloqueo, FichaLocal, FiltroEstado, HorarioLibre, Turno } from '@/types/panel';
 import { Icono } from '@/components/Icon';
 import { EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { EstadoError } from '@/components/ui/EstadoError';
 import { EstadoVacio } from '@/components/ui/EstadoVacio';
 
 type Vista = 'lista' | 'grilla';
-type Abierto = { turno: Turno } | { nuevo: true; inicial?: { canchaId: string; iniciaEn: string } } | null;
+type Abierto = { turno: Turno } | { nuevo: true; inicial?: { canchaId: string; iniciaEn: string } } | { bloquear: true } | null;
+
+const ETIQUETA_MOTIVO = Object.fromEntries(MOTIVOS_BLOQUEO.map((m) => [m.valor, m.texto])) as Record<string, string>;
 
 const FILTROS: { valor: FiltroEstado; texto: string }[] = [
   { valor: 'todos', texto: 'Todos' },
@@ -76,6 +79,7 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
   // Cada cambio de fecha o escritura de turnos vuelve a consultar al servidor.
   const consulta = useConsulta(() => listarTurnos(ficha, fecha), JSON.stringify([fecha, versionTurnos, recarga]));
   // La grilla necesita los horarios de cada cancha: solo se piden cuando se la mira.
+  const bloqueos = useConsulta(() => listarBloqueos(ficha, fecha), JSON.stringify([fecha, versionTurnos, recarga]));
   const grilla = useConsulta(
     () => (vista === 'grilla' ? Promise.all(ficha.canchas.map((c) => listarHorarios(ficha, c.id, fecha))) : Promise.resolve(null)),
     JSON.stringify([vista, fecha, versionTurnos, recarga]),
@@ -101,6 +105,9 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
         acciones={
           <>
             <Segmentado etiqueta="Vista" opciones={VISTAS} valor={vista} onCambio={setVista} />
+            <button type="button" onClick={() => setAbierto({ bloquear: true })} className={BOTON_SECUNDARIO}>
+              Bloquear cancha
+            </button>
             <button type="button" onClick={() => setAbierto({ nuevo: true })} className={BOTON_PRIMARIO}>
               <Icono nombre="mas" className="size-5" />
               Nuevo turno
@@ -140,14 +147,18 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
 
       {!agenda ? (
         <TurnosFijos ficha={ficha} onCambio={recargar} />
-      ) : consulta.cargando || (vista === 'grilla' && grilla.cargando) ? (
+      ) : consulta.cargando || bloqueos.cargando || (vista === 'grilla' && grilla.cargando) ? (
         <EsqueletoFilas filas={5} />
-      ) : consulta.error || grilla.error ? (
-        <EstadoError mensaje={consulta.error ?? grilla.error ?? ''} onReintentar={recargar} />
+      ) : consulta.error || bloqueos.error || grilla.error ? (
+        <EstadoError mensaje={consulta.error ?? bloqueos.error ?? grilla.error ?? ''} onReintentar={recargar} />
       ) : vista === 'grilla' ? (
-        <Grilla ficha={ficha} turnos={todos} horarios={grilla.datos ?? []} onTurno={(t) => setAbierto({ turno: t })} onLibre={(inicial) => setAbierto({ nuevo: true, inicial })} />
+        <>
+          <BloqueosDelDia bloqueos={bloqueos.datos ?? []} />
+          <Grilla ficha={ficha} turnos={todos} bloqueos={bloqueos.datos ?? []} horarios={grilla.datos ?? []} onTurno={(t) => setAbierto({ turno: t })} onLibre={(inicial) => setAbierto({ nuevo: true, inicial })} />
+        </>
       ) : (
         <>
+          <BloqueosDelDia bloqueos={bloqueos.datos ?? []} />
           <p aria-live="polite" className="text-sm text-texto-2">
             {visibles.length} {visibles.length === 1 ? 'turno' : 'turnos'}
           </p>
@@ -179,9 +190,11 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
         </>
       )}
 
-      <Hoja abierta={abierto !== null} onCerrar={cerrar} titulo={abierto && 'turno' in abierto ? 'Turno' : 'Nuevo turno'}>
+      <Hoja abierta={abierto !== null} onCerrar={cerrar} titulo={abierto && 'turno' in abierto ? 'Turno' : abierto && 'bloquear' in abierto ? 'Bloquear cancha' : 'Nuevo turno'}>
         {abierto && 'turno' in abierto ? (
           <DetalleTurno key={abierto.turno.id} ficha={ficha} turno={abierto.turno} onCerrar={cerrar} onCambio={recargar} />
+        ) : abierto && 'bloquear' in abierto ? (
+          <FormularioBloqueo key={fecha} ficha={ficha} fecha={fecha} onGuardado={() => { cerrar(); recargar(); }} onCancelar={cerrar} />
         ) : abierto ? (
           <FormularioTurno key={`${fecha}-${abierto.inicial?.canchaId}-${abierto.inicial?.iniciaEn}`} ficha={ficha} fecha={fecha} inicial={abierto.inicial} onGuardado={cerrar} onCancelar={cerrar} />
         ) : null}
@@ -190,16 +203,38 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
   );
 }
 
+/** Bloqueos del día, por encima de la agenda. Un bloqueo no cancela turnos: se listan aparte. */
+function BloqueosDelDia({ bloqueos }: { bloqueos: Bloqueo[] }) {
+  if (bloqueos.length === 0) return null;
+  return (
+    <section aria-labelledby="bloqueos-dia" className="flex flex-col gap-3">
+      <h2 id="bloqueos-dia" className="text-base font-semibold text-texto">Bloqueos del día</h2>
+      <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
+        {bloqueos.map((b) => (
+          <li key={b.id} className="flex items-start gap-4 px-4 py-3.5">
+            <span className="w-28 shrink-0 text-base font-semibold tabular-nums text-texto">{b.hora} a {b.horaFin}</span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-base text-texto">{b.cancha} · {ETIQUETA_MOTIVO[b.motivo] ?? b.motivo}</span>
+              {b.detalle ? <span className="block text-sm text-texto-2">{b.detalle}</span> : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 type GrillaProps = {
   ficha: FichaLocal;
   turnos: Turno[];
+  bloqueos: Bloqueo[];
   horarios: HorarioLibre[][];
   onTurno: (t: Turno) => void;
   onLibre: (inicial: { canchaId: string; iniciaEn: string }) => void;
 };
 
 /** Hora por cancha. Las filas salen de los horarios que publica el servidor para ese día. */
-function Grilla({ ficha, turnos, horarios, onTurno, onLibre }: GrillaProps) {
+function Grilla({ ficha, turnos, bloqueos, horarios, onTurno, onLibre }: GrillaProps) {
   const activos = turnosActivos(turnos);
   const filas = [...new Map(horarios.flat().map((h) => [h.iniciaEn, h.hora])).entries()].sort(([a], [b]) => a.localeCompare(b));
 
@@ -236,6 +271,7 @@ function Grilla({ ficha, turnos, horarios, onTurno, onLibre }: GrillaProps) {
               {ficha.canchas.map((c, i) => {
                 const t = activos.find((x) => x.canchaId === c.id && x.iniciaEn <= iniciaEn && x.terminaEn > iniciaEn);
                 const horario = horarios[i]?.find((h) => h.iniciaEn === iniciaEn);
+                const bloqueo = bloqueos.find((b) => (b.canchaId === null || b.canchaId === c.id) && b.iniciaEn <= iniciaEn && b.terminaEn > iniciaEn);
                 return (
                   <td key={c.id} className="p-2">
                     {t ? (
@@ -248,6 +284,14 @@ function Grilla({ ficha, turnos, horarios, onTurno, onLibre }: GrillaProps) {
                         <span className="max-w-full truncate text-sm font-semibold">{t.cliente}</span>
                         <span className="text-xs">{etiquetaCasillero(t).texto}{t.recurringId ? ' · Turno fijo' : ''}</span>
                       </button>
+                    ) : bloqueo ? (
+                      <span
+                        aria-label={`${hora}, ${c.nombre}: bloqueado por ${ETIQUETA_MOTIVO[bloqueo.motivo] ?? bloqueo.motivo}`}
+                        className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl bg-superficie-hundida px-3 py-2 text-left"
+                      >
+                        <span className="text-sm font-semibold text-texto">Bloqueado</span>
+                        <span className="max-w-full truncate text-xs text-texto-2">{ETIQUETA_MOTIVO[bloqueo.motivo] ?? bloqueo.motivo}</span>
+                      </span>
                     ) : horario?.disponible ? (
                       <button
                         type="button"

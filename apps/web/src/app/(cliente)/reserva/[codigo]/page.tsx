@@ -13,6 +13,12 @@ export const metadata = { title: 'Tu reserva · Tuki' };
 type Busqueda = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
+const ETIQUETA_MEDIO: Record<string, string> = {
+  mercado_pago: 'Mercado Pago',
+  transferencia: 'Transferencia',
+  efectivo: 'Efectivo en el local',
+};
+
 const ETIQUETA: Record<string, string> = {
   confirmed: 'Confirmada',
   pending_payment: 'Pendiente de confirmar el pago',
@@ -88,17 +94,47 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
           ) : null}
           <dt className="text-sm text-texto-2">Total</dt>
           <dd className="text-base font-semibold text-texto tabular-nums">{importe(r.montoTotalCentavos, r.moneda as Moneda)}</dd>
-          {r.montoSenaCentavos > 0 && !r.senaCobrada && r.estado !== 'cancelled' ? (
+          {r.montoSenaCentavos > 0 && !r.senaCobrada && r.estado !== 'cancelled' && !r.cobro ? (
             <>
               <dt className="text-sm text-texto-2">Seña</dt>
               <dd className="text-base text-texto">
-                <span className="font-semibold tabular-nums">{importe(r.montoSenaCentavos, r.moneda as Moneda)}</span>. La coordinás con el local por WhatsApp. El pago en línea todavía no está disponible.
+                <span className="font-semibold tabular-nums">{importe(r.montoSenaCentavos, r.moneda as Moneda)}</span>. Coordiná con el local por WhatsApp.
               </dd>
             </>
           ) : null}
         </dl>
         <Link href="/mis-turnos" className="inline-flex min-h-12 w-fit items-center text-base font-semibold text-marca underline underline-offset-4">Ver todos mis turnos</Link>
       </section>
+
+      {r.cobro && r.montoSenaCentavos > 0 ? (
+        <section aria-labelledby="sena" className="flex flex-col gap-4 rounded-sm border border-control-borde bg-superficie p-5 sm:p-6">
+          <h2 id="sena" className="text-2xl font-bold text-texto">Pagá la seña</h2>
+          <p className="text-base text-texto">
+            {r.cobro.proveedor === 'efectivo' ? 'Pagá' : 'Transferí'} <span className="font-semibold tabular-nums">{importe(r.montoSenaCentavos, r.moneda as Moneda)}</span> {r.cobro.proveedor === 'efectivo' ? 'en el local' : 'para confirmar tu turno'}.
+          </p>
+          <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-linea pt-4 sm:grid-cols-[9rem_minmax(0,1fr)]">
+            <dt className="text-sm text-texto-2">Medio</dt>
+            <dd className="text-base text-texto">{ETIQUETA_MEDIO[r.cobro.proveedor] ?? r.cobro.proveedor}</dd>
+            {r.cobro.referencia ? (
+              <>
+                <dt className="text-sm text-texto-2">Alias o CBU</dt>
+                <dd className="text-base font-semibold break-all text-texto">{r.cobro.referencia}</dd>
+              </>
+            ) : null}
+          </dl>
+          {r.cobro.referencia ? <CopiarTexto texto={r.cobro.referencia} etiqueta="Copiar alias" confirmacion="Alias copiado." /> : null}
+          {r.whatsapp ? (
+            <a
+              href={`https://wa.me/${r.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(`Hola, hice la seña de mi turno ${r.codigo} (${importe(r.montoSenaCentavos, r.moneda as Moneda)}). Te paso el comprobante.`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 w-fit items-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca"
+            >
+              Avisar al local por WhatsApp
+            </a>
+          ) : null}
+        </section>
+      ) : null}
 
       <section aria-labelledby="wa" className="flex flex-col gap-4">
         <h2 id="wa" className="text-2xl font-bold text-texto">Mensaje para WhatsApp</h2>

@@ -12,6 +12,9 @@ export interface SlotDisponible {
   disponible: boolean;
 }
 
+/** Medio de cobro que el local configuró. Solo viene mientras la seña está pendiente. */
+export type MedioCobroLocal = 'mercado_pago' | 'transferencia' | 'efectivo';
+
 export interface ReservaCliente {
   codigo: string;
   estado: EstadoReserva;
@@ -29,6 +32,8 @@ export interface ReservaCliente {
   zona: string;
   /** Moneda de la ciudad del local: ARS o EUR. */
   moneda: string;
+  /** Datos para pagar la seña. null cuando la seña ya está cobrada o no corresponde pagarla. */
+  cobro: { proveedor: MedioCobroLocal; referencia: string | null } | null;
 }
 
 type FilaDisponibilidad = {
@@ -53,6 +58,7 @@ type FilaConsulta = {
   recurso: string;
   zona_horaria: string;
   moneda: string;
+  cobro: { proveedor: MedioCobroLocal; referencia: string | null } | null;
 };
 
 const aFecha = (s: string) => new Date(s);
@@ -117,6 +123,7 @@ export async function consultarReserva(codigo: string): Promise<ReservaCliente |
     recurso: f.recurso,
     zona: f.zona_horaria,
     moneda: f.moneda,
+    cobro: f.cobro ?? null,
   };
 }
 
