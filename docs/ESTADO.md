@@ -23,7 +23,7 @@
 - **Integración con Mercado Pago retirada (08/12/2026):** se borraron la ruta `/api/pagos/mercadopago`, `packages/core/src/domain/pagos.ts` (y su test), `mercadoPagoConfigurado`, las variables `MERCADOPAGO_*` de `.env.example` y los dominios de Mercado Pago de la CSP. Queda en la base la función `registrar_pago_mercadopago` y el valor `mercado_pago`/`mercadopago` en los medios de cobro: son del modelo de datos (las migraciones aplicadas no se editan) y no tienen integración; un local puede cargar el alias de su cuenta como dato de cobro manual.
 
 ### Base de datos
-- **36 migraciones** en `supabase/migrations/` (la 36, `20261208090000_caja_movimientos_sena`, se aplicó al remoto el 08/12/2026 con autorización del dueño; ver el resultado de la verificación más abajo). Hasta la 35 el remoto estaba al día (verificado el 08/12/2026 con `list_migrations`; las versiones del remoto llevan otro número de fecha pero el mismo nombre).
+- **36 migraciones** en `supabase/migrations/` (la 36, `20261208090000_caja_movimientos_sena`, se aplicó al remoto el 08/12/2026 con autorización del dueño; verificado en solo lectura: `caja_movimientos` y `registrar_sena` con `prosecdef = true` y `search_path=""`; `has_function_privilege`: anon false, public false, authenticated true; columna `bookings.sena_registrada_por` presente; `list_migrations` la lista como `20261208230125 caja_movimientos_sena`; sin datos creados). Hasta la 35 el remoto estaba al día (verificado el 08/12/2026 con `list_migrations`; las versiones del remoto llevan otro número de fecha pero el mismo nombre).
 
 | Bloque | Migraciones |
 |---|---|
