@@ -99,7 +99,7 @@ export interface DatosReserva {
   duracionMinutos?: number;
 }
 
-/** Crea la reserva en pending_payment con expires_at (15 min) y devuelve el código. */
+/** Crea la reserva en pending_payment con expires_at (60 min) y devuelve el código. */
 export async function crearReserva(d: DatosReserva): Promise<{ codigo: string; expiraEn: Date | null; estado: EstadoReserva }> {
   const { data, error } = await supabase.rpc('crear_reserva', {
     p_resource_id: d.recursoId,
@@ -189,7 +189,7 @@ export async function crearHold(d: DatosReserva): Promise<HoldCreado> {
   return { id: h.id, codigo: h.codigo, expiraEn: aFecha(h.expires_at), montoSenaCentavos: aEntero(h.monto_sena_centavos) };
 }
 
-/** Pasa el hold a pending_payment (con seña, 15 min) o a confirmed (sin seña). */
+/** Pasa el hold a pending_payment (con seña, 60 min) o a confirmed (sin seña). */
 export async function confirmarHold(bookingId: string, accessToken?: string): Promise<{ estado: EstadoReserva; expiraEn: Date | null }> {
   const cliente = accessToken ? clienteConSesion(accessToken) : supabase;
   const { data, error } = await cliente.rpc('confirmar_hold', { p_booking_id: bookingId });

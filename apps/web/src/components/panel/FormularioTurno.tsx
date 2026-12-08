@@ -181,7 +181,7 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
           <span>
             Confirmar sin esperar la seña
             <span className="block text-sm text-texto-2">
-              Este local pide {ficha.senaPorcentaje}% de seña. Si lo desmarcás, el turno se libera solo a los 15 minutos si no registrás la seña.
+              Este local pide {ficha.senaPorcentaje}% de seña. Si lo desmarcás, el turno se libera solo a los 60 minutos si no registrás la seña.
             </span>
           </span>
         </label>

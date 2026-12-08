@@ -283,7 +283,7 @@ export async function listarHorarios(ficha: FichaLocal, canchaId: string, fecha:
 
 /**
  * Carga un turno a nombre de un cliente. El servidor calcula precio y seña y rechaza el solapamiento.
- * Si el local pide seña el turno nace "esperando seña" (15 minutos); con `confirmar` se confirma en el acto.
+ * Si el local pide seña el turno nace "esperando seña" (60 minutos); con `confirmar` se confirma en el acto.
  */
 export async function crearTurno(ficha: FichaLocal, datos: NuevoTurno): Promise<Turno> {
   const nombre = datos.cliente.trim();

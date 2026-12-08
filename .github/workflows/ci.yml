@@ -99,6 +99,12 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206050000_torneos_reportes.sql
       - name: Acceso por DNI, perfil y alcance de administración
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261206000000_acceso_dni_perfil.sql
+      - name: Migraciones posteriores (en orden de nombre, desde 20261206060000)
+        run: |
+          for f in $(ls supabase/migrations/*.sql | sort); do
+            v=$(basename "$f" | cut -d_ -f1)
+            if [[ "$v" > "20261206050000" ]]; then echo "== $f"; psql -v ON_ERROR_STOP=1 -f "$f"; fi
+          done
       - name: Pruebas SQL de reservas por rol
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/reservas.sql
       - name: Pruebas SQL de la Fase 1.1
@@ -107,6 +113,14 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/acceso_dni.sql
       - name: Pruebas SQL de la Fase 2 (ficha, fotos, compartir, buscadores, torneos, reportes)
         run: psql -v ON_ERROR_STOP=1 -f supabase/tests/fase_2_producto.sql
+      - name: Pruebas SQL de ciudades y países
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/ciudades_paises.sql
+      - name: Pruebas SQL de clave y cuentas por DNI
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/clave_dni.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/tests/cuentas_dni_servidor.sql
+      - name: Pruebas SQL de turnos fijos
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/turnos_fijos.sql
       - name: Concurrencia real de holds (dos sesiones)
         run: bash supabase/tests/concurrencia_hold.sh localhost 5432 postgres postgres
       - name: Concurrencia real de cupos de torneo (dos sesiones)
