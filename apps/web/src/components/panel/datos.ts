@@ -53,7 +53,7 @@ export function fechaLarga(ymd: string): string {
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
-export const CAMPO = 'h-11 w-full rounded-xl border border-control-borde bg-superficie px-3 text-base text-texto';
+export const CAMPO = 'min-h-12 w-full rounded-xl border border-control-borde bg-superficie px-3 text-base text-texto';
 export const ETIQUETA = 'text-sm font-medium text-texto';
 export const BOTON_PRIMARIO =
   'inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60';

@@ -33,7 +33,7 @@ npm run lint                            # core y web
 npm run typecheck                       # tipos de core y web
 npm test                                # pruebas de dominio (packages/core)
 npm run build                           # compila apps/web
-npm run e2e -w @tuki/web                # e2e y CSP con Playwright (build de producción) contra un mock de Supabase (apps/web/e2e/)
+npm run e2e -w @tuki/web                # e2e y CSP con Playwright (build de producción) contra una PostgreSQL real con las migraciones (apps/web/e2e/supabase-pg.mjs; necesita PGHOST/PGPORT/PGUSER/PGPASSWORD y psql)
 ```
 
 Base de datos (PostgreSQL 17, base vacía). La CI hace lo mismo:

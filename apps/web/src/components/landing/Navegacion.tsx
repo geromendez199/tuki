@@ -128,7 +128,7 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
             ))}
             <li className="py-2">
               {conSesion === null ? null : conSesion ? (
-                <button type="button" onClick={salir} className="flex min-h-12 items-center text-lg font-medium text-texto">Salir</button>
+                <button type="button" onClick={salir} className="flex min-h-12 min-w-12 items-center text-lg font-medium text-texto">Salir</button>
               ) : (
                 <Link href="/ingresar" onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">Ingresar</Link>
               )}

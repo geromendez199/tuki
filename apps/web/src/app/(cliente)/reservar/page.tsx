@@ -177,7 +177,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
                 <p className="text-sm text-texto-2" aria-live="polite">
                   {locales.length} {locales.length === 1 ? 'local' : 'locales'} para ese día
                 </p>
-                <ul className="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-6">
                   {locales.map((l) => {
                     const desde = Math.min(...l.recursos.map((r) => r.precioBaseCentavos));
                     const deportes = [...new Set(l.recursos.map((r) => r.categoria?.slug))].filter(Boolean) as string[];
@@ -190,7 +190,7 @@ export default async function Explorar({ searchParams }: { searchParams: Promise
                         </div>
                         <div className="flex flex-1 flex-col gap-4 p-5">
                           <div className="flex flex-col gap-2">
-                            <Link href={`/v/${l.slug}?${query()}`} className="text-2xl font-bold text-marca underline-offset-4 hover:underline">
+                            <Link href={`/v/${l.slug}?${query()}`} className="inline-flex min-h-12 items-center text-2xl font-bold text-marca underline-offset-4 hover:underline">
                               {l.nombre}
                             </Link>
                             <p className="flex items-start gap-2 text-sm text-texto-2">
