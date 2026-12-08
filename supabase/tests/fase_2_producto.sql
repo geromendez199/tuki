@@ -365,6 +365,115 @@ select pg_temp.afirma('torneo: el local ve los dos inscriptos con su contacto',
 select pg_temp.superusuario();
 
 -- ---------------------------------------------------------------------------------------------
+-- 5b. Torneos del local (panel): lista con conteos, validaciones de guardar_torneo, permisos de titular y encargado.
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.superusuario();
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-4000-8000-00000000f205', 'f2-encargado@prueba.invalid', '{}');
+update public.profiles set nombre = 'Prueba Encargado', apellido = 'Cinco', telefono = '+5493492000005'
+  where id = '00000000-0000-4000-8000-00000000f205';
+insert into public.venue_members (venue_id, user_id, rol)
+  values ((select v::uuid from ctx where k = 'venue_a'), '00000000-0000-4000-8000-00000000f205', 'staff');
+
+select pg_temp.como('00000000-0000-4000-8000-00000000f201');
+select pg_temp.afirma('torneos del local: el titular ve el torneo con 2 pendientes y 0 confirmadas',
+  (select pendientes = 2 and confirmadas = 0 and estado = 'inscripciones_abiertas' and cupos = 2 and deporte is not null
+     from public.listar_torneos_local((select v::uuid from ctx where k = 'venue_a')) where id = (select v::uuid from ctx where k = 'torneo')),
+  'pendientes 2');
+
+-- Responder una inscripción: confirmar una y rechazar (cancelar) la otra, con el conteo actualizado.
+create temp table insc as
+  select id, equipo_nombre from public.listar_inscriptos((select v::uuid from ctx where k = 'torneo'));
+grant all on insc to public;
+select public.responder_inscripcion((select id from insc where equipo_nombre = 'Prueba Equipo Uno'), 'confirmada');
+select pg_temp.afirma('torneos del local: confirmar deja 1 pendiente y 1 confirmada',
+  (select pendientes = 1 and confirmadas = 1 from public.listar_torneos_local((select v::uuid from ctx where k = 'venue_a'))
+    where id = (select v::uuid from ctx where k = 'torneo')), '1 y 1');
+select pg_temp.espera('torneos del local: una inscripción ya respondida no se vuelve a responder',
+  $q$select public.responder_inscripcion((select id from insc where equipo_nombre = 'Prueba Equipo Uno'), 'cancelada')$q$,
+  'inscripcion_no_pendiente');
+select public.responder_inscripcion((select id from insc where equipo_nombre = 'Prueba Equipo Dos'), 'cancelada');
+select pg_temp.afirma('torneos del local: rechazar libera el cupo en el listado público',
+  (select cupos_libres = 1 from public.listar_torneos(null, null, null, null) where id = (select v::uuid from ctx where k = 'torneo')),
+  'cupos libres 1');
+-- Un equipo rechazado conserva su nombre (unique por torneo y nombre): no puede volver a anotarse con el mismo.
+select pg_temp.como('00000000-0000-4000-8000-00000000f202');
+select pg_temp.espera('torneos del local: un equipo rechazado no se reinscribe con el mismo nombre',
+  $q$select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Dos', '+5493492333003')$q$, 'equipo_repetido');
+select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Tres', '+5493492333004');
+select pg_temp.afirma('torneos del local: tras rechazar, el cupo libre vuelve a ocuparse sin sobreventa',
+  (select cupos_libres = 0 from public.listar_torneos(null, null, null, null) where id = (select v::uuid from ctx where k = 'torneo')),
+  'cupos libres 0');
+
+-- Validaciones de guardar_torneo (crear en borrador).
+select pg_temp.como('00000000-0000-4000-8000-00000000f201');
+select pg_temp.espera('guardar_torneo: nombre muy corto',
+  $q$select public.guardar_torneo(null, (select v::uuid from ctx where k = 'venue_a'), (select id from public.categories where slug = 'futbol-5'),
+     'ab', 'libre', now() + interval '20 days', now() + interval '21 days', now() + interval '15 days', 8, null, '')$q$, 'nombre_invalido');
+select pg_temp.espera('guardar_torneo: nivel inexistente',
+  $q$select public.guardar_torneo(null, (select v::uuid from ctx where k = 'venue_a'), (select id from public.categories where slug = 'futbol-5'),
+     'Prueba Nivel', 'experto', now() + interval '20 days', now() + interval '21 days', now() + interval '15 days', 8, null, '')$q$, 'nivel_invalido');
+select pg_temp.espera('guardar_torneo: el fin no puede ser anterior al inicio',
+  $q$select public.guardar_torneo(null, (select v::uuid from ctx where k = 'venue_a'), (select id from public.categories where slug = 'futbol-5'),
+     'Prueba Fechas', 'libre', now() + interval '20 days', now() + interval '19 days', now() + interval '15 days', 8, null, '')$q$, 'fechas_invalidas');
+select pg_temp.espera('guardar_torneo: el cierre de inscripción no puede ser posterior al inicio',
+  $q$select public.guardar_torneo(null, (select v::uuid from ctx where k = 'venue_a'), (select id from public.categories where slug = 'futbol-5'),
+     'Prueba Cierre', 'libre', now() + interval '20 days', now() + interval '21 days', now() + interval '25 days', 8, null, '')$q$, 'fechas_invalidas');
+select pg_temp.espera('guardar_torneo: cupos fuera de rango',
+  $q$select public.guardar_torneo(null, (select v::uuid from ctx where k = 'venue_a'), (select id from public.categories where slug = 'futbol-5'),
+     'Prueba Cupos', 'libre', now() + interval '20 days', now() + interval '21 days', now() + interval '15 days', 1, null, '')$q$, 'cupos_invalidos');
+select pg_temp.espera('guardar_torneo: precio negativo',
+  $q$select public.guardar_torneo(null, (select v::uuid from ctx where k = 'venue_a'), (select id from public.categories where slug = 'futbol-5'),
+     'Prueba Precio', 'libre', now() + interval '20 days', now() + interval '21 days', now() + interval '15 days', 8, -1, '')$q$, 'precio_invalido');
+select pg_temp.espera('guardar_torneo: no se crea un torneo que empezó',
+  $q$select public.guardar_torneo(null, (select v::uuid from ctx where k = 'venue_a'), (select id from public.categories where slug = 'futbol-5'),
+     'Prueba Pasado', 'libre', now() - interval '2 days', now() - interval '1 day', now() - interval '3 days', 8, null, '')$q$, 'inicio_pasado');
+
+-- Editar un torneo: no se bajan los cupos por debajo de los equipos inscriptos. Hay que pausarlo y volver a publicarlo para editar.
+select public.cambiar_estado_torneo((select v::uuid from ctx where k = 'torneo'), 'pausado');
+select public.cambiar_estado_torneo((select v::uuid from ctx where k = 'torneo'), 'publicado');
+select pg_temp.afirma('torneos del local: despublicar (pausar) saca el torneo de inscripciones y se puede volver a publicar',
+  (select estado = 'publicado' from public.listar_torneos_local((select v::uuid from ctx where k = 'venue_a')) where id = (select v::uuid from ctx where k = 'torneo')),
+  'publicado');
+select pg_temp.afirma('guardar_torneo: editar con más cupos y nuevas bases funciona',
+  (public.guardar_torneo((select v::uuid from ctx where k = 'torneo'), (select v::uuid from ctx where k = 'venue_a'),
+     (select id from public.categories where slug = 'futbol-5'), 'Prueba Torneo Apertura', 'intermedio',
+     now() + interval '20 days', now() + interval '21 days', now() + interval '15 days', 4, 500000, 'Bases nuevas')).cupos = 4,
+  'cupos 4');
+select public.cambiar_estado_torneo((select v::uuid from ctx where k = 'torneo'), 'inscripciones_abiertas');
+select pg_temp.como('00000000-0000-4000-8000-00000000f202');
+select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Cuatro', '+5493492333005');
+select pg_temp.como('00000000-0000-4000-8000-00000000f201');
+-- Hay 3 equipos activos (confirmado, pendiente, pendiente): con 2 cupos no entran.
+select public.cambiar_estado_torneo((select v::uuid from ctx where k = 'torneo'), 'pausado');
+select public.cambiar_estado_torneo((select v::uuid from ctx where k = 'torneo'), 'publicado');
+select pg_temp.espera('guardar_torneo: cupos por debajo de los equipos inscriptos',
+  $q$select public.guardar_torneo((select v::uuid from ctx where k = 'torneo'), (select v::uuid from ctx where k = 'venue_a'),
+     (select id from public.categories where slug = 'futbol-5'), 'Prueba Torneo Apertura', 'intermedio',
+     now() + interval '20 days', now() + interval '21 days', now() + interval '15 days', 2, 500000, 'Bases nuevas')$q$, 'cupos_menores_a_inscriptos');
+select public.cambiar_estado_torneo((select v::uuid from ctx where k = 'torneo'), 'inscripciones_abiertas');
+
+-- Permisos: el encargado opera torneos; un externo, un cliente y el público no.
+select pg_temp.como('00000000-0000-4000-8000-00000000f205');
+select pg_temp.afirma('torneos del local: el encargado ve la lista de su local',
+  (select count(*) >= 1 from public.listar_torneos_local((select v::uuid from ctx where k = 'venue_a'))), 'lista');
+select pg_temp.afirma('torneos del local: el encargado puede crear un torneo',
+  (public.guardar_torneo(null, (select v::uuid from ctx where k = 'venue_a'), (select id from public.categories where slug = 'futbol-5'),
+     'Prueba Torneo Encargado', 'libre', now() + interval '30 days', now() + interval '31 days', now() + interval '25 days', 8, null, '')).estado = 'borrador',
+  'borrador');
+select pg_temp.como('00000000-0000-4000-8000-00000000f204');
+select pg_temp.espera('torneos del local: un externo no ve la lista de otro local',
+  $q$select * from public.listar_torneos_local((select v::uuid from ctx where k = 'venue_a'))$q$, 'permiso_denegado');
+select pg_temp.espera('torneos del local: un externo no crea torneos en otro local',
+  $q$select public.guardar_torneo(null, (select v::uuid from ctx where k = 'venue_a'), (select id from public.categories where slug = 'futbol-5'),
+     'Prueba Intruso', 'libre', now() + interval '30 days', now() + interval '31 days', now() + interval '25 days', 8, null, '')$q$, 'permiso_denegado');
+select pg_temp.espera('torneos del local: un externo no responde inscripciones de otro local',
+  $q$select public.responder_inscripcion((select id from insc where equipo_nombre = 'Prueba Equipo Uno'), 'cancelada')$q$, 'permiso_denegado');
+select pg_temp.anonimo();
+select pg_temp.espera('torneos del local: el público no ejecuta listar_torneos_local',
+  $q$select * from public.listar_torneos_local((select v::uuid from ctx where k = 'venue_a'))$q$, 'permission denied');
+select pg_temp.superusuario();
+
+-- ---------------------------------------------------------------------------------------------
 -- 6. Reportes: un reporte por usuario y objeto; cola sólo para admin general.
 -- ---------------------------------------------------------------------------------------------
 select pg_temp.como('00000000-0000-4000-8000-00000000f204');

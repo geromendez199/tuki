@@ -2871,6 +2871,25 @@ export type Database = {
           zona_horaria: string;
         }[];
       };
+      listar_torneos_local: {
+        Args: { p_venue_id: string };
+        Returns: {
+          bases: string;
+          category_id: string;
+          cierre_inscripcion: string;
+          confirmadas: number;
+          cupos: number;
+          deporte: string;
+          estado: string;
+          fin: string;
+          id: string;
+          inicio: string;
+          nivel: string;
+          nombre: string;
+          pendientes: number;
+          precio_inscripcion_centavos: number;
+        }[];
+      };
       manifestar_interes: {
         Args: { p_busqueda_id: string };
         Returns: {
@@ -3246,6 +3265,10 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      resenas_local: {
+        Args: { p_limite?: number; p_venue_id: string };
+        Returns: Json;
       };
       resolver_reporte: {
         Args: { p_estado: string; p_reporte_id: string };

@@ -4,3 +4,4 @@ export * from './turnos';
 export * from './caja';
 export * from './local';
 export * from './clientes';
+export * from './torneos';

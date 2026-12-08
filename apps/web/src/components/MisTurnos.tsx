@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { Icono } from '@/components/Icon';
+import { CalificarTurno, type ResenaPropia } from '@/components/CalificarTurno';
 
 type Fila = {
   id: string;
@@ -49,6 +50,7 @@ export function MisTurnos() {
   const [version, setVersion] = useState(0);
   const [ahora, setAhora] = useState(0);
   const [enlaces, setEnlaces] = useState<Record<string, string>>({});
+  const [resenas, setResenas] = useState<Record<string, ResenaPropia>>({});
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [codigo, setCodigo] = useState('');
   const [codigoError, setCodigoError] = useState<string | null>(null);
@@ -72,6 +74,10 @@ export function MisTurnos() {
       if (!vivo) return;
       if (fallo) setError('No pudimos cargar tus turnos. Probá de nuevo.');
       else {
+        // Reseñas propias de una vez (RLS también muestra las del local a su equipo: se filtra por la cuenta).
+        const { data: rs } = await supabase.from('reviews').select('booking_id, puntaje, comentario').eq('customer_id', data.session.user.id);
+        if (!vivo) return;
+        setResenas(Object.fromEntries((rs ?? []).map((r) => [r.booking_id, { puntaje: r.puntaje, comentario: r.comentario }])));
         setAhora(Date.now());
         setFilas((datos ?? []) as unknown as Fila[]);
       }
@@ -177,6 +183,15 @@ export function MisTurnos() {
             </button>
           ) : null}
         </div>
+        {f.estado === 'completed' ? (
+          <CalificarTurno
+            estado={f.estado}
+            bookingId={f.id}
+            nombreLocal={f.venues?.nombre ?? 'el local'}
+            resena={resenas[f.id] ?? null}
+            onCalificada={(r) => setResenas((a) => ({ ...a, [f.id]: r }))}
+          />
+        ) : null}
         {enlace ? (
           <div className="flex flex-col gap-2">
             <p className="text-sm text-texto">Enlace para compartir (vale hasta que termine el turno):</p>

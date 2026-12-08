@@ -27,6 +27,7 @@ import {
   MapPin,
   Search,
   Share2,
+  Star,
   ShowerHead,
   Shirt,
   SlidersHorizontal,
@@ -131,6 +132,7 @@ function Venta({ className, strokeWidth }: PropioProps) {
 // Íconos Lucide centralizados. Todos son decorativos: el texto al lado es lo que comunica.
 const ICONOS = {
   ubicacion: MapPin,
+  estrella: Star,
   horario: Clock,
   buscar: Search,
   filtros: SlidersHorizontal,

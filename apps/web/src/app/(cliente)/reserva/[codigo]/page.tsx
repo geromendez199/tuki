@@ -6,6 +6,7 @@ import { type Moneda } from '@/lib/ciudad';
 import { fechaLarga, plazoReprogramar, textoWhatsapp } from '@/lib/reservas-web';
 import { BotonEnviar } from '@/components/BotonEnviar';
 import { ReprogramarTurno } from '@/components/ReprogramarTurno';
+import { CalificarTurno } from '@/components/CalificarTurno';
 import { Icono } from '@/components/Icon';
 import { Progreso } from '@/components/Progreso';
 import { CopiarTexto } from './copiar';
@@ -24,6 +25,8 @@ const ETIQUETA: Record<string, string> = {
   confirmed: 'Confirmada',
   pending_payment: 'Pendiente de confirmar el pago',
   cancelled: 'Cancelada',
+  completed: 'Completada',
+  no_show: 'No asististe',
   hold: 'Pendiente de confirmar',
 };
 
@@ -166,6 +169,8 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
           plazoHasta={plazo.toISOString()}
         />
       ) : null}
+
+      <CalificarTurno estado={r.estado} codigo={r.codigo} nombreLocal={r.local} />
 
       {cancelable ? (
         <section aria-labelledby="cancelar" className="flex flex-col gap-4 border-t border-linea pt-8">

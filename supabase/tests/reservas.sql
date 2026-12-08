@@ -565,6 +565,32 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------------------------
+-- 9b. Reseñas públicas: resenas_local() muestra promedio, cantidad y últimas, sin apellido completo.
+-- ---------------------------------------------------------------------------------------------
+do $$
+declare
+  r jsonb;
+  v uuid := (select c.v::uuid from ctx c where c.k = 'venue');
+begin
+  reset role;
+  update public.profiles set nombre = 'Lucía María', apellido = 'Fernández' where id = '00000000-0000-4000-8000-00000000000b';
+  set local role anon;
+  perform set_config('request.jwt.claims', '{}', true);
+  r := public.resenas_local(v, 10);
+  perform pg_temp.afirma((r ->> 'cantidad')::int = 1 and (r ->> 'promedio')::numeric = 4.0, 'reseñas: promedio 4.0 y una reseña');
+  perform pg_temp.afirma(jsonb_array_length(r -> 'ultimas') = 1, 'reseñas: una reseña en la lista');
+  perform pg_temp.afirma(r -> 'ultimas' -> 0 ->> 'comentario' = 'Muy buena la cancha' and (r -> 'ultimas' -> 0 ->> 'puntaje')::int = 4,
+    'reseñas: comentario y puntaje visibles al público');
+  perform pg_temp.afirma(r -> 'ultimas' -> 0 ->> 'autor' = 'Lucía F.', 'reseñas: del autor sólo nombre de pila e inicial del apellido');
+  perform pg_temp.afirma(not (r -> 'ultimas' -> 0) ? 'customer_id' and not (r -> 'ultimas' -> 0) ? 'booking_id',
+    'reseñas: no se expone la cuenta ni la reserva');
+  perform pg_temp.afirma(public.resenas_local(v, 0) -> 'ultimas' is not null, 'reseñas: el límite se acota (0 se trata como 1)');
+  perform pg_temp.afirma(public.resenas_local(gen_random_uuid(), 5) is null, 'reseñas: un local que no existe devuelve null');
+  perform pg_temp.afirma(has_function_privilege('anon', 'public.resenas_local(uuid, integer)', 'execute'), 'reseñas: anon puede ejecutarla');
+  perform pg_temp.espera_error($q$select * from public.reviews$q$, 'permission denied');
+end $$;
+
+-- ---------------------------------------------------------------------------------------------
 -- 10. Turnos fijos: una ocurrencia por semana; si una choca, no se crea ninguna.
 -- ---------------------------------------------------------------------------------------------
 do $$

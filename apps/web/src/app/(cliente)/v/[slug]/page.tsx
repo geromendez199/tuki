@@ -3,7 +3,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { LogoDeporte, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
-import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, fotosDelLocal, horaLocal, importe, logoDelLocal, obtenerLocal, slotsDelRecurso, torneosDelLocal } from '@/lib/publico';
+import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, fotosDelLocal, horaLocal, importe, logoDelLocal, obtenerLocal, slotsDelRecurso, torneosDelLocal, resenasDelLocal, fechaConAnio } from '@/lib/publico';
+import { Estrellas } from '@/components/Estrellas';
 
 type Params = { slug: string };
 type Busqueda = Record<string, string | string[] | undefined>;
@@ -31,7 +32,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   const zona = local.ciudad.zona;
   const fecha = fechaValida(uno(busqueda.fecha), zona);
   // Todo en paralelo: antes eran tres esperas en fila.
-  const [extras, fotos, logoUrl, torneos] = await Promise.all([extrasDelLocal(local.id), fotosDelLocal(local.id), logoDelLocal(local.id), torneosDelLocal(local.id)]);
+  const [extras, fotos, logoUrl, torneos, resenas] = await Promise.all([extrasDelLocal(local.id), fotosDelLocal(local.id), logoDelLocal(local.id), torneosDelLocal(local.id), resenasDelLocal(local.id)]);
   // Duración elegida con el selector (60 o 90). Si la cancha no vende esa duración, muestra su base.
   const duraciones = [...new Set(local.recursos.flatMap((r) => r.duracionesPermitidas))].sort((a, b) => a - b);
   const pedida = Number(uno(busqueda.duracion));
@@ -79,6 +80,13 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
             ) : null}
             <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">{local.nombre}</h1>
           </div>
+          {resenas && resenas.cantidad > 0 ? (
+            <a href="#resenas" className="inline-flex min-h-12 w-fit items-center gap-2 text-base text-texto underline-offset-4 hover:underline">
+              <Estrellas puntaje={resenas.promedio} />
+              <span className="font-semibold tabular-nums">{resenas.promedio.toLocaleString('es-AR', { minimumFractionDigits: 1 })}</span>
+              <span className="text-texto-2">· {resenas.cantidad} {resenas.cantidad === 1 ? 'reseña' : 'reseñas'}</span>
+            </a>
+          ) : null}
           {desdeCentavos !== null ? (
             <p className="flex flex-col">
               <span className="text-sm text-texto-2">desde</span>
@@ -241,6 +249,33 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
           </ul>
         </section>
       ) : null}
+
+      <section id="resenas" aria-labelledby="resenas-titulo" className="flex scroll-mt-20 flex-col gap-4">
+        <h2 id="resenas-titulo" className="text-2xl font-bold text-texto">Reseñas</h2>
+        {resenas && resenas.cantidad > 0 ? (
+          <>
+            <p className="flex items-center gap-3 text-base text-texto">
+              <Estrellas puntaje={resenas.promedio} className="size-6" />
+              <span className="text-2xl font-extrabold tabular-nums">{resenas.promedio.toLocaleString('es-AR', { minimumFractionDigits: 1 })}</span>
+              <span className="text-texto-2">de 5 · {resenas.cantidad} {resenas.cantidad === 1 ? 'reseña' : 'reseñas'} de quienes jugaron acá</span>
+            </p>
+            <ul className="flex flex-col">
+              {resenas.ultimas.map((r) => (
+                <li key={`${r.creadoEn}-${r.autor}`} className="flex flex-col gap-1 border-t border-linea py-4">
+                  <p className="flex flex-wrap items-center gap-x-3 text-base text-texto">
+                    <Estrellas puntaje={r.puntaje} />
+                    <span className="font-semibold">{r.puntaje} de 5</span>
+                    <span className="text-texto-2">{r.autor} · {fechaConAnio(r.creadoEn, zona)}</span>
+                  </p>
+                  {r.comentario ? <p className="max-w-prose text-base text-texto">{r.comentario}</p> : null}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p className="border-t border-linea pt-4 text-base text-texto-2">Todavía no hay reseñas. Solo pueden opinar quienes completaron un turno acá.</p>
+        )}
+      </section>
 
       {extras.length > 0 ? (
         <section aria-labelledby="extras" className="flex flex-col gap-4">

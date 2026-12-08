@@ -53,6 +53,7 @@
 ## Seguridad
 - RLS en todas las tablas. Los clientes no escriben tablas directamente: todo pasa por RPC `security definer` con `search_path` vacío.
 - Helpers internos en el esquema `privado`: `es_super_admin`, `es_miembro`, `es_titular`, `puede_administrar`, `local_visible`, `liberar_vencidas`.
+- Torneos: `guardar_torneo` valida fechas, cupos y precio en el servidor; `listar_torneos_local` y `listar_inscriptos` solo para quien `puede_administrar` el local. Reseñas: la tabla `reviews` no se lee directo desde el público; la ficha usa `resenas_local` (promedio y últimas, autor como nombre e inicial).
 - Funciones de pago y de avisos: solo `service_role`.
 - Clave en el cliente: solo la publicable. Secretos (service role, SMTP, secreto de avisos) solo en el servidor. Ver `.env.example`.
 - Sesiones en almacenamiento seguro del sistema en nativo.

@@ -81,6 +81,12 @@ export function importe(centavos: number, moneda: Moneda): string {
   return new Intl.NumberFormat(locale, { style: 'currency', currency: moneda, maximumFractionDigits: 0 }).format(centavos / 100);
 }
 
+/** "8 dic 2026" en la zona del local. */
+export function fechaConAnio(iso: string | Date, zona: string): string {
+  const locale = zona.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  return new Intl.DateTimeFormat(locale, { timeZone: zona, day: 'numeric', month: 'short', year: 'numeric' }).format(typeof iso === 'string' ? new Date(iso) : iso).replace('.', '');
+}
+
 export interface FiltrosExplorar {
   categoria?: string;
   amenities: string[];
@@ -495,4 +501,25 @@ export async function torneosDelLocal(venueId: string): Promise<Array<{ id: stri
     precioCentavos: t.precio_inscripcion_centavos === null ? null : Number(t.precio_inscripcion_centavos),
     estado: t.estado,
   }));
+}
+
+export type ResenaPublica = { puntaje: number; comentario: string | null; creadoEn: string; autor: string };
+export type ResenasLocal = { promedio: number; cantidad: number; ultimas: ResenaPublica[] };
+
+/** Promedio, cantidad y últimas reseñas del local. Lectura pública por RPC (el autor sale como nombre e inicial). */
+export async function resenasDelLocal(venueId: string, limite = 10): Promise<ResenasLocal | null> {
+  const { data, error } = await supabase.rpc('resenas_local', { p_venue_id: venueId, p_limite: limite });
+  if (error || !data || typeof data !== 'object' || Array.isArray(data)) return null;
+  const d = data as { promedio?: unknown; cantidad?: unknown; ultimas?: unknown };
+  const ultimas = Array.isArray(d.ultimas) ? d.ultimas : [];
+  return {
+    promedio: Number(d.promedio ?? 0),
+    cantidad: Number(d.cantidad ?? 0),
+    ultimas: ultimas.map((r: { puntaje: number; comentario: string | null; creado_en: string; autor: string }) => ({
+      puntaje: Number(r.puntaje),
+      comentario: r.comentario ?? null,
+      creadoEn: r.creado_en,
+      autor: r.autor,
+    })),
+  };
 }

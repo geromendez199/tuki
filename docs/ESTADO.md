@@ -17,13 +17,22 @@
 - **Auditoría visual:** `node apps/web/e2e/auditoria-visual.mjs <carpeta>` (6 anchos × 2 temas × 15 pantallas). Ver el informe de cierre para resultados y límites.
 - **Mercado Pago como medio de cobro:** se deja como está. Para quitarlo haría falta una migración nueva (no escrita) que: cambie el default y el check de `venues.medios_cobro` (hoy `mercadopago|transferencia|efectivo`, default `{mercadopago}`), migre los locales que lo usan, retire `mercado_pago` de los valores de `metodo_pago` y de `venue_payment_accounts.proveedor`, borre `registrar_pago_mercadopago`, y se actualicen `supabase/tests/{ciudades_paises,fase_1_1,reservas}.sql`, la UI (`CobrosLocal.tsx`, `datos.ts`, `reserva/[codigo]/page.tsx`, `lib/ciudad.ts`) y los tipos generados.
 
+### Torneos del local y reseñas (migración 37, 08/12/2026, rama `claude/torneos-resenas`)
+- **Migración `20261208100000_torneos_panel_resenas`:** `listar_torneos_local(p_venue_id)` (torneos del local con inscriptos pendientes/confirmados), `guardar_torneo` con validación en servidor (misma firma; fechas, cupos, precio, `cupos_menores_a_inscriptos`, torneo no editable con inscripciones abiertas) y `resenas_local(p_venue_id, p_limite)` (promedio, cantidad y últimas reseñas; autor como nombre + inicial; accesible a `anon`). Todas `security definer`, `search_path` vacío. Permisos de torneos sin cambios: `privado.puede_administrar` (titular y encargado).
+- **/panel/torneos** (titular y encargado): crear y editar (deporte, nivel, fechas, cupos, precio, bases), publicar, abrir inscripciones y despublicar (doble toque), ver inscriptos con WhatsApp, confirmar o rechazar (doble toque). Cuarta a sexta pestaña: la barra inferior pasó a 6 columnas.
+- **Reseñas:** el jugador califica un turno completado una sola vez (1 a 5 estrellas, comentario opcional) desde `/reserva/[codigo]` y `/mis-turnos`; la ficha `/v/[slug]` muestra promedio, cantidad y últimas reseñas.
+- **Pruebas:** SQL ampliadas (`fase_2_producto.sql` 5b, `reservas.sql` 9b), 37 migraciones, 9 suites en cero; concurrencia hold y torneo OK; e2e 42 pasan (dos flujos nuevos, móvil 320 y escritorio). El e2e espera el aviso del límite por IP (10/min) en vez de saltearlo.
+- **Hallazgos (no corregidos):** (1) el nombre de un equipo rechazado no se puede reutilizar: la unicidad incluye canceladas/rechazadas; (2) no hay cancelación de una inscripción ya confirmada; (3) `torneo_inscripciones` valida WhatsApp solo con `+549` (no sirve para España); (4) `/torneos/[id]` de un torneo despublicado responde 200 con la pantalla "no encontrado" (streaming de Next), no 404 real.
+- **Moderación de reseñas, lo que falta (no construido):** `reportes.tipo` no admite `resena` y `reportar` no tiene esa rama; no hay botón para reportar una reseña; no hay RPC para ocultar o borrar una reseña; el local no puede responder; el admin no tiene vista de moderación; mencionar en `docs/PRIVACIDAD.md` que se publica nombre de pila e inicial.
+- **Advisors del remoto (08/12/2026, solo lectura, antes de aplicar la 37), NUEVOS respecto de lo de arriba:** funciones ejecutables por `anon` ahora 11 (suman `enlace_turno_publico`, `listar_busquedas`, `listar_torneos`, `reprogramar_reserva`); por `authenticated` 90 (antes 28); `rls_enabled_no_policy` en 6 tablas (suman `privado.clave_dni` y `cliente_local`, intencionales); `auth_allow_anonymous_sign_ins` (sesiones anónimas habilitadas en Auth); 20 claves foráneas sin índice (antes 14: nuevas `bookings.sena_registrada_por`, `pos_transactions.registrado_por`, `recurring_bookings.*`, `reviews.*`, `venue_blocks.*`, `commission_rules.creado_por`, `busquedas.*`, entre otras); 5 índices sin uso (antes 23); `multiple_permissive_policies` en `venue_extras` (SELECT, authenticated). Sin cambios: `pg_net`/`pg_trgm` en `public`, contraseñas filtradas desactivadas. No se corrigió nada.
+
 ### Cobro y seña
 - **Mercado Pago está fuera de alcance.** Solo transferencia y efectivo. La seña y el saldo los registra a mano el equipo del local desde `/panel/turnos`.
 - **Plazo de seña: 60 minutos** (antes 15). Migración `20261208080000_plazo_sena_60_minutos`, aplicada al remoto (`eikipkjfbwibdullbjrh`) y mergeada a `main` en el commit `8c01812`. El hold de checkout sigue siendo de 7 minutos.
 - **Integración con Mercado Pago retirada (08/12/2026):** se borraron la ruta `/api/pagos/mercadopago`, `packages/core/src/domain/pagos.ts` (y su test), `mercadoPagoConfigurado`, las variables `MERCADOPAGO_*` de `.env.example` y los dominios de Mercado Pago de la CSP. Queda en la base la función `registrar_pago_mercadopago` y el valor `mercado_pago`/`mercadopago` en los medios de cobro: son del modelo de datos (las migraciones aplicadas no se editan) y no tienen integración; un local puede cargar el alias de su cuenta como dato de cobro manual.
 
 ### Base de datos
-- **36 migraciones** en `supabase/migrations/` (la 36, `20261208090000_caja_movimientos_sena`, se aplicó al remoto el 08/12/2026 con autorización del dueño; verificado en solo lectura: `caja_movimientos` y `registrar_sena` con `prosecdef = true` y `search_path=""`; `has_function_privilege`: anon false, public false, authenticated true; columna `bookings.sena_registrada_por` presente; `list_migrations` la lista como `20261208230125 caja_movimientos_sena`; sin datos creados). Hasta la 35 el remoto estaba al día (verificado el 08/12/2026 con `list_migrations`; las versiones del remoto llevan otro número de fecha pero el mismo nombre).
+- **37 migraciones** en `supabase/migrations/` (la 37, `torneos_panel_resenas`, ver arriba; la 36, `20261208090000_caja_movimientos_sena`, se aplicó al remoto el 08/12/2026 con autorización del dueño; verificado en solo lectura: `caja_movimientos` y `registrar_sena` con `prosecdef = true` y `search_path=""`; `has_function_privilege`: anon false, public false, authenticated true; columna `bookings.sena_registrada_por` presente; `list_migrations` la lista como `20261208230125 caja_movimientos_sena`; sin datos creados). Hasta la 35 el remoto estaba al día (verificado el 08/12/2026 con `list_migrations`; las versiones del remoto llevan otro número de fecha pero el mismo nombre).
 
 | Bloque | Migraciones |
 |---|---|
@@ -39,7 +48,7 @@
 Cuatro chequeos, en push a `main` y `claude/**` y en pull requests:
 1. **Tipos, pruebas de dominio y tokens**: `npm run typecheck`, `npm test` y `tokens.css` al día con `tokens.ts`. Con el pulido mergeado se suma `npm run lint`.
 2. **Build de Next.js**.
-3. **Base de datos (PostgreSQL 17)**: aplica las 36 migraciones en orden, corre las pruebas SQL (`reservas`, `fase_1_1`, `acceso_dni`, `fase_2_producto`, `ciudades_paises`, `clave_dni`, `cuentas_dni_servidor`, `turnos_fijos`) y las dos pruebas de concurrencia (`concurrencia_hold.sh`, `concurrencia_torneo.sh`). Con el pulido se suma `limpieza_datos_prueba.sql` (termina en ROLLBACK).
+3. **Base de datos (PostgreSQL 17)**: aplica las 37 migraciones en orden, corre las pruebas SQL (`reservas`, `fase_1_1`, `acceso_dni`, `fase_2_producto`, `ciudades_paises`, `clave_dni`, `cuentas_dni_servidor`, `turnos_fijos`) y las dos pruebas de concurrencia (`concurrencia_hold.sh`, `concurrencia_torneo.sh`). Con el pulido se suma `limpieza_datos_prueba.sql` (termina en ROLLBACK).
 4. **Tipos generados al día**: regenera `database.types.ts` contra la base de CI y lo compara con el commiteado, normalizando el formato con prettier.
 
 `.github/workflows/cron-avisos.yml` (dispara `/api/avisos/enviar`) queda **solo manual** (`workflow_dispatch`, sin `schedule`) hasta que haya proveedor de avisos y secretos; el archivo explica cómo reactivarlo.
@@ -75,7 +84,7 @@ Cuatro chequeos, en push a `main` y `claude/**` y en pull requests:
 4. Avisos: SMTP + cron, o solo WhatsApp por ahora.
 5. Alta de locales reales y borrar el logo de prueba en Storage.
 6. Pruebas en celulares reales.
-7. UI de torneos para el local y de reseñas (`calificar_reserva`), si entran.
+7. Moderación de reseñas (ver la lista de lo que falta en "Torneos del local y reseñas").
 
 ---
 
