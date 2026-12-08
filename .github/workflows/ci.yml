@@ -129,7 +129,10 @@ jobs:
         env:
           PGSSLMODE: disable
         run: |
-          npx --yes supabase@latest gen types typescript --db-url "postgresql://postgres:postgres@localhost:5432/postgres" --schema public > /tmp/database.types.ts
-          tail -n +4 packages/core/src/backend/database.types.ts > /tmp/committed.ts
-          tail -n +1 /tmp/database.types.ts > /tmp/generado.ts
-          diff -w <(sed '/^$/d' /tmp/committed.ts) <(sed '/^$/d' /tmp/generado.ts) || { echo "Los tipos no coinciden: regenerar y commitear"; exit 1; }
+          # Se normaliza el formato con prettier en ambos lados. Se ignoran dos diferencias que no vienen de las migraciones:
+          # el bloque __InternalSupabase (depende de la versión de la CLI) y show_limit/show_trgm (extensión pg_trgm, que existe en el remoto y no en la base de CI).
+          npx --yes supabase@latest gen types typescript --db-url "postgresql://postgres:postgres@localhost:5432/postgres" --schema public > /tmp/generado.ts
+          cp packages/core/src/backend/database.types.ts /tmp/commiteado.ts
+          npx --yes prettier@3 --parser typescript --write /tmp/generado.ts /tmp/commiteado.ts
+          limpiar() { sed -e '/^\s*\/\//d' -e '/show_limit:/d' -e '/show_trgm:/d' -e '/__InternalSupabase: {/,/^  };/d' "$1"; }
+          diff <(limpiar /tmp/commiteado.ts) <(limpiar /tmp/generado.ts) || { echo "Los tipos no coinciden: regenerar y commitear"; exit 1; }
