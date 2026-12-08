@@ -19,6 +19,7 @@ import {
   type SemanasAbono,
 } from '@/lib/api/panel';
 import { importe } from '@/lib/publico';
+import { enlaceAvisoTurno } from '@tuki/core/src/domain/aviso-whatsapp';
 import { ErrorPanel, type FichaLocal, type MedioCobro, type Turno } from '@/types/panel';
 
 const HECHO: Record<EstadoDestino, string> = {
@@ -129,6 +130,20 @@ export function DetalleTurno({
   };
   const saldo = turno.totalCentavos - (turno.senaCobrada ? turno.senaCentavos : 0);
   const cancelable = turno.estado === 'pendiente' || turno.estado === 'confirmado';
+  // Aviso manual: sólo turnos vivos y con un teléfono utilizable. No envía nada: abre WhatsApp con el texto armado.
+  const enlaceAviso =
+    turno.estado === 'pendiente' || turno.estado === 'confirmado'
+      ? enlaceAvisoTurno(turno.telefono, {
+          local: ficha.nombre,
+          cancha: turno.cancha,
+          iniciaEn: turno.iniciaEn,
+          zonaHoraria: ficha.zonaHoraria,
+          estado: turno.estado,
+          codigo: turno.codigo,
+          cliente: turno.cliente,
+          sena: turno.estado === 'pendiente' && turno.senaCentavos > 0 && !turno.senaCobrada ? importe(turno.senaCentavos, ficha.moneda) : null,
+        })
+      : null;
 
   return (
     <div aria-busy={ocupado} className="flex flex-col gap-5">
@@ -179,6 +194,16 @@ export function DetalleTurno({
 
       {turno.estado === 'pendiente' || turno.estado === 'confirmado' ? (
         <div className="flex flex-col gap-3">
+          {enlaceAviso ? (
+            <>
+              <a href={enlaceAviso} target="_blank" rel="noopener noreferrer" className={BOTON_SECUNDARIO}>
+                Avisar por WhatsApp<span className="sr-only"> a {turno.cliente} (se abre en otra pestaña)</span>
+              </a>
+              <p className="-mt-1 text-sm text-texto-2">Se abre WhatsApp con el mensaje armado; revisalo y enviálo vos. Tuki no manda nada solo.</p>
+            </>
+          ) : (
+            <p className="text-sm text-texto-2">Para avisar por WhatsApp hace falta un teléfono con código de país en el turno.</p>
+          )}
           {enlace ? (
             <>
               <p className="text-sm text-texto">Enlace del turno para el cliente (vale hasta que termine):</p>

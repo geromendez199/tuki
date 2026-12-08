@@ -48,13 +48,31 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
 
   e2e:
-    name: e2e del flujo de reserva y CSP (opcional, con mock de Supabase)
+    name: e2e del alta de local y la reserva (opcional, PostgreSQL real con las migraciones)
     runs-on: ubuntu-latest
     needs: dominio
-    # Opcional: no bloquea el merge. Sin red externa (el mock de Supabase corre en el mismo runner). Si tarda más de 3 minutos
-    # o se vuelve inestable, pasar a manual (borrar este job y dejar `npm run e2e -w @tuki/web` en el README).
+    # Opcional: no bloquea el merge. Sin red externa: un servidor de pruebas (e2e/supabase-pg.mjs) traduce la API de Supabase
+    # a la PostgreSQL 17 del runner con las migraciones reales. Si tarda más de 5 minutos o se vuelve inestable, pasar a manual
+    # (borrar este job y dejar `npm run e2e -w @tuki/web` en el README).
     continue-on-error: true
-    timeout-minutes: 8
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -62,9 +80,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Cliente psql
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
       - name: Chromium de Playwright
         run: npx playwright install --with-deps chromium
-      - name: e2e (build de producción + mock)
+      - name: e2e (build de producción + PostgreSQL real)
         run: npm run e2e -w @tuki/web
         env:
           NEXT_TELEMETRY_DISABLED: 1

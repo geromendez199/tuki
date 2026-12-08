@@ -39,6 +39,8 @@ const nextConfig: NextConfig = {
   // @tuki/core es TypeScript fuente del monorepo: Next lo compila junto con la app.
   transpilePackages: ['@tuki/core'],
   poweredByHeader: false,
+  // Las páginas /privacidad y /terminos leen docs/*.md en el servidor: se incluyen en el empaquetado.
+  outputFileTracingIncludes: { '/privacidad': ['../../docs/PRIVACIDAD.md'], '/terminos': ['../../docs/TERMINOS.md'] },
   reactStrictMode: true,
   images: {
     // Fotos y logos de locales: el bucket es privado y se sirve con URL firmada (/object/sign/).
