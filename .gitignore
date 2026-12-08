@@ -50,3 +50,7 @@ yarn-error.*
 
 # Estado local del CLI de Supabase
 supabase/.temp/
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/

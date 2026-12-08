@@ -1,10 +1,68 @@
 # Estado de Tuki (turnos y reservas)
 
-Última actualización: 05/12/2026. Rama: `fase-1-1-cierre`.
+Última actualización: 08/12/2026.
+
+> **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
+
+## Estado vigente (08/12/2026)
+
+### Cobro y seña
+- **Mercado Pago está fuera de alcance.** Solo transferencia y efectivo. La seña y el saldo los registra a mano el equipo del local desde `/panel/turnos`.
+- **Plazo de seña: 60 minutos** (antes 15). Migración `20261208080000_plazo_sena_60_minutos`, aplicada al remoto (`eikipkjfbwibdullbjrh`) y mergeada a `main` en el commit `8c01812`. El hold de checkout sigue siendo de 7 minutos.
+- Resto de Mercado Pago en el código, **sin uso y a decidir si se borra**: ruta `/api/pagos/mercadopago` (responde 503 sin credenciales), `packages/core/src/domain/pagos.ts` y variables `MERCADOPAGO_*` en `.env.example`. Las secciones que describen el webhook como pendiente de credenciales quedan como historial.
+
+### Base de datos
+- **35 migraciones** en `supabase/migrations/`. El remoto tiene las 35 (verificado el 08/12/2026 con `list_migrations`; las versiones del remoto llevan otro número de fecha pero el mismo nombre).
+
+| Bloque | Migraciones |
+|---|---|
+| Pivot a reservas (05/12) | `20261205000000_pivot_reservas_limpieza`, `20261205010000_reservas_esquema`, `20261205020000_reservas_funciones`, `20261205030000_hold_pagos_extras`, `20261205040000_plataforma_1_1` |
+| Acceso, roles y producto (06/12) | `20261206000000_acceso_dni_perfil`, `20261206010000_quitar_categoria_sin_uso`, `20261206020000_plataforma_roles_ficha_local`, `20261206030000_fotos_logos_storage`, `20261206040000_compartir_turno_buscadores`, `20261206050000_torneos_reportes`, `20261206060000_quitar_futbol_7_basquet`, `20261206070000_remanente_modelo_anterior`, `20261206080000_clave_dni_servidor`, `20261206090000_servidor_cuentas_dni`, `20261206100000_clave_bloqueo_hasta`, `20261206110000_paises_ciudades`, `20261206120000_zonas_en_listados`, `20261206150000_quitar_futbol_7`, `20261206160000_storage_lectura_equipo`, `20261206170000_whatsapp_espana` |
+| Panel del local (07/12) | `20261207001728_guardar_horarios_local`, `20261207005042_turnos_fijos_gestion`, `20261207120000_consultar_reserva_datos_cobro`, `20261207130000_levantar_bloqueo`, `20261207140000_extras_equipo_ve_inactivos` |
+| Administración y reprogramación (08/12) | `20261208000000_dni_nie`, `20261208010000_duracion_variable`, `20261208020000_equipo_permisos_titular`, `20261208030000_admin_plataforma`, `20261208040000_guardar_comision_integer`, `20261208050000_reprogramar_reserva`, `20261208060000_consultar_reserva_ids_reprogramar`, `20261208070000_clientes_notas_editar_turno`, `20261208080000_plazo_sena_60_minutos` |
+
+- Antes de `20261205` el remoto conserva unas 60 migraciones del modelo de delivery (`20261124…` a `20261130…`); son historial del remoto y no están en el repo.
+- Una migración aplicada no se edita. Ninguna migración nueva se aplica al remoto sin autorización del dueño.
+
+### CI (`.github/workflows/ci.yml`)
+Cuatro chequeos, en push a `main` y `claude/**` y en pull requests:
+1. **Tipos, pruebas de dominio y tokens**: `npm run typecheck`, `npm test` y `tokens.css` al día con `tokens.ts`. Con el pulido mergeado se suma `npm run lint`.
+2. **Build de Next.js**.
+3. **Base de datos (PostgreSQL 17)**: aplica las 35 migraciones en orden, corre las pruebas SQL (`reservas`, `fase_1_1`, `acceso_dni`, `fase_2_producto`, `ciudades_paises`, `clave_dni`, `cuentas_dni_servidor`, `turnos_fijos`) y las dos pruebas de concurrencia (`concurrencia_hold.sh`, `concurrencia_torneo.sh`). Con el pulido se suma `limpieza_datos_prueba.sql` (termina en ROLLBACK).
+4. **Tipos generados al día**: regenera `database.types.ts` contra la base de CI y lo compara con el commiteado, normalizando el formato con prettier.
+
+El pulido también agrega `.github/workflows/cron-avisos.yml` (dispara `/api/avisos/enviar` cada 10 minutos), que no existe en `main` todavía.
+
+### Qué existe
+- Cliente (`/`), equipo del local (`/panel`) y administración (`/admin`), todo web. **No hay app nativa ni Expo.**
+- Auth por DNI/NIE + clave de 6 dígitos, vía route handlers con service role. La sesión vive en `localStorage`, así que el control de acceso de `/panel` y `/admin` en el navegador es de cliente; la seguridad real la dan RLS y las RPC.
+
+### Prueba e2e del flujo de reserva (08/12/2026)
+- `apps/web/e2e/reserva.spec.ts`, con `npm run e2e -w @tuki/web`. Recorre `/explorar` → local → horario → datos → comprobante → cancelar por código, en 360 px y 1280 px, y además "horario ya reservado" y "código inexistente". 6 pruebas, todas pasan.
+- **Corre contra un mock de Supabase** (`apps/web/e2e/mock-supabase.mjs`, estado en memoria, datos ficticios), no contra la base real: no hay Docker ni PostgREST en el entorno de desarrollo y no se crean datos en producción. Prueba que las pantallas, los formularios y las acciones del servidor encadenan bien; **no prueba las reglas del servidor** (plazo de 60 minutos, solapamientos, permisos), que cubren las pruebas SQL. No está en la CI.
+
+### Qué no se probó
+- Celulares reales, Safari en iPhone y Chrome en Android.
+- Auditoría visual en anchos de 320 a 2560 px.
+- Avisos por email o WhatsApp: no hay proveedor definido (SMTP o solo WhatsApp).
+- El remoto no tenía locales activos al verificar el sitemap, así que no se probó con slugs reales.
+
+### Pendientes del dueño
+1. Merge del pulido a `main` (despliega a producción).
+2. `SUPABASE_SERVICE_ROLE_KEY` en Vercel y asignar el rol `admin_general` por SQL.
+3. Textos legales y completar `docs/PRIVACIDAD.md` (quedan campos `[COMPLETAR]`).
+4. Avisos: SMTP + cron, o solo WhatsApp por ahora.
+5. Alta de locales reales y borrar el logo de prueba en Storage.
+6. Pruebas en celulares reales.
+7. UI de torneos para el local y de reseñas (`calificar_reserva`), si entran.
+
+---
+
+## Registro histórico
 
 Tuki pasó de delivery a un SaaS de turnos y reservas para Rafaela. Esta entrega cierra la **Fase 1** (base de datos, dominio, infraestructura) sin UI nueva. La Fase 2 no empezó.
 
-## Verificación (salidas reales, 05/12/2026)
+## Verificación (salidas reales, 05/12/2026) (DESACTUALIZADO: incluye Expo y la rama fase-1-1)
 
 Base de pruebas: PostgreSQL 17.12 (PGDG), base nueva `ci_fase11`, orden de migraciones de la CI.
 
@@ -91,13 +149,13 @@ Los buckets `documentos_comercio` y `perfil` no existen en el remoto.
 
 Ninguna opción se ejecutó. Ninguna migración se aplicó al remoto.
 
-## Por plataforma
+## Por plataforma (DESACTUALIZADO)
 
 - **Web (Safari iPhone, Chrome Android, escritorio):** pantalla provisoria "Turnos en Rafaela". Bundle web exporta.
 - **Android / iOS nativo:** sin probar en dispositivo.
 - **Modos Cliente, Equipo del local y Administración:** no existen. Fase 2.
 
-## Bloqueos (necesitan acción del dueño)
+## Bloqueos (necesitan acción del dueño) (DESACTUALIZADO: ver Estado vigente)
 
 | Bloqueo | Efecto | Qué hace falta |
 |---|---|---|
@@ -108,14 +166,14 @@ Ninguna opción se ejecutó. Ninguna migración se aplicó al remoto.
 | Extensiones `pg_net`, `postgis`, `pg_trgm` | Decisión pendiente | Ver inventario |
 | Buckets `avatares`, `kyb-docs` | Decisión pendiente | Ver inventario |
 
-## Pendientes
+## Pendientes (DESACTUALIZADO: ver Estado vigente)
 
 - Fase 2: UI de reservas (grilla de disponibilidad, reserva, consulta por código, panel del local, turnos fijos, equipo).
 - Revisar `docs/PRIVACIDAD.md` y `docs/FREE_TIER_BUDGET.md`: son borradores con `[COMPLETAR]` y "sin medir".
 - Los 126 `SKILL.md` propios fueron reescritos por glosario. Algunos siguen siendo genéricos (`tuki-*` y los de dominio). Revisar en Fase 2 cuando existan las pantallas.
 - Migraciones con nombre distinto entre repo y remoto: ver historial.
 
-## Decisiones tomadas
+## Decisiones tomadas (en parte DESACTUALIZADO: el stack Expo ya no existe)
 
 - Stack: Expo SDK 58 + Expo Router + React Native Web + Supabase. Se mantuvo.
 - `venue_payment_accounts` es tabla separada de `venues`, para que RLS proteja datos bancarios.

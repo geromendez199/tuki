@@ -1,20 +1,23 @@
 # Política de privacidad de Tuki · BORRADOR
 
-> Borrador técnico para revisión legal. No publicar sin completar los campos marcados con **[COMPLETAR]** y sin la revisión de un abogado. Marco de referencia: Ley 25.326 de Protección de los Datos Personales (Argentina) y autoridad de control AAIP.
+> Borrador técnico para revisión legal (actualizado el 08/12/2026). No publicar sin completar los campos marcados con **[COMPLETAR]** y sin la revisión de un abogado. Marco de referencia: Ley 25.326 de Protección de los Datos Personales (Argentina) y autoridad de control AAIP. Para personas que reservan en Madrid se aplica además el Reglamento (UE) 2016/679 (RGPD), con la AEPD como autoridad.
 
-**Responsable:** [COMPLETAR: razón social, CUIT y domicilio]
+**Responsable:** [COMPLETAR: razón social y CUIT]
+**Domicilio postal de contacto:** Iturraspe 262, Rafaela, Santa Fe, Argentina. [COMPLETAR: confirmar si es también el domicilio fiscal]
+**Persona responsable del tratamiento:** [COMPLETAR: nombre y cargo]
 **Contacto para privacidad:** [COMPLETAR: email]
+**Registro de la base de datos ante la AAIP:** [COMPLETAR: número de inscripción o estado del trámite]
 
 ## Qué datos usamos
 
 - **Cuenta.** Nombre, apellido y email al registrarte; teléfono si lo cargás. El rol (cliente, equipo de un local, plataforma).
 - **Reservas.** Local, recurso, horario, estado, monto de la seña y, si lo cargás, nombre, teléfono, email y notas. Quien reserva sin cuenta deja un teléfono de contacto.
-- **Pagos de seña.** Monto, estado y el identificador del pago que devuelve Mercado Pago. **Tuki no guarda datos de tarjeta:** el pago lo procesa Mercado Pago.
+- **Pagos de seña y saldo.** Monto, medio (transferencia o efectivo), estado y quién lo registró. **Tuki no cobra ni procesa pagos y no guarda datos de tarjeta:** la seña se paga directamente al local y el equipo del local la registra a mano. Si la reserva tiene seña, espera el pago hasta 60 minutos y después se libera.
 - **Avisos.** Qué aviso se envió (confirmación, recordatorio, cancelación) y cuándo. Guardamos la intención de avisar, no el contenido del mensaje.
 - **Historial de clientes del local.** Cantidad de reservas, no-shows y última reserva de cada cliente, visible solo para el equipo de ese local.
 - **Auditoría.** Qué cambió, quién lo hizo y cuándo, para la seguridad del servicio. El titular de cada local ve solo la de su local.
 
-- **Identidad (Fase 2).** DNI (único por cuenta, para ingresar), nombre, apellido, teléfono y, si lo cargás, un email de contacto. El DNI no se muestra en listados públicos; sólo lo ve la administración de plataforma, para moderar y resolver cuentas. [COMPLETAR: base legal del tratamiento del DNI]
+- **Identidad (Fase 2).** DNI (único por cuenta, para ingresar), nombre, apellido, teléfono y, si lo cargás, un email de contacto. El DNI no se muestra en listados públicos; sólo lo ve la administración de plataforma, para moderar y resolver cuentas. Base del tratamiento: es necesario para identificar la cuenta y prestar el servicio de reservas, y se pide con tu consentimiento informado al registrarte (art. 5 de la Ley 25.326). Se valida el formato en el servidor; la clave de 6 dígitos se guarda solo como huella criptográfica. *(Propuesta a validar por el abogado.)*
 - **Publicaciones de buscadores.** Tu publicación de equipo o rival (deporte, fecha, franja, nivel, cupos y un texto de hasta 280 caracteres). Se publica con tu nombre y la inicial del apellido. Tu teléfono **no** se publica: sólo se entrega a la otra parte cuando ambos aceptan el contacto. Expira el día del partido.
 - **Intereses en buscadores.** Quién se interesó en tu publicación y si fue aceptado o rechazado.
 - **Inscripciones de torneo.** Nombre del equipo y un WhatsApp de contacto. Lo ve el equipo del local que organiza el torneo.
@@ -31,21 +34,25 @@ Para reservar turnos, cobrar la seña, avisarte de tu reserva, que el local sepa
 ## Con quién se comparten
 
 - **El local de tu reserva** ve tu nombre, teléfono y los datos de la reserva para atenderte.
-- **Mercado Pago** procesa el pago de la seña. [COMPLETAR: confirmar base legal y transferencia internacional]
-- **Proveedores técnicos:** Supabase (base de datos y autenticación, servidores en Estados Unidos) y el proveedor de email o WhatsApp que se configure para los avisos. [COMPLETAR: confirmar transferencia internacional y su base legal]
+- **Proveedores técnicos:** Supabase (base de datos y almacenamiento de archivos), Vercel (alojamiento de la aplicación) y, para los avisos, el proveedor de email o WhatsApp que se configure. [COMPLETAR: proveedor de avisos, hoy sin definir (SMTP o WhatsApp)] Estos proveedores pueden tener servidores fuera de Argentina y de la Unión Europea (por ejemplo, Estados Unidos). Se informa esa transferencia internacional y se basa en tu consentimiento al registrarte (art. 12 de la Ley 25.326; capítulo V del RGPD para Madrid). *(Propuesta a validar por el abogado, incluida la región exacta de cada proveedor.)*
+- **Mercado Pago:** no interviene. Tuki no procesa pagos en línea.
 - **Tuki** (plataforma) administra los locales, modera publicaciones y reportes, y ve la auditoría.
 - **Otra persona de un buscador** ve tu nombre y la inicial del apellido en la publicación. Recibe tu WhatsApp sólo si aceptaste su interés, o si vos aceptaste el suyo.
 
 ## Cuánto tiempo los guardamos
 
-[COMPLETAR: plazo de conservación de reservas, pagos y auditoría según obligaciones comerciales y fiscales]
+Propuesta a validar por el abogado:
+- **Reservas y pagos registrados:** 10 años desde el turno, por las obligaciones contables y comerciales del local. Pasado ese plazo, se anonimizan nombre, teléfono y email.
+- **Auditoría:** 2 años.
+- **Publicaciones de buscadores:** vencen el día del partido. **Enlaces de turno compartido:** vencen al terminar el turno.
+- **Cuenta:** mientras exista. Si pedís la baja, se anonimizan tus datos personales y se conserva lo que exija la ley.
 
 ## Tus derechos
 
-Podés pedir acceso, rectificación o supresión de tus datos escribiendo a [COMPLETAR: email]. Respondemos dentro de los plazos de la Ley 25.326. También podés reclamar ante la Agencia de Acceso a la Información Pública (AAIP).
+Podés pedir acceso, rectificación, actualización o supresión de tus datos escribiendo al contacto de privacidad indicado arriba. Respondemos dentro de los plazos de la Ley 25.326 (diez días corridos para el acceso). También podés reclamar ante la Agencia de Acceso a la Información Pública (AAIP). Si reservás en Madrid, además tenés los derechos del RGPD (portabilidad, limitación y oposición) y podés reclamar ante la AEPD.
 
 ## Seguridad
 
-Las comunicaciones viajan cifradas (HTTPS). En Android e iOS la sesión se guarda cifrada en el dispositivo. En el servidor, cada persona solo lee sus propios datos, el equipo de un local solo los de su local, y las escrituras pasan por funciones del servidor con control de permisos.
+Las comunicaciones viajan cifradas (HTTPS). Hoy Tuki es solo web: la sesión se guarda en el almacenamiento local de tu navegador y se borra al cerrar sesión. No usamos cookies de publicidad ni de seguimiento. En el servidor, cada persona solo lee sus propios datos, el equipo de un local solo los de su local, y las escrituras pasan por funciones del servidor con control de permisos.
 
 **Pendiente técnico antes de publicar:** implementar el borrado de datos a solicitud de la persona (anonimizar nombre, teléfono y email de las reservas de una persona, conservando lo que exija la ley) y la exportación de los datos de una cuenta.
