@@ -38,7 +38,7 @@ export default defineConfig({
       url: `http://127.0.0.1:${MOCK}/__salud`,
       timeout: 180_000,
       env: { SUPABASE_PG_PORT: String(MOCK) }, // PGHOST/PGPORT/PGUSER/PGPASSWORD se heredan del entorno
-      reuseExistingServer: false,
+      reuseExistingServer: !!process.env.E2E_REUSAR,
     },
     {
       command: `npm run build && npx next start -p ${WEB} -H 127.0.0.1`,
@@ -50,7 +50,7 @@ export default defineConfig({
         SUPABASE_SERVICE_ROLE_KEY: jwt('service_role'),
         NEXT_TELEMETRY_DISABLED: '1',
       },
-      reuseExistingServer: false,
+      reuseExistingServer: !!process.env.E2E_REUSAR,
     },
   ],
 });
