@@ -410,6 +410,109 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------------------------
+-- 8b. Caja combinada: caja_movimientos() suma la seña cobrada a mano a los movimientos de pos_transactions.
+-- ---------------------------------------------------------------------------------------------
+do $$
+declare
+  f11 date := (now() at time zone 'America/Argentina/Buenos_Aires')::date + 11;
+  vid uuid := (select v::uuid from ctx where k = 'venue');
+  b public.bookings;
+  n_pos integer;
+  n_sena integer;
+  saldo_antes bigint;
+  saldo_despues bigint;
+  mov public.pos_transactions;
+  fila record;
+begin
+  -- Una reserva nueva con seña pendiente (invitado), que el titular cobra a mano.
+  set local role anon;
+  perform set_config('request.jwt.claims', '{}', true);
+  b := public.crear_reserva((select v::uuid from ctx where k = 'r1'), pg_temp.instante(f11, 1140), 'Caja Seña', '+5493496000111');
+  perform pg_temp.afirma(b.estado = 'pending_payment' and b.monto_sena_centavos > 0, 'la reserva de prueba pide seña');
+  insert into ctx values ('id_caja_sena', b.id::text);
+
+  set local role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a"}', true);
+  select count(*) into n_sena from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where tipo = 'sena';
+  b := public.registrar_sena(b.id, 'transferencia');
+  perform pg_temp.afirma(b.sena_registrada_por = '00000000-0000-4000-8000-00000000000a', 'registrar_sena guarda quién la registró');
+
+  -- La seña aparece una sola vez, con su medio, concepto, monto y reserva.
+  select count(*) into n_pos from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where booking_id = b.id;
+  perform pg_temp.afirma(n_pos = 1, 'la seña aparece una vez en Caja, hay ' || n_pos);
+  select * into fila from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where booking_id = b.id;
+  perform pg_temp.afirma(fila.tipo = 'sena' and fila.concepto = 'Seña del turno' and fila.metodo_pago = 'transferencia'
+    and fila.monto_centavos = b.monto_sena_centavos and fila.contacto_nombre = 'Caja Seña' and fila.turno_cancelado = false,
+    'la fila de seña trae tipo, concepto, medio, monto y cliente');
+  perform pg_temp.afirma(
+    (select count(*) from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where tipo = 'sena') = n_sena + 1,
+    'hay exactamente una seña más');
+
+  -- El saldo no cambia por la seña (la fórmula sigue siendo total - seña cobrada - cobros de saldo).
+  -- Un cobro de saldo posterior no duplica la seña ni la reemplaza.
+  mov := public.registrar_movimiento_caja(vid, 'cobro_saldo', b.monto_total_centavos - b.monto_sena_centavos, 'efectivo', 'Saldo', b.id);
+  perform pg_temp.afirma(mov.monto_centavos = b.monto_total_centavos - b.monto_sena_centavos, 'el saldo cobrable es total menos seña');
+  perform pg_temp.espera_error(
+    format($q$select public.registrar_movimiento_caja('%s'::uuid, 'cobro_saldo', 1, 'efectivo', 'Extra', '%s'::uuid)$q$, vid, b.id), 'supera_saldo');
+  perform pg_temp.afirma(
+    (select count(*) from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where booking_id = b.id and tipo = 'sena') = 1,
+    'tras el cobro de saldo la seña sigue apareciendo una sola vez');
+  perform pg_temp.afirma(
+    (select count(*) from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where booking_id = b.id) = 2,
+    'la reserva suma dos movimientos: la seña y el saldo');
+
+  -- Fuera del rango no aparece.
+  perform pg_temp.afirma(
+    (select count(*) from public.caja_movimientos(vid, now() - interval '3 days', now() - interval '2 days') where booking_id = b.id) = 0,
+    'una seña de hoy no aparece en un rango anterior');
+
+  -- Un turno cancelado con la seña cobrada sigue apareciendo, marcado.
+  perform public.cambiar_estado_reserva(b.id, 'cancelled', 'Prueba de caja');
+  select * into fila from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where booking_id = b.id and tipo = 'sena';
+  perform pg_temp.afirma(fila.turno_cancelado = true and fila.monto_centavos = b.monto_sena_centavos,
+    'la seña de un turno cancelado aparece marcada como turno cancelado');
+
+  -- Las señas anteriores a esta migración (sin autor) también figuran.
+  reset role;
+  update public.bookings set sena_registrada_por = null where id = b.id;
+  set local role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a"}', true);
+  perform pg_temp.afirma(
+    (select count(*) from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where booking_id = b.id and tipo = 'sena') = 1,
+    'una seña sin autor sigue apareciendo');
+
+  -- Rango inválido.
+  perform pg_temp.espera_error(
+    format($q$select * from public.caja_movimientos('%s'::uuid, now(), now() - interval '1 day')$q$, vid), 'rango_invalido');
+end $$;
+
+-- Permisos: quien no es del equipo recibe sin_permiso; anon y el público no pueden ejecutarla.
+do $$
+declare
+  vid uuid := (select v::uuid from ctx where k = 'venue');
+begin
+  set local role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c"}', true);
+  perform pg_temp.espera_error(
+    format($q$select * from public.caja_movimientos('%s'::uuid, now() - interval '1 day', now() + interval '1 day')$q$, vid), 'sin_permiso');
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b"}', true);
+  perform pg_temp.espera_error(
+    format($q$select * from public.caja_movimientos('%s'::uuid, now() - interval '1 day', now() + interval '1 day')$q$, vid), 'sin_permiso');
+  set local role anon;
+  perform set_config('request.jwt.claims', '{}', true);
+  perform pg_temp.espera_error(
+    format($q$select * from public.caja_movimientos('%s'::uuid, now() - interval '1 day', now() + interval '1 day')$q$, vid), 'permission denied');
+  reset role;
+  perform pg_temp.afirma(
+    not has_function_privilege('anon', 'public.caja_movimientos(uuid, timestamptz, timestamptz)', 'execute')
+    and has_function_privilege('authenticated', 'public.caja_movimientos(uuid, timestamptz, timestamptz)', 'execute'),
+    'caja_movimientos: sin EXECUTE para anon, con EXECUTE para authenticated');
+  perform pg_temp.afirma(
+    (select p.prosecdef and p.proconfig @> array['search_path=""'] from pg_proc p where p.oid = 'public.caja_movimientos(uuid, timestamptz, timestamptz)'::regprocedure),
+    'caja_movimientos es security definer con search_path vacío');
+end $$;
+
+-- ---------------------------------------------------------------------------------------------
 -- 9. Estados del turno y calificaciones verificadas.
 -- ---------------------------------------------------------------------------------------------
 do $$

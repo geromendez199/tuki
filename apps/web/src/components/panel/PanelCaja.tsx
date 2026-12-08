@@ -36,10 +36,10 @@ export function PanelCaja() {
   // Exporta el día que se ve (la caja sólo muestra hoy). Incluye todos los movimientos y el resumen por medio.
   const exportar = () => {
     if (!hoy) return;
-    const etiquetaTipo: Record<string, string> = { cobro_saldo: 'Cobro de saldo', venta_extra: 'Venta' };
+    const etiquetaTipo: Record<string, string> = { sena: 'Seña', cobro_saldo: 'Cobro de saldo', venta_extra: 'Venta' };
     const filas: (string | number | null)[][] = [
       ['Fecha', 'Hora', 'Tipo', 'Concepto', 'Cliente', 'Medio de pago', 'Importe'],
-      ...movimientos.map((m) => [hoy, m.hora, etiquetaTipo[m.tipo] ?? m.tipo, m.concepto, m.cliente, MEDIO_ETIQUETA[m.medio], importeCsv(m.montoCentavos)]),
+      ...movimientos.map((m) => [hoy, m.hora, etiquetaTipo[m.tipo] ?? m.tipo, m.turnoCancelado ? `${m.concepto} (turno cancelado)` : m.concepto, m.cliente, MEDIO_ETIQUETA[m.medio], importeCsv(m.montoCentavos)]),
       [],
       ['Resumen por medio de pago', 'Importe'],
       ...MEDIOS.map((m) => [MEDIO_ETIQUETA[m], importeCsv(porMedio[m])]),
@@ -51,7 +51,7 @@ export function PanelCaja() {
   const cabecera = (
     <CabeceraVista
       titulo="Caja"
-      contexto={hoy ? `${fechaLarga(hoy)} · cobros registrados a mano` : undefined}
+      contexto={hoy ? `${fechaLarga(hoy)} · señas, saldos y ventas` : undefined}
       acciones={
         <>
         <button type="button" onClick={exportar} disabled={carga !== 'listo' || movimientos.length === 0} className={BOTON_SECUNDARIO}>
@@ -102,7 +102,7 @@ export function PanelCaja() {
           </div>
         ))}
       </section>
-      <p className="-mt-4 text-sm text-texto-2">La caja suma cobros de saldo y ventas. Las señas se registran en cada turno y no entran en este total.</p>
+      <p className="-mt-4 text-sm text-texto-2">La caja suma señas, cobros de saldo y ventas. Los totales de días anteriores ahora incluyen las señas cobradas ese día, también las de turnos que después se cancelaron.</p>
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -126,7 +126,7 @@ export function PanelCaja() {
                 <span className="w-12 shrink-0 text-base font-semibold tabular-nums text-texto">{m.hora}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base text-texto">{m.cliente ?? m.concepto}</p>
-                  <p className="text-sm text-texto-2">{m.cliente ? `${m.concepto} · ` : ''}{MEDIO_ETIQUETA[m.medio]}</p>
+                  <p className="text-sm text-texto-2">{m.cliente ? `${m.concepto} · ` : ''}{MEDIO_ETIQUETA[m.medio]}{m.turnoCancelado ? ' · turno cancelado' : ''}</p>
                 </div>
                 <span className="shrink-0 text-base font-semibold tabular-nums text-texto">{importe(m.montoCentavos, ficha.moneda)}</span>
               </li>

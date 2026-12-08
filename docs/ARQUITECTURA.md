@@ -42,7 +42,7 @@
 - **Sin solapamientos:** restricciones de exclusión. Dos holds o reservas no pueden ocupar el mismo horario.
 - **Bloqueos vencidos:** un hold o una seña vencidos dejan de bloquear. Se liberan en `crear_hold`, en `confirmar_hold` y en el job de expiración. La restricción no depende de `now()` porque PostgreSQL no lo admite en predicados.
 - **Precio y seña:** calculados en el servidor. Seña = `(precio × porcentaje) / 100`, división entera.
-- **Pagos:** no hay cobro en línea. La seña y el saldo los registra el equipo del local (`registrar_sena`, cobros de caja), con permisos y auditoría en el servidor. La función `registrar_pago_mercadopago` sigue en la base pero ninguna ruta la usa.
+- **Pagos:** no hay cobro en línea. La seña y el saldo los registra el equipo del local (`registrar_sena`, cobros de caja), con permisos y auditoría en el servidor. La pantalla de Caja lee `caja_movimientos`, que une los cobros de `pos_transactions` con las señas cobradas a mano (la seña vive en `bookings`, no se duplica en `pos_transactions`). La función `registrar_pago_mercadopago` sigue en la base pero ninguna ruta la usa.
 - **Tiempo:** `timestamptz` en UTC. Rafaela es UTC-3 fijo.
 - **Dinero:** `bigint` en centavos. Nunca flotantes en el cliente.
 

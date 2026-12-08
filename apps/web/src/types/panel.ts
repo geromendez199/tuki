@@ -93,7 +93,7 @@ export type TurnoFijo = {
 export type HorarioLibre = { iniciaEn: string; hora: string; precioCentavos: number; disponible: boolean };
 
 export type MedioCobro = 'efectivo' | 'transferencia' | 'mercado_pago' | 'tarjeta';
-export type TipoMovimiento = 'cobro_saldo' | 'venta_extra';
+export type TipoMovimiento = 'cobro_saldo' | 'venta_extra' | 'sena';
 
 export type Movimiento = {
   readonly id: string;
@@ -104,6 +104,8 @@ export type Movimiento = {
   medio: MedioCobro;
   montoCentavos: number;
   turnoId: string | null;
+  /** Seña de un turno que después se canceló: sigue contando en la caja. */
+  turnoCancelado: boolean;
 };
 
 export type NuevoMovimiento = {

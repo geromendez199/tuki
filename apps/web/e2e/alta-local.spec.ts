@@ -154,19 +154,25 @@ test('un jugador reserva; el equipo ve el turno, registra la seña a mano y qued
   await page.getByRole('button', { name: /^Registrar seña de/ }).click();
   await expect(page.getByText(/Seña registrada/)).toBeVisible();
 
-  // Caja: el movimiento aparece.
+  // Caja: la seña aparece como movimiento.
   await page.goto('/panel/caja');
   await expect(page.getByRole('heading', { name: 'Movimientos' })).toBeVisible();
-  await expect(page.getByText('0 movimientos')).toBeVisible();
-  // La seña no es un movimiento de caja (se registra en el turno); el saldo sí: 70 % de $ 20.000.
-  await page.getByRole('button', { name: 'Registrar el primer cobro' }).click();
+  // La seña cobrada a mano aparece en Caja: una sola vez, por transferencia, con su monto (30 % de $ 20.000).
+  await expect(page.getByText('1 movimiento')).toBeVisible();
+  await expect(page.getByText('Seña del turno')).toBeVisible();
+  await expect(page.getByText(/Transferencia/).first()).toBeVisible();
+  await expect(page.getByText(/6\.000/).first()).toBeVisible();
+  await expect(page.getByText(/ahora incluyen las señas/)).toBeVisible();
+  // El saldo se cobra aparte: 70 % de $ 20.000. La seña no se duplica.
+  await page.getByRole('button', { name: 'Registrar cobro' }).click();
   await page.getByLabel('Fecha del turno').fill(dia);
   await page.getByLabel('Turno', { exact: true }).selectOption({ index: 0 });
   await page.getByLabel('Monto').fill('14000');
   await page.locator('#cobro-medio').selectOption('efectivo');
   await page.locator('button[type="submit"]', { hasText: 'Registrar cobro' }).click();
   await expect(page.getByText('Cobro registrado')).toBeVisible();
-  await expect(page.getByText('1 movimiento')).toBeVisible();
+  await expect(page.getByText('2 movimientos')).toBeVisible();
+  await expect(page.getByText('Seña del turno')).toHaveCount(1);
   await expect(page.getByText('Saldo del turno').first()).toBeVisible();
 });
 

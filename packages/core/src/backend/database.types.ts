@@ -4,11 +4,6 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
-  // Allows to automatically instantiate createClient with right options
-  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
-  __InternalSupabase: {
-    PostgrestVersion: "14.18";
-  };
   public: {
     Tables: {
       audit_log: {
@@ -121,6 +116,7 @@ export type Database = {
           recurring_booking_id: string | null;
           resource_id: string;
           sena_cobrada_en: string | null;
+          sena_registrada_por: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -146,6 +142,7 @@ export type Database = {
           recurring_booking_id?: string | null;
           resource_id: string;
           sena_cobrada_en?: string | null;
+          sena_registrada_por?: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -170,6 +167,7 @@ export type Database = {
           recurring_booking_id?: string | null;
           resource_id?: string;
           sena_cobrada_en?: string | null;
+          sena_registrada_por?: string | null;
           termina_en?: string;
           venue_id?: string;
         };
@@ -194,6 +192,13 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "resources";
             referencedColumns: ["id", "venue_id"];
+          },
+          {
+            foreignKeyName: "bookings_sena_registrada_por_fkey";
+            columns: ["sena_registrada_por"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
           },
           {
             foreignKeyName: "bookings_venue_id_fkey";
@@ -1848,6 +1853,20 @@ export type Database = {
         Args: { p_dni: string; p_rol: string; p_venue_id: string };
         Returns: undefined;
       };
+      caja_movimientos: {
+        Args: { p_desde: string; p_hasta: string; p_venue_id: string };
+        Returns: {
+          booking_id: string;
+          concepto: string;
+          contacto_nombre: string;
+          creado_en: string;
+          id: string;
+          metodo_pago: string;
+          monto_centavos: number;
+          tipo: string;
+          turno_cancelado: boolean;
+        }[];
+      };
       calificar_reserva: {
         Args: { p_booking_id: string; p_comentario?: string; p_puntaje: number };
         Returns: {
@@ -1986,6 +2005,7 @@ export type Database = {
           recurring_booking_id: string | null;
           resource_id: string;
           sena_cobrada_en: string | null;
+          sena_registrada_por: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -2066,6 +2086,7 @@ export type Database = {
           recurring_booking_id: string | null;
           resource_id: string;
           sena_cobrada_en: string | null;
+          sena_registrada_por: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -2119,6 +2140,7 @@ export type Database = {
           recurring_booking_id: string | null;
           resource_id: string;
           sena_cobrada_en: string | null;
+          sena_registrada_por: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -2220,6 +2242,7 @@ export type Database = {
           recurring_booking_id: string | null;
           resource_id: string;
           sena_cobrada_en: string | null;
+          sena_registrada_por: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -2303,6 +2326,7 @@ export type Database = {
           recurring_booking_id: string | null;
           resource_id: string;
           sena_cobrada_en: string | null;
+          sena_registrada_por: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -2376,6 +2400,7 @@ export type Database = {
           recurring_booking_id: string | null;
           resource_id: string;
           sena_cobrada_en: string | null;
+          sena_registrada_por: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -3155,6 +3180,7 @@ export type Database = {
           recurring_booking_id: string | null;
           resource_id: string;
           sena_cobrada_en: string | null;
+          sena_registrada_por: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -3210,6 +3236,7 @@ export type Database = {
           recurring_booking_id: string | null;
           resource_id: string;
           sena_cobrada_en: string | null;
+          sena_registrada_por: string | null;
           termina_en: string;
           venue_id: string;
         };
@@ -3312,8 +3339,6 @@ export type Database = {
         Args: { p_clave: string; p_user_id: string };
         Returns: Json;
       };
-      show_limit: { Args: Record<PropertyKey, never>; Returns: number };
-      show_trgm: { Args: { "": string }; Returns: string[] };
     };
     Enums: {
       [_ in never]: never;

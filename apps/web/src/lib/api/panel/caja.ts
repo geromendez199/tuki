@@ -15,6 +15,8 @@ export type FilaMovimiento = {
   creado_en: string;
   booking_id: string | null;
   bookings?: { contacto_nombre: string | null } | null;
+  contacto_nombre?: string | null;
+  turno_cancelado?: boolean;
 };
 
 export function aMovimiento(f: FilaMovimiento, zona: string, cliente?: string | null): Movimiento {
@@ -23,23 +25,21 @@ export function aMovimiento(f: FilaMovimiento, zona: string, cliente?: string | 
     hora: horaLocal(new Date(f.creado_en), zona),
     tipo: f.tipo as TipoMovimiento,
     concepto: f.concepto,
-    cliente: f.bookings?.contacto_nombre?.trim() || cliente || null,
+    cliente: f.contacto_nombre?.trim() || f.bookings?.contacto_nombre?.trim() || cliente || null,
     medio: f.metodo_pago as MedioCobro,
     montoCentavos: Number(f.monto_centavos),
     turnoId: f.booking_id,
+    turnoCancelado: f.turno_cancelado === true,
   };
 }
 
-/** Movimientos de caja registrados en un día, del más nuevo al más viejo. */
+/**
+ * Movimientos de caja de un día, del más nuevo al más viejo. La función del servidor une los cobros
+ * registrados con las señas cobradas a mano en ese día (también las de turnos cancelados, marcadas).
+ */
 export async function listarMovimientos(ficha: FichaLocal, fecha: string): Promise<Movimiento[]> {
   const { desde, hasta } = limitesDelDia(fecha, ficha.zonaHoraria);
-  const { data, error } = await supabase
-    .from('pos_transactions')
-    .select('id, tipo, concepto, monto_centavos, metodo_pago, creado_en, booking_id, bookings(contacto_nombre)')
-    .eq('venue_id', ficha.id)
-    .gte('creado_en', desde)
-    .lt('creado_en', hasta)
-    .order('creado_en', { ascending: false });
+  const { data, error } = await supabase.rpc('caja_movimientos', { p_venue_id: ficha.id, p_desde: desde, p_hasta: hasta });
   if (error) throw aErrorPanel(error);
   return ((data ?? []) as unknown as FilaMovimiento[]).map((f) => aMovimiento(f, ficha.zonaHoraria));
 }
