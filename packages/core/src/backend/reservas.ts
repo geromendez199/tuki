@@ -99,21 +99,6 @@ export interface DatosReserva {
   duracionMinutos?: number;
 }
 
-/** Crea la reserva en pending_payment con expires_at (60 min) y devuelve el código. */
-export async function crearReserva(d: DatosReserva): Promise<{ codigo: string; expiraEn: Date | null; estado: EstadoReserva }> {
-  const { data, error } = await supabase.rpc('crear_reserva', {
-    p_resource_id: d.recursoId,
-    p_inicia_en: d.iniciaEn.toISOString(),
-    p_nombre: d.nombre ?? undefined,
-    p_telefono: d.telefono ?? undefined,
-    p_email: d.email ?? undefined,
-    p_notas: d.notas ?? undefined,
-  });
-  if (error) throw aErrorTuki(error);
-  const r = data as { codigo: string; expires_at: string | null; estado: EstadoReserva };
-  return { codigo: r.codigo, expiraEn: r.expires_at ? aFecha(r.expires_at) : null, estado: r.estado };
-}
-
 /** Consulta pública por código. Devuelve null si el código no existe. */
 export async function consultarReserva(codigo: string): Promise<ReservaCliente | null> {
   const { data, error } = await supabase.rpc('consultar_reserva', { p_codigo: codigo.trim().toUpperCase() });

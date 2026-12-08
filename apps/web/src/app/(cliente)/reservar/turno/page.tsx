@@ -8,7 +8,6 @@ import { fechaDeInstante, fechaLocal, horaLocal, importe, obtenerLocalActual } f
 import { fechaLarga } from '@/lib/reservas-web';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { SesionOculta } from '@/components/SesionOculta';
-import { textoCobro } from '@/lib/ciudad';
 import { modoCobro } from '@/lib/pagos';
 
 export const metadata = { title: 'Confirmá tu turno · Tuki' };
@@ -101,7 +100,6 @@ export default async function ConfirmarTurno({ searchParams }: { searchParams: P
         ¿Tenés cuenta? <Link href="/ingresar?volver=%2Fmis-turnos" className="font-semibold text-marca underline underline-offset-4">Ingresá</Link> y el turno queda en Mis turnos.
         ¿No tenés? <Link href="/registro" className="font-semibold text-marca underline underline-offset-4">Creá una cuenta</Link>.
       </p>
-      <span className="sr-only">{textoCobro(ciudad.pais === 'ES' ? ['transferencia', 'efectivo'] : ['mercadopago'], ciudad.pais)}</span>
       <a href={volverA} className="inline-flex min-h-12 w-fit items-center text-base text-texto-2 underline underline-offset-4">Volver a los horarios</a>
     </main>
   );

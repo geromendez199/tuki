@@ -42,7 +42,7 @@
 - **Sin solapamientos:** restricciones de exclusión. Dos holds o reservas no pueden ocupar el mismo horario.
 - **Bloqueos vencidos:** un hold o una seña vencidos dejan de bloquear. Se liberan en `crear_hold`, en `confirmar_hold` y en el job de expiración. La restricción no depende de `now()` porque PostgreSQL no lo admite en predicados.
 - **Precio y seña:** calculados en el servidor. Seña = `(precio × porcentaje) / 100`, división entera.
-- **Pagos:** `registrar_pago_mercadopago` solo lo ejecuta service_role, es idempotente por identificador de evento y confirma la reserva únicamente si el monto coincide con la seña y la reserva sigue vigente.
+- **Pagos:** no hay cobro en línea. La seña y el saldo los registra el equipo del local (`registrar_sena`, cobros de caja), con permisos y auditoría en el servidor. La función `registrar_pago_mercadopago` sigue en la base pero ninguna ruta la usa.
 - **Tiempo:** `timestamptz` en UTC. Rafaela es UTC-3 fijo.
 - **Dinero:** `bigint` en centavos. Nunca flotantes en el cliente.
 
@@ -54,7 +54,7 @@
 - RLS en todas las tablas. Los clientes no escriben tablas directamente: todo pasa por RPC `security definer` con `search_path` vacío.
 - Helpers internos en el esquema `privado`: `es_super_admin`, `es_miembro`, `es_titular`, `puede_administrar`, `local_visible`, `liberar_vencidas`.
 - Funciones de pago y de avisos: solo `service_role`.
-- Clave en el cliente: solo la publicable. Secretos (token de Mercado Pago, service role, SMTP) solo en el servidor. Ver `.env.example`.
+- Clave en el cliente: solo la publicable. Secretos (service role, SMTP, secreto de avisos) solo en el servidor. Ver `.env.example`.
 - Sesiones en almacenamiento seguro del sistema en nativo.
 
 ## Pruebas

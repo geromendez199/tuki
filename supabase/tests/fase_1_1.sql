@@ -186,7 +186,7 @@ begin
   h := public.crear_hold((select v::uuid from ctx where k = 'r_norte'), pg_temp.instante('2027-03-10', 1320), 'Clienta F', '+5493491000002');
   c := public.confirmar_hold(h.id);
   perform pg_temp.afirma(c.estado = 'pending_payment', 'con seña, confirmar_hold deja pending_payment');
-  perform pg_temp.afirma(c.expires_at > now() + interval '14 minutes', 'la seña tiene 15 minutos');
+  perform pg_temp.afirma(c.expires_at > now() + interval '59 minutes', 'la seña tiene 60 minutos');
   monto := c.monto_sena_centavos;
   perform pg_temp.afirma(monto = 200000, 'seña = 20 % de 1.000.000 centavos');
   insert into ctx values ('sena', c.id::text), ('sena_monto', monto::text);

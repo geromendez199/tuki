@@ -172,6 +172,8 @@ function rpc(nombre, a, res) {
       r.expira = null;
       return json(res, null);
     }
+    case 'admin_soy_admin_general':
+      return json(res, false); // sin sesión: no es admin
     case 'listar_torneos':
     case 'listar_busquedas':
       return json(res, []);
@@ -216,7 +218,20 @@ function tabla(nombre, url, quiereObjeto, res) {
   return json(res, filas);
 }
 
+// Como Supabase real: CORS abierto para la clave publicable, con preflight.
+const CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'apikey, authorization, content-type, x-client-info, accept, accept-profile, content-profile, prefer, range',
+  'access-control-allow-methods': 'GET, POST, OPTIONS',
+};
+
 const servidor = createServer((req, res) => {
+  for (const [k, v] of Object.entries(CORS)) res.setHeader(k, v);
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204);
+    res.end();
+    return;
+  }
   const url = new URL(req.url ?? '/', `http://127.0.0.1:${PUERTO}`);
   let cuerpo = '';
   req.on('data', (c) => (cuerpo += c));

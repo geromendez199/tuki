@@ -5,18 +5,21 @@ const esDesarrollo = process.env.NODE_ENV !== 'production';
 // Proyecto Supabase (API REST/Auth/Realtime y Storage). Se deriva de la URL pública para no repetirla.
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const supabaseHost = supabaseUrl ? new URL(supabaseUrl).host : '*.supabase.co';
+// Esquemas de la CSP según la URL configurada: https/wss con Supabase real; http/ws solo si la URL es http (mock de las pruebas e2e).
+const esquemaHttp = supabaseUrl.startsWith('http://') ? 'http' : 'https';
+const esquemaWs = esquemaHttp === 'http' ? 'ws' : 'wss';
 
 // CSP. Next inyecta scripts en línea para hidratar, y sin nonce por petición hace falta 'unsafe-inline' en script-src.
-// Mercado Pago se declara para cuando se active el cobro en línea (SDK, imágenes y redirección al checkout).
+// No hay pasarela de pago ni iframes: solo el propio sitio y el proyecto Supabase (API, Storage y Realtime).
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://sdk.mercadopago.com${esDesarrollo ? " 'unsafe-eval'" : ''}`,
+  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ''}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: https://${supabaseHost} https://*.mlstatic.com https://*.mercadopago.com`,
+  `img-src 'self' data: blob: ${esquemaHttp}://${supabaseHost}`,
   "font-src 'self' data:",
-  `connect-src 'self' https://${supabaseHost} wss://${supabaseHost} https://api.mercadopago.com https://*.mercadopago.com${esDesarrollo ? ' ws://localhost:*' : ''}`,
-  "frame-src https://*.mercadopago.com https://*.mercadopago.com.ar",
-  "form-action 'self' https://*.mercadopago.com https://*.mercadopago.com.ar",
+  `connect-src 'self' ${esquemaHttp}://${supabaseHost} ${esquemaWs}://${supabaseHost}${esDesarrollo ? ' ws://localhost:*' : ''}`,
+  "frame-src 'none'",
+  "form-action 'self'",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "object-src 'none'",

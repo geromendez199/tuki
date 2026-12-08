@@ -11,7 +11,7 @@ Los locales, precios y personas de ejemplo son ficticios; las referencias geogr�
 - Solo web (Safari en iPhone, Chrome en Android, escritorio). No hay app nativa.
 
 ## Cómo se cobra
-**Mercado Pago está fuera de alcance.** La seña y el saldo se pagan por **transferencia o en efectivo** directamente al local, y el equipo los registra a mano desde `/panel/turnos`. Un turno con seña queda "esperando seña" **60 minutos** y después se libera. La ruta `/api/pagos/mercadopago` es un resto del diseño anterior y responde 503 sin credenciales.
+**Mercado Pago está fuera de alcance.** La seña y el saldo se pagan por **transferencia o en efectivo** directamente al local, y el equipo los registra a mano desde `/panel/turnos`. Un turno con seña queda "esperando seña" **60 minutos** y después se libera.
 
 ## Stack
 Next.js 16 (App Router) + TypeScript + Tailwind CSS, npm workspaces, Supabase (PostgreSQL 17, RLS, RPC `security definer`, `pg_cron`).
@@ -33,7 +33,7 @@ npm run lint                            # core y web
 npm run typecheck                       # tipos de core y web
 npm test                                # pruebas de dominio (packages/core)
 npm run build                           # compila apps/web
-npm run e2e -w @tuki/web                # flujo de reserva con Playwright, contra un mock de Supabase (apps/web/e2e/)
+npm run e2e -w @tuki/web                # e2e y CSP con Playwright (build de producción) contra un mock de Supabase (apps/web/e2e/)
 ```
 
 Base de datos (PostgreSQL 17, base vacía). La CI hace lo mismo:

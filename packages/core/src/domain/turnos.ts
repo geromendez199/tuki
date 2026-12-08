@@ -1,4 +1,5 @@
-import type { Centavos } from './money';
+// Montos en centavos enteros (nunca flotantes).
+type Centavos = number;
 
 // Espejo de las reglas que ya aplica el servidor. El cliente solo las usa para
 // mostrar; la autoridad sigue siendo la base (EXCLUDE + funciones security definer).

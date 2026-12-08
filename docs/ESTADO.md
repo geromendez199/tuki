@@ -9,7 +9,7 @@
 ### Cobro y seña
 - **Mercado Pago está fuera de alcance.** Solo transferencia y efectivo. La seña y el saldo los registra a mano el equipo del local desde `/panel/turnos`.
 - **Plazo de seña: 60 minutos** (antes 15). Migración `20261208080000_plazo_sena_60_minutos`, aplicada al remoto (`eikipkjfbwibdullbjrh`) y mergeada a `main` en el commit `8c01812`. El hold de checkout sigue siendo de 7 minutos.
-- Resto de Mercado Pago en el código, **sin uso y a decidir si se borra**: ruta `/api/pagos/mercadopago` (responde 503 sin credenciales), `packages/core/src/domain/pagos.ts` y variables `MERCADOPAGO_*` en `.env.example`. Las secciones que describen el webhook como pendiente de credenciales quedan como historial.
+- **Integración con Mercado Pago retirada (08/12/2026):** se borraron la ruta `/api/pagos/mercadopago`, `packages/core/src/domain/pagos.ts` (y su test), `mercadoPagoConfigurado`, las variables `MERCADOPAGO_*` de `.env.example` y los dominios de Mercado Pago de la CSP. Queda en la base la función `registrar_pago_mercadopago` y el valor `mercado_pago`/`mercadopago` en los medios de cobro: son del modelo de datos (las migraciones aplicadas no se editan) y no tienen integración; un local puede cargar el alias de su cuenta como dato de cobro manual.
 
 ### Base de datos
 - **35 migraciones** en `supabase/migrations/`. El remoto tiene las 35 (verificado el 08/12/2026 con `list_migrations`; las versiones del remoto llevan otro número de fecha pero el mismo nombre).
@@ -31,7 +31,8 @@ Cuatro chequeos, en push a `main` y `claude/**` y en pull requests:
 3. **Base de datos (PostgreSQL 17)**: aplica las 35 migraciones en orden, corre las pruebas SQL (`reservas`, `fase_1_1`, `acceso_dni`, `fase_2_producto`, `ciudades_paises`, `clave_dni`, `cuentas_dni_servidor`, `turnos_fijos`) y las dos pruebas de concurrencia (`concurrencia_hold.sh`, `concurrencia_torneo.sh`). Con el pulido se suma `limpieza_datos_prueba.sql` (termina en ROLLBACK).
 4. **Tipos generados al día**: regenera `database.types.ts` contra la base de CI y lo compara con el commiteado, normalizando el formato con prettier.
 
-El pulido también agrega `.github/workflows/cron-avisos.yml` (dispara `/api/avisos/enviar` cada 10 minutos), que no existe en `main` todavía.
+`.github/workflows/cron-avisos.yml` (dispara `/api/avisos/enviar`) queda **solo manual** (`workflow_dispatch`, sin `schedule`) hasta que haya proveedor de avisos y secretos; el archivo explica cómo reactivarlo.
+5. **e2e (opcional)**: `npm run e2e -w @tuki/web` en CI con el mock de Supabase, sin red externa (ver más abajo).
 
 ### Qué existe
 - Cliente (`/`), equipo del local (`/panel`) y administración (`/admin`), todo web. **No hay app nativa ni Expo.**
@@ -41,8 +42,17 @@ El pulido también agrega `.github/workflows/cron-avisos.yml` (dispara `/api/avi
 - `apps/web/e2e/reserva.spec.ts`, con `npm run e2e -w @tuki/web`. Recorre `/explorar` → local → horario → datos → comprobante → cancelar por código, en 360 px y 1280 px, y además "horario ya reservado" y "código inexistente". 6 pruebas, todas pasan.
 - **Corre contra un mock de Supabase** (`apps/web/e2e/mock-supabase.mjs`, estado en memoria, datos ficticios), no contra la base real: no hay Docker ni PostgREST en el entorno de desarrollo y no se crean datos en producción. Prueba que las pantallas, los formularios y las acciones del servidor encadenan bien; **no prueba las reglas del servidor** (plazo de 60 minutos, solapamientos, permisos), que cubren las pruebas SQL. No está en la CI.
 
+### Limpieza previa al merge del pulido (08/12/2026)
+- **CSP verificada con build de producción** (`next build` + `next start`, no dev). `apps/web/e2e/csp.spec.ts` recorre 13 rutas en 360 px y 1280 px y falla ante cualquier error de consola o violación de CSP; contra el mock da 34/34. Aparte, una sonda contra el proyecto Supabase real (solo lectura): REST 200, Auth 200, WebSocket de Realtime abre, imagen de Storage sin violación, `next/image` acepta URLs firmadas de Storage y rechaza hosts ajenos, y Figtree sale de `/_next/static/media` (propio sitio). La CSP deriva el esquema de la URL configurada: `https`/`wss` con Supabase real, `http`/`ws` solo con una URL `http` (el mock).
+- `soyAdmin()` ya no llama a la RPC sin sesión (evita un 401 en la consola de `/admin`).
+- **Texto de cobro** en `reservar/turno`: una sola copia, la visible (se quitó el `span sr-only` duplicado). Se borró también `textoCobro`, que quedó sin usos.
+- **`fase_1_1.sql`**: etiqueta y aserción pasan a 60 minutos (`> 59 minutes`), por el cambio de regla de la migración `20261208080000`.
+- **nodemailer 7.0.13 → 10.6.5**: `npm audit` pasó de 1 vulnerabilidad alta a 0. `lib/correo.ts` no cambió; se probó contra un SMTP local de mentira (envío con asunto, destinatario y cuerpo correctos, y `sin_configurar` sin variables). `.env.example` perdió `SMTP_FROM` (el código lee `MAIL_FROM`).
+- **Código muerto borrado** (nadie lo importaba salvo su propio test): `domain/barrios.ts`, `domain/clock.ts`, `domain/cuenta.ts`, `domain/money.ts` (el tipo `Centavos` pasó a `domain/turnos.ts`), `crearReserva` en `backend/reservas.ts` y los tests de esos archivos. Las pruebas de dominio pasaron de 27 a 14 por eso. `clock.ts` fijaba la zona de Rafaela y no soportaba Madrid; se borró en vez de corregirlo porque nada lo usaba (la zona sale de `cities.zona_horaria`). Siguen en `domain/turnos.ts` funciones sin uso en la app (`seSolapan`, `grillaInicios`, `reservaPendienteVigente`, `minutosParaVencer`), cubiertas por sus tests; solo se usa el tipo `EstadoReserva`.
+
 ### Qué no se probó
-- Celulares reales, Safari en iPhone y Chrome en Android.
+- Celulares reales, Safari en iPhone y Chrome en Android. El e2e usa Chromium de escritorio con viewport de 360 px.
+- Las pruebas SQL se corrieron en PostgreSQL 16.15 local (el entorno no tiene 17); la CI usa 17.
 - Auditoría visual en anchos de 320 a 2560 px.
 - Avisos por email o WhatsApp: no hay proveedor definido (SMTP o solo WhatsApp).
 - El remoto no tenía locales activos al verificar el sitemap, así que no se probó con slugs reales.
@@ -126,7 +136,7 @@ Tablas `public` del modelo anterior: `auditoria_admin`, `caso_eventos`, `caso_it
 | `pgcrypto` | extensions | 1.3 | Conservar |
 | `uuid-ossp` | extensions | 1.1 | Conservar o retirar si nada la usa |
 | `pg_stat_statements` | extensions | 1.11 | Conservar |
-| `supabase_vault` | vault | 0.3.2 | Conservar (token de Mercado Pago) |
+| `supabase_vault` | vault | 0.3.2 | Conservar |
 | `pg_trgm` | public | 1.6 | Decidir (búsqueda tolerante de locales) |
 | `pg_net` | public | 0.20.4 | Propuesta: retirar. Ningún objeto del esquema nuevo la usa; confirmar antes |
 | `postgis` | extensions | 3.3.7 | Propuesta: retirar. Latitud y longitud son `numeric` en `venues`; confirmar antes |
@@ -160,7 +170,7 @@ Ninguna opción se ejecutó. Ninguna migración se aplicó al remoto.
 | Bloqueo | Efecto | Qué hace falta |
 |---|---|---|
 | Migraciones no aplicadas al remoto | El remoto sigue con el esquema de delivery (`public` y `ops`) | Autorización explícita, `pg_dump` previo y elección de plan (baseline o in-place) |
-| Mercado Pago (seña) | No hay cobro en línea. Las reservas nacen en `pending_payment` o `hold` y vencen | Credenciales en Vault o Edge Function. Hasta entonces, la UI debe decir que la seña no se cobra en línea |
+| Cobro en línea de la seña (descartado) | No hay cobro en línea. Las reservas nacen en `pending_payment` o `hold` y vencen | Descartado el 08/12/2026: la seña se registra a mano. La UI dice que la seña no se cobra en línea |
 | Worker de avisos | `notification_outbox` se llena, pero ningún proceso envía correos ni push | Definir proveedor (SMTP o servicio) y desplegar el worker que usa `reclamar_notificaciones` |
 | Textos legales | Sin redactar | Los redacta el dueño |
 | Extensiones `pg_net`, `postgis`, `pg_trgm` | Decisión pendiente | Ver inventario |
@@ -221,7 +231,7 @@ Pendiente: archivar las 57 migraciones viejas en `supabase/migrations/_legacy/` 
 - **B5 código y WhatsApp**: `/reserva/[codigo]` muestra el código, los datos del turno y el mensaje para copiar. Sin emojis.
 - **B6 cancelación por código**: `cancelar_reserva` valida plazo y estado en el servidor.
 - **B7 pago**: adaptador sin cobro (`lib/pagos.ts`). La leyenda "La seña no se cobra en línea; el local te confirma el pago." aparece en el formulario y en la confirmación.
-- **B8 webhook Mercado Pago**: `/api/pagos/mercadopago` verifica la firma (HMAC-SHA256). Sin `MERCADOPAGO_*` y `SUPABASE_SERVICE_ROLE_KEY` responde 503 `pendiente_de_credenciales`. El registro de pagos no se procesa todavía.
+- **B8 webhook de pagos**: ruta retirada el 08/12/2026 (el cobro en línea quedó fuera de alcance).
 - **C1 correo**: `lib/correo.ts` con nodemailer por variables SMTP. Si faltan variables devuelve `sin_configurar` y no falla.
 - **C2 worker de avisos**: `/api/avisos/enviar` reclama la cola `notification_outbox` (service_role) y envía. Sin `AVISOS_SECRET` y `SUPABASE_SERVICE_ROLE_KEY` responde 503. Probado: 503 con `faltan` correcto.
 
@@ -242,7 +252,7 @@ Verificación general: `npm run typecheck` ok; `npm test` 23/23; `npm run build`
 - Limpieza reversible: `supabase/tests/limpieza_datos_prueba.sql`. **No ejecutada.** Termina en ROLLBACK; se ejecuta solo con autorización.
 
 ### Pendiente (no hecho)
-- **Mercado Pago:** cobro real, preferencias, procesamiento del webhook y registro en `payments`. Falta `MERCADOPAGO_ACCESS_TOKEN` y `MERCADOPAGO_WEBHOOK_SECRET`.
+- **Cobro en línea:** descartado el 08/12/2026. La seña se paga por transferencia o efectivo y se registra a mano.
 - **Correo real:** falta `SMTP_PASS` (contraseña de aplicación de Gmail) en `.env.local` y en Vercel. El envío no se probó con credenciales reales. Falta también el disparador (cron externo) y `AVISOS_SECRET` y `SUPABASE_SERVICE_ROLE_KEY` en Vercel.
 - **C3 `/mis-turnos`:** requiere cuenta. No se verificó Supabase Auth (email/contraseña o enlace). No hecho.
 - **C4 reseñas (`calificar_reserva`):** no hecho; depende de `/mis-turnos`.
@@ -492,7 +502,7 @@ Alcance ampliado por el dueño: Argentina y España, y después el mundo. La per
 - Migración `20261206110000_paises_ciudades.sql`: `cities` agrega `pais` (AR|ES), `moneda` (ARS|EUR), `zona_horaria` y la restricción `cities_pais_moneda`. Alta de Madrid (Comunidad de Madrid, ES, EUR, Europe/Madrid). `venues.medios_cobro` (1 a 3 de `mercadopago`, `transferencia`, `efectivo`; por defecto `{mercadopago}`). Locales de ciudades ES: `{transferencia,efectivo}`.
 - Migración `20261206120000_zonas_en_listados.sql`: `consultar_reserva`, `enlace_turno_publico`, `listar_torneos(…, p_ciudad_slug)` y `listar_busquedas(…, p_ciudad_slug)` devuelven zona y moneda, y filtran por ciudad.
 - Web: ruta `/ciudad` (paso 1 país, paso 2 ciudad desde la tabla `cities`), `/ciudad/elegir` valida el slug contra ciudades activas y guarda la cookie `tuki_ciudad`. Las páginas de turnos redirigen a `/ciudad` si no hay cookie (`ciudadOIr`). Fechas, horas e importes usan la zona y la moneda de la ciudad del local (`fechaHoraLocal`, `importe`). El aviso por email usa la zona del local.
-- Textos de cobro según medios (`textoCobro`): en España no se menciona Mercado Pago.
+- Textos de cobro según medios: en España se habla solo de transferencia y efectivo (función `textoCobro`, eliminada el 08/12/2026 por no tener usos; hoy toda la UI dice que la seña no se cobra en línea).
 
 ### Pruebas (local, base limpia, todas las migraciones en orden)
 Todas rc=0: `entorno_local.sql`, migraciones en orden, `reservas.sql`, `acceso_dni.sql`, `clave_dni.sql`, `cuentas_dni_servidor.sql`, `ciudades_paises.sql` (6 aserciones), `fase_2_producto.sql`, `fase_1_1.sql`. Web: `npm run typecheck` rc=0, `npm test` rc=0 (`# fail 0`), `npm run build` rc=0.
@@ -908,10 +918,10 @@ Aplicadas al proyecto remoto, una por una, después de probarlas en transacción
 
 ## Pulido previo a producción (rama `claude/optimistic-wright-bd9wd9`, sin merge)
 - **CI:** aplica las 34 migraciones en bucle (una nueva se cubre sola) y corre las 9 pruebas SQL, incluidas `ciudades_paises`, `clave_dni`, `cuentas_dni_servidor`, `turnos_fijos` y `limpieza_datos_prueba` (termina en ROLLBACK). Nuevo paso `npm run lint` (core y web). Probado localmente en PostgreSQL 16: 34 migraciones y 9 pruebas, todas exit 0. CI usa PostgreSQL 17; esa corrida queda para GitHub.
-- **Configuración:** TypeScript `^5.9.3` en core y web. `npm run lint` en la raíz (agrega `packages/core/eslint.config.mjs`). Headers de seguridad y CSP en `apps/web/next.config.ts` (única fuente); `vercel.json` de la raíz eliminado y `apps/web/vercel.json` queda con la config de build. La CSP usa `'unsafe-inline'` en `script-src` (Next sin nonce) y declara Mercado Pago para cuando se active. Sin violaciones en `/`, `/reservar`, `/torneos`, `/ingresar`, `/panel`, `/admin` a 390 y 1280 px. No se probó con Mercado Pago real.
+- **Configuración:** TypeScript `^5.9.3` en core y web. `npm run lint` en la raíz (agrega `packages/core/eslint.config.mjs`). Headers de seguridad y CSP en `apps/web/next.config.ts` (única fuente); `vercel.json` de la raíz eliminado y `apps/web/vercel.json` queda con la config de build. La CSP usa `'unsafe-inline'` en `script-src` (Next sin nonce) ; los dominios de Mercado Pago se quitaron el 08/12/2026. Sin violaciones en `/`, `/reservar`, `/torneos`, `/ingresar`, `/panel`, `/admin` a 390 y 1280 px. No se probó con Mercado Pago real.
 - **Seguridad:** `/api/avisos/enviar` compara el secreto en tiempo constante (`lib/secreto.ts`) y responde 401 si no está configurado o no coincide. `/api/cuenta/*` limita a 10 intentos por minuto por IP (`lib/rate-limit.ts`, 429 con `Retry-After`). Límite: la memoria es por instancia serverless, así que el tope real es por instancia; el bloqueo por clave fallida de la base no cambia.
 - **Avisos:** `.github/workflows/cron-avisos.yml` dispara el worker cada 10 min (GitHub no baja de 5). Requiere el secreto `AVISOS_SECRET` y la variable `AVISOS_URL` del repo. `.env.example` documenta `AVISOS_SECRET` y `MAIL_FROM` (obligatoria: `lib/correo.ts` no lee `SMTP_FROM`).
-- **Mercado Pago:** el webhook verifica firma, consulta el pago real a la API, y llama `registrar_pago_mercadopago` (idempotente por `payment:<id>:<status>`). La reserva se identifica con `external_reference` = id de la reserva: **la preferencia de cobro que se cree después debe fijarlo.** Sin credenciales sigue en 503. No se probó contra Mercado Pago (no hay credenciales ni preferencia de cobro). Traducción de estados y montos en `packages/core/src/domain/pagos.ts` con pruebas.
+- **Cobro en línea:** la integración con Mercado Pago (webhook, traducción de estados) se retiró el 08/12/2026; ver "Estado vigente".
 - **Caché:** ficha del local (60 s), extras (60 s), categorías (10 min), fotos y logo (15 min, las URLs firmadas duran 1 h) con `unstable_cache`. Los horarios disponibles y el flujo de reserva (`obtenerLocalActual`) no se cachean. Un cambio del local tarda hasta ese tiempo en verse. `/explorar` es solo una redirección a `/reservar`. Las páginas públicas ya cargaban datos en el servidor; la ficha tenía tres esperas en fila y ahora van en paralelo.
 - **Imágenes:** fotos y logo del local con `next/image` (`remotePatterns` para `/storage/v1/object/sign/**` del proyecto Supabase). Logos `tuki-logo.svg` y `tuki-wordmark.svg`: 19,3 KB a 11,7 KB redondeando decimales de paths (diferencias solo en bordes antialiasados). No se llega a <4 KB sin redibujar. Los 3 SVG de categorías ya usan solo `#002D69` y `#FFE374`, sin fondo, pero pesan 76 a 98 KB (potrace); sin optimizar.
 - **Modularización:** `lib/api/panel.ts` ahora re-exporta `lib/api/panel/{base,turnos,caja,local,clientes}.ts`. Los helpers internos quedaron exportados desde cada módulo.

@@ -2,9 +2,17 @@ name: Avisos (outbox)
 
 # Drena notification_outbox llamando al worker de la web. GitHub Actions no programa por debajo de 5 minutos y puede demorar.
 # Requiere: secreto AVISOS_SECRET (el mismo valor que en Vercel) y variable de repositorio AVISOS_URL (p. ej. https://tuki-app.com.ar).
+#
+# DESACTIVADO A PROPÓSITO: hoy solo corre a mano (workflow_dispatch). Todavía no hay proveedor de avisos (SMTP o WhatsApp)
+# ni los secretos configurados, así que un cron solo generaría corridas vacías.
+# Para reactivarlo:
+#   1. Definir el proveedor de avisos y cargar SMTP_* y AVISOS_SECRET en Vercel (ver .env.example).
+#   2. Cargar el mismo AVISOS_SECRET como secreto del repositorio y AVISOS_URL como variable de repositorio.
+#   3. Probar una corrida manual (Actions > Avisos (outbox) > Run workflow) y confirmar HTTP 200.
+#   4. Agregar de nuevo, bajo `on:`, el bloque:
+#        schedule:
+#          - cron: '*/10 * * * *'
 on:
-  schedule:
-    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 concurrency:

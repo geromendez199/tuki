@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './base';
 
 const MOCK = 'http://127.0.0.1:54399';
 

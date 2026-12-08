@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // e2e del flujo de reserva contra un servidor que imita la API de Supabase (e2e/mock-supabase.mjs).
-// La app corre en modo desarrollo porque NEXT_PUBLIC_SUPABASE_URL se lee en tiempo de ejecución ahí (en `next build` queda fijada).
+// La app corre como en producción (`next build` + `next start`) para probar la CSP real; NEXT_PUBLIC_SUPABASE_URL se fija en el build,
+// por eso el build también recibe el mock. Escribe en .next: no correr en paralelo con `next dev`.
 const MOCK = 54399;
 const WEB = 3100;
 
@@ -31,9 +32,9 @@ export default defineConfig({
       reuseExistingServer: false,
     },
     {
-      command: `npx next dev -p ${WEB} -H 127.0.0.1`,
+      command: `npm run build && npx next start -p ${WEB} -H 127.0.0.1`,
       url: `http://127.0.0.1:${WEB}/reservar`,
-      timeout: 120_000,
+      timeout: 300_000,
       env: {
         NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${MOCK}`,
         NEXT_PUBLIC_SUPABASE_KEY: 'sb_publishable_clave_de_prueba_e2e',

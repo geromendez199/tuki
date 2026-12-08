@@ -79,6 +79,9 @@ export type EstadoLocalAdmin = 'pendiente' | 'activo' | 'suspendido';
 
 /** ¿Es admin_general la sesión actual? Sin sesión la RPC responde permiso denegado (42501): devolvemos false. */
 export async function soyAdmin(): Promise<boolean> {
+  // Sin sesión no hay nada que preguntar: evita un 401 en la consola del navegador. El permiso real lo sigue decidiendo la RPC.
+  const { data: sesion } = await supabase.auth.getSession();
+  if (!sesion.session) return false;
   const { data, error } = await supabase.rpc('admin_soy_admin_general');
   if (error) {
     if (error.code === '42501') return false;
