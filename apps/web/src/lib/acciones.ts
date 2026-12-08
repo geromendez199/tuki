@@ -1,5 +1,6 @@
 'use server';
 
+import { normalizarTelefono } from '@tuki/core/src/domain/telefono';
 import { redirect } from 'next/navigation';
 import { cancelarReserva, confirmarHold, crearHold, reprogramarReserva } from '@tuki/core/src/backend/reservas';
 import { mensajeReserva } from '@/lib/reservas-web';
@@ -17,7 +18,9 @@ export async function reservarAccion(formData: FormData): Promise<void> {
   const recurso = texto(formData, 'recurso');
   const inicia = texto(formData, 'inicia');
   const nombre = texto(formData, 'nombre');
-  const telefono = texto(formData, 'telefono');
+  const telefonoCrudo = texto(formData, 'telefono');
+  // La base guarda "+" y 8 a 15 dígitos: se limpian espacios, guiones y paréntesis antes de validar.
+  const telefono = normalizarTelefono(telefonoCrudo) ?? '';
   const email = texto(formData, 'email');
   const slug = texto(formData, 'slug');
   const sesion = texto(formData, 'sesion');
@@ -31,7 +34,7 @@ export async function reservarAccion(formData: FormData): Promise<void> {
 
   if (!UUID.test(recurso) || !ISO.test(inicia)) volver('Elegí un horario de nuevo.');
   if (nombre.length < 2) volver('Escribí tu nombre.');
-  if (!/^\+?[0-9 ()-]{8,20}$/.test(telefono)) volver('Escribí un WhatsApp válido, con código de área.');
+  if (!telefono) volver('Escribí un WhatsApp válido, con código de área.');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) volver('Revisá el email.');
 
   let codigo: string;

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { agregarMiembro, cambiarRolMiembro, listarEquipo, quitarMiembro } from '@/lib/api/panel';
-import { validarDni } from '@/lib/cuenta-dni';
+import { clasificarDocumento, normalizarDocumento } from '@tuki/core/src/domain/documento';
 import { ErrorPanel, type MiembroEquipo } from '@/types/panel';
 import { BOTON_PRIMARIO, BOTON_SECUNDARIO, CAMPO, ETIQUETA } from './datos';
 
@@ -80,7 +80,7 @@ export function EquipoLocal({ venueId }: { venueId: string }) {
 
   async function invitar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const valido = validarDni(dni);
+    const valido = clasificarDocumento(normalizarDocumento(dni))?.valor ?? null;
     if (!valido) {
       setErrorDni('Escribí un DNI argentino (7 u 8 números), un DNI español o un NIE válido.');
       return;

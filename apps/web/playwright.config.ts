@@ -41,7 +41,7 @@ export default defineConfig({
       reuseExistingServer: !!process.env.E2E_REUSAR,
     },
     {
-      command: `npm run build && npx next start -p ${WEB} -H 127.0.0.1`,
+      command: `npm run build && rm -rf .next/cache/fetch-cache && npx next start -p ${WEB} -H 127.0.0.1`,
       url: `http://127.0.0.1:${WEB}/reservar`,
       timeout: 300_000,
       env: {

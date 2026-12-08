@@ -1,4 +1,5 @@
 // Capa de servicios del panel del local: ver ./base.ts para el contrato general (RLS, RPC security definer, solo navegador).
+import { normalizarTelefono } from '@tuki/core/src/domain/telefono';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { fechaDeInstante, horaLocal, minutosLocales } from '@/lib/publico';
 import { EstadoTurno, FichaLocal, HorarioLibre, MedioCobro, NuevoTurno, Turno, TurnoFijo, Bloqueo, ErrorPanel } from '@/types/panel';
@@ -105,11 +106,13 @@ export async function listarHorarios(ficha: FichaLocal, canchaId: string, fecha:
 export async function crearTurno(ficha: FichaLocal, datos: NuevoTurno): Promise<Turno> {
   const nombre = datos.cliente.trim();
   if (nombre.length < 2) throw new ErrorPanel('Escribí el nombre de quien reserva.', 'validacion');
+  const telefono = datos.telefono.trim() ? normalizarTelefono(datos.telefono) : '';
+  if (telefono === null) throw new ErrorPanel('El teléfono tiene que llevar código de área y de 8 a 15 números, por ejemplo +54 9 3492 44-5555.', 'validacion');
   const { data, error } = await supabase.rpc('crear_reserva', {
     p_resource_id: sinValor<string>(datos.canchaId),
     p_inicia_en: datos.iniciaEn,
     p_nombre: nombre,
-    p_telefono: datos.telefono.trim() || undefined,
+    p_telefono: telefono || undefined,
     p_duracion_minutos: datos.duracionMinutos,
   });
   if (error) throw aErrorPanel(error);
@@ -239,12 +242,14 @@ export async function crearTurnoFijo(ficha: FichaLocal, d: DatosTurnoFijo): Prom
   const nombre = d.cliente.trim();
   if (nombre.length < 2) throw new ErrorPanel('Escribí el nombre de quien reserva.', 'validacion');
   if (d.telefono.trim() === '') throw new ErrorPanel('Para un turno fijo hace falta un teléfono de contacto.', 'validacion');
+  const telefono = normalizarTelefono(d.telefono);
+  if (telefono === null) throw new ErrorPanel('El teléfono tiene que llevar código de área y de 8 a 15 números, por ejemplo +54 9 3492 44-5555.', 'validacion');
   const { data, error } = await supabase.rpc('crear_reserva_recurrente', {
     p_resource_id: d.canchaId,
     p_dia_semana: diaDeLaSemana(d.fecha),
     p_inicio_min: minutosLocales(new Date(d.iniciaEn), ficha.zonaHoraria),
     p_nombre: nombre,
-    p_telefono: d.telefono.trim(),
+    p_telefono: telefono,
     p_semanas: d.semanas,
     p_fecha_inicio: d.fecha,
   });

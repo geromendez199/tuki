@@ -178,8 +178,8 @@ async function cargarFks(c) {
   if (fks) return fks;
   const r = await c.query(`
     select c.conrelid::regclass::text as t, c.confrelid::regclass::text as r,
-      (select array_agg(a.attname order by k.ord) from unnest(c.conkey) with ordinality k(n, ord) join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.n) as cols,
-      (select array_agg(a.attname order by k.ord) from unnest(c.confkey) with ordinality k(n, ord) join pg_attribute a on a.attrelid = c.confrelid and a.attnum = k.n) as refcols
+      (select array_agg(a.attname::text order by k.ord) from unnest(c.conkey) with ordinality k(n, ord) join pg_attribute a on a.attrelid = c.conrelid and a.attnum = k.n) as cols,
+      (select array_agg(a.attname::text order by k.ord) from unnest(c.confkey) with ordinality k(n, ord) join pg_attribute a on a.attrelid = c.confrelid and a.attnum = k.n) as refcols
       from pg_constraint c where c.contype = 'f' and c.connamespace = 'public'::regnamespace`);
   const limpio = (s) => s.replace(/^public\./, '').replace(/"/g, '');
   fks = r.rows.map((x) => ({ ...x, t: limpio(x.t), r: limpio(x.r) }));
@@ -442,6 +442,7 @@ const servidor = createServer((req, res) => {
         return json(res, { filas: r.rows ?? [] });
       }
       const cuerpo = texto ? JSON.parse(texto) : {};
+      if (process.env.SHIM_LOG) console.log('[shim]', req.method, req.url.slice(0, 160), texto.slice(0, 200));
       if (url.pathname.startsWith('/auth/v1/')) return await auth(req, res, url, cuerpo);
       ctx = contexto(req);
       const rp = url.pathname.match(/^\/rest\/v1\/rpc\/([A-Za-z0-9_]+)$/);

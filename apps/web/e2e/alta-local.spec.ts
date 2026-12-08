@@ -1,8 +1,9 @@
 import { expect, test } from './base';
 
 const BD = 'http://127.0.0.1:54399';
-const SLUG = 'cancha-del-parque-e2e';
-const DNI = '30123456';
+// Cada proyecto (móvil, escritorio) usa su propio local y su propia persona: la caché de datos de Next (60 s) se indexa por slug.
+let SLUG = '';
+let DNI = '';
 const CLAVE = '482915';
 
 function manana(): string {
@@ -11,7 +12,10 @@ function manana(): string {
 
 test.describe.configure({ mode: 'serial' });
 
-test.beforeAll(async () => {
+test.beforeAll(async ({}, info) => {
+  const movil = info.project.name.startsWith('movil');
+  SLUG = movil ? 'cancha-del-parque-movil' : 'cancha-del-parque-escritorio';
+  DNI = movil ? '30123457' : '30123456';
   const r = await fetch(`${BD}/__reset`, { method: 'POST' });
   expect(r.ok).toBe(true);
 });
@@ -53,6 +57,11 @@ test('alta de un local de punta a punta, reserva de un jugador, seña a mano y c
   await page.getByRole('button', { name: 'Guardar datos de cobro' }).click();
   await expect(page.getByText(/guardad/i).first()).toBeVisible();
 
+  // Seña del 30 % del total.
+  await page.getByLabel('Porcentaje del total que se paga al reservar').fill('30');
+  await page.getByRole('button', { name: 'Guardar seña' }).click();
+  await expect(page.getByText(/guardad/i).first()).toBeVisible();
+
   // Antes de tener cancha y horarios no se puede publicar.
   await expect(page.getByRole('switch', { name: /Publicado en Tuki/ })).toBeDisabled();
 
@@ -67,15 +76,17 @@ test('alta de un local de punta a punta, reserva de un jugador, seña a mano y c
 
   // 5. Horarios: todos los días de 10:00 a 23:00.
   await page.getByRole('button', { name: 'Horarios', exact: true }).click();
-  const dias = page.locator('fieldset').filter({ has: page.getByLabel('Abierto') });
-  const cantidad = await dias.count();
+  const dias = page.locator('fieldset', { hasText: 'Abierto' });
+  await expect(dias).toHaveCount(7);
+  const cantidad = 7;
   for (let i = 0; i < cantidad; i++) {
     await dias.nth(i).getByLabel('Abierto').check();
     await dias.nth(i).locator('input[type="time"]').first().fill('10:00');
     await dias.nth(i).locator('input[type="time"]').nth(1).fill('23:00');
   }
   await page.getByRole('button', { name: 'Guardar horarios' }).click();
-  await expect(page.getByText(/guardad/i).first()).toBeVisible();
+  await expect(page.locator('p[role="alert"]')).toHaveCount(0);
+  await expect(page.getByText('Horarios guardados.', { exact: true })).toBeVisible();
 
   // 6. Tarifa nocturna.
   await page.getByRole('button', { name: 'Tarifas', exact: true }).click();
@@ -146,7 +157,17 @@ test('un jugador reserva; el equipo ve el turno, registra la seña a mano y qued
   // Caja: el movimiento aparece.
   await page.goto('/panel/caja');
   await expect(page.getByRole('heading', { name: 'Movimientos' })).toBeVisible();
-  await expect(page.getByText(/Julián Gómez|Seña/).first()).toBeVisible();
+  await expect(page.getByText('0 movimientos')).toBeVisible();
+  // La seña no es un movimiento de caja (se registra en el turno); el saldo sí: 70 % de $ 20.000.
+  await page.getByRole('button', { name: 'Registrar el primer cobro' }).click();
+  await page.getByLabel('Fecha del turno').fill(dia);
+  await page.getByLabel('Turno', { exact: true }).selectOption({ index: 0 });
+  await page.getByLabel('Monto').fill('14000');
+  await page.locator('#cobro-medio').selectOption('efectivo');
+  await page.locator('button[type="submit"]', { hasText: 'Registrar cobro' }).click();
+  await expect(page.getByText('Cobro registrado')).toBeVisible();
+  await expect(page.getByText('1 movimiento')).toBeVisible();
+  await expect(page.getByText('Saldo del turno').first()).toBeVisible();
 });
 
 test('un código que no existe muestra el aviso y no rompe', async ({ page }) => {

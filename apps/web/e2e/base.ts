@@ -15,7 +15,7 @@ export const test = base.extend<{ vigilante: void }>({
       page.on('pageerror', (e) => errores.push(`pageerror: ${e.message}`));
       await page.addInitScript(() => {
         document.addEventListener('securitypolicyviolation', (e) => {
-          console.error(`CSP: ${e.violatedDirective} bloqueó ${e.blockedURI || '(inline)'} en ${e.documentURI}`);
+          console.error(`CSP: ${e.violatedDirective} bloqueó ${e.blockedURI || "(inline)"} en ${e.documentURI} (origen: ${e.sourceFile}:${e.lineNumber}, muestra: ${(e.sample || "").slice(0, 80)})`);
         });
       });
       await use();
