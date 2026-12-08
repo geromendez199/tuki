@@ -49,18 +49,18 @@ test('alta de un local de punta a punta, reserva de un jugador, seña a mano y c
   await page.getByLabel('Barrio').fill('Centro');
   await page.getByLabel('Descripción').fill('Dos canchas de fútbol 5 con césped sintético.');
   await page.getByRole('button', { name: 'Guardar datos', exact: true }).click();
-  await expect(page.getByText(/Datos guardados|guardad/i).first()).toBeVisible();
+  await expect(page.getByText('Datos del local guardados.')).toBeVisible();
 
   // Cobro: transferencia con alias.
   await page.getByLabel('Medio de cobro').selectOption('transferencia');
   await page.getByLabel('Alias, CBU o cuenta').fill('cancha.parque.alias');
   await page.getByRole('button', { name: 'Guardar datos de cobro' }).click();
-  await expect(page.getByText(/guardad/i).first()).toBeVisible();
+  await expect(page.getByText('Datos de cobro guardados')).toBeVisible();
 
   // Seña del 30 % del total.
   await page.getByLabel('Porcentaje del total que se paga al reservar').fill('30');
   await page.getByRole('button', { name: 'Guardar seña' }).click();
-  await expect(page.getByText(/guardad/i).first()).toBeVisible();
+  await expect(page.getByText('Seña guardada: 30% del total')).toBeVisible();
 
   // Antes de tener cancha y horarios no se puede publicar.
   await expect(page.getByRole('switch', { name: /Publicado en Tuki/ })).toBeDisabled();
