@@ -23,11 +23,14 @@ export const ESTADO_CLASE: Record<EstadoTurno, string> = {
 export const MEDIO_ETIQUETA: Record<MedioCobro, string> = {
   efectivo: 'Efectivo',
   transferencia: 'Transferencia',
-  mercado_pago: 'Mercado Pago',
   tarjeta: 'Tarjeta',
 };
 
 export const MEDIOS = Object.keys(MEDIO_ETIQUETA) as MedioCobro[];
+
+/** Lo que se muestra cuando una seña no tiene medio de pago registrado: nunca se asume efectivo. */
+export const SIN_DATO = 'Sin dato';
+export const etiquetaMedio = (m: MedioCobro | null): string => (m ? MEDIO_ETIQUETA[m] : SIN_DATO);
 
 /** Etiqueta de un casillero de la grilla: Pendiente, Señado, Pagado o Confirmado. Siempre con texto, nunca solo color. */
 export function etiquetaCasillero(t: Turno): { texto: string; clase: string } {

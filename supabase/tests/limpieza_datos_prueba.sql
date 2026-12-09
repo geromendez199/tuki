@@ -12,7 +12,6 @@ union all select 'recursos', count(*) from resources r join venues v on v.id = r
 -- 2) Borrado en orden de dependencias (bookings antes que venues por las FK).
 delete from notification_outbox where booking_id in (select b.id from bookings b join venues v on v.id = b.venue_id where v.slug like 'demo-%' or v.nombre like 'Prueba %');
 delete from booking_extras where booking_id in (select b.id from bookings b join venues v on v.id = b.venue_id where v.slug like 'demo-%' or v.nombre like 'Prueba %');
-delete from payments where booking_id in (select b.id from bookings b join venues v on v.id = b.venue_id where v.slug like 'demo-%' or v.nombre like 'Prueba %');
 delete from bookings where venue_id in (select id from venues where slug like 'demo-%' or nombre like 'Prueba %');
 -- Recursos, horarios, tarifas y extras caen en cascada con venues (ON DELETE CASCADE).
 delete from venues where slug like 'demo-%' or nombre like 'Prueba %';

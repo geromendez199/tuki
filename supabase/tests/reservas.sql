@@ -106,21 +106,26 @@ begin
   perform pg_temp.afirma((select count(*) from public.venues) = 0, 'un local pendiente no es visible para el público');
 end $$;
 
--- Un usuario que no es del equipo no puede activar el local; la administración sí.
+-- Una persona que no es del equipo no puede publicar el local (cambiar_estado_local(uuid, boolean), la firma que usa la app).
 do $$
 begin
   set local role authenticated;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c"}', true);
   perform pg_temp.espera_error(
-    $q$select public.cambiar_estado_local((select v::uuid from ctx where k = 'venue'), 'activo')$q$, 'sin_permiso');
+    $q$select public.cambiar_estado_local((select v::uuid from ctx where k = 'venue'), true)$q$, 'permiso_denegado');
 end $$;
 
+-- Un local sin canchas ni horarios no se puede publicar, ni siquiera por quien lo administra (la plataforma incluida).
 do $$
 begin
   set local role authenticated;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d"}', true);
-  perform public.cambiar_estado_local((select v::uuid from ctx where k = 'venue'), 'activo');
+  perform pg_temp.espera_error(
+    $q$select public.cambiar_estado_local((select v::uuid from ctx where k = 'venue'), true)$q$, 'sin_canchas');
 end $$;
+
+-- Para seguir con las pruebas el local se deja activo (las canchas y los horarios se cargan en la sección 3).
+update public.venues set estado = 'activo' where id = (select v::uuid from ctx where k = 'venue');
 
 -- ---------------------------------------------------------------------------------------------
 -- 3. Recursos, horarios y tarifas (titular).
@@ -481,6 +486,15 @@ begin
     (select count(*) from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where booking_id = b.id and tipo = 'sena') = 1,
     'una seña sin autor sigue apareciendo');
 
+  -- Una seña sin medio de pago registrado figura "sin dato" (metodo_pago nulo), no como efectivo.
+  reset role;
+  update public.bookings set metodo_pago = null where id = b.id;
+  set local role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a"}', true);
+  select * into fila from public.caja_movimientos(vid, now() - interval '1 day', now() + interval '1 day') where booking_id = b.id and tipo = 'sena';
+  perform pg_temp.afirma(fila.metodo_pago is null and fila.monto_centavos = b.monto_sena_centavos,
+    'una seña sin medio registrado se informa sin dato, no como efectivo');
+
   -- Rango inválido.
   perform pg_temp.espera_error(
     format($q$select * from public.caja_movimientos('%s'::uuid, now(), now() - interval '1 day')$q$, vid), 'rango_invalido');
@@ -536,7 +550,7 @@ begin
   perform pg_temp.afirma(b.estado = 'pending_payment', 'con seña activa el turno nace pendiente de pago');
   perform pg_temp.espera_error(
     format($q$select public.cambiar_estado_reserva('%s'::uuid, 'completed')$q$, b.id), 'transicion_invalida');
-  perform public.registrar_sena(b.id, 'mercado_pago');
+  perform public.registrar_sena(b.id, 'transferencia');
   perform pg_temp.espera_error(
     format($q$select public.cambiar_estado_reserva('%s'::uuid, 'completed')$q$, b.id), 'turno_no_terminado');
 
@@ -692,8 +706,8 @@ begin
   perform pg_temp.afirma(
     (select count(*) from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
       where c.relrowsecurity and ns.nspname in ('public', 'privado')
-        and not exists (select 1 from pg_policy p where p.polrelid = c.oid)) = 6,
-    'advisors: son 6 las tablas con RLS sin políticas');
+        and not exists (select 1 from pg_policy p where p.polrelid = c.oid)) = 5,
+    'advisors: son 5 las tablas con RLS sin políticas (cliente_local, reportes, torneo_inscripciones, turno_enlaces, privado.clave_dni; webhook_events se borró con Mercado Pago)');
   perform pg_temp.afirma(not exists (
     select 1 from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
      where c.relrowsecurity and ns.nspname in ('public', 'privado')
@@ -703,6 +717,9 @@ begin
     'advisors: las tablas con RLS sin políticas no dan acceso directo a anon ni a authenticated');
   perform pg_temp.afirma(not has_function_privilege('anon', 'public.puntaje_local(uuid)', 'execute')
     and not has_function_privilege('authenticated', 'public.puntaje_local(uuid)', 'execute'), 'advisors: puntaje_local sin EXECUTE');
+  perform pg_temp.afirma(to_regprocedure('public.cambiar_estado_local(uuid, text)') is null
+    and to_regprocedure('public.cambiar_estado_local(uuid, boolean)') is not null,
+    'advisors: la sobrecarga cambiar_estado_local(uuid, text) ya no existe; queda la de publicar (uuid, boolean)');
   -- Toda función SECURITY DEFINER del esquema público tiene search_path vacío.
   perform pg_temp.afirma(not exists (
     select 1 from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace

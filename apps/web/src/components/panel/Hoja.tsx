@@ -34,7 +34,7 @@ export function Hoja({ abierta, onCerrar, titulo, children }: Props) {
 
   return (
     <div className="fixed inset-0 z-50">
-      <button type="button" aria-label="Cerrar" tabIndex={-1} onClick={onCerrar} className="absolute inset-0 bg-texto/30 backdrop-blur-md" />
+      <button type="button" aria-label="Cerrar" tabIndex={-1} onClick={onCerrar} className="absolute inset-0 bg-texto/40" />
       <div className="pointer-events-none absolute inset-0 flex items-end justify-center sm:items-center sm:p-6">
         <div
           ref={panelRef}

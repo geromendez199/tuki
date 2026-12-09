@@ -75,10 +75,11 @@ begin
   insert into ctx values ('norte', v_norte.id::text), ('sur', v_sur.id::text);
   reset role;
 
-  -- Activación: solo la plataforma.
+  -- Publicación (cambiar_estado_local(uuid, boolean)): quien no es del equipo no puede, y sin canchas ni horarios tampoco el titular.
   set local role authenticated;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000e5"}', true);
-  perform pg_temp.espera_error(format($q$select public.cambiar_estado_local('%s'::uuid, 'activo')$q$, v_sur.id), 'sin_permiso');
+  perform pg_temp.espera_error(format($q$select public.cambiar_estado_local('%s'::uuid, true)$q$, v_norte.id), 'permiso_denegado');
+  perform pg_temp.espera_error(format($q$select public.cambiar_estado_local('%s'::uuid, true)$q$, v_sur.id), 'sin_canchas');
   reset role;
   update public.venues set estado = 'activo' where id in (v_norte.id, v_sur.id);
 
@@ -172,7 +173,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------------------------------
--- 3. Seña: hold -> pending_payment; webhook aprobado confirma una sola vez (idempotencia).
+-- 3. Seña: hold -> pending_payment; el equipo del local la registra a mano (una sola vez).
 -- ---------------------------------------------------------------------------------------------
 do $$
 declare
@@ -192,46 +193,40 @@ begin
   insert into ctx values ('sena', c.id::text), ('sena_monto', monto::text);
   reset role;
 
-  -- Solo service_role registra pagos: un cliente no puede llamar al webhook.
+  -- La seña la registra a mano el equipo del local: quien reservó no puede registrarla.
   set local role authenticated;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000e2"}', true);
-  perform pg_temp.espera_error(
-    format($q$select public.registrar_pago_mercadopago('evt-x', 'pay-x', '%s'::uuid, 'aprobado', 200000)$q$, c.id),
-    'permission denied');
+  perform pg_temp.espera_error(format($q$select public.registrar_sena('%s'::uuid, 'transferencia')$q$, c.id), 'sin_permiso');
   reset role;
 
-  set local role service_role;
-  res := public.registrar_pago_mercadopago('evt-1', 'pay-1', c.id, 'aprobado', monto, '{"status":"approved"}');
-  perform pg_temp.afirma(res = 'confirmado', 'un pago aprobado por el monto exacto confirma la reserva');
-  res := public.registrar_pago_mercadopago('evt-1', 'pay-1', c.id, 'aprobado', monto, '{"status":"approved"}');
-  perform pg_temp.afirma(res = 'duplicado', 'el mismo id de evento debe ser duplicado');
+  set local role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000e1"}', true);
+  c := public.registrar_sena(c.id, 'transferencia');
+  perform pg_temp.afirma(c.estado = 'confirmed' and c.expires_at is null, 'registrar la seña confirma la reserva');
+  perform pg_temp.afirma(c.sena_cobrada_en is not null and c.metodo_pago = 'transferencia', 'la seña queda cobrada con su medio');
+  perform pg_temp.espera_error(format($q$select public.registrar_sena('%s'::uuid, 'transferencia')$q$, c.id), 'estado_no_valido');
   reset role;
-
-  perform pg_temp.afirma((select count(*) from public.payments where id_externo = 'pay-1') = 1, 'un solo pago registrado');
-  perform pg_temp.afirma((select count(*) from public.webhook_events where id_evento = 'evt-1') = 1, 'un solo evento registrado');
   perform pg_temp.afirma((select estado from public.bookings where id = c.id) = 'confirmed', 'la reserva queda confirmada');
-  perform pg_temp.afirma((select sena_cobrada_en is not null from public.bookings where id = c.id), 'la seña queda marcada como cobrada');
 end $$;
 
--- Monto que no coincide con la seña: se registra el pago pero no confirma la reserva.
+-- Mercado Pago ya no es un medio de pago: la base lo rechaza y la reserva sigue esperando la seña.
 do $$
 declare
   h public.bookings;
   c public.bookings;
-  res text;
 begin
   set local role authenticated;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000e2"}', true);
   h := public.crear_hold((select v::uuid from ctx where k = 'r_norte'), pg_temp.instante('2027-03-10', 1260), 'Clienta F', '+5493491000002');
   c := public.confirmar_hold(h.id);
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000e1"}', true);
+  perform pg_temp.espera_error(format($q$select public.registrar_sena('%s'::uuid, 'mercado_pago')$q$, c.id), 'bookings_metodo_pago_check');
   reset role;
-
-  set local role service_role;
-  res := public.registrar_pago_mercadopago('evt-2', 'pay-2', c.id, 'aprobado', 100, '{}');
-  reset role;
-  perform pg_temp.afirma(res = 'monto_no_coincide', 'un monto distinto de la seña no confirma');
   perform pg_temp.afirma((select estado from public.bookings where id = c.id) = 'pending_payment',
     'la reserva sigue esperando la seña');
+  perform pg_temp.afirma(to_regclass('public.payments') is null and to_regclass('public.webhook_events') is null
+    and to_regprocedure('public.registrar_pago_mercadopago(text, text, uuid, text, bigint, jsonb)') is null,
+    'no queda ni la integración ni sus tablas');
 end $$;
 
 -- ---------------------------------------------------------------------------------------------

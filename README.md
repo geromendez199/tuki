@@ -19,7 +19,7 @@ Next.js 16 (App Router) + TypeScript + Tailwind CSS, npm workspaces, Supabase (P
 ## Estructura
 - `apps/web/`: la app (`src/app/` solo rutas y pantallas; `src/lib/api/panel/` servicios del panel).
 - `packages/core/`: dominio, backend tipado, sistema de diseño.
-- `supabase/migrations/`: 35 migraciones versionadas. Una migración aplicada no se edita.
+- `supabase/migrations/`: 42 migraciones versionadas. Una migración aplicada no se edita.
 - `supabase/tests/`: entorno stub, pruebas SQL y dos pruebas de concurrencia.
 - `docs/`: estado, arquitectura, diseño, privacidad y presupuesto.
 

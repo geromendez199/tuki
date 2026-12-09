@@ -11,7 +11,7 @@ export type FilaMovimiento = {
   tipo: string;
   concepto: string;
   monto_centavos: number;
-  metodo_pago: string;
+  metodo_pago: string | null;
   creado_en: string;
   booking_id: string | null;
   bookings?: { contacto_nombre: string | null } | null;
@@ -26,7 +26,7 @@ export function aMovimiento(f: FilaMovimiento, zona: string, cliente?: string | 
     tipo: f.tipo as TipoMovimiento,
     concepto: f.concepto,
     cliente: f.contacto_nombre?.trim() || f.bookings?.contacto_nombre?.trim() || cliente || null,
-    medio: f.metodo_pago as MedioCobro,
+    medio: (f.metodo_pago as MedioCobro | null) ?? null,
     montoCentavos: Number(f.monto_centavos),
     turnoId: f.booking_id,
     turnoCancelado: f.turno_cancelado === true,

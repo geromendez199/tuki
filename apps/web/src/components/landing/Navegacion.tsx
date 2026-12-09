@@ -80,7 +80,7 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
   );
 
   return (
-    <header className="sticky top-0 z-50 border-b border-linea bg-fondo/70 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-linea bg-fondo">
       <div className="mx-auto flex h-16 w-full max-w-(--tuki-ancho-escritorio) items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Logo />
         <nav aria-label="Principal" className="hidden items-center gap-1 md:flex">
@@ -108,7 +108,7 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
 
       {/* Panel del menú móvil: cuando está cerrado queda inerte y fuera del orden de tabulación. */}
       <div
-        className={`grid overflow-hidden border-t border-linea bg-fondo/95 backdrop-blur-xl transition-[grid-template-rows,opacity] duration-500 ${CURVA} md:hidden ${
+        className={`grid overflow-hidden border-t border-linea bg-fondo transition-[grid-template-rows,opacity] duration-500 ${CURVA} md:hidden ${
           abierto ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
         }`}
       >

@@ -39,8 +39,10 @@ select pg_temp.espera_error('medios vacíos rechazados',
   $q$update public.venues set medios_cobro = '{}'::text[] where true$q$, 'venues_medios_cobro_check');
 
 insert into resultado
-select 'locales de Rafaela cobran con Mercado Pago', bool_and(medios_cobro = array['mercadopago']::text[]), ''
-from public.venues v join public.cities c on c.id = v.ciudad_id where c.slug = 'rafaela';
+select 'Mercado Pago ya no es medio de cobro de ningún local (ni se acepta)', not exists (select 1 from public.venues where 'mercadopago' = any(medios_cobro)), ''
+union all select 'medios de cobro por defecto: efectivo', (select column_default from information_schema.columns where table_schema = 'public' and table_name = 'venues' and column_name = 'medios_cobro') like '%efectivo%', '';
+select pg_temp.espera_error('mercadopago rechazado como medio de cobro',
+  $q$update public.venues set medios_cobro = array['mercadopago']::text[] where true$q$, 'venues_medios_cobro_check');
 
 select paso, case when ok then 'OK' else 'FALLO' end as estado, detalle from resultado order by paso;
 

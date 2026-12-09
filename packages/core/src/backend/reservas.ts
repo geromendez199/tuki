@@ -13,7 +13,7 @@ export interface SlotDisponible {
 }
 
 /** Medio de cobro que el local configuró. Solo viene mientras la seña está pendiente. */
-export type MedioCobroLocal = 'mercado_pago' | 'transferencia' | 'efectivo';
+export type MedioCobroLocal = 'transferencia' | 'efectivo';
 
 export interface ReservaCliente {
   codigo: string;

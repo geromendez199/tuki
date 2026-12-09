@@ -126,7 +126,7 @@ export interface LocalPublico {
   amenities: Record<string, boolean>;
   recursos: RecursoPublico[];
   ciudad: Ciudad;
-  /** Medios de cobro del local: mercadopago, transferencia, efectivo. */
+  /** Medios de cobro del local: transferencia, efectivo. */
   medios: string[];
   /** Horas antes del turno hasta las que el jugador puede cancelar o reprogramar. */
   cancelacionHoras: number;

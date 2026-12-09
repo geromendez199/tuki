@@ -558,51 +558,6 @@ export type Database = {
           },
         ];
       };
-      payments: {
-        Row: {
-          actualizado_en: string;
-          booking_id: string;
-          creado_en: string;
-          estado: string;
-          id: string;
-          id_externo: string;
-          monto_centavos: number;
-          payload: NonNullable<Json>;
-          proveedor: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          actualizado_en?: string;
-          booking_id: string;
-          creado_en?: string;
-          estado: string;
-          id?: string;
-          id_externo: string;
-          monto_centavos: number;
-          payload?: NonNullable<Json>;
-          proveedor: string;
-        };
-        Update: {
-          actualizado_en?: string;
-          booking_id?: string;
-          creado_en?: string;
-          estado?: string;
-          id?: string;
-          id_externo?: string;
-          monto_centavos?: number;
-          payload?: NonNullable<Json>;
-          proveedor?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "payments_booking_id_fkey";
-            columns: ["booking_id"];
-            isOneToOne: false;
-            referencedRelation: "bookings";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
       plans: {
         Row: {
           activo: boolean;
@@ -1577,31 +1532,6 @@ export type Database = {
           },
         ];
       };
-      webhook_events: {
-        Row: {
-          id: string;
-          id_evento: string;
-          procesado_en: string | null;
-          proveedor: string;
-          recibido_en: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          id?: string;
-          id_evento: string;
-          procesado_en?: string | null;
-          proveedor: string;
-          recibido_en?: string;
-        };
-        Update: {
-          id?: string;
-          id_evento?: string;
-          procesado_en?: string | null;
-          proveedor?: string;
-          recibido_en?: string;
-        };
-        Relationships: [];
-      };
     };
     Views: {
       [_ in never]: never;
@@ -1927,77 +1857,41 @@ export type Database = {
           isSetofReturn: false;
         };
       };
-      cambiar_estado_local:
-        | {
-            Args: { p_activo: boolean; p_venue_id: string };
-            Returns: {
-              actualizado_en: string;
-              amenities: NonNullable<Json>;
-              barrio: string | null;
-              cancelacion_horas: number;
-              ciudad_id: string;
-              creado_en: string;
-              descripcion: string;
-              direccion: string;
-              estado: string;
-              fotos: string[];
-              id: string;
-              latitud: number | null;
-              logo_estado: string;
-              logo_path: string | null;
-              longitud: number | null;
-              medios_cobro: string[];
-              nombre: string;
-              pausado_whatsapp: boolean;
-              politica_cancelacion: string;
-              referencia_acceso: string | null;
-              sena_porcentaje: number;
-              slug: string;
-              whatsapp: string | null;
-              zona_horaria: string;
-            };
-            SetofOptions: {
-              from: "*";
-              to: "venues";
-              isOneToOne: true;
-              isSetofReturn: false;
-            };
-          }
-        | {
-            Args: { p_estado: string; p_venue_id: string };
-            Returns: {
-              actualizado_en: string;
-              amenities: NonNullable<Json>;
-              barrio: string | null;
-              cancelacion_horas: number;
-              ciudad_id: string;
-              creado_en: string;
-              descripcion: string;
-              direccion: string;
-              estado: string;
-              fotos: string[];
-              id: string;
-              latitud: number | null;
-              logo_estado: string;
-              logo_path: string | null;
-              longitud: number | null;
-              medios_cobro: string[];
-              nombre: string;
-              pausado_whatsapp: boolean;
-              politica_cancelacion: string;
-              referencia_acceso: string | null;
-              sena_porcentaje: number;
-              slug: string;
-              whatsapp: string | null;
-              zona_horaria: string;
-            };
-            SetofOptions: {
-              from: "*";
-              to: "venues";
-              isOneToOne: true;
-              isSetofReturn: false;
-            };
-          };
+      cambiar_estado_local: {
+        Args: { p_activo: boolean; p_venue_id: string };
+        Returns: {
+          actualizado_en: string;
+          amenities: NonNullable<Json>;
+          barrio: string | null;
+          cancelacion_horas: number;
+          ciudad_id: string;
+          creado_en: string;
+          descripcion: string;
+          direccion: string;
+          estado: string;
+          fotos: string[];
+          id: string;
+          latitud: number | null;
+          logo_estado: string;
+          logo_path: string | null;
+          longitud: number | null;
+          medios_cobro: string[];
+          nombre: string;
+          pausado_whatsapp: boolean;
+          politica_cancelacion: string;
+          referencia_acceso: string | null;
+          sena_porcentaje: number;
+          slug: string;
+          whatsapp: string | null;
+          zona_horaria: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "venues";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       cambiar_estado_reserva: {
         Args: { p_booking_id: string; p_estado: string; p_motivo?: string };
         Returns: {
@@ -3259,17 +3153,6 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
-      };
-      registrar_pago_mercadopago: {
-        Args: {
-          p_booking_id: string;
-          p_estado: string;
-          p_id_evento: string;
-          p_id_externo: string;
-          p_monto_centavos: number;
-          p_payload?: Json;
-        };
-        Returns: string;
       };
       registrar_sena: {
         Args: { p_booking_id: string; p_metodo: string };

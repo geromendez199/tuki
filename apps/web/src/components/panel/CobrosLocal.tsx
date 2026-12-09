@@ -14,7 +14,6 @@ const CAMPO = 'h-12 w-full min-w-0 rounded-xl border border-control-borde bg-sup
 
 const PROVEEDORES: { valor: ProveedorCobro; texto: string; ayuda: string }[] = [
   { valor: 'transferencia', texto: 'Transferencia', ayuda: 'Escribí el CBU o el alias.' },
-  { valor: 'mercado_pago', texto: 'Mercado Pago', ayuda: 'Escribí el alias o el usuario de la cuenta.' },
   { valor: 'efectivo', texto: 'Efectivo en el local', ayuda: 'No hace falta un dato de cobro. Podés dejarlo vacío.' },
 ];
 

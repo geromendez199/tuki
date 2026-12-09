@@ -243,7 +243,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
           <ul className="grid gap-4 sm:grid-cols-2">
             {torneos.map((t) => (
               <li key={t.id} className="flex flex-col gap-2 border-t border-linea pt-4">
-                <Link href={`/torneos/${t.id}`} className="text-lg font-semibold text-marca underline-offset-4 hover:underline">{t.nombre}</Link>
+                <Link href={`/torneos/${t.id}`} className="inline-flex min-h-12 items-center text-lg font-semibold text-marca underline-offset-4 hover:underline">{t.nombre}</Link>
                 <p className="text-sm text-texto-2">{fechaHoraLocal(t.inicio, zona)} · {t.cupos} equipos · {t.precioCentavos ? importe(t.precioCentavos, local.ciudad.moneda) : 'Sin costo'}</p>
               </li>
             ))}
@@ -255,10 +255,10 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
         <h2 id="resenas-titulo" className="text-2xl font-bold text-texto">Reseñas</h2>
         {resenas && resenas.cantidad > 0 ? (
           <>
-            <p className="flex items-center gap-3 text-base text-texto">
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-texto">
               <Estrellas puntaje={resenas.promedio} className="size-6" />
               <span className="text-2xl font-extrabold tabular-nums">{resenas.promedio.toLocaleString('es-AR', { minimumFractionDigits: 1 })}</span>
-              <span className="text-texto-2">de 5 · {resenas.cantidad} {resenas.cantidad === 1 ? 'reseña' : 'reseñas'} de quienes jugaron acá</span>
+              <span className="basis-full text-texto-2 sm:basis-auto">de 5 · {resenas.cantidad} {resenas.cantidad === 1 ? 'reseña' : 'reseñas'} de quienes jugaron acá</span>
             </p>
             <ul className="flex flex-col">
               {resenas.ultimas.map((r) => (

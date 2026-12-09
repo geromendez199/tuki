@@ -16,7 +16,6 @@ type Busqueda = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 const ETIQUETA_MEDIO: Record<string, string> = {
-  mercado_pago: 'Mercado Pago',
   transferencia: 'Transferencia',
   efectivo: 'Efectivo en el local',
 };
@@ -77,7 +76,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
 
         <div className="flex flex-col gap-5 rounded-sm border border-control-borde bg-superficie p-5 sm:p-6">
           <p
-            className="text-[2.5rem] leading-none font-extrabold tracking-[0.08em] text-marca tabular-nums sm:text-5xl"
+            className="text-[1.75rem] leading-none font-extrabold tracking-[0.08em] text-marca tabular-nums min-[375px]:text-[2.25rem] sm:text-5xl"
             aria-label={`Código ${r.codigo.split('').join(' ')}`}
           >
             {r.codigo}

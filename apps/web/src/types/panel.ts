@@ -92,7 +92,7 @@ export type TurnoFijo = {
 
 export type HorarioLibre = { iniciaEn: string; hora: string; precioCentavos: number; disponible: boolean };
 
-export type MedioCobro = 'efectivo' | 'transferencia' | 'mercado_pago' | 'tarjeta';
+export type MedioCobro = 'efectivo' | 'transferencia' | 'tarjeta';
 export type TipoMovimiento = 'cobro_saldo' | 'venta_extra' | 'sena';
 
 export type Movimiento = {
@@ -101,7 +101,8 @@ export type Movimiento = {
   tipo: TipoMovimiento;
   concepto: string;
   cliente: string | null;
-  medio: MedioCobro;
+  /** Medio con que se cobró. Nulo cuando la seña se registró sin medio: la pantalla lo muestra como "Sin dato". */
+  medio: MedioCobro | null;
   montoCentavos: number;
   turnoId: string | null;
   /** Seña de un turno que después se canceló: sigue contando en la caja. */
@@ -196,7 +197,7 @@ export type Tarifa = {
 
 export type NuevaTarifa = Omit<Tarifa, 'cancha' | 'id'> & { id: string | null };
 
-export type ProveedorCobro = 'mercado_pago' | 'transferencia' | 'efectivo';
+export type ProveedorCobro = 'transferencia' | 'efectivo';
 export type CuentaCobro = { proveedor: ProveedorCobro | null; referencia: string };
 
 

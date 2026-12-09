@@ -178,6 +178,15 @@ test('un jugador reserva; el equipo ve el turno, registra la seña a mano y qued
   await expect(page.getByText(/Transferencia/).first()).toBeVisible();
   await expect(page.getByText(/6\.000/).first()).toBeVisible();
   await expect(page.getByText(/ahora incluyen las señas/)).toBeVisible();
+  // Una seña sin medio de pago registrado se muestra "Sin dato", nunca como efectivo.
+  await sql("update public.bookings set metodo_pago = null where sena_cobrada_en is not null");
+  await page.reload();
+  await expect(page.getByText(/Seña del turno · Sin dato/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sin dato' })).toBeVisible();
+  await expect(page.getByText(/Seña del turno · Efectivo/)).toHaveCount(0);
+  await sql("update public.bookings set metodo_pago = 'transferencia' where sena_cobrada_en is not null");
+  await page.reload();
+  await expect(page.getByText(/Seña del turno · Transferencia/)).toBeVisible();
   // El saldo se cobra aparte: 70 % de $ 20.000. La seña no se duplica.
   await page.getByRole('button', { name: 'Registrar cobro' }).click();
   await page.getByLabel('Fecha del turno').fill(dia);

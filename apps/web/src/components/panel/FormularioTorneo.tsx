@@ -139,7 +139,7 @@ export function FormularioTorneo({ ficha, hoy, torneo, deportes, onGuardado, onC
       ] as const).map(([id, titulo, kf, kh, err]) => (
         <fieldset key={id} className="flex flex-col gap-2">
           <legend className={ETIQUETA}>{titulo}</legend>
-          <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] gap-3">
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-[minmax(0,1fr)_9rem]">
             <input type="date" aria-label={`${titulo}: fecha`} value={d[kf]} onChange={(e) => cambiar(kf, e.target.value)} className={CAMPO} {...inv(`torneo-${id}`, err)} />
             <input type="time" aria-label={`${titulo}: hora`} value={d[kh]} onChange={(e) => cambiar(kh, e.target.value)} className={CAMPO} {...inv(`torneo-${id}`, err)} />
           </div>

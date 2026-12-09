@@ -45,7 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-fondo text-texto">
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-linea bg-fondo/70 backdrop-blur-xl lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-linea bg-fondo lg:flex">
         <div className="px-6 pt-6 pb-8">
           <Logo />
         </div>
@@ -71,7 +71,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-linea bg-fondo/70 px-4 backdrop-blur-xl lg:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-linea bg-fondo px-4 lg:hidden">
           <Logo />
           <span className="max-w-[55%] truncate text-sm font-medium text-texto-2">{nombreLocal}</span>
         </header>
@@ -113,7 +113,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-fondo/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
+      <nav aria-label="Panel" className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-fondo pb-[env(safe-area-inset-bottom)] lg:hidden">
         <ul className="mx-auto grid max-w-md grid-cols-6">
           {SECCIONES.map((s) => {
             const activa = esActiva(s.href, ruta);
@@ -122,8 +122,8 @@ export function Shell({ children }: { children: ReactNode }) {
                 <Link
                   href={s.href}
                   aria-current={activa ? 'page' : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-300 ${
-                    activa ? 'text-marca' : 'text-texto-2'
+                  className={`relative flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-300 ${
+                    activa ? 'text-marca after:absolute after:inset-x-3 after:top-0 after:h-0.5 after:bg-marca' : 'text-texto-2'
                   }`}
                 >
                   <Icono nombre={s.icono} className="size-6" />
@@ -139,7 +139,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {mensaje ? (
           <p
             role={mensaje.tono === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto rounded-full px-5 py-3 text-sm font-medium shadow-[0_8px_30px_rgb(0,0,0,0.12)] backdrop-blur-xl ${
+            className={`pointer-events-auto rounded-full px-5 py-3 text-sm font-medium ${
               mensaje.tono === 'error' ? 'bg-error text-fondo' : mensaje.tono === 'aviso' ? 'bg-alerta-suave text-alerta' : 'bg-texto text-fondo'
             }`}
           >
