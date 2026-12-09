@@ -32,6 +32,7 @@ const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel }> = {
   activa_invalida: { texto: 'Indicá si la ciudad está activa.', codigo: 'validacion' },
   email_invalido: { texto: 'Escribí un email completo.', codigo: 'validacion' },
   persona_sin_cuenta: { texto: 'Esa persona todavía no tiene cuenta.', codigo: 'no_encontrado' },
+  no_autenticado: { texto: 'Tu sesión venció. Ingresá de nuevo.', codigo: 'permiso' },
 };
 
 /** Convierte el error de una RPC en un ErrorPanel con texto para la persona. Nunca muestra el código crudo. */
@@ -274,6 +275,19 @@ export async function listarReportes(estado: string) {
 
 export async function resolverReporte(reporteId: string, estado: 'resuelto' | 'descartado'): Promise<void> {
   const { error } = await supabase.rpc('resolver_reporte', { p_reporte_id: reporteId, p_estado: estado });
+  if (error) throw convertir(error);
+}
+
+/** Reportes de reseñas con el contenido a la vista. Solo admin general. */
+export async function listarResenasReportadas(estado: 'abierto' | 'resuelto' | 'descartado') {
+  const { data, error } = await supabase.rpc('listar_resenas_reportadas', { p_estado: estado });
+  if (error) throw convertir(error);
+  return data;
+}
+
+/** Oculta o restaura una reseña. Ocultar resuelve sus reportes abiertos; no borra nada. */
+export async function moderarResenaAdmin(resenaId: string, oculta: boolean): Promise<void> {
+  const { error } = await supabase.rpc('moderar_resena', { p_resena_id: resenaId, p_oculta: oculta });
   if (error) throw convertir(error);
 }
 

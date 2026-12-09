@@ -558,10 +558,12 @@ begin
 
   perform set_config('request.jwt.claims', '{}', true);
   set local role anon;
-  perform pg_temp.afirma((select (public.puntaje_local((select v::uuid from ctx where k = 'venue')) ->> 'cantidad')::int) = 1,
+  perform pg_temp.afirma((select (public.resenas_local((select v::uuid from ctx where k = 'venue')) ->> 'cantidad')::int) = 1,
     'el público ve la cantidad de calificaciones');
-  perform pg_temp.afirma((select (public.puntaje_local((select v::uuid from ctx where k = 'venue')) ->> 'promedio')::numeric) = 4.0,
+  perform pg_temp.afirma((select (public.resenas_local((select v::uuid from ctx where k = 'venue')) ->> 'promedio')::numeric) = 4.0,
     'el promedio público es 4.0');
+  -- puntaje_local ya no es ejecutable (migración 39): la ficha usa resenas_local.
+  perform pg_temp.espera_error($q$select public.puntaje_local(gen_random_uuid())$q$, 'permission denied');
 end $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -588,6 +590,124 @@ begin
   perform pg_temp.afirma(public.resenas_local(gen_random_uuid(), 5) is null, 'reseñas: un local que no existe devuelve null');
   perform pg_temp.afirma(has_function_privilege('anon', 'public.resenas_local(uuid, integer)', 'execute'), 'reseñas: anon puede ejecutarla');
   perform pg_temp.espera_error($q$select * from public.reviews$q$, 'permission denied');
+end $$;
+
+-- ---------------------------------------------------------------------------------------------
+-- 9c. Moderación de reseñas: reportar, ocultar (titular), ocultar y restaurar (plataforma). Ocultar no borra.
+-- ---------------------------------------------------------------------------------------------
+do $$
+declare
+  v uuid := (select c.v::uuid from ctx c where c.k = 'venue');
+  rid uuid;
+  r jsonb;
+  n integer;
+begin
+  reset role;
+  rid := (select id from public.reviews where venue_id = v limit 1);
+
+  -- Reportar: sólo con sesión, no la propia, una vez por persona, con motivo.
+  set local role anon;
+  perform set_config('request.jwt.claims', '{}', true);
+  perform pg_temp.espera_error(format($q$select public.reportar('resena', '%s'::uuid, 'Contenido ofensivo')$q$, rid), 'permission denied');
+  set local role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000b"}', true);
+  perform pg_temp.espera_error(format($q$select public.reportar('resena', '%s'::uuid, 'Contenido ofensivo')$q$, rid), 'resena_propia');
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c"}', true);
+  perform pg_temp.espera_error(format($q$select public.reportar('resena', '%s'::uuid, 'no')$q$, rid), 'motivo_invalido');
+  perform pg_temp.espera_error($q$select public.reportar('resena', gen_random_uuid(), 'Contenido ofensivo')$q$, 'no_encontrado');
+  perform public.reportar('resena', rid, 'Contenido ofensivo');
+  perform pg_temp.espera_error(format($q$select public.reportar('resena', '%s'::uuid, 'Contenido ofensivo')$q$, rid), 'ya_reportado');
+
+  -- Cola de la plataforma: sólo el admin general; el titular y otra persona no la ven.
+  perform pg_temp.espera_error($q$select * from public.listar_resenas_reportadas()$q$, 'permiso_denegado');
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a"}', true);
+  perform pg_temp.espera_error($q$select * from public.listar_resenas_reportadas()$q$, 'permiso_denegado');
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d"}', true);
+  perform pg_temp.afirma((select count(*) from public.listar_resenas_reportadas()) = 1
+    and (select comentario from public.listar_resenas_reportadas()) = 'Muy buena la cancha'
+    and (select total_reportes from public.listar_resenas_reportadas()) = 1, 'moderación: la cola muestra la reseña reportada');
+
+  -- Panel del local: el equipo ve la reseña con sus reportes abiertos; otra persona no.
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a"}', true);
+  perform pg_temp.afirma((select count(*) from public.listar_resenas_panel(v)) = 1
+    and (select reportes_abiertos from public.listar_resenas_panel(v)) = 1, 'moderación: el panel muestra 1 reseña con 1 reporte abierto');
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c"}', true);
+  perform pg_temp.espera_error(format($q$select * from public.listar_resenas_panel('%s'::uuid)$q$, v), 'permiso_denegado');
+
+  -- Ocultar: no lo hace cualquiera; el titular sí, y los reportes abiertos quedan resueltos.
+  perform pg_temp.espera_error(format($q$select public.moderar_resena('%s'::uuid, true)$q$, rid), 'permiso_denegado');
+  set local role anon;
+  perform set_config('request.jwt.claims', '{}', true);
+  perform pg_temp.espera_error(format($q$select public.moderar_resena('%s'::uuid, true)$q$, rid), 'permission denied');
+  set local role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a"}', true);
+  perform pg_temp.afirma((public.moderar_resena(rid, true)).oculta, 'moderación: el titular oculta la reseña');
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d"}', true);
+  perform pg_temp.afirma((select count(*) from public.listar_resenas_reportadas('resuelto')) = 1, 'moderación: ocultar resuelve el reporte');
+  reset role;
+  perform pg_temp.afirma((select count(*) from public.reviews where id = rid) = 1, 'moderación: ocultar no borra la reseña');
+  set local role anon;
+  perform set_config('request.jwt.claims', '{}', true);
+  r := public.resenas_local(v, 10);
+  perform pg_temp.afirma((r ->> 'cantidad')::int = 0 and (r ->> 'promedio')::numeric = 0 and jsonb_array_length(r -> 'ultimas') = 0,
+    'moderación: la reseña oculta no cuenta en el promedio ni se lista');
+
+  -- Una reseña oculta ya no se reporta. El titular no la restaura; la plataforma sí, y entonces el titular no la vuelve a ocultar.
+  set local role authenticated;
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000c"}', true);
+  perform pg_temp.espera_error(format($q$select public.reportar('resena', '%s'::uuid, 'Otra vez')$q$, rid), 'no_encontrado');
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a"}', true);
+  perform pg_temp.espera_error(format($q$select public.moderar_resena('%s'::uuid, false)$q$, rid), 'permiso_denegado');
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000d"}', true);
+  perform pg_temp.afirma(not (public.moderar_resena(rid, false)).oculta, 'moderación: la plataforma restaura la reseña');
+  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-00000000000a"}', true);
+  perform pg_temp.espera_error(format($q$select public.moderar_resena('%s'::uuid, true)$q$, rid), 'resena_restaurada_por_plataforma');
+  set local role anon;
+  perform set_config('request.jwt.claims', '{}', true);
+  perform pg_temp.afirma((public.resenas_local(v, 10) ->> 'cantidad')::int = 1, 'moderación: restaurada, vuelve a contar');
+  reset role;
+  perform pg_temp.afirma((select count(*) from public.audit_log where tabla = 'reviews' and accion in ('ocultar_resena', 'restaurar_resena')) = 2,
+    'moderación: ocultar y restaurar quedan en la bitácora');
+end $$;
+
+-- ---------------------------------------------------------------------------------------------
+-- 9d. Advisors (09/12/2026): ninguna clave foránea sin índice, una sola política de lectura en venue_extras,
+--     y las tablas con RLS sin políticas siguen cerradas (sólo se llegan por funciones).
+-- ---------------------------------------------------------------------------------------------
+do $$
+declare
+  n integer;
+begin
+  reset role;
+  select count(*) into n
+    from pg_constraint c
+    join pg_class cl on cl.oid = c.conrelid
+    join pg_namespace ns on ns.oid = cl.relnamespace
+   where c.contype = 'f' and ns.nspname = 'public'
+     and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and i.indisvalid
+                      and (i.indkey::int2[])[0:cardinality(c.conkey) - 1] = c.conkey);
+  perform pg_temp.afirma(n = 0, 'advisors: hay ' || n || ' claves foráneas sin índice');
+  perform pg_temp.afirma((select count(*) from pg_policy where polrelid = 'public.venue_extras'::regclass and polcmd = 'r') = 1,
+    'advisors: venue_extras tiene una sola política de lectura');
+  perform pg_temp.afirma(
+    (select count(*) from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
+      where c.relrowsecurity and ns.nspname in ('public', 'privado')
+        and not exists (select 1 from pg_policy p where p.polrelid = c.oid)) = 6,
+    'advisors: son 6 las tablas con RLS sin políticas');
+  perform pg_temp.afirma(not exists (
+    select 1 from pg_class c join pg_namespace ns on ns.oid = c.relnamespace
+     where c.relrowsecurity and ns.nspname in ('public', 'privado')
+       and not exists (select 1 from pg_policy p where p.polrelid = c.oid)
+       and (has_table_privilege('anon', c.oid, 'select,insert,update,delete')
+         or has_table_privilege('authenticated', c.oid, 'select,insert,update,delete'))),
+    'advisors: las tablas con RLS sin políticas no dan acceso directo a anon ni a authenticated');
+  perform pg_temp.afirma(not has_function_privilege('anon', 'public.puntaje_local(uuid)', 'execute')
+    and not has_function_privilege('authenticated', 'public.puntaje_local(uuid)', 'execute'), 'advisors: puntaje_local sin EXECUTE');
+  -- Toda función SECURITY DEFINER del esquema público tiene search_path vacío.
+  perform pg_temp.afirma(not exists (
+    select 1 from pg_proc p join pg_namespace ns on ns.oid = p.pronamespace
+     where ns.nspname in ('public', 'privado') and p.prosecdef and not ('search_path=""' = any(coalesce(p.proconfig, '{}'::text[])))),
+    'advisors: toda función SECURITY DEFINER tiene search_path vacío');
 end $$;
 
 -- ---------------------------------------------------------------------------------------------

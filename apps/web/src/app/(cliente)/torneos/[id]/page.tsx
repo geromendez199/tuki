@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { InscribirEquipo } from '@/components/InscribirEquipo';
+import { MisInscripcionesTorneo } from '@/components/MisInscripcionesTorneo';
 import { fechaHoraLocal, importe } from '@/lib/publico';
 import { type Moneda } from '@/lib/ciudad';
 
 type Params = { id: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const ESTADOS_PUBLICOS = ['publicado', 'inscripciones_abiertas', 'cerrado', 'en_curso', 'finalizado'];
 const NIVELES: Record<string, string> = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado', libre: 'Libre' };
 
 async function cargarTorneo(id: string) {
@@ -19,6 +21,8 @@ async function cargarTorneo(id: string) {
     .eq('id', id)
     .maybeSingle();
   if (error || !data) return null;
+  // Solo se ve lo publicado: un borrador, uno en revisión o uno despublicado responde 404 aunque lo pida alguien del local.
+  if (!ESTADOS_PUBLICOS.includes(data.estado)) return null;
   return data;
 }
 
@@ -90,6 +94,7 @@ export default async function DetalleTorneo({ params }: { params: Promise<Params
             <InscribirEquipo torneoId={t.id} />
           </>
         )}
+        {t.estado !== 'finalizado' ? <MisInscripcionesTorneo torneoId={t.id} /> : null}
       </section>
     </main>
   );

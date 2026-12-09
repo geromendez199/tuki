@@ -11,6 +11,8 @@ const MENSAJES: Record<string, string> = {
   torneo_completo: 'No quedan cupos en este torneo.',
   equipo_repetido: 'Ya hay un equipo inscripto con ese nombre.',
   no_autenticado: 'Tu sesión venció. Iniciá sesión de nuevo.',
+  whatsapp_invalido: 'El WhatsApp tiene que ser de Argentina (+54 9…) o de España (+34…), con código de área.',
+  equipo_invalido: 'El nombre del equipo tiene entre 2 y 60 caracteres.',
 };
 
 function mensaje(error: unknown): string {
@@ -70,6 +72,7 @@ export function InscribirEquipo({ torneoId }: { torneoId: string }) {
     }
     form.reset();
     setInscripto(true);
+    window.dispatchEvent(new Event('tuki:inscripcion'));
     router.refresh();
   }
 

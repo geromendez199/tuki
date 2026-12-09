@@ -10,6 +10,8 @@ import {
   mensajeAdmin,
   moderarFoto,
   listarReportes,
+  listarResenasReportadas,
+  moderarResenaAdmin,
   moderarLogo,
   resolverReporte,
   type AjustesModeracion,
@@ -22,6 +24,7 @@ export function Moderacion() {
       <Ajustes />
       <ColaFotos />
       <ColaLogos />
+      <ColaResenas />
       <ColaReportes />
     </div>
   );
@@ -187,7 +190,7 @@ function ColaLogos() {
 
 function ColaReportes() {
   const [version, setVersion] = useState(0);
-  const consulta = useConsulta(() => listarReportes('abierto'), String(version));
+  const consulta = useConsulta(async () => (await listarReportes('abierto')).filter((r) => r.tipo !== 'resena'), String(version));
   const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
   const [enviando, setEnviando] = useState(false);
 
@@ -223,6 +226,105 @@ function ColaReportes() {
               <div className="flex gap-2">
                 <button type="button" disabled={enviando} onClick={() => decidir(r.id, 'resuelto')} className={BOTON_ACCION}>Resolver</button>
                 <button type="button" disabled={enviando} onClick={() => decidir(r.id, 'descartado')} className={BOTON_ACCION}>Descartar</button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
+    </section>
+  );
+}
+
+type EstadoCola = 'abierto' | 'resuelto' | 'descartado';
+const ETIQUETA_COLA: Record<EstadoCola, string> = { abierto: 'Abiertos', resuelto: 'Resueltos', descartado: 'Descartados' };
+
+/** Reseñas reportadas: el contenido, el local y el motivo. Ocultar no borra; restaurar la vuelve a mostrar. */
+function ColaResenas() {
+  const [version, setVersion] = useState(0);
+  const [estadoCola, setEstadoCola] = useState<EstadoCola>('abierto');
+  const consulta = useConsulta(() => listarResenasReportadas(estadoCola), `${version}-${estadoCola}`);
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'error'; texto: string } | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [armada, setArmada] = useState<string | null>(null);
+
+  const ocultarORestaurar = async (resenaId: string, oculta: boolean) => {
+    const clave = `${oculta ? 'ocultar' : 'restaurar'}-${resenaId}`;
+    if (oculta && armada !== clave) {
+      setArmada(clave);
+      return;
+    }
+    setArmada(null);
+    setEnviando(true);
+    setAviso(null);
+    try {
+      await moderarResenaAdmin(resenaId, oculta);
+      setAviso({ tipo: 'ok', texto: oculta ? 'Reseña oculta. Sus reportes quedaron resueltos.' : 'Reseña restaurada: vuelve a verse en la ficha.' });
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setAviso({ tipo: 'error', texto: mensajeAdmin(err) });
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  const descartar = async (reporteId: string) => {
+    setEnviando(true);
+    setAviso(null);
+    try {
+      await resolverReporte(reporteId, 'descartado');
+      setAviso({ tipo: 'ok', texto: 'Reporte descartado. La reseña sigue visible.' });
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setAviso({ tipo: 'error', texto: mensajeAdmin(err) });
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <section aria-labelledby="cola-resenas" className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h3 id="cola-resenas" className="text-base font-semibold text-texto">Reseñas reportadas</h3>
+        <label className="flex items-center gap-2 text-sm text-texto-2">
+          Mostrar
+          <select value={estadoCola} onChange={(e) => setEstadoCola(e.target.value as EstadoCola)} className="min-h-12 rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto">
+            {(Object.keys(ETIQUETA_COLA) as EstadoCola[]).map((e) => (
+              <option key={e} value={e}>{ETIQUETA_COLA[e]}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {consulta.cargando ? <Cargando texto="Cargando reseñas reportadas…" /> : null}
+      {!consulta.cargando && (consulta.error || !consulta.datos) ? (
+        <ErrorCarga mensaje={consulta.error ?? 'No pudimos cargar las reseñas reportadas.'} onReintentar={() => setVersion((v) => v + 1)} />
+      ) : null}
+      {!consulta.cargando && consulta.datos && consulta.datos.length === 0 ? <Vacio>No hay reseñas reportadas en este estado.</Vacio> : null}
+      {consulta.datos && consulta.datos.length > 0 ? (
+        <ul className="flex flex-col divide-y divide-linea border-y border-linea">
+          {consulta.datos.map((r) => (
+            <li key={r.reporte_id} className="flex flex-col gap-3 py-4">
+              <div className="flex flex-col gap-1">
+                <p className="text-base text-texto">
+                  <span className="font-semibold">{r.local}</span> · {r.puntaje} de 5 · {r.autor}
+                  {r.oculta ? <span className="ml-2 rounded-sm bg-superficie-hundida px-2 py-1 text-sm font-semibold text-texto">Oculta</span> : null}
+                </p>
+                <p className="max-w-prose text-base text-texto">{r.comentario ?? 'Sin comentario.'}</p>
+                <p className="text-sm text-texto-2">
+                  Motivo del reporte: {r.motivo} · {fechaCorta(r.reportado_en)} · {r.total_reportes} {r.total_reportes === 1 ? 'reporte' : 'reportes'} en total
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {r.oculta ? (
+                  <button type="button" disabled={enviando} onClick={() => ocultarORestaurar(r.resena_id, false)} className={BOTON_ACCION}>Restaurar reseña</button>
+                ) : (
+                  <button type="button" disabled={enviando} onClick={() => ocultarORestaurar(r.resena_id, true)} className={BOTON_ACCION}>
+                    {armada === `ocultar-${r.resena_id}` ? 'Tocá de nuevo para ocultar' : 'Ocultar reseña'}
+                  </button>
+                )}
+                {r.reporte_estado === 'abierto' ? (
+                  <button type="button" disabled={enviando} onClick={() => descartar(r.reporte_id)} className={BOTON_ACCION}>Descartar reporte</button>
+                ) : null}
               </div>
             </li>
           ))}

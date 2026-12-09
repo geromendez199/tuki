@@ -172,6 +172,8 @@ jobs:
         run: bash supabase/tests/concurrencia_hold.sh localhost 5432 postgres postgres
       - name: Concurrencia real de cupos de torneo (dos sesiones)
         run: bash supabase/tests/concurrencia_torneo.sh localhost 5432 postgres postgres
+      - name: Concurrencia real de cancelaciones de inscripción (dos sesiones)
+        run: bash supabase/tests/concurrencia_cancelacion.sh localhost 5432 postgres postgres
       - name: Tipos generados al día con la base
         env:
           PGSSLMODE: disable

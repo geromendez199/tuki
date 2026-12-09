@@ -6,6 +6,19 @@ let SLUG = '';
 let DNI = '';
 const CLAVE = '482915';
 
+// El límite por IP de las cuentas (10 por minuto) es real y no se desactiva: la prueba espera su turno en vez de provocar un 429.
+const envios: number[] = [];
+// Registrarse consume dos pedidos (registrarse + ingresar); ingresar, uno.
+async function cupoDeCuentas(page: import('@playwright/test').Page, pedidos = 1) {
+  for (;;) {
+    const ahora = Date.now();
+    while (envios.length && ahora - envios[0]! > 62_000) envios.shift();
+    if (envios.length + pedidos <= 8) break;
+    await page.waitForTimeout(envios[0]! + 62_000 - ahora + 200);
+  }
+  for (let i = 0; i < pedidos; i++) envios.push(Date.now());
+}
+
 function manana(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' }).format(new Date(Date.now() + 24 * 3_600_000));
 }
@@ -29,6 +42,7 @@ test('alta de un local de punta a punta, reserva de un jugador, seña a mano y c
   await page.getByLabel('Apellido').fill('Ledesma');
   await page.getByLabel('DNI o NIE').fill(DNI);
   await page.getByLabel('Clave de 6 dígitos').fill(CLAVE);
+  await cupoDeCuentas(page, 2);
   await page.getByRole('button', { name: /Crear/ }).click();
   await expect(page).not.toHaveURL(/\/registro/);
 
@@ -138,6 +152,7 @@ test('un jugador reserva; el equipo ve el turno, registra la seña a mano y qued
   await page.goto('/ingresar');
   await page.getByLabel('DNI o NIE').fill(DNI);
   await page.getByLabel('Clave de 6 dígitos').fill(CLAVE);
+  await cupoDeCuentas(page);
   await page.getByRole('button', { name: /Ingresar/ }).click();
   await expect(page).not.toHaveURL(/\/ingresar/);
   await page.goto('/panel/turnos');
@@ -179,6 +194,7 @@ test('un jugador reserva; el equipo ve el turno, registra la seña a mano y qued
 /** Pulsa el botón y, si el límite por IP (10 por minuto) responde, espera lo que indica el aviso y reintenta. */
 async function enviarConLimite(page: import('@playwright/test').Page, boton: RegExp, salio: RegExp) {
   for (let intento = 0; intento < 3; intento++) {
+    await cupoDeCuentas(page, boton.source.includes('Crear') ? 2 : 1);
     await page.getByRole('button', { name: boton }).click();
     const limite = page.getByText(/demasiados intentos/i);
     const llego = await Promise.race([
@@ -264,7 +280,6 @@ test('torneos: el titular crea, publica y abre inscripciones; un equipo se anota
     await expect(pj.getByText('Equipo inscripto. El local confirma por WhatsApp.')).toBeVisible();
     await pj.reload();
   }
-  await jugadora.close();
 
   // 5. El local ve los dos equipos, confirma uno y rechaza el otro (con doble toque).
   await page.reload();
@@ -280,17 +295,47 @@ test('torneos: el titular crea, publica y abre inscripciones; un equipo se anota
   await inscriptos.getByRole('button', { name: /^Tocá de nuevo para rechazar/ }).click();
   await expect(page.getByText(/Rechazaste la inscripción de Las Pumas/)).toBeVisible();
   await expect(inscriptos.getByText('Confirmada', { exact: true })).toBeVisible();
-  await expect(inscriptos.getByText('Rechazada', { exact: true })).toBeVisible();
+  await expect(inscriptos.getByText('Cancelada', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(fila.getByText('1 de 4')).toBeVisible();
+
+  // 5b. El equipo rechazado puede anotarse otra vez con el mismo nombre (WhatsApp de España, con espacios) y la persona
+  //     ve sus equipos inscriptos y cancela el pendiente con doble toque: el cupo queda libre.
+  await pj.goto(`/torneos/${torneoId}`);
+  await expect(pj.getByRole('heading', { name: 'Tus equipos inscriptos' })).toBeVisible();
+  await expect(pj.getByText('Los Tigres').first()).toBeVisible();
+  await expect(pj.getByText('Confirmada por el local')).toBeVisible();
+  await pj.getByLabel('Nombre del equipo').fill('Las Pumas');
+  await pj.getByLabel('WhatsApp de contacto').fill('+34 612 345 678');
+  await pj.getByRole('button', { name: 'Inscribir equipo' }).click();
+  await expect(pj.getByText('Equipo inscripto. El local confirma por WhatsApp.')).toBeVisible();
+  const itemPumas = pj.getByRole('listitem').filter({ hasText: 'Las Pumas' });
+  await expect(itemPumas.getByText('Pendiente de confirmación')).toBeVisible();
+  await itemPumas.getByRole('button', { name: /^Cancelar inscripción/ }).click();
+  await itemPumas.getByRole('button', { name: /^Tocá de nuevo para cancelar/ }).click();
+  await expect(pj.getByText('Cancelaste la inscripción de Las Pumas. El cupo quedó libre.')).toBeVisible();
+  await expect(pj.getByRole('listitem').filter({ hasText: 'Las Pumas' })).toHaveCount(0);
+  await jugadora.close();
+
+  // 5c. El local cancela la inscripción confirmada de Los Tigres (doble toque) y el cupo se libera.
+  await page.reload();
+  await expect(fila.getByText('1 de 4')).toBeVisible();
+  await fila.getByRole('button', { name: /^Inscriptos/ }).click();
+  await inscriptos.getByRole('button', { name: /^Cancelar inscripción de Los Tigres/ }).click();
+  await inscriptos.getByRole('button', { name: /^Tocá de nuevo para cancelar/ }).click();
+  await expect(page.getByText('Cancelaste la inscripción de Los Tigres. El cupo quedó libre.')).toBeVisible();
+  await expect(inscriptos.getByText('Cancelada', { exact: true })).toHaveCount(3);
   await page.keyboard.press('Escape');
 
   // 6. Despublicar saca el torneo de la lista pública; con doble toque.
-  await expect(fila.getByText('1 de 4')).toBeVisible();
+  await expect(fila.getByText('0 de 4')).toBeVisible();
   await fila.getByRole('button', { name: /^Despublicar/ }).click();
   await fila.getByRole('button', { name: /^Tocá de nuevo para despublicar/ }).click();
   await expect(fila.getByText('Despublicado', { exact: true })).toBeVisible();
   const anonimo = await browser.newContext();
   const pa = await anonimo.newPage();
-  await pa.goto(`/torneos/${torneoId}`);
+  const respuesta = await pa.goto(`/torneos/${torneoId}`);
+  expect(respuesta?.status()).toBe(404);
   await expect(pa).toHaveTitle(/Torneo no encontrado/);
   await expect(pa.getByRole('heading', { name: 'Copa Verano' })).toHaveCount(0);
   await anonimo.close();
@@ -361,7 +406,62 @@ test('reseñas: el jugador califica un turno completado una sola vez y la ficha 
   await expect(pa.getByText('Césped impecable y muy buen trato.')).toBeVisible();
   await expect(pa.getByText(/Lucía F\./)).toBeVisible();
   await expect(pa.getByText('Fernández')).toHaveCount(0);
+  // Sin sesión, reportar pide ingresar.
+  await expect(pa.getByRole('link', { name: /Ingresá para reportar/ })).toBeVisible();
   await anonimo.close();
+
+  // 7. Otra persona con sesión reporta la reseña (doble toque) y el servidor guarda el reporte; un segundo reporte se rechaza.
+  const DNI_OTRA = DNI === '30123457' ? '30999005' : '30999006';
+  const ctxOtra = await browser.newContext({ locale: 'es-AR' });
+  const po = await ctxOtra.newPage();
+  await registrarJugador(po, 'Ana', 'Gómez', DNI_OTRA);
+  await po.goto(`/v/${SLUG}`);
+  await po.getByRole('button', { name: /^Reportar/ }).click();
+  await po.getByLabel('Motivo del reporte').selectOption('Publicidad o spam');
+  await po.getByRole('button', { name: /^Tocá de nuevo para reportar/ }).click();
+  await expect(po.getByText(/Recibimos tu reporte/)).toBeVisible();
+  const [{ rep }] = await sql<{ rep: string }>("select count(*)::text as rep from public.reportes where tipo = 'resena' and estado = 'abierto'");
+  expect(rep).toBe('1');
+  await ctxOtra.close();
+
+  // 8. El titular ve el reporte en Mi local → Reseñas y oculta la reseña (doble toque): no se borra.
+  await page.goto('/panel/local');
+  await page.getByRole('button', { name: 'Reseñas', exact: true }).click();
+  await expect(page.getByText('1 reporte abierto')).toBeVisible();
+  await page.getByRole('button', { name: /^Ocultar/ }).click();
+  await page.getByRole('button', { name: /^Tocá de nuevo para ocultar/ }).click();
+  await expect(page.getByText(/Ocultaste la reseña/)).toBeVisible();
+  await expect(page.getByText('Oculta', { exact: true })).toBeVisible();
+  const [{ oc, tot }] = await sql<{ oc: string; tot: string }>("select count(*) filter (where oculta)::text as oc, count(*)::text as tot from public.reviews");
+  expect([oc, tot]).toEqual(['1', '1']);
+
+  // 9. La ficha pública ya no la muestra ni la cuenta en el promedio.
+  const ctxPub = await browser.newContext({ locale: 'es-AR' });
+  const pub = await ctxPub.newPage();
+  await pub.goto(`/v/${SLUG}`);
+  await expect(pub.getByText('Césped impecable y muy buen trato.')).toHaveCount(0);
+  await expect(pub.getByText(/1 reseña de quienes jugaron acá/)).toHaveCount(0);
+  await ctxPub.close();
+
+  // 10. Administración de la plataforma: persona con rol admin_general (se siembra en la base) ve la cola, restaura y oculta de nuevo.
+  const DNI_ADMIN = DNI === '30123457' ? '30999007' : '30999008';
+  const ctxAdmin = await browser.newContext({ locale: 'es-AR' });
+  const pad = await ctxAdmin.newPage();
+  await registrarJugador(pad, 'Sofía', 'Admin', DNI_ADMIN);
+  await sql("insert into public.plataforma_roles (user_id, rol) select id, 'admin_general' from public.profiles where dni = $1", [DNI_ADMIN]);
+  await pad.goto('/admin');
+  await pad.getByRole('button', { name: /^Ajustes/ }).click();
+  await pad.getByText('Moderación y reportes', { exact: true }).click();
+  // Al ocultarla el titular, sus reportes pasaron a resueltos: la plataforma los ve en esa pestaña.
+  const cola = pad.getByRole('region', { name: 'Reseñas reportadas' });
+  await cola.getByLabel('Mostrar').selectOption('resuelto');
+  await expect(cola.getByText('Césped impecable y muy buen trato.')).toBeVisible();
+  await expect(cola.getByText('Motivo del reporte: Publicidad o spam')).toBeVisible();
+  await cola.getByRole('button', { name: 'Restaurar reseña' }).click();
+  await expect(pad.getByText('Reseña restaurada: vuelve a verse en la ficha.')).toBeVisible();
+  const [{ oc2 }] = await sql<{ oc2: string }>("select count(*) filter (where oculta)::text as oc2 from public.reviews");
+  expect(oc2).toBe('0');
+  await ctxAdmin.close();
   await ctx.close();
 });
 

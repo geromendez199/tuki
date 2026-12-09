@@ -395,14 +395,14 @@ select public.responder_inscripcion((select id from insc where equipo_nombre = '
 select pg_temp.afirma('torneos del local: rechazar libera el cupo en el listado público',
   (select cupos_libres = 1 from public.listar_torneos(null, null, null, null) where id = (select v::uuid from ctx where k = 'torneo')),
   'cupos libres 1');
--- Un equipo rechazado conserva su nombre (unique por torneo y nombre): no puede volver a anotarse con el mismo.
+-- Un equipo rechazado puede volver a anotarse con el mismo nombre; entre las inscripciones vigentes el nombre sigue siendo único
+-- (sin distinguir mayúsculas).
 select pg_temp.como('00000000-0000-4000-8000-00000000f202');
-select pg_temp.espera('torneos del local: un equipo rechazado no se reinscribe con el mismo nombre',
-  $q$select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Dos', '+5493492333003')$q$, 'equipo_repetido');
-select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Tres', '+5493492333004');
-select pg_temp.afirma('torneos del local: tras rechazar, el cupo libre vuelve a ocuparse sin sobreventa',
+select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Dos', '+5493492333003');
+select pg_temp.afirma('torneos del local: un equipo rechazado se reinscribe con el mismo nombre y ocupa el cupo sin sobreventa',
   (select cupos_libres = 0 from public.listar_torneos(null, null, null, null) where id = (select v::uuid from ctx where k = 'torneo')),
   'cupos libres 0');
+
 
 -- Validaciones de guardar_torneo (crear en borrador).
 select pg_temp.como('00000000-0000-4000-8000-00000000f201');
@@ -472,6 +472,90 @@ select pg_temp.anonimo();
 select pg_temp.espera('torneos del local: el público no ejecuta listar_torneos_local',
   $q$select * from public.listar_torneos_local((select v::uuid from ctx where k = 'venue_a'))$q$, 'permission denied');
 select pg_temp.superusuario();
+
+create or replace function pg_temp.insc_id(p_nombre text, p_estado text default null)
+returns uuid language sql security definer as $$
+  select id from public.torneo_inscripciones
+   where torneo_id = (select v::uuid from ctx where k = 'torneo') and equipo_nombre = p_nombre and (p_estado is null or estado = p_estado)
+   order by creado_en desc limit 1
+$$;
+
+-- ---------------------------------------------------------------------------------------------
+-- 5c. WhatsApp +549 / +34 y cancelación de inscripciones (local y jugador) con liberación del cupo.
+-- Estado de partida: cupos 4; vigentes: Uno (confirmada), Dos (pendiente), Cuatro (pendiente, de f202).
+-- ---------------------------------------------------------------------------------------------
+select pg_temp.como('00000000-0000-4000-8000-00000000f202');
+select pg_temp.espera('inscribir_equipo: WhatsApp sin código de país',
+  $q$select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo WA', '3492333007')$q$, 'whatsapp_invalido');
+select pg_temp.espera('inscribir_equipo: WhatsApp de otro país',
+  $q$select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo WA', '+1 202 555 0100')$q$, 'whatsapp_invalido');
+select pg_temp.espera('inscribir_equipo: nombre de equipo muy corto',
+  $q$select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'X', '+5493492333007')$q$, 'equipo_invalido');
+select pg_temp.afirma('inscribir_equipo: un WhatsApp argentino con espacios y guiones se normaliza',
+  (public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo WA', '+54 9 3492 33-3007')).contacto_whatsapp = '+5493492333007',
+  '+5493492333007');
+select pg_temp.espera('torneo lleno: no entra otro equipo',
+  $q$select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Extra', '+5493492333008')$q$, 'torneo_completo');
+
+-- Cancelar: ni el público ni un externo; la persona que inscribió, sí (su equipo pendiente); el local, también uno confirmado.
+select pg_temp.como('00000000-0000-4000-8000-00000000f204');
+select pg_temp.espera('cancelar_inscripcion: un externo no cancela inscripciones ajenas',
+  $q$select public.cancelar_inscripcion(pg_temp.insc_id('Prueba Equipo Uno'))$q$, 'permiso_denegado');
+select pg_temp.anonimo();
+select pg_temp.espera('cancelar_inscripcion: el público no la ejecuta',
+  $q$select public.cancelar_inscripcion(gen_random_uuid())$q$, 'permission denied');
+select pg_temp.como('00000000-0000-4000-8000-00000000f202');
+select pg_temp.espera('cancelar_inscripcion: una inscripción que no existe',
+  $q$select public.cancelar_inscripcion(gen_random_uuid())$q$, 'permiso_denegado');
+select pg_temp.afirma('cancelar_inscripcion: la persona cancela su equipo pendiente',
+  (public.cancelar_inscripcion(pg_temp.insc_id('Prueba Equipo Cuatro'))).estado = 'cancelada', 'cancelada');
+select pg_temp.afirma('cancelar_inscripcion: el cupo se libera',
+  (select cupos_libres = 1 from public.listar_torneos(null, null, null, null) where id = (select v::uuid from ctx where k = 'torneo')),
+  'cupos libres 1');
+select pg_temp.espera('torneos del local: el nombre vigente no se repite ni cambiando mayúsculas',
+  $q$select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'PRUEBA EQUIPO DOS', '+5493492333006')$q$, 'equipo_repetido');
+select pg_temp.espera('cancelar_inscripcion: no se cancela dos veces',
+  $q$select public.cancelar_inscripcion(pg_temp.insc_id('Prueba Equipo Cuatro'))$q$, 'inscripcion_no_cancelable');
+select pg_temp.afirma('mis_inscripciones_torneo: sólo las vigentes de la persona',
+  (select count(*) = 3 and count(*) filter (where estado = 'confirmada') = 1 from public.mis_inscripciones_torneo((select v::uuid from ctx where k = 'torneo'))),
+  'Uno confirmada, Dos y WA pendientes');
+select pg_temp.como('00000000-0000-4000-8000-00000000f201');
+select pg_temp.afirma('cancelar_inscripcion: el local cancela una inscripción confirmada',
+  (public.cancelar_inscripcion(pg_temp.insc_id('Prueba Equipo Uno', 'confirmada'))).estado = 'cancelada', 'cancelada');
+select pg_temp.afirma('cancelar_inscripcion: el cupo de la confirmada se libera',
+  (select cupos_libres = 2 from public.listar_torneos(null, null, null, null) where id = (select v::uuid from ctx where k = 'torneo')),
+  'cupos libres 2');
+select pg_temp.como('00000000-0000-4000-8000-00000000f202');
+select pg_temp.afirma('inscribir_equipo: un WhatsApp español (+34) vale y el nombre de un equipo cancelado se reutiliza',
+  (public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Uno', '+34 612 345 678')).contacto_whatsapp = '+34612345678',
+  '+34612345678');
+select pg_temp.como('00000000-0000-4000-8000-00000000f201');
+select public.responder_inscripcion(pg_temp.insc_id('Prueba Equipo Uno', 'pendiente'), 'confirmada');
+select pg_temp.como('00000000-0000-4000-8000-00000000f202');
+select pg_temp.afirma('cancelar_inscripcion: la persona también cancela su equipo ya confirmado',
+  (public.cancelar_inscripcion(pg_temp.insc_id('Prueba Equipo Uno', 'confirmada'))).estado = 'cancelada',
+  'cancelada');
+
+-- Después del inicio sólo cancela el local; con el torneo finalizado, nadie.
+select pg_temp.superusuario();
+update public.torneos set inicio = now() - interval '1 hour', fin = now() + interval '5 hours', cierre_inscripcion = now() - interval '1 day'
+ where id = (select v::uuid from ctx where k = 'torneo');
+select pg_temp.como('00000000-0000-4000-8000-00000000f202');
+select pg_temp.espera('cancelar_inscripcion: la persona no cancela cuando el torneo ya empezó',
+  $q$select public.cancelar_inscripcion(pg_temp.insc_id('Prueba Equipo WA'))$q$, 'torneo_iniciado');
+select pg_temp.como('00000000-0000-4000-8000-00000000f201');
+select pg_temp.afirma('cancelar_inscripcion: el local sí cancela con el torneo en marcha',
+  (public.cancelar_inscripcion(pg_temp.insc_id('Prueba Equipo WA'))).estado = 'cancelada', 'cancelada');
+select pg_temp.superusuario();
+update public.torneos set estado = 'finalizado' where id = (select v::uuid from ctx where k = 'torneo');
+select pg_temp.como('00000000-0000-4000-8000-00000000f201');
+select pg_temp.espera('cancelar_inscripcion: un torneo finalizado no admite cancelaciones',
+  $q$select public.cancelar_inscripcion(pg_temp.insc_id('Prueba Equipo Dos', 'pendiente'))$q$, 'torneo_no_cancelable');
+select pg_temp.superusuario();
+update public.torneos set estado = 'inscripciones_abiertas', inicio = now() + interval '20 days', fin = now() + interval '21 days',
+  cierre_inscripcion = now() + interval '15 days' where id = (select v::uuid from ctx where k = 'torneo');
+select pg_temp.afirma('cancelar_inscripcion: queda en la bitácora',
+  (select count(*) from public.audit_log where accion = 'cancelar_inscripcion') >= 4, 'bitácora');
 
 -- ---------------------------------------------------------------------------------------------
 -- 6. Reportes: un reporte por usuario y objeto; cola sólo para admin general.

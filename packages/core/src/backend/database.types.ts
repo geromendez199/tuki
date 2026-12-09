@@ -1033,7 +1033,11 @@ export type Database = {
           creado_en: string;
           customer_id: string;
           id: string;
+          oculta: boolean;
+          oculta_en: string | null;
+          oculta_por: string | null;
           puntaje: number;
+          restaurada_en: string | null;
           venue_id: string;
         };
         ComputedFields: never;
@@ -1043,7 +1047,11 @@ export type Database = {
           creado_en?: string;
           customer_id: string;
           id?: string;
+          oculta?: boolean;
+          oculta_en?: string | null;
+          oculta_por?: string | null;
           puntaje: number;
+          restaurada_en?: string | null;
           venue_id: string;
         };
         Update: {
@@ -1052,7 +1060,11 @@ export type Database = {
           creado_en?: string;
           customer_id?: string;
           id?: string;
+          oculta?: boolean;
+          oculta_en?: string | null;
+          oculta_por?: string | null;
           puntaje?: number;
+          restaurada_en?: string | null;
           venue_id?: string;
         };
         Relationships: [
@@ -1875,7 +1887,11 @@ export type Database = {
           creado_en: string;
           customer_id: string;
           id: string;
+          oculta: boolean;
+          oculta_en: string | null;
+          oculta_por: string | null;
           puntaje: number;
+          restaurada_en: string | null;
           venue_id: string;
         };
         SetofOptions: {
@@ -2059,6 +2075,24 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "venue_subscriptions";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      cancelar_inscripcion: {
+        Args: { p_inscripcion_id: string };
+        Returns: {
+          contacto_whatsapp: string;
+          creado_en: string;
+          equipo_nombre: string;
+          estado: string;
+          id: string;
+          torneo_id: string;
+          usuario_id: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "torneo_inscripciones";
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -2844,6 +2878,36 @@ export type Database = {
           tipo: string;
         }[];
       };
+      listar_resenas_panel: {
+        Args: { p_venue_id: string };
+        Returns: {
+          autor: string;
+          comentario: string;
+          creado_en: string;
+          id: string;
+          oculta: boolean;
+          puntaje: number;
+          reportes_abiertos: number;
+          restaurada: boolean;
+        }[];
+      };
+      listar_resenas_reportadas: {
+        Args: { p_estado?: string };
+        Returns: {
+          autor: string;
+          comentario: string;
+          local: string;
+          motivo: string;
+          oculta: boolean;
+          puntaje: number;
+          reportado_en: string;
+          reporte_estado: string;
+          reporte_id: string;
+          resena_id: string;
+          total_reportes: number;
+          venue_id: string;
+        }[];
+      };
       listar_torneos: {
         Args: {
           p_category_id?: string;
@@ -2931,6 +2995,15 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      mis_inscripciones_torneo: {
+        Args: { p_torneo_id: string };
+        Returns: {
+          creado_en: string;
+          equipo_nombre: string;
+          estado: string;
+          id: string;
+        }[];
+      };
       mis_locales: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -3015,6 +3088,28 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "venues";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      moderar_resena: {
+        Args: { p_oculta: boolean; p_resena_id: string };
+        Returns: {
+          booking_id: string;
+          comentario: string | null;
+          creado_en: string;
+          customer_id: string;
+          id: string;
+          oculta: boolean;
+          oculta_en: string | null;
+          oculta_por: string | null;
+          puntaje: number;
+          restaurada_en: string | null;
+          venue_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "reviews";
           isOneToOne: true;
           isSetofReturn: false;
         };

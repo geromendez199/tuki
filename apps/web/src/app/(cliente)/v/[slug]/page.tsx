@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { LogoDeporte, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
 import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, fotosDelLocal, horaLocal, importe, logoDelLocal, obtenerLocal, slotsDelRecurso, torneosDelLocal, resenasDelLocal, fechaConAnio } from '@/lib/publico';
 import { Estrellas } from '@/components/Estrellas';
+import { ReportarResena } from '@/components/ReportarResena';
 
 type Params = { slug: string };
 type Busqueda = Record<string, string | string[] | undefined>;
@@ -261,13 +262,14 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
             </p>
             <ul className="flex flex-col">
               {resenas.ultimas.map((r) => (
-                <li key={`${r.creadoEn}-${r.autor}`} className="flex flex-col gap-1 border-t border-linea py-4">
+                <li key={r.id} className="flex flex-col gap-1 border-t border-linea py-4">
                   <p className="flex flex-wrap items-center gap-x-3 text-base text-texto">
                     <Estrellas puntaje={r.puntaje} />
                     <span className="font-semibold">{r.puntaje} de 5</span>
                     <span className="text-texto-2">{r.autor} · {fechaConAnio(r.creadoEn, zona)}</span>
                   </p>
                   {r.comentario ? <p className="max-w-prose text-base text-texto">{r.comentario}</p> : null}
+                  <ReportarResena resenaId={r.id} volver={`/v/${local.slug}#resenas`} />
                 </li>
               ))}
             </ul>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { BOTON_SECUNDARIO } from './datos';
 import { usePanel } from './PanelProvider';
 import { useConsulta } from './useConsulta';
-import { listarInscriptos, responderInscripcion, type InscriptoPanel, type TorneoPanel } from '@/lib/api/panel';
+import { cancelarInscripcion, listarInscriptos, responderInscripcion, type InscriptoPanel, type TorneoPanel } from '@/lib/api/panel';
 import { enlaceWhatsapp, fechaHoraLocal } from '@/lib/publico';
 import { ErrorPanel, type FichaLocal } from '@/types/panel';
 import { EsqueletoFilas } from '@/components/ui/Esqueleto';
@@ -14,7 +14,7 @@ import { EstadoVacio } from '@/components/ui/EstadoVacio';
 const ESTADO: Record<InscriptoPanel['estado'], { texto: string; clase: string }> = {
   pendiente: { texto: 'Pendiente de confirmar', clase: 'bg-alerta-suave text-alerta' },
   confirmada: { texto: 'Confirmada', clase: 'bg-ok-suave text-ok' },
-  cancelada: { texto: 'Rechazada', clase: 'bg-error-suave text-error' },
+  cancelada: { texto: 'Cancelada', clase: 'bg-error-suave text-error' },
 };
 
 /** Equipos inscriptos a un torneo: contacto por WhatsApp y respuesta (confirmar o rechazar). Sólo el equipo del local. */
@@ -36,6 +36,23 @@ export function InscriptosTorneo({ ficha, torneo, onCambio }: { ficha: FichaLoca
       onCambio();
     } catch (e) {
       avisar(e instanceof ErrorPanel ? e.message : 'No pudimos guardar la respuesta. Probá de nuevo.', 'error');
+      setVersion((v) => v + 1);
+    } finally {
+      setOcupado(null);
+    }
+  };
+
+  const cancelar = async (i: InscriptoPanel) => {
+    if (ocupado) return;
+    setOcupado(i.id);
+    try {
+      await cancelarInscripcion(i.id);
+      avisar(`Cancelaste la inscripción de ${i.equipo}. El cupo quedó libre.`);
+      setArmado(null);
+      setVersion((v) => v + 1);
+      onCambio();
+    } catch (e) {
+      avisar(e instanceof ErrorPanel ? e.message : 'No pudimos cancelar la inscripción. Probá de nuevo.', 'error');
       setVersion((v) => v + 1);
     } finally {
       setOcupado(null);
@@ -91,6 +108,17 @@ export function InscriptosTorneo({ ficha, torneo, onCambio }: { ficha: FichaLoca
                       </button>
                     )}
                   </>
+                ) : null}
+                {i.estado === 'confirmada' && torneo.estado !== 'finalizado' ? (
+                  armado === `cancelar-${i.id}` ? (
+                    <button type="button" disabled={ocupado !== null} onClick={() => cancelar(i)} className="inline-flex min-h-12 items-center justify-center rounded-full bg-error px-6 text-base font-semibold text-fondo disabled:opacity-60">
+                      {ocupado === i.id ? 'Cancelando…' : 'Tocá de nuevo para cancelar'}<span className="sr-only"> la inscripción de {i.equipo}. Libera el cupo y no se puede deshacer.</span>
+                    </button>
+                  ) : (
+                    <button type="button" disabled={ocupado !== null} onClick={() => setArmado(`cancelar-${i.id}`)} className={BOTON_SECUNDARIO}>
+                      Cancelar inscripción<span className="sr-only"> de {i.equipo}</span>
+                    </button>
+                  )
                 ) : null}
               </div>
             </li>

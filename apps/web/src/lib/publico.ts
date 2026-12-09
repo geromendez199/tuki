@@ -503,7 +503,7 @@ export async function torneosDelLocal(venueId: string): Promise<Array<{ id: stri
   }));
 }
 
-export type ResenaPublica = { puntaje: number; comentario: string | null; creadoEn: string; autor: string };
+export type ResenaPublica = { id: string; puntaje: number; comentario: string | null; creadoEn: string; autor: string };
 export type ResenasLocal = { promedio: number; cantidad: number; ultimas: ResenaPublica[] };
 
 /** Promedio, cantidad y últimas reseñas del local. Lectura pública por RPC (el autor sale como nombre e inicial). */
@@ -515,7 +515,8 @@ export async function resenasDelLocal(venueId: string, limite = 10): Promise<Res
   return {
     promedio: Number(d.promedio ?? 0),
     cantidad: Number(d.cantidad ?? 0),
-    ultimas: ultimas.map((r: { puntaje: number; comentario: string | null; creado_en: string; autor: string }) => ({
+    ultimas: ultimas.map((r: { id: string; puntaje: number; comentario: string | null; creado_en: string; autor: string }) => ({
+      id: r.id,
       puntaje: Number(r.puntaje),
       comentario: r.comentario ?? null,
       creadoEn: r.creado_en,

@@ -85,12 +85,14 @@ const MENSAJES_TORNEO: Record<string, string> = {
   transicion_invalida: 'El torneo cambió de estado. Recargá la lista.',
   inscripcion_no_pendiente: 'Esa inscripción ya fue respondida. Recargá la lista.',
   estado_invalido: 'La respuesta no es válida.',
+  inscripcion_no_cancelable: 'Esa inscripción ya estaba cancelada. Recargá la lista.',
+  torneo_no_cancelable: 'El torneo ya terminó: no se pueden cancelar inscripciones.',
 };
 
 function aErrorTorneo(e: unknown): ErrorPanel {
   const mensaje = typeof (e as { message?: unknown })?.message === 'string' ? (e as { message: string }).message.trim() : '';
   const propio = MENSAJES_TORNEO[mensaje];
-  if (propio) return new ErrorPanel(propio, mensaje === 'transicion_invalida' || mensaje === 'inscripcion_no_pendiente' || mensaje === 'torneo_no_editable' ? 'conflicto' : 'validacion');
+  if (propio) return new ErrorPanel(propio, mensaje === 'transicion_invalida' || mensaje === 'inscripcion_no_pendiente' || mensaje === 'inscripcion_no_cancelable' || mensaje === 'torneo_no_editable' ? 'conflicto' : 'validacion');
   return aErrorPanel(e);
 }
 
@@ -183,5 +185,11 @@ export async function listarInscriptos(torneoId: string): Promise<InscriptoPanel
 /** Confirma o rechaza una inscripción pendiente. Rechazar la cancela y libera el cupo. */
 export async function responderInscripcion(inscripcionId: string, estado: 'confirmada' | 'cancelada'): Promise<void> {
   const { error } = await supabase.rpc('responder_inscripcion', { p_inscripcion_id: inscripcionId, p_estado: estado });
+  if (error) throw aErrorTorneo(error);
+}
+
+/** Cancela una inscripción pendiente o confirmada (el local, desde el panel). Libera el cupo en el servidor. */
+export async function cancelarInscripcion(inscripcionId: string): Promise<void> {
+  const { error } = await supabase.rpc('cancelar_inscripcion', { p_inscripcion_id: inscripcionId });
   if (error) throw aErrorTorneo(error);
 }

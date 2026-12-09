@@ -29,6 +29,7 @@ import { CobrosLocal } from './CobrosLocal';
 import { TarifasLocal } from './TarifasLocal';
 import { ExtrasLocal } from './ExtrasLocal';
 import { EquipoLocal } from './EquipoLocal';
+import { ResenasLocal } from './ResenasLocal';
 
 const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
 const TITULO = 'text-lg font-semibold tracking-tight text-texto';
@@ -36,7 +37,7 @@ const CASILLA = 'flex min-h-12 items-center gap-3 text-base text-texto';
 const ESTADO_FOTO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobada: 'Publicada', oculta: 'Oculta' };
 const ESTADO_LOGO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
 const MAX_FOTOS = 6;
-type SeccionLocal = 'general' | 'canchas' | 'tarifas' | 'extras' | 'horarios' | 'fotos' | 'equipo';
+type SeccionLocal = 'general' | 'canchas' | 'tarifas' | 'extras' | 'horarios' | 'fotos' | 'resenas' | 'equipo';
 const SECCIONES: { valor: SeccionLocal; texto: string }[] = [
   { valor: 'general', texto: 'General' },
   { valor: 'canchas', texto: 'Canchas' },
@@ -44,6 +45,7 @@ const SECCIONES: { valor: SeccionLocal; texto: string }[] = [
   { valor: 'extras', texto: 'Extras' },
   { valor: 'horarios', texto: 'Horarios' },
   { valor: 'fotos', texto: 'Fotos y logo' },
+  { valor: 'resenas', texto: 'Reseñas' },
   { valor: 'equipo', texto: 'Equipo' },
 ];
 
@@ -122,6 +124,9 @@ export function EdicionLocal() {
           {seccion === 'horarios' ? <HorariosLocal venueId={venueId} onOk={avisar} /> : null}
           {seccion === 'fotos' ? (
             <FotosLogo venueId={venueId} fotos={datos.datos.fotos} ficha={datos.datos.ficha} onOk={avisar} onError={fallar} />
+          ) : null}
+          {seccion === 'resenas' && fichaPanel ? (
+            <ResenasLocal venueId={venueId} zonaHoraria={fichaPanel.zonaHoraria} puedeOcultar={puedeEditar} puedeRestaurar={local?.rol === 'plataforma'} onOk={avisar} onError={fallar} />
           ) : null}
           {seccion === 'equipo' && local?.rol === 'owner' ? <EquipoLocal venueId={venueId} /> : null}
         </>
