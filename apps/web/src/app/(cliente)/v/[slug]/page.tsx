@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { EsqueletoPagina } from '@/components/ui/Esqueleto';
 import { LogoDeporte, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
 import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, fotosDelLocal, horaLocal, importe, logoDelLocal, obtenerLocal, slotsDelRecurso, torneosDelLocal, resenasDelLocal, fechaConAnio } from '@/lib/publico';
 import { Estrellas } from '@/components/Estrellas';
 import { ReportarResena } from '@/components/ReportarResena';
 import { JsonLd } from '@/components/JsonLd';
 import { jsonLdLocal } from '@/lib/datos-estructurados';
+import { metaPagina } from '@/lib/meta';
 
 type Params = { slug: string };
 type Busqueda = Record<string, string | string[] | undefined>;
@@ -20,16 +23,22 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const local = await obtenerLocal(slug);
   if (!local) return { title: 'Local no encontrado · Tuki', robots: { index: false } };
   const descripcion = `${local.nombre} en ${local.direccion}, ${local.ciudad.nombre}. Mirá los horarios libres y reservá tu turno online.`;
-  return {
-    title: `${local.nombre} · ${local.ciudad.nombre} · Tuki`,
-    description: descripcion,
-    // ?fecha y ?duracion cambian la grilla del día, no el local: todas apuntan a la misma URL canónica.
-    alternates: { canonical: `/v/${local.slug}` },
-    openGraph: { title: local.nombre, description: descripcion, type: 'website', locale: 'es_AR', siteName: 'Tuki', url: `/v/${local.slug}` },
-  };
+  return metaPagina({ titulo: `${local.nombre} · ${local.ciudad.nombre} · Tuki`, descripcion, ruta: `/v/${local.slug}` });
 }
 
+// Sin loading.tsx a propósito: la existencia del local se resuelve antes de empezar a enviar la página,
+// así un local que no existe responde 404 real y no un 200 con el aviso.
 export default async function PaginaLocal({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Busqueda> }) {
+  const { slug } = await params;
+  if (!(await obtenerLocal(slug))) notFound();
+  return (
+    <Suspense fallback={<EsqueletoPagina etiqueta="Cargando el local" filas={6} conMain={true} />}>
+      <ContenidoLocal params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ContenidoLocal({ params, searchParams }: { params: Promise<Params>; searchParams: Promise<Busqueda> }) {
   const { slug } = await params;
   const busqueda = await searchParams;
   const local = await obtenerLocal(slug);

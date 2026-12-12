@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
+import { BotonContacto } from '@/components/BotonContacto';
 
 export const metadata: Metadata = {
-  title: 'Página no encontrada',
+  title: 'Página no encontrada · Tuki',
+  description: 'La dirección no existe o el enlace venció. Volvé al inicio o buscá turnos.',
   robots: { index: false, follow: false },
 };
 
@@ -26,6 +28,7 @@ export default function NoEncontrado() {
           Ver turnos
         </Link>
       </div>
+      <BotonContacto variante="enlace" texto="¿Necesitás ayuda? Escribinos por WhatsApp" />
     </main>
   );
 }

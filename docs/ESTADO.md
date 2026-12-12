@@ -514,6 +514,17 @@ Estado: **Fases 0 y B terminadas en local. Pendiente de aplicar al remoto (requi
 - Torneos: moderación de publicación desactivada por defecto (`moderar_torneos`).
 - `cupos` en las RPC es `integer`; la columna sigue siendo `smallint`.
 
+### Terminaciones profesionales: auditoría de 12 puntos (12/12/2026, solo código)
+
+- Íconos: se quitó `icons` fijo del layout, que ocultaba `apple-icon.png` (iPhone).
+- Open Graph y metadatos: `src/lib/meta.ts` arma título, descripción, canónica y og:url por página. El layout ya no fija og:url en `/`. Todas las páginas tienen título y descripción propios (también las privadas y las del panel, que no se indexan).
+- 404 real en `/v/<local>`: se quitó `loading.tsx` de esa ruta; la existencia del local se resuelve antes de enviar la página y el esqueleto queda dentro de un `Suspense`. `/reserva/<código>` sigue respondiendo 200 con el aviso (es privada, noindex, y la prueba e2e lo espera).
+- Imágenes: AVIF habilitado en `next/image`, width/height en el logo de deporte, se borraron tres PNG sin uso (2,9 MB).
+- Sitemap: sale `/registrar-local` (es noindex) y entran los legales.
+- Contacto: WhatsApp +5493492680779 (dato del dueño; la dirección postal no se publica por pedido suyo) en `src/lib/contacto.ts`, con botón en el pie, menú móvil, panel, alta de local y 404. También en el JSON-LD de la organización.
+- Respaldo: `.github/workflows/respaldo.yml` (semanal y manual) hace `pg_dump` de la base y descarga Storage con `scripts/respaldo-storage.mjs`, cifra con AES-256 y guarda el artefacto 30 días. El repo es público, por eso el cifrado. **No corre hasta que el dueño cargue** `SUPABASE_DB_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RESPALDO_CLAVE` y la variable `SUPABASE_URL`. Probado localmente el ciclo volcado, cifrado, descifrado y `pg_restore --list`; la descarga de Storage no se probó contra el proyecto real.
+- LCP medido en producción (lab: 390 px, CPU ×4, 1,6 Mbps / 150 ms): 848, 984 y 1136 ms. Elemento LCP: H1.
+
 ### Pendientes y bloqueos
 - **Remoto:** ninguna migración de la fase está aplicada. Requiere `pg_dump` previo y autorización. Antes de aplicar hay que verificar que los datos actuales cumplan `venues_whatsapp_check` (+549) y `venues_amenities_catalogo`.
 - **Recorte de fotos a 4:3:** requiere Edge Function (pendiente). Hoy la foto se sube tal cual dentro de los límites de tipo y tamaño.

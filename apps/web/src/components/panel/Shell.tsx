@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icono } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
+import { BotonContacto } from '@/components/BotonContacto';
 import { EstadoError } from '@/components/ui/EstadoError';
 import { EsqueletoPagina } from '@/components/ui/Esqueleto';
 import { usePanel } from './PanelProvider';
@@ -67,13 +68,19 @@ export function Shell({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <p className="mt-auto px-6 pb-6 text-sm text-texto-2">{nombreLocal}</p>
+        <div className="mt-auto px-6">
+          <BotonContacto variante="enlace" texto="Soporte por WhatsApp" />
+        </div>
+        <p className="px-6 pb-6 text-sm text-texto-2">{nombreLocal}</p>
       </aside>
 
       <div className="lg:pl-64">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-linea bg-fondo px-4 lg:hidden">
           <Logo />
-          <span className="max-w-[55%] truncate text-sm font-medium text-texto-2">{nombreLocal}</span>
+          <div className="flex min-w-0 items-center gap-1">
+            <span className="truncate text-sm font-medium text-texto-2">{nombreLocal}</span>
+            <BotonContacto variante="icono" texto="Soporte por WhatsApp" />
+          </div>
         </header>
 
         <main id="contenido" className="mx-auto w-full max-w-6xl p-4 pb-28 sm:p-6 lg:p-8 lg:pb-8">

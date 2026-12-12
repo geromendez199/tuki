@@ -15,7 +15,6 @@ export const metadata: Metadata = {
   title: TITULO,
   description: DESCRIPCION,
   applicationName: 'Tuki',
-  icons: { icon: '/icon.svg' },
   formatDetection: { telephone: false },
   openGraph: {
     type: 'website',
@@ -23,7 +22,6 @@ export const metadata: Metadata = {
     siteName: 'Tuki',
     title: TITULO,
     description: DESCRIPCION,
-    url: '/',
   },
   twitter: {
     card: 'summary_large_image',

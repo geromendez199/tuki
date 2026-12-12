@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { categoriasActivas, fechaHoraLocal, importe, listarTorneos } from '@/lib/publico';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
+import { metaPagina } from '@/lib/meta';
 
-export const metadata: Metadata = { title: 'Torneos · Tuki', description: 'Torneos publicados por los locales de tu ciudad.', alternates: { canonical: '/torneos' } };
+export const metadata: Metadata = metaPagina({ titulo: 'Torneos · Tuki', descripcion: 'Torneos de fútbol 5, pádel y tenis publicados por los locales de tu ciudad, con fechas e inscripción.', ruta: '/torneos' });
 
 const NIVELES: Record<string, string> = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado', libre: 'Libre' };
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

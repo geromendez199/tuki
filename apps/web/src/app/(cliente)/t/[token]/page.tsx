@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { enlaceTurno, fechaHoraLocal } from '@/lib/publico';
 
 // El enlace de un turno no debe indexarse. Sólo muestra datos sanitizados (sin nombre, teléfono, email ni código).
-export const metadata: Metadata = { title: 'Turno compartido · Tuki', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Turno compartido · Tuki', description: 'Datos de un turno que te compartieron: cancha, día y horario.', robots: { index: false, follow: false } };
 
 export default async function TurnoCompartido({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;

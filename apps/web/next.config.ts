@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: { '/privacidad': ['../../docs/PRIVACIDAD.md'], '/terminos': ['../../docs/TERMINOS.md'] },
   reactStrictMode: true,
   images: {
+    // AVIF primero (más liviano); WebP para navegadores que no lo soportan.
+    formats: ['image/avif', 'image/webp'],
     // Fotos y logos de locales: el bucket es privado y se sirve con URL firmada (/object/sign/).
     remotePatterns: [{ protocol: 'https', hostname: supabaseHost, pathname: '/storage/v1/object/sign/**' }],
   },

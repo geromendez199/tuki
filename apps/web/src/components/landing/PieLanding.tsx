@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from '@/components/Logo';
+import { BotonContacto } from '@/components/BotonContacto';
 
 // El pie no repite el menú: solo suma accesos para locales y datos de la plataforma.
 const COLUMNAS = [
@@ -17,6 +18,7 @@ export function PieLanding() {
         <div className="flex flex-col gap-4">
           <Logo />
           <p className="max-w-xs text-base leading-relaxed text-texto-2">Turnos y reservas de canchas en Argentina.</p>
+          <BotonContacto />
         </div>
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-3">
           {COLUMNAS.map((c) => (

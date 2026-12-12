@@ -11,7 +11,7 @@ import { Icono } from '@/components/Icon';
 import { Progreso } from '@/components/Progreso';
 import { CopiarTexto } from './copiar';
 
-export const metadata = { title: 'Tu reserva · Tuki', robots: { index: false, follow: false } };
+export const metadata = { title: 'Tu reserva · Tuki', description: 'Comprobante de tu turno: cancha, horario, código y seña.', robots: { index: false, follow: false } };
 type Busqueda = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 

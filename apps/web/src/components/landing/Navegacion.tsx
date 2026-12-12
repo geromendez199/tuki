@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { supabase } from '@tuki/core/src/backend/cliente';
+import { BotonContacto } from '@/components/BotonContacto';
 import { Icono } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
 import { SelectorCiudad, type CiudadOpcion } from './SelectorCiudad';
@@ -126,6 +127,9 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
                 </Link>
               </li>
             ))}
+            <li>
+              <BotonContacto variante="enlace" texto="Contacto por WhatsApp" />
+            </li>
             <li className="py-2">
               {conSesion === null ? null : conSesion ? (
                 <button type="button" onClick={salir} className="flex min-h-12 min-w-12 items-center text-lg font-medium text-texto">Salir</button>

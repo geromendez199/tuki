@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { MiPerfil } from '@/components/MiPerfil';
 
-export const metadata: Metadata = { title: 'Mi perfil · Tuki', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Mi perfil · Tuki', description: 'Tus datos de contacto y preferencias en Tuki.', robots: { index: false, follow: false } };
 
 export default function PaginaMiPerfil() {
   return (

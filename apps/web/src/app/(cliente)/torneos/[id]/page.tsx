@@ -7,6 +7,7 @@ import { InscribirEquipo } from '@/components/InscribirEquipo';
 import { MisInscripcionesTorneo } from '@/components/MisInscripcionesTorneo';
 import { fechaHoraLocal, importe } from '@/lib/publico';
 import { type Moneda } from '@/lib/ciudad';
+import { metaPagina } from '@/lib/meta';
 
 type Params = { id: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -30,7 +31,9 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const { id } = await params;
   const t = await cargarTorneo(id);
   if (!t) return { title: 'Torneo no encontrado · Tuki', robots: { index: false } };
-  return { title: `${t.nombre} · Torneo · Tuki`, alternates: { canonical: `/torneos/${id}` } };
+  const venue = Array.isArray(t.venues) ? t.venues[0] : t.venues;
+  const lugar = venue ? ` en ${venue.nombre}` : '';
+  return metaPagina({ titulo: `${t.nombre} · Torneo · Tuki`, descripcion: `Torneo ${t.nombre}${lugar}. Fechas, cupos, inscripción y bases.`, ruta: `/torneos/${id}` });
 }
 
 export default async function DetalleTorneo({ params }: { params: Promise<Params> }) {

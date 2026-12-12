@@ -6,12 +6,13 @@ import { LogoDeporte, ETIQUETA_DEPORTE_POR_CATEGORIA, ICONO_CATEGORIA, Icono, ty
 import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, buscarLocales, fechaLocal, importe, type Franja, type FiltrosExplorar } from '@/lib/publico';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { type Ciudad } from '@/lib/ciudad';
+import { metaPagina } from '@/lib/meta';
 
-export const metadata = {
-  title: 'Canchas con turnos libres · Tuki',
-  description: 'Buscá por deporte, día y horario entre los locales de tu ciudad y reservá online.',
-  alternates: { canonical: '/reservar' },
-};
+export const metadata = metaPagina({
+  titulo: 'Canchas con turnos libres · Tuki',
+  descripcion: 'Buscá por deporte, día y horario entre los locales de tu ciudad y reservá online.',
+  ruta: '/reservar',
+});
 
 type Params = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

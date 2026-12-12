@@ -1,0 +1,96 @@
+name: Respaldo (base y archivos)
+
+# Copia semanal de la base (pg_dump) y de los archivos de Storage, cifrada, guardada fuera de Supabase como artefacto
+# de GitHub Actions por 30 días. El repositorio es público: por eso el archivo se cifra con AES-256 antes de subirlo,
+# y solo quien tenga RESPALDO_CLAVE puede abrirlo.
+#
+# Requiere tres secretos del repositorio (Settings > Secrets and variables > Actions):
+#   SUPABASE_DB_URL            cadena de conexión de Supabase (Connect > Session pooler), con la contraseña de la base.
+#   SUPABASE_SERVICE_ROLE_KEY  clave secreta de servicio (Project Settings > API keys).
+#   RESPALDO_CLAVE             frase larga para cifrar. Guardala también fuera de GitHub: sin ella no se puede restaurar.
+# Y la variable de repositorio SUPABASE_URL (https://<proyecto>.supabase.co).
+#
+# Restaurar: descargar el artefacto, y luego
+#   gpg --decrypt respaldo.tar.gz.gpg | tar xz
+#   pg_restore --no-owner --dbname "<base destino>" base.dump
+on:
+  schedule:
+    - cron: '17 6 * * 1' # lunes 03:17 en Argentina
+  workflow_dispatch:
+
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Verificar secretos
+        id: secretos
+        env:
+          DB: ${{ secrets.SUPABASE_DB_URL }}
+          KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+          URL: ${{ vars.SUPABASE_URL }}
+        run: |
+          if [ -z "$DB" ] || [ -z "$KEY" ] || [ -z "$CLAVE" ] || [ -z "$URL" ]; then
+            echo "::warning::Faltan secretos o la variable SUPABASE_URL: no se hizo el respaldo."
+            echo "listo=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=si" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.secretos.outputs.listo == 'si'
+
+      - uses: actions/setup-node@v4
+        if: steps.secretos.outputs.listo == 'si'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias y cliente de PostgreSQL 17
+        if: steps.secretos.outputs.listo == 'si'
+        run: |
+          npm ci
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+
+      - name: Volcar base y archivos
+        if: steps.secretos.outputs.listo == 'si'
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+        run: |
+          mkdir -p respaldo
+          /usr/lib/postgresql/17/bin/pg_dump --format=custom --no-owner --no-privileges \
+            --schema=public --schema=privado --schema=auth --schema=storage \
+            --file=respaldo/base.dump "$SUPABASE_DB_URL"
+          /usr/lib/postgresql/17/bin/pg_restore --list respaldo/base.dump | tail -n 3
+          node scripts/respaldo-storage.mjs respaldo/archivos
+
+      - name: Cifrar
+        if: steps.secretos.outputs.listo == 'si'
+        env:
+          RESPALDO_CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+        run: |
+          tar czf - respaldo | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase-fd 3 \
+            --output respaldo.tar.gz.gpg 3<<<"$RESPALDO_CLAVE"
+          rm -rf respaldo
+          ls -lh respaldo.tar.gz.gpg
+
+      - uses: actions/upload-artifact@v4
+        if: steps.secretos.outputs.listo == 'si'
+        with:
+          name: respaldo-${{ github.run_number }}
+          path: respaldo.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error

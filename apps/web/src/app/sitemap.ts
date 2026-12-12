@@ -7,7 +7,7 @@ const SITIO = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://tuki-app.com.ar').re
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const fijas: MetadataRoute.Sitemap = ['/', '/reservar', '/torneos', '/buscar-equipo', '/registrar-local'].map((ruta) => ({
+  const fijas: MetadataRoute.Sitemap = ['/', '/reservar', '/torneos', '/buscar-equipo', '/terminos', '/privacidad'].map((ruta) => ({
     url: SITIO + ruta,
     changeFrequency: ruta === '/' ? 'weekly' : 'daily',
   }));

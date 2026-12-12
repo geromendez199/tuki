@@ -1,4 +1,5 @@
 import type { LocalPublico } from './publico';
+import { WHATSAPP_TUKI } from './contacto';
 
 // Datos estructurados (schema.org en JSON-LD) para buscadores y asistentes de IA.
 // Regla: solo hechos que salen de la base o del producto. Nada de precios inventados, reseñas,
@@ -22,6 +23,7 @@ export function jsonLdSitio() {
         url: SITIO,
         logo: `${SITIO}/icons/icon-512.png`,
         areaServed: { '@type': 'Country', name: 'Argentina' },
+        contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', telephone: WHATSAPP_TUKI, availableLanguage: 'es' },
       },
       {
         '@type': 'WebSite',

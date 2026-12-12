@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { MisTurnos } from '@/components/MisTurnos';
 
-export const metadata: Metadata = { title: 'Mis turnos · Tuki', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Mis turnos · Tuki', description: 'Tus turnos reservados y la búsqueda por código de reserva.', robots: { index: false, follow: false } };
 
 export default function PaginaMisTurnos() {
   return (

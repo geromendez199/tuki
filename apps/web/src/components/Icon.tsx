@@ -194,7 +194,7 @@ const ETIQUETA_DEPORTE: Record<Deporte, string> = {
 export function LogoDeporte({ deporte, className }: { deporte: Deporte; className?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={ARCHIVO_LOGO_DEPORTE[deporte]} alt="" aria-hidden="true" decoding="async" className={`object-contain ${className ?? 'size-6'}`} />
+    <img src={ARCHIVO_LOGO_DEPORTE[deporte]} alt="" aria-hidden="true" width={24} height={24} decoding="async" className={`object-contain ${className ?? 'size-6'}`} />
   );
 }
 

@@ -10,7 +10,7 @@ import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { SesionOculta } from '@/components/SesionOculta';
 import { modoCobro } from '@/lib/pagos';
 
-export const metadata = { title: 'Confirmá tu turno · Tuki', robots: { index: false, follow: false } };
+export const metadata = { title: 'Confirmá tu turno · Tuki', description: 'Revisá el horario y el precio, y confirmá tu turno con tu WhatsApp.', robots: { index: false, follow: false } };
 type Busqueda = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto';
