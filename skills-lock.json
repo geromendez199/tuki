@@ -49,6 +49,13 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "lemo-opuscar": {
+      "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "computedHash": "5bacd1b5b158501bae3cd00d1492a9bd9437c45096c6a5d21235f3b767520835",
+      "skillPath": "plugin/skills/lemo-opuscar/SKILL.md",
+      "source": "lemomo-ai/lemo-opuscar",
+      "sourceType": "github"
+    },
     "logo-designer": {
       "commit": "589b4120815b15e3a0cb80a44024d8baae1831e0",
       "computedHash": "b87d5c3df710966ab734da0c71ab4a35b201b7c6d53dac5dfadb9feda9d1f83b",
@@ -68,6 +75,13 @@
       "computedHash": "b182e7e02a3411268cdd8fb9cea6839062c6673ef6ec1adcdd3e5e66554a63ef",
       "skillPath": "skills/oklch-skill/SKILL.md",
       "source": "jakubkrehel/oklch-skill",
+      "sourceType": "github"
+    },
+    "ponytail": {
+      "commit": "4b36f09c2754e7663f93afe1ee8b79b684e59356",
+      "computedHash": "56d72677aca02689ac89bd48734e8c19b40ab86716d1257eaf5f1238b43cda6b",
+      "skillPath": "skills/ponytail/SKILL.md",
+      "source": "DietrichGebert/ponytail",
       "sourceType": "github"
     },
     "seo-audit": {
