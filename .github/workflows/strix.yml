@@ -1,0 +1,76 @@
+name: Strix (pentest con IA)
+
+# Escaneo de seguridad de Strix (https://github.com/usestrix/strix) sobre el código de Tuki.
+# - En cada PR corre en modo "quick" (solo los archivos modificados).
+# - A mano (Actions > Strix > Run workflow) se puede elegir el modo y apuntar a una URL propia.
+# Requiere los secrets STRIX_LLM y LLM_API_KEY. Sin ellos, el job se saltea y no rompe la CI.
+# Usar solo contra sistemas propios (código del repo o tuki-app.com.ar), nunca contra terceros.
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      scan_mode:
+        description: Modo de escaneo
+        type: choice
+        options: [quick, standard, deep]
+        default: standard
+      target:
+        description: Objetivo (ruta o URL propia). Vacío = el código del repo
+        type: string
+        default: ''
+
+concurrency:
+  group: strix-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  strix:
+    name: Escaneo Strix
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Los PR desde forks no reciben secrets.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      STRIX_LLM: ${{ secrets.STRIX_LLM }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+    steps:
+      - name: Verificar secrets
+        id: claves
+        run: |
+          if [ -z "$STRIX_LLM" ] || [ -z "$LLM_API_KEY" ]; then
+            echo "::warning::Faltan los secrets STRIX_LLM y/o LLM_API_KEY: se saltea el escaneo."
+            echo "listo=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "listo=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.claves.outputs.listo == 'true'
+        with:
+          fetch-depth: 0
+
+      - name: Instalar Strix
+        if: steps.claves.outputs.listo == 'true'
+        run: |
+          curl -sSL https://strix.ai/install | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Correr Strix
+        if: steps.claves.outputs.listo == 'true'
+        env:
+          MODO: ${{ inputs.scan_mode || 'quick' }}
+          OBJETIVO: ${{ inputs.target || './' }}
+        run: strix -n -t "$OBJETIVO" --scan-mode "$MODO"
+
+      - name: Subir resultados
+        if: always() && steps.claves.outputs.listo == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: strix-resultados
+          path: strix_runs/
+          if-no-files-found: ignore
+          retention-days: 14
