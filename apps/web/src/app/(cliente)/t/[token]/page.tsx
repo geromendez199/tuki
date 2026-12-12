@@ -14,7 +14,7 @@ export default async function TurnoCompartido({ params }: { params: Promise<{ to
   if (!turno) {
     return (
       <main className="flex w-full flex-col pb-16">
-        <CabeceraBloque compacta lectura titulo="Este enlace no es válido" subtitulo="Puede que el turno haya vencido, se haya cancelado o que el enlace haya sido revocado." />
+        <CabeceraBloque compacta ancho="lectura" titulo="Este enlace no es válido" subtitulo="Puede que el turno haya vencido, se haya cancelado o que el enlace haya sido revocado." />
         <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-8 sm:px-6">
           <BotonEnlace href="/reservar" sombra className="w-fit">Buscar turnos</BotonEnlace>
         </div>
@@ -25,7 +25,7 @@ export default async function TurnoCompartido({ params }: { params: Promise<{ to
   // Turno compartido: el mismo comprobante del cartel, sin código ni datos personales (el enlace es público).
   return (
     <main className="flex w-full flex-col pb-16">
-      <CabeceraBloque compacta lectura titulo={`Turno en ${turno.complejo}`} />
+      <CabeceraBloque compacta ancho="lectura" titulo={`Turno en ${turno.complejo}`} />
       <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-8 sm:px-6">
         <ComprobanteReserva
           etiqueta="Turno compartido"

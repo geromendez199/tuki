@@ -18,13 +18,9 @@ type Props = {
   children: ReactNode;
 };
 
-const campo =
-  'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca';
-const etiqueta = 'text-sm font-semibold text-texto';
-const chip =
-  'inline-flex min-h-12 shrink-0 items-center gap-2 rounded-sm border px-4 text-base font-semibold transition-colors duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-marca motion-reduce:transform-none';
-const chipOff = `${chip} border-control-borde text-texto hover:bg-marca-suave`;
-const chipOn = `${chip} border-marca bg-marca text-sobre-marca`;
+// Controles del kit del cartel (ver cartel.css): chips con aria-pressed y selects de 48 px.
+const campo = 'ct-select';
+const etiqueta = 'ct-etiqueta';
 
 // Barra de búsqueda de /reservar. La selección se marca al instante en el cliente y la URL se actualiza en segundo plano.
 export function BuscadorReserva({ categorias, dias, franjas, inicial, otros, hayFiltros, hoy, children }: Props) {
@@ -63,7 +59,8 @@ export function BuscadorReserva({ categorias, dias, franjas, inicial, otros, hay
       <nav aria-label="Deporte" className="-mx-4 overflow-x-auto px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
         <ul className="flex w-max gap-2 py-1">
           <li>
-            <button type="button" aria-pressed={!actual.categoria} onClick={() => cambiar({ categoria: '' })} className={actual.categoria ? chipOff : chipOn}>
+            <button type="button" aria-pressed={!actual.categoria} onClick={() => cambiar({ categoria: '' })} className="ct-chip">
+              <Icono nombre="ok" className="ct-chip__tilde size-4" />
               Todos
             </button>
           </li>
@@ -71,7 +68,8 @@ export function BuscadorReserva({ categorias, dias, franjas, inicial, otros, hay
             const on = actual.categoria === c.slug;
             return (
               <li key={c.slug}>
-                <button type="button" aria-pressed={on} onClick={() => cambiar({ categoria: c.slug })} className={on ? chipOn : chipOff}>
+                <button type="button" aria-pressed={on} onClick={() => cambiar({ categoria: c.slug })} className="ct-chip">
+                  <Icono nombre="ok" className="ct-chip__tilde size-4" />
                   <Icono nombre={ICONO_CATEGORIA[c.slug]} className="size-5" />
                   {c.nombre}
                 </button>

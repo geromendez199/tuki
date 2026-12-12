@@ -75,6 +75,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: 48px;
   padding: 0 16px;
   border: 2px solid var(--tuki-control-borde);
@@ -254,9 +256,24 @@ button.ct-celda:disabled { cursor: not-allowed; }
 .ct-comprobante--real .ct-comprobante__codigo { align-items: center; }
 .ct-comprobante__codigo-valor { display: flex; flex-direction: column; gap: 4px; }
 
-/* Cabecera alineada a la columna de lectura (pantallas de un solo flujo: confirmar, comprobante). */
+/* Cabecera alineada a la columna del contenido: lectura (confirmar, comprobante) o escritorio (listado, ficha). */
 .ct-cabecera--lectura .ct-cabecera__interior { max-width: var(--tuki-ancho-lectura); }
+.ct-cabecera--escritorio .ct-cabecera__interior { max-width: var(--tuki-ancho-escritorio); }
 @media (min-width: 1024px) { .ct-cabecera--lectura .ct-cabecera__interior { padding-left: 24px; padding-right: 24px; } }
 
 /* ---------- Bloque de resumen (pantalla de confirmación) ---------- */
 .ct-resumen { display: grid; gap: 4px; padding: 16px; border-left: 4px solid var(--tuki-bloque-acento); background: color-mix(in srgb, var(--tuki-sobre-bloque) 8%, transparent); border-radius: 0 var(--tuki-radio-sm) var(--tuki-radio-sm) 0; }
+
+/* ---------- Turno de la ficha del local (/v/[slug]) ---------- */
+/* Casillero de 80 px: hora arriba, estado y precio abajo. Libre: borde marca y, al pasar, se levanta con sombra dura
+   (nivel A). Ocupado: borde punteado, fondo hundido, ícono y texto (nunca solo color). */
+.ct-turno { display: flex; min-height: 80px; flex-direction: column; justify-content: space-between; padding: 12px; border-radius: var(--tuki-radio-sm); text-decoration: none; }
+.ct-turno--libre {
+  border: 2px solid var(--tuki-marca); background: var(--tuki-superficie); color: var(--tuki-marca);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ct-turno--libre .tabular-nums:last-child { color: var(--tuki-texto2); }
+.ct-turno--libre:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--tuki-sombra-dura); }
+.ct-turno--libre:active { transform: translate(0, 0); box-shadow: none; background: var(--tuki-marca-suave); }
+.ct-turno--ocupado { border: 2px dashed var(--tuki-control-borde); background: var(--tuki-superficie-hundida); color: var(--tuki-texto2); }
+@media (prefers-reduced-motion: reduce) { .ct-turno--libre { transition: none; } .ct-turno--libre:hover { transform: none; } }

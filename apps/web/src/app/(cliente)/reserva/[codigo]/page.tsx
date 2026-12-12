@@ -42,7 +42,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
   if (!r) {
     return (
       <main className="flex w-full flex-col pb-16">
-        <CabeceraBloque compacta lectura titulo="No encontramos esa reserva" subtitulo="Revisá el código. Está en el mensaje de confirmación." />
+        <CabeceraBloque compacta ancho="lectura" titulo="No encontramos esa reserva" subtitulo="Revisá el código. Está en el mensaje de confirmación." />
         <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-8 sm:px-6">
           <BotonEnlace href="/reservar" sombra className="w-fit">Ver locales</BotonEnlace>
         </div>
@@ -80,7 +80,7 @@ export default async function PaginaReserva({ params, searchParams }: { params: 
 
   return (
     <main className="flex w-full flex-col pb-16">
-      <CabeceraBloque compacta lectura antes={r.estado === 'cancelled' ? null : <Progreso actual={3} className="mb-4" />} titulo="Tu código de reserva" />
+      <CabeceraBloque compacta ancho="lectura" antes={r.estado === 'cancelled' ? null : <Progreso actual={3} className="mb-4" />} titulo="Tu código de reserva" />
 
       <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-10 px-4 pt-8 sm:px-6">
         {reciencreada || uno(p.cancelada) || uno(p.reprogramada) || uno(p.error) ? (

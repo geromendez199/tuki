@@ -179,7 +179,11 @@ La identidad de la portada se aplica en tres niveles. Cada ruta tiene uno; no se
   - borde de control de 2 px y sombra dura;
   - valores a 16 px que se cortan sin desbordar;
   - código a `clamp(24px, 10vw, 40px)`, leído letra por letra para lectores de pantalla.
-- `CabeceraBloque lectura`: alinea el título con la columna de lectura en pantallas de un solo flujo.
+- `CabeceraBloque ancho="lectura" | "escritorio"`: alinea el título con la columna del contenido.
+- `ct-turno` (ficha del local), casillero de 80 px:
+  - libre: borde marca y hora; al pasar se levanta 2 px con sombra dura;
+  - ocupado: punteado sobre hundido, con ícono y texto.
+- Chips del kit en los filtros: la tilde aparece al elegir, así el estado no depende solo del color.
 
 ### Tokens nuevos de bloque
 | Token | Claro | Oscuro |

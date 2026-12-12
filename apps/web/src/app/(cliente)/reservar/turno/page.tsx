@@ -40,7 +40,7 @@ export default async function ConfirmarTurno({ searchParams }: { searchParams: P
   if (!slot || !slot.disponible) {
     return (
       <main className="flex w-full flex-col pb-16">
-        <CabeceraBloque compacta lectura titulo="Ese horario ya no está disponible" subtitulo="Puede que alguien lo haya reservado o que el día ya no coincida. Elegí otro turno." />
+        <CabeceraBloque compacta ancho="lectura" titulo="Ese horario ya no está disponible" subtitulo="Puede que alguien lo haya reservado o que el día ya no coincida. Elegí otro turno." />
         <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-8 sm:px-6">
           <BotonEnlace href={volverA} sombra className="w-fit">Volver a los horarios</BotonEnlace>
         </div>
@@ -52,7 +52,7 @@ export default async function ConfirmarTurno({ searchParams }: { searchParams: P
     <main className="flex w-full flex-col pb-16">
       <CabeceraBloque
         compacta
-        lectura
+        ancho="lectura"
         antes={<Progreso actual={1} className="mb-4" />}
         titulo="Confirmá tu turno"
         subtitulo={

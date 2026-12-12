@@ -4,6 +4,33 @@
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
+## Cartel en todas las pantallas · fase 2: listado y ficha del local (12/12/2026, rama `claude/determined-bell-vh0g7u`)
+
+Las fases 0 y 1 están en `main` desde `9af2f6b`, con autorización del dueño. Esta fase es solo presentación: no cambiaron las consultas, los filtros ni los enlaces de reserva.
+- `/reservar`, adonde redirige `/explorar`:
+  - cabecera de bloque compacta alineada a la columna del contenido, con planos de fútbol 5 y pádel;
+  - deportes y "Techada" como chips del kit, con `aria-pressed` o radio y una tilde visible (no solo color);
+  - selects del kit; error y vacío con borde de 2 px;
+  - tarjetas con el plano de línea del deporte sobre bloque, en lugar del logo a color;
+  - `loading.tsx` con la misma cabecera, para que no salte.
+- `/v/[slug]`:
+  - cabecera de bloque con volver, nombre, logo, dirección, franja horaria, reseñas en amarillo, "desde" en amarillo y planos de los deportes del local;
+  - acciones "Ver horarios" (ancla a los horarios) y WhatsApp del local;
+  - "Cómo llegar" y "Compartir" como botones secundarios;
+  - los horarios llevan el paso 1 de 3 (Horario) y casilleros `ct-turno`. Libre: borde marca, y al pasar se levanta con sombra dura; sin movimiento si se pidió movimiento reducido. Ocupado: punteado, fondo hundido, ícono y texto;
+  - sin la banda con el logo del deporte cuando no hay foto;
+  - el título del torneo pasó de 18 a 16 px, para no pasar de 4 tamaños.
+- `CabeceraBloque`: el prop `lectura` pasó a `ancho: 'lectura' | 'escritorio'`.
+- Verificación:
+  - typecheck ✓, lint ✓, build ✓;
+  - e2e completo: 51 pasaron, 1 omitida, 4 no corrieron, 2 fallaron. Las fallas son "reseñas…", en la línea 394, que depende de la hora; como el archivo es serial, deja sin correr las dos pruebas siguientes;
+  - corridas aparte las pruebas de reserva y las de consola y CSP de todas las rutas: 40/40 ✓.
+- Capturas `docs/capturas/cartel-{reservar,reservar-vacio,local}-*`:
+  - anchos 320 a 2560, claro y oscuro;
+  - sin desborde, consola limpia, hasta 4 tamaños (14/16/24/40);
+  - sin GSAP, Lenis ni canvas;
+  - el chequeo de 48 px solo marca radios y casillas ocultos dentro de etiquetas de 48 px: el objetivo táctil es la etiqueta.
+
 ## Cartel en todas las pantallas · fase 1: confirmar, comprobante y turno compartido (12/12/2026, rama `claude/determined-bell-vh0g7u`)
 
 Solo presentación: no cambiaron rutas, RPC, validaciones, lógica de reserva ni la leyenda de seña.

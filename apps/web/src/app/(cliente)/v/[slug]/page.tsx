@@ -4,7 +4,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { EsqueletoPagina } from '@/components/ui/Esqueleto';
-import { LogoDeporte, ICONO_SERVICIO, Icono, type Deporte } from '@/components/Icon';
+import { ICONO_SERVICIO, Icono } from '@/components/Icon';
+import { CabeceraBloque } from '@/components/cartel/CabeceraBloque';
+import { deporteDeCategoria, type DeporteCancha } from '@/components/cartel/PlanoCancha';
+import { clasesBoton } from '@/components/cartel/Boton';
+import { Progreso } from '@/components/Progreso';
 import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, fotosDelLocal, horaLocal, importe, logoDelLocal, obtenerLocal, slotsDelRecurso, torneosDelLocal, resenasDelLocal, fechaConAnio } from '@/lib/publico';
 import { Estrellas } from '@/components/Estrellas';
 import { ReportarResena } from '@/components/ReportarResena';
@@ -61,251 +65,257 @@ async function ContenidoLocal({ params, searchParams }: { params: Promise<Params
   const primero = todos.length ? Math.min(...todos.map((s) => s.inicia.getTime())) : null;
   const ultimo = todos.length ? Math.max(...todos.map((s) => s.inicia.getTime())) : null;
 
-  const primeraCategoria = local.recursos[0]?.categoria?.slug;
-  const deporteBanda: Deporte | null = primeraCategoria === 'futbol-5' ? 'futbol5' : primeraCategoria === 'padel' ? 'padel' : primeraCategoria === 'tenis' ? 'tenis' : null;
+  // Planos de cancha de la cabecera: uno por deporte del local (como mucho dos), sin repetir.
+  const planos = [...new Set(local.recursos.map((r) => deporteDeCategoria(r.categoria?.slug)).filter((d): d is DeporteCancha => d !== null))].slice(0, 2);
   const desdeCentavos = local.recursos.length ? Math.min(...local.recursos.map((r) => r.precioBaseCentavos)) : null;
 
   const urlLocal = `${ORIGEN}/v/${local.slug}?fecha=${fecha}`;
   const textoCompartir = `Turnos en ${local.nombre} (${local.ciudad.nombre}): ${urlLocal}`;
 
+  const enlaceCabecera = 'inline-flex min-h-12 w-fit items-center gap-2 text-base text-sobre-bloque underline underline-offset-4';
+
   return (
-    <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6 lg:px-8">
+    <main className="flex w-full flex-col pb-16">
       <JsonLd datos={jsonLdLocal(local)} />
-      <nav aria-label="Volver">
-        <Link href="/reservar" className="inline-flex min-h-12 items-center gap-2 text-base text-texto-2 underline underline-offset-4">
-          <Icono nombre="volver" className="size-5" />
-          Volver a explorar
-        </Link>
-      </nav>
-
-      {fotos[0] ? (
-        // Foto aprobada por Tuki. priority: es la imagen principal (LCP) de la página.
-        <Image src={fotos[0].url} alt={`Foto de ${local.nombre}`} width={1600} height={900} sizes="(min-width: 1024px) 1100px, 100vw" priority className="-mx-4 aspect-[16/9] w-[calc(100%+2rem)] max-w-none object-cover sm:-mx-6 sm:aspect-[3/1] sm:w-[calc(100%+3rem)] lg:mx-0 lg:w-full lg:rounded-sm" />
-      ) : deporteBanda ? (
-        <div className="-mx-4 flex aspect-[16/9] items-center justify-center bg-bloque text-sobre-bloque sm:-mx-6 sm:aspect-[3/1] lg:mx-0 lg:rounded-sm">
-          <LogoDeporte deporte={deporteBanda} className="h-2/3 w-auto" />
-        </div>
-      ) : null}
-
-      <header className="flex flex-col gap-5 border-b border-linea pb-8">
-        <div className="flex flex-col gap-3">
-          <div className="flex items-center gap-4">
+      <CabeceraBloque
+        compacta
+        ancho="escritorio"
+        planos={planos}
+        antes={
+          <nav aria-label="Volver">
+            <Link href="/reservar" className={enlaceCabecera}>
+              <Icono nombre="volver" className="size-5" />
+              Volver a explorar
+            </Link>
+          </nav>
+        }
+        titulo={
+          <span className="flex items-center gap-4">
             {logoUrl ? (
-              <Image src={logoUrl} alt={`Logo de ${local.nombre}`} width={64} height={64} className="size-16 shrink-0 rounded-full border border-linea object-contain bg-superficie" />
+              <Image src={logoUrl} alt={`Logo de ${local.nombre}`} width={64} height={64} className="size-16 shrink-0 rounded-full border-2 border-sobre-bloque bg-superficie object-contain" />
             ) : null}
-            <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">{local.nombre}</h1>
+            <span>{local.nombre}</span>
+          </span>
+        }
+        subtitulo={
+          <div className="flex flex-col gap-2">
+            <p className="flex items-start gap-2 text-sobre-bloque">
+              <Icono nombre="ubicacion" className="mt-0.5 size-5 shrink-0" />
+              <span>{[local.barrio, local.direccion].filter(Boolean).join(' · ')}</span>
+            </p>
+            {primero !== null && ultimo !== null ? (
+              <p className="flex items-center gap-2">
+                <Icono nombre="horario" className="size-5 shrink-0" />
+                <span>
+                  Turnos entre <span className="tabular-nums">{horaLocal(new Date(primero), zona)}</span> y{' '}
+                  <span className="tabular-nums">{horaLocal(new Date(ultimo), zona)}</span>
+                </span>
+              </p>
+            ) : null}
+            {resenas && resenas.cantidad > 0 ? (
+              <a href="#resenas" className="inline-flex min-h-12 w-fit items-center gap-2 text-sobre-bloque underline-offset-4 hover:underline">
+                <Estrellas puntaje={resenas.promedio} className="size-5 text-bloque-acento" />
+                <span className="font-semibold tabular-nums">{resenas.promedio.toLocaleString('es-AR', { minimumFractionDigits: 1 })}</span>
+                <span className="text-sobre-bloque-2">· {resenas.cantidad} {resenas.cantidad === 1 ? 'reseña' : 'reseñas'}</span>
+              </a>
+            ) : null}
+            {desdeCentavos !== null ? (
+              <p className="flex items-baseline gap-2">
+                <span className="text-sm">desde</span>
+                <span className="text-2xl font-extrabold tabular-nums text-bloque-acento">{importe(desdeCentavos ?? 0, local.ciudad.moneda)}</span>
+                <span className="text-sm">por turno</span>
+              </p>
+            ) : null}
           </div>
-          {resenas && resenas.cantidad > 0 ? (
-            <a href="#resenas" className="inline-flex min-h-12 w-fit items-center gap-2 text-base text-texto underline-offset-4 hover:underline">
-              <Estrellas puntaje={resenas.promedio} />
-              <span className="font-semibold tabular-nums">{resenas.promedio.toLocaleString('es-AR', { minimumFractionDigits: 1 })}</span>
-              <span className="text-texto-2">· {resenas.cantidad} {resenas.cantidad === 1 ? 'reseña' : 'reseñas'}</span>
-            </a>
-          ) : null}
-          {desdeCentavos !== null ? (
-            <p className="flex flex-col">
-              <span className="text-sm text-texto-2">desde</span>
-              <span className="text-[2.5rem] leading-none font-extrabold tabular-nums text-texto sm:text-5xl">{importe(desdeCentavos ?? 0, local.ciudad.moneda)}</span>
-              <span className="text-sm text-texto-2">por turno</span>
-            </p>
-          ) : null}
-          <p className="flex items-start gap-2 text-base text-texto">
-            <Icono nombre="ubicacion" className="mt-0.5 size-5 shrink-0" />
-            <span>{[local.barrio, local.direccion].filter(Boolean).join(' · ')}</span>
-          </p>
-          {local.referenciaAcceso ? <p className="text-base text-texto-2">Cómo entrar: {local.referenciaAcceso}</p> : null}
-          {primero !== null && ultimo !== null ? (
-            <p className="flex items-center gap-2 text-base text-texto">
-              <Icono nombre="horario" className="size-5 shrink-0" />
-              <span>
-                Turnos entre <span className="tabular-nums">{horaLocal(new Date(primero), zona)}</span> y{' '}
-                <span className="tabular-nums">{horaLocal(new Date(ultimo), zona)}</span>
-              </span>
-            </p>
-          ) : null}
-        </div>
+        }
+        acciones={
+          <>
+            <a href="#disp" className={clasesBoton({ variante: 'acento', sombra: true })}>Ver horarios</a>
+            {local.whatsapp ? (
+              <a
+                href={enlaceWhatsapp(local.whatsapp, `Hola, te escribo por Tuki por una cancha en ${local.nombre}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={clasesBoton({ variante: 'inverso' })}
+              >
+                Escribir por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
+              </a>
+            ) : null}
+          </>
+        }
+      />
 
-        {local.descripcion ? <p className="max-w-prose text-base leading-6 text-texto-2">{local.descripcion}</p> : null}
-
-        {servicios.length > 0 ? (
-          <ul aria-label="Servicios del local" className="flex flex-wrap gap-x-6 gap-y-3">
-            {servicios.map(([k, t]) => (
-              <li key={k} className="inline-flex items-center gap-2 text-base text-texto">
-                <Icono nombre={ICONO_SERVICIO[k] ?? 'ok'} className="size-5 text-marca" />
-                {t}
-              </li>
-            ))}
-          </ul>
+      <div className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-10 px-4 pt-8 sm:px-6 lg:px-8">
+        {fotos[0] ? (
+          // Foto aprobada por Tuki. priority: es la imagen principal (LCP) de la página.
+          <Image src={fotos[0].url} alt={`Foto de ${local.nombre}`} width={1600} height={900} sizes="(min-width: 1024px) 1100px, 100vw" priority className="aspect-[16/9] w-full rounded-sm border-2 border-linea object-cover sm:aspect-[3/1]" />
         ) : null}
 
-        <div className="flex flex-wrap gap-3">
-          <a
-            href={enlaceMapa(local.direccion, local.ciudad)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-control-borde px-5 text-base font-semibold text-texto hover:bg-marca-suave active:bg-marca-suave"
-          >
-            Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
-          </a>
-          {local.whatsapp ? (
-            <a
-              href={enlaceWhatsapp(local.whatsapp, `Hola, te escribo por Tuki por una cancha en ${local.nombre}.`)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-12 items-center gap-2 rounded-sm bg-marca px-5 text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80"
-            >
-              Escribir por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
-            </a>
-          ) : null}
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(textoCompartir)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center gap-2 rounded-sm border border-marca px-5 text-base font-semibold text-marca hover:bg-marca-suave active:bg-marca-suave"
-          >
-            <Icono nombre="compartir" className="size-5" />
-            Compartir por WhatsApp
-            <span className="sr-only">(se abre en otra pestaña)</span>
-          </a>
-        </div>
-      </header>
+        <section aria-label="Sobre el local" className="flex flex-col gap-5">
+          {local.referenciaAcceso ? <p className="text-base text-texto-2">Cómo entrar: {local.referenciaAcceso}</p> : null}
+          {local.descripcion ? <p className="max-w-prose text-base leading-6 text-texto-2">{local.descripcion}</p> : null}
 
-      <section aria-labelledby="disp" className="flex flex-col gap-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <h2 id="disp" className="text-2xl font-bold text-texto">Horarios del día</h2>
-          <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Elegir día">
-            <label htmlFor="fecha" className="flex flex-col gap-2 text-sm font-semibold text-texto">
-              Día
-              <input
-                id="fecha"
-                name="fecha"
-                type="date"
-                defaultValue={fecha}
-                className="min-h-12 rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto"
-              />
-            </label>
-            {duraciones.length > 1 ? (
-              <label htmlFor="duracion" className="flex flex-col gap-2 text-sm font-semibold text-texto">
-                Duración
-                <select id="duracion" name="duracion" defaultValue={duracionVista} className="min-h-12 rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto">
-                  {duraciones.map((d) => <option key={d} value={d}>{d} minutos</option>)}
-                </select>
-              </label>
-            ) : null}
-            <button type="submit" className="inline-flex min-h-12 items-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80">
-              Ver horarios
-            </button>
-          </form>
-        </div>
-
-        {local.recursos.length === 0 ? (
-          <p className="text-base text-texto-2">Este local todavía no tiene canchas publicadas.</p>
-        ) : (
-          local.recursos.map((r, i) => {
-            const slots = disponibilidad[i];
-            const detalle = [
-              r.categoria?.nombre,
-              r.techada ? 'Techada' : 'Descubierta',
-              r.superficie ? (SUPERFICIES[r.superficie] ?? r.superficie) : null,
-              `Turnos de ${duracionDe(r)}\u00a0min`,
-            ].filter(Boolean);
-            return (
-              <div key={r.id} className="flex flex-col gap-4 border-t border-linea pt-6">
-                <div className="flex flex-col gap-1">
-                  <h3 className="text-2xl font-bold text-texto">{r.nombre}</h3>
-                  <p className="text-sm text-texto-2">{detalle.join(' · ')}</p>
-                </div>
-
-                {slots.length === 0 ? (
-                  <p className="text-base text-texto-2">No hay horarios cargados para este día.</p>
-                ) : (
-                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6" aria-label={`Horarios de ${r.nombre}`}>
-                    {slots.map((s) => (
-                      <li key={s.inicia.toISOString()}>
-                        {s.disponible ? (
-                          <Link
-                            href={`/reservar/turno?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}&duracion=${duracionDe(r)}`}
-                            aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia, zona)}, ${importe(s.precioCentavos, local.ciudad.moneda)}`}
-                            className="flex min-h-20 flex-col justify-between rounded-sm border border-marca bg-superficie p-3 text-texto hover:bg-marca-suave active:bg-marca-suave"
-                          >
-                            <span className="text-base font-bold tabular-nums">{horaLocal(s.inicia, zona)}</span>
-                            <span className="flex flex-col text-sm">
-                              <span className="font-semibold text-marca">Libre</span>
-                              <span className="tabular-nums text-texto-2">{importe(s.precioCentavos, local.ciudad.moneda)}</span>
-                            </span>
-                          </Link>
-                        ) : (
-                          <span className="flex min-h-20 flex-col justify-between rounded-sm bg-linea p-3 text-texto-2" aria-disabled="true">
-                            <span className="text-base tabular-nums">{horaLocal(s.inicia, zona)}</span>
-                            <span className="text-sm font-semibold">Ocupado</span>
-                          </span>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })
-        )}
-        <p className="text-sm text-texto-2">Elegí un horario libre. El turno se confirma en el paso siguiente.</p>
-      </section>
-
-      {torneos.length > 0 ? (
-        <section aria-labelledby="torneos-local" className="flex flex-col gap-4">
-          <h2 id="torneos-local" className="text-2xl font-bold text-texto">Torneos</h2>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {torneos.map((t) => (
-              <li key={t.id} className="flex flex-col gap-2 border-t border-linea pt-4">
-                <Link href={`/torneos/${t.id}`} className="text-lg font-semibold text-marca underline-offset-4 hover:underline">{t.nombre}</Link>
-                <p className="text-sm text-texto-2">{fechaHoraLocal(t.inicio, zona)} · {t.cupos} equipos · {t.precioCentavos ? importe(t.precioCentavos, local.ciudad.moneda) : 'Sin costo'}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      <section id="resenas" aria-labelledby="resenas-titulo" className="flex scroll-mt-20 flex-col gap-4">
-        <h2 id="resenas-titulo" className="text-2xl font-bold text-texto">Reseñas</h2>
-        {resenas && resenas.cantidad > 0 ? (
-          <>
-            <p className="flex items-center gap-3 text-base text-texto">
-              <Estrellas puntaje={resenas.promedio} className="size-6" />
-              <span className="text-2xl font-extrabold tabular-nums">{resenas.promedio.toLocaleString('es-AR', { minimumFractionDigits: 1 })}</span>
-              <span className="text-texto-2">de 5 · {resenas.cantidad} {resenas.cantidad === 1 ? 'reseña' : 'reseñas'} de quienes jugaron acá</span>
-            </p>
-            <ul className="flex flex-col">
-              {resenas.ultimas.map((r) => (
-                <li key={r.id} className="flex flex-col gap-1 border-t border-linea py-4">
-                  <p className="flex flex-wrap items-center gap-x-3 text-base text-texto">
-                    <Estrellas puntaje={r.puntaje} />
-                    <span className="font-semibold">{r.puntaje} de 5</span>
-                    <span className="text-texto-2">{r.autor} · {fechaConAnio(r.creadoEn, zona)}</span>
-                  </p>
-                  {r.comentario ? <p className="max-w-prose text-base text-texto">{r.comentario}</p> : null}
-                  <ReportarResena resenaId={r.id} volver={`/v/${local.slug}#resenas`} />
+          {servicios.length > 0 ? (
+            <ul aria-label="Servicios del local" className="flex flex-wrap gap-x-6 gap-y-3">
+              {servicios.map(([k, t]) => (
+                <li key={k} className="inline-flex items-center gap-2 text-base text-texto">
+                  <Icono nombre={ICONO_SERVICIO[k] ?? 'ok'} className="size-5 text-marca" />
+                  {t}
                 </li>
               ))}
             </ul>
-          </>
-        ) : (
-          <p className="border-t border-linea pt-4 text-base text-texto-2">Todavía no hay reseñas. Solo pueden opinar quienes completaron un turno acá.</p>
-        )}
-      </section>
+          ) : null}
 
-      {extras.length > 0 ? (
-        <section aria-labelledby="extras" className="flex flex-col gap-4">
-          <h2 id="extras" className="text-2xl font-bold text-texto">Extras</h2>
-          <ul className="grid gap-x-8 sm:grid-cols-2">
-            {extras.map((e) => (
-              <li key={e.id} className="flex items-baseline justify-between gap-4 border-t border-linea py-4 text-base text-texto">
-                <span>{e.nombre}</span>
-                <span className="font-semibold tabular-nums">{importe(e.precioCentavos, local.ciudad.moneda)}</span>
-              </li>
-            ))}
-          </ul>
+          <div className="flex flex-wrap gap-3">
+            <a href={enlaceMapa(local.direccion, local.ciudad)} target="_blank" rel="noopener noreferrer" className={clasesBoton({ variante: 'secundario' })}>
+              Cómo llegar<span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(textoCompartir)}`} target="_blank" rel="noopener noreferrer" className={clasesBoton({ variante: 'secundario' })}>
+              <Icono nombre="compartir" className="size-5" />
+              Compartir por WhatsApp
+              <span className="sr-only">(se abre en otra pestaña)</span>
+            </a>
+          </div>
         </section>
-      ) : null}
+
+        <section id="disp" aria-labelledby="disp-titulo" className="flex scroll-mt-20 flex-col gap-6 border-t-4 border-bloque pt-6">
+          <Progreso actual={0} />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <h2 id="disp-titulo" className="text-2xl font-bold text-texto">Horarios del día</h2>
+            <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Elegir día">
+              <label htmlFor="fecha" className="flex flex-col gap-2 text-sm font-semibold text-texto">
+                Día
+                <input
+                  id="fecha"
+                  name="fecha"
+                  type="date"
+                  defaultValue={fecha}
+                  className="ct-campo font-normal"
+                />
+              </label>
+              {duraciones.length > 1 ? (
+                <label htmlFor="duracion" className="flex flex-col gap-2 text-sm font-semibold text-texto">
+                  Duración
+                  <select id="duracion" name="duracion" defaultValue={duracionVista} className="ct-select font-normal">
+                    {duraciones.map((d) => <option key={d} value={d}>{d} minutos</option>)}
+                  </select>
+                </label>
+              ) : null}
+              <button type="submit" className={clasesBoton({ variante: 'primario' })}>
+                Ver horarios
+              </button>
+            </form>
+          </div>
+
+          {local.recursos.length === 0 ? (
+            <p className="text-base text-texto-2">Este local todavía no tiene canchas publicadas.</p>
+          ) : (
+            local.recursos.map((r, i) => {
+              const slots = disponibilidad[i];
+              const detalle = [
+                r.categoria?.nombre,
+                r.techada ? 'Techada' : 'Descubierta',
+                r.superficie ? (SUPERFICIES[r.superficie] ?? r.superficie) : null,
+                `Turnos de ${duracionDe(r)}\u00a0min`,
+              ].filter(Boolean);
+              return (
+                <div key={r.id} className="flex flex-col gap-4 border-t-2 border-linea pt-6">
+                  <div className="flex flex-col gap-1">
+                    <h3 className="text-2xl font-bold text-texto">{r.nombre}</h3>
+                    <p className="text-sm text-texto-2">{detalle.join(' · ')}</p>
+                  </div>
+
+                  {slots.length === 0 ? (
+                    <p className="text-base text-texto-2">No hay horarios cargados para este día.</p>
+                  ) : (
+                    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6" aria-label={`Horarios de ${r.nombre}`}>
+                      {slots.map((s) => (
+                        <li key={s.inicia.toISOString()}>
+                          {s.disponible ? (
+                            <Link
+                              href={`/reservar/turno?recurso=${encodeURIComponent(r.id)}&inicia=${encodeURIComponent(s.inicia.toISOString())}&slug=${encodeURIComponent(local.slug)}&duracion=${duracionDe(r)}`}
+                              aria-label={`Reservar ${r.nombre} a las ${horaLocal(s.inicia, zona)}, ${importe(s.precioCentavos, local.ciudad.moneda)}`}
+                              className="ct-turno ct-turno--libre"
+                            >
+                              <span className="text-base font-bold tabular-nums">{horaLocal(s.inicia, zona)}</span>
+                              <span className="flex flex-col text-sm">
+                                <span className="font-semibold">Libre</span>
+                                <span className="tabular-nums text-texto-2">{importe(s.precioCentavos, local.ciudad.moneda)}</span>
+                              </span>
+                            </Link>
+                          ) : (
+                            <span className="ct-turno ct-turno--ocupado" aria-disabled="true">
+                              <span className="text-base tabular-nums">{horaLocal(s.inicia, zona)}</span>
+                              <span className="inline-flex items-center gap-1 text-sm font-semibold"><Icono nombre="cerrar" className="size-4" />Ocupado</span>
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              );
+            })
+          )}
+          <p className="text-sm text-texto-2">Elegí un horario libre. El turno se confirma en el paso siguiente.</p>
+        </section>
+
+        {torneos.length > 0 ? (
+          <section aria-labelledby="torneos-local" className="flex flex-col gap-4">
+            <h2 id="torneos-local" className="text-2xl font-bold text-texto">Torneos</h2>
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {torneos.map((t) => (
+                <li key={t.id} className="flex flex-col gap-2 border-t border-linea pt-4">
+                  <Link href={`/torneos/${t.id}`} className="inline-flex min-h-12 w-fit items-center text-base font-semibold text-marca underline underline-offset-4">{t.nombre}</Link>
+                  <p className="text-sm text-texto-2">{fechaHoraLocal(t.inicio, zona)} · {t.cupos} equipos · {t.precioCentavos ? importe(t.precioCentavos, local.ciudad.moneda) : 'Sin costo'}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <section id="resenas" aria-labelledby="resenas-titulo" className="flex scroll-mt-20 flex-col gap-4">
+          <h2 id="resenas-titulo" className="text-2xl font-bold text-texto">Reseñas</h2>
+          {resenas && resenas.cantidad > 0 ? (
+            <>
+              <p className="flex items-center gap-3 text-base text-texto">
+                <Estrellas puntaje={resenas.promedio} className="size-6" />
+                <span className="text-2xl font-extrabold tabular-nums">{resenas.promedio.toLocaleString('es-AR', { minimumFractionDigits: 1 })}</span>
+                <span className="text-texto-2">de 5 · {resenas.cantidad} {resenas.cantidad === 1 ? 'reseña' : 'reseñas'} de quienes jugaron acá</span>
+              </p>
+              <ul className="flex flex-col">
+                {resenas.ultimas.map((r) => (
+                  <li key={r.id} className="flex flex-col gap-1 border-t border-linea py-4">
+                    <p className="flex flex-wrap items-center gap-x-3 text-base text-texto">
+                      <Estrellas puntaje={r.puntaje} />
+                      <span className="font-semibold">{r.puntaje} de 5</span>
+                      <span className="text-texto-2">{r.autor} · {fechaConAnio(r.creadoEn, zona)}</span>
+                    </p>
+                    {r.comentario ? <p className="max-w-prose text-base text-texto">{r.comentario}</p> : null}
+                    <ReportarResena resenaId={r.id} volver={`/v/${local.slug}#resenas`} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : (
+            <p className="border-t border-linea pt-4 text-base text-texto-2">Todavía no hay reseñas. Solo pueden opinar quienes completaron un turno acá.</p>
+          )}
+        </section>
+
+        {extras.length > 0 ? (
+          <section aria-labelledby="extras" className="flex flex-col gap-4">
+            <h2 id="extras" className="text-2xl font-bold text-texto">Extras</h2>
+            <ul className="grid gap-x-8 sm:grid-cols-2">
+              {extras.map((e) => (
+                <li key={e.id} className="flex items-baseline justify-between gap-4 border-t border-linea py-4 text-base text-texto">
+                  <span>{e.nombre}</span>
+                  <span className="font-semibold tabular-nums">{importe(e.precioCentavos, local.ciudad.moneda)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+      </div>
     </main>
   );
 }
