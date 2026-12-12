@@ -3,18 +3,22 @@
 import { writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { cssOklch } from '../src/ui/color';
 import { claro, oscuro, paleta, espacio, radio, TOQUE_MIN, ANCHO_LECTURA, ANCHO_ESCRITORIO, PUNTO_ESCRITORIO } from '../src/ui/tokens';
 
 const aguja = (s: string) => s.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
-const lineasColores = (c: Record<string, string>) => Object.entries(c).map(([k, v]) => `  --tuki-${aguja(k)}: ${v};`);
+// Se escribe hex (sRGB): navegadores viejos de teléfonos económicos no entienden oklch() y una variable inválida deja el
+// color vacío. El comentario lleva el valor OKLCH para trabajar la paleta con luminosidad perceptual.
+const linea = (nombre: string, v: string) => `  --tuki-${nombre}: ${v}; /* ${cssOklch(v)} */`;
+const lineasColores = (c: Record<string, string>) => Object.entries(c).map(([k, v]) => linea(aguja(k), v));
 
 const css = `/* GENERADO desde packages/core/src/ui/tokens.ts. No editar a mano: npm run tokens -w @tuki/core */
 
 :root {
-  --tuki-paleta-marino: ${paleta.marino};
-  --tuki-paleta-amarillo: ${paleta.amarillo};
-  --tuki-paleta-papel: ${paleta.papel};
-${Object.entries(paleta).filter(([k]) => !['marino', 'amarillo', 'papel'].includes(k)).map(([k, v]) => `  --tuki-paleta-${aguja(k)}: ${v};`).join('\n')}
+${linea('paleta-marino', paleta.marino)}
+${linea('paleta-amarillo', paleta.amarillo)}
+${linea('paleta-papel', paleta.papel)}
+${Object.entries(paleta).filter(([k]) => !['marino', 'amarillo', 'papel'].includes(k)).map(([k, v]) => linea(`paleta-${aguja(k)}`, v)).join('\n')}
 ${lineasColores(claro).join('\n')}
   --tuki-toque-min: ${TOQUE_MIN}px;
   --tuki-ancho-lectura: ${ANCHO_LECTURA}px;

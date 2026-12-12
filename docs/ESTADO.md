@@ -30,7 +30,20 @@ Problema reportado: «Las Violetas 141, Rafaela, Santa Fe» no devolvía nada ú
 - Pruebas: `npm test` 45 de 45 (con fixtures con la forma de las respuestas reales), typecheck y lint sin errores, e2e de alta de local 2 de 2 (móvil y escritorio) con el caso de la calle sin número.
 - Límite conocido: el servicio público a veces corta alguna consulta (se observó en pruebas); se reintenta y, si falla, la pantalla ofrece reintentar o cargar a mano.
 
-### Pendientes y bloqueos
+### Skills de diseño y SEO aplicadas (12/12/2026, solo código: sin migraciones)
+
+Se instalaron en `.claude/skills/` (fijadas en `skills-lock.json`): anti-ui-slop, better-typography, oklch-skill, logo-designer, canvas-design, seo-audit y ai-seo. web-design-guidelines ya estaba.
+
+- **Color (oklch-skill):** `packages/core/src/ui/color.ts` convierte a OKLCH y mide contraste WCAG 2 y APCA. `contraste.test.ts` controla 30 pares de texto/fondo por tema. Se corrigieron tres tokens que fallaban, moviendo solo la luminosidad: `tinta3` `#69728A`→`#636C84`, `claro3` `#8E97AA`→`#ABB5C8`, error oscuro `#FF968C`→`#FF9A90`. Los tokens siguen en hex (Safari viejo); `tokens.css` anota cada valor en oklch. Ya no quedan hex sueltos en manifest, themeColor ni la imagen OG.
+- **Tipografía (better-typography):** títulos con `text-wrap: balance`, párrafos con `pretty`, `overflow-wrap` en body, subrayados `from-font`.
+- **Logo (logo-designer):** favicon, ícono de app y apple-icon pasan a un monograma con la T amarilla sobre azul marino (antes era la palabra completa, ilegible a 16 px). El logo con la palabra TUKI no cambió.
+- **Anti-ui-slop:** se sacó el glassmorphism (fondos translúcidos con `backdrop-blur` en menú, panel, hoja y aviso), se cambiaron los círculos numerados de "Cómo reservás" por una lista con filete y se borraron cuatro componentes de landing sin uso (BentoDatos, MicrosBento, SeccionEncabezado, Revelar).
+- **web-design-guidelines:** `color-scheme` según el tema, `touch-action: manipulation`, `scroll-margin-top` en anclas, enlace "Saltar al contenido" en el cliente, `overscroll-behavior: contain` en la hoja, `name`/`spellCheck`/`autoComplete` en los campos de datos personales y de local.
+- **SEO (seo-audit):** URL canónica en portada, /reservar, /torneos, /buscar-equipo, fichas de local y torneos; `noindex` en ingresar, registro, comprobante y confirmación de turno; títulos y descripciones más específicos.
+- **IA (ai-seo):** JSON-LD `Organization` + `WebSite` en la portada y `SportsActivityLocation` en cada local, solo con datos de la base (nombre, dirección, coordenadas, WhatsApp si es público, deportes). Sin precios, reseñas ni puntajes agregados. `/llms.txt` con un resumen del producto.
+- **Pieza promocional (canvas-design):** `docs/marca/pieza-grilla-nocturna.png` y `.pdf` (1080×1350), con su filosofía y el script que la genera.
+
+
 - Probar el autocompletado con Photon real en producción (ver arriba).
 - Photon público es de uso razonable y sin garantía de disponibilidad: si hace falta más volumen, alojar una instancia propia (`PHOTON_URL`). La consulta de direcciones sale a un tercero (documentado en `docs/PRIVACIDAD.md`, con [COMPLETAR]).
 - Una ciudad nueva sale de lo que el cliente envía y no se verifica contra una fuente externa en el servidor: solo se valida la provincia, el largo y los caracteres. Se muestra al público recién cuando el local se publica, y la administración puede desactivarla desde Admin > Ciudades.

@@ -1,54 +1,103 @@
 {
-  "version": 2,
   "skills": {
+    "ai-seo": {
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "computedHash": "b7cd56c59ce45f60744c43bba24650188f1a885e4098a029f9c9be4cc6f8beb7",
+      "skillPath": "skills/ai-seo/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
+    },
     "algorithmic-art": {
-      "source": "anthropics/skills",
       "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-      "sourceType": "github",
+      "computedHash": "4a85abfeaa09f2dd2c4b76c85d57b65f61dc10d55c3cca245989cee8897c2be5",
       "skillPath": "skills/algorithmic-art/SKILL.md",
-      "computedHash": "4a85abfeaa09f2dd2c4b76c85d57b65f61dc10d55c3cca245989cee8897c2be5"
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "anti-ui-slop": {
+      "commit": "1bcbbf2e2c4e859fb7bf23ced8c732f2161d5160",
+      "computedHash": "1a448b3b3c7ee21840e74ea04e96389c6da6993b92d73d7498760cd20d3ba3c2",
+      "skillPath": "SKILL.md",
+      "source": "minagishl/anti-ui-slop",
+      "sourceType": "github"
     },
     "app-store-screenshots": {
-      "source": "ceorkm/aso-shots",
       "commit": "1856b909bc8a521a80a98d50d44415b2eb28a12f",
-      "sourceType": "github",
+      "computedHash": "4e631c5aa14f8ab5e135b187809fc7d23a5966ee639933bf9e506d5e5930ad65",
       "skillPath": "skills/app-store-screenshots/SKILL.md",
-      "computedHash": "4e631c5aa14f8ab5e135b187809fc7d23a5966ee639933bf9e506d5e5930ad65"
+      "source": "ceorkm/aso-shots",
+      "sourceType": "github"
+    },
+    "better-typography": {
+      "commit": "db4bc36c5ad3689c880b638a9d97aefee2ce25d4",
+      "computedHash": "4a1b00bc0f9c3c7a83f9cb94dfa67359bdd12e160afc3cd69a01c0c1f6d240ff",
+      "skillPath": "skills/better-typography/SKILL.md",
+      "source": "jakubkrehel/skills",
+      "sourceType": "github"
+    },
+    "canvas-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "1866477474e694f562261008bb6a817e53f027b6347b062fbd1e2ee2eb83f20d",
+      "skillPath": "skills/canvas-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
     },
     "frontend-design": {
-      "source": "anthropics/skills",
       "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-      "sourceType": "github",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
       "skillPath": "skills/frontend-design/SKILL.md",
-      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c"
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "logo-designer": {
+      "commit": "589b4120815b15e3a0cb80a44024d8baae1831e0",
+      "computedHash": "b87d5c3df710966ab734da0c71ab4a35b201b7c6d53dac5dfadb9feda9d1f83b",
+      "skillPath": "skills/logo-designer/SKILL.md",
+      "source": "neonwatty/logo-designer-skill",
+      "sourceType": "github"
     },
     "mobile-app-ui-design": {
-      "source": "ceorkm/mobile-app-ui-design",
       "commit": "0ad61f025fc647417d4b8fb0ca786cb493c5156a",
-      "sourceType": "github",
+      "computedHash": "a7f5257845f24d24195d41dd2be378dc30843e5a50536ad0e96ebd2c65021341",
       "skillPath": "SKILL.md",
-      "computedHash": "a7f5257845f24d24195d41dd2be378dc30843e5a50536ad0e96ebd2c65021341"
+      "source": "ceorkm/mobile-app-ui-design",
+      "sourceType": "github"
+    },
+    "oklch-skill": {
+      "commit": "50eae510b2f7dfd112d549a6159ba3bfbb038c37",
+      "computedHash": "b182e7e02a3411268cdd8fb9cea6839062c6673ef6ec1adcdd3e5e66554a63ef",
+      "skillPath": "skills/oklch-skill/SKILL.md",
+      "source": "jakubkrehel/oklch-skill",
+      "sourceType": "github"
+    },
+    "seo-audit": {
+      "commit": "64d38bd2457a813a7c8db1f2f7d0a0cd87bdecb1",
+      "computedHash": "387228e77445bde085ab9ed4041283af5209c412ad7e594f6b49cef4084d68ea",
+      "skillPath": "skills/seo-audit/SKILL.md",
+      "source": "coreyhaines31/marketingskills",
+      "sourceType": "github"
     },
     "vercel-react-best-practices": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
+      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299",
       "skillPath": "skills/react-best-practices/SKILL.md",
-      "computedHash": "7991ed4fbecdac23f47c1a40c243e00a212a9e7f3604db93959b3ae11dffe299"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "web-design-guidelines": {
-      "source": "vercel-labs/agent-skills",
       "commit": "5a37a6329fbad3666c3207392a6a7c0110e92efb",
-      "sourceType": "github",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
       "skillPath": "skills/web-design-guidelines/SKILL.md",
-      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71"
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
     },
     "webapp-testing": {
-      "source": "anthropics/skills",
       "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
-      "sourceType": "github",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
       "skillPath": "skills/webapp-testing/SKILL.md",
-      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d"
+      "source": "anthropics/skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

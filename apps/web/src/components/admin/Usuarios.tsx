@@ -94,7 +94,7 @@ function BuscarPorEmail({ onElegir, seleccionId }: { onElegir: (p: Persona) => v
       <h3 id="buscar-email" className="text-base font-semibold text-texto">Buscar por email</h3>
       <form onSubmit={buscar} role="search" className="flex gap-2">
         <label htmlFor="buscar-email-input" className={`${ETIQUETA} sr-only`}>Email</label>
-        <input id="buscar-email-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" className={CAMPO} />
+        <input id="buscar-email-input" type="email" name="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" spellCheck={false} className={CAMPO} />
         <button type="submit" className={BOTON_ACCION}>Buscar</button>
       </form>
       {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}

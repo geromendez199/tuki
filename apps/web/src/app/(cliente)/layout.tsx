@@ -12,8 +12,14 @@ export default async function LayoutCliente({ children }: { children: ReactNode 
   const ciudadSlug = elegida && ciudades.some((c) => c.slug === elegida) ? elegida : null;
   return (
     <div className="flex min-h-dvh flex-col overflow-x-hidden">
+      <a
+        href="#contenido"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[70] focus:inline-flex focus:min-h-12 focus:items-center focus:rounded-sm focus:bg-marca focus:px-4 focus:text-base focus:font-semibold focus:text-sobre-marca"
+      >
+        Saltar al contenido
+      </a>
       <Navegacion ciudades={ciudades.map((c) => ({ slug: c.slug, nombre: c.nombre, provincia: c.provincia }))} ciudadSlug={ciudadSlug} />
-      <div className="flex flex-1 flex-col">{children}</div>
+      <div id="contenido" tabIndex={-1} className="flex flex-1 flex-col focus:outline-none">{children}</div>
       <PieLanding />
     </div>
   );

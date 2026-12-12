@@ -29,7 +29,8 @@ async function cargarTorneo(id: string) {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { id } = await params;
   const t = await cargarTorneo(id);
-  return { title: t ? `${t.nombre} · Tuki` : 'Torneo no encontrado · Tuki' };
+  if (!t) return { title: 'Torneo no encontrado · Tuki', robots: { index: false } };
+  return { title: `${t.nombre} · Torneo · Tuki`, alternates: { canonical: `/torneos/${id}` } };
 }
 
 export default async function DetalleTorneo({ params }: { params: Promise<Params> }) {

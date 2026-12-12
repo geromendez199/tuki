@@ -80,7 +80,7 @@ export function InscribirEquipo({ torneoId }: { torneoId: string }) {
     <form onSubmit={inscribir} aria-label="Inscribir un equipo" className="flex flex-col gap-4">
       <label className="flex flex-col gap-2 text-sm font-semibold text-texto">
         Nombre del equipo
-        <input name="equipo" required minLength={2} maxLength={60} className="min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto" />
+        <input name="equipo" autoComplete="off" required minLength={2} maxLength={60} className="min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto" />
       </label>
       <label className="flex flex-col gap-2 text-sm font-semibold text-texto">
         WhatsApp de contacto

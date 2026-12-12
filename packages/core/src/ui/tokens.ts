@@ -1,5 +1,7 @@
 // Design tokens de Tuki. Fuente única para Android, iOS y web.
 // Marca: azul marino #002D69 y amarillo #FFE374 del logo. Base cálida de papel; el amarillo es acento, no fondo.
+// Los valores van en hex (sRGB) porque también los usan Android e iOS; tokens.css anota el equivalente OKLCH de cada uno.
+// Para ajustar contraste se mueve solo la L de OKLCH (ver ui/color.ts) y lo verifica ui/contraste.test.ts.
 
 export const paleta = {
   marino: '#002D69',
@@ -11,7 +13,7 @@ export const paleta = {
   blanco: '#FFFFFF',
   tinta: '#101B30',
   tinta2: '#4A5468',
-  tinta3: '#69728A',
+  tinta3: '#636C84', // L 0.533 en OKLCH: 4.5:1 también sobre papelHundido
   linea: '#E5DECF',
   lineaFuerte: '#CBC2AE',
   verde: '#1D7046',
@@ -26,7 +28,7 @@ export const paleta = {
   nocheLinea: '#2C3A58',
   claro: '#F2EEE4',
   claro2: '#BAC1D0',
-  claro3: '#8E97AA',
+  claro3: '#ABB5C8', // L 0.771: APCA ≥ 60 sobre los tres fondos oscuros
 } as const;
 
 export interface Colores {
@@ -110,7 +112,7 @@ export const oscuro: Colores = {
   okSuave: '#12301F',
   alerta: '#F2C14E',
   alertaSuave: '#33270B',
-  error: '#FF968C',
+  error: '#FF9A90', // L 0.793: APCA ≥ 60 también sobre errorSuave
   errorSuave: '#3A1714',
   foco: '#8AB4FF',
   velo: 'rgba(0, 0, 0, 0.6)',

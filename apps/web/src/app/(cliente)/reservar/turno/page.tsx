@@ -10,7 +10,7 @@ import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { SesionOculta } from '@/components/SesionOculta';
 import { modoCobro } from '@/lib/pagos';
 
-export const metadata = { title: 'Confirmá tu turno · Tuki' };
+export const metadata = { title: 'Confirmá tu turno · Tuki', robots: { index: false, follow: false } };
 type Busqueda = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto';
@@ -88,7 +88,7 @@ export default async function ConfirmarTurno({ searchParams }: { searchParams: P
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="email" className={etiqueta}>Email (opcional)</label>
-          <input id="email" name="email" type="email" autoComplete="email" className={campo} />
+          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" spellCheck={false} className={campo} />
         </div>
 
         <p className="border-t border-linea pt-4 text-sm text-texto-2" data-cobro={cobro.tipo}>{cobro.mensaje}</p>

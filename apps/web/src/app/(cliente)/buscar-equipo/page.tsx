@@ -4,7 +4,7 @@ import { categoriasActivas, fechaCorta, fechaLocal, listarBusquedas } from '@/li
 import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { InteresBoton, MisBusquedas, PublicarBusqueda } from '@/components/BuscarEquipo';
 
-export const metadata: Metadata = { title: 'Buscar equipo o rival · Tuki', description: 'Publicaciones de jugadores que buscan equipo o rival en tu ciudad.' };
+export const metadata: Metadata = { title: 'Buscar equipo o rival · Tuki', description: 'Publicaciones de jugadores que buscan equipo o rival en tu ciudad.', alternates: { canonical: '/buscar-equipo' } };
 
 const TIPOS: Record<string, string> = { completar_equipo: 'Completar equipo', buscar_rival: 'Buscar rival' };
 const FRANJAS: Record<string, string> = { manana: 'Mañana', tarde: 'Tarde', noche: 'Noche' };

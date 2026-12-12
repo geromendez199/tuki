@@ -8,6 +8,12 @@ Agenda de barrio: claro, preciso y sin ruido. Tuki muestra qué horario está li
 - Azul marino `#002D69` y amarillo `#FFE374`, tokens en `packages/core/src/ui/tokens.ts`.
 - Tipografía: Figtree.
 
+## Color en OKLCH y contraste
+- Los tokens se escriben en hex por compatibilidad, pero se ajustan en OKLCH: para corregir un contraste se mueve solo L y se mantienen C y H (`packages/core/src/ui/color.ts`).
+- Umbrales controlados por `contraste.test.ts`: WCAG 4,5:1 para texto y 3:1 para bordes y controles; APCA Lc 60 para texto y 30 para controles.
+- Ícono de la app: monograma T amarilla sobre `#002D69` (`apps/web/src/app/icon.svg`). La palabra TUKI se usa en el menú, el pie y las piezas.
+- Sin `backdrop-blur` ni fondos translúcidos: las barras fijas usan `bg-fondo` sólido.
+
 ## Reglas
 - Grilla de 4/8 px. Máximo 4 tamaños tipográficos por pantalla.
 - Objetivos táctiles de al menos 48 px. Foco visible. WCAG 2.2 AA.

@@ -40,11 +40,50 @@ html {
   background: var(--tuki-fondo);
   color: var(--tuki-texto);
   -webkit-text-size-adjust: 100%;
+  /* Barras de desplazamiento, inputs y selects nativos siguen el tema. */
+  color-scheme: light;
+  /* Sin el retardo del doble toque para zoom; el zoom con pellizco sigue disponible. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-tema='oscuro'] {
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) {
+    color-scheme: dark;
+  }
+}
+
+/* Anclas internas (#como-funciona, etc.) no quedan tapadas por la barra fija. */
+[id] {
+  scroll-margin-top: 5rem;
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
+  /* Un enlace, un código de reserva o un correo largo no se escapa del contenedor en 320 px. */
+  overflow-wrap: break-word;
+}
+
+/* Cortes de línea (skill better-typography): títulos parejos, párrafos sin una palabra sola al final. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+
+/* Subrayado con el grosor y la posición que define Figtree, separado de los descendentes. */
+a {
+  text-decoration-thickness: from-font;
+  text-underline-position: from-font;
+  text-underline-offset: 0.15em;
 }
 
 :focus-visible {

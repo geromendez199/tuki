@@ -1,0 +1,12 @@
+{
+  "name": "anti-ui-slop",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "fmt": "oxfmt .",
+    "fmt:check": "oxfmt --check ."
+  },
+  "devDependencies": {
+    "oxfmt": "^0.66.0"
+  }
+}

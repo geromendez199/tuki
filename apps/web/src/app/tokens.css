@@ -1,57 +1,57 @@
 /* GENERADO desde packages/core/src/ui/tokens.ts. No editar a mano: npm run tokens -w @tuki/core */
 
 :root {
-  --tuki-paleta-marino: #002D69;
-  --tuki-paleta-amarillo: #FFE374;
-  --tuki-paleta-papel: #FBF8F1;
-  --tuki-paleta-marino-claro: #E8EEF8;
-  --tuki-paleta-amarillo-suave: #FFF1B8;
-  --tuki-paleta-papel-hundido: #F3EEE2;
-  --tuki-paleta-blanco: #FFFFFF;
-  --tuki-paleta-tinta: #101B30;
-  --tuki-paleta-tinta2: #4A5468;
-  --tuki-paleta-tinta3: #69728A;
-  --tuki-paleta-linea: #E5DECF;
-  --tuki-paleta-linea-fuerte: #CBC2AE;
-  --tuki-paleta-verde: #1D7046;
-  --tuki-paleta-verde-suave: #E3F1E8;
-  --tuki-paleta-ambar: #875400;
-  --tuki-paleta-ambar-suave: #FFF3D1;
-  --tuki-paleta-rojo: #B3261E;
-  --tuki-paleta-rojo-suave: #FCE8E6;
-  --tuki-paleta-noche: #0B1424;
-  --tuki-paleta-noche2: #121D33;
-  --tuki-paleta-noche3: #1B2843;
-  --tuki-paleta-noche-linea: #2C3A58;
-  --tuki-paleta-claro: #F2EEE4;
-  --tuki-paleta-claro2: #BAC1D0;
-  --tuki-paleta-claro3: #8E97AA;
-  --tuki-fondo: #FBF8F1;
-  --tuki-superficie: #FFFFFF;
-  --tuki-superficie-hundida: #F3EEE2;
-  --tuki-texto: #101B30;
-  --tuki-texto2: #4A5468;
-  --tuki-texto3: #69728A;
-  --tuki-linea: #E5DECF;
-  --tuki-linea-fuerte: #CBC2AE;
-  --tuki-control-borde: #8C846F;
-  --tuki-marca: #002D69;
-  --tuki-sobre-marca: #FFFFFF;
-  --tuki-bloque: #002D69;
-  --tuki-sobre-bloque: #FFFFFF;
-  --tuki-marca-suave: #E8EEF8;
-  --tuki-sobre-marca-suave: #002D69;
-  --tuki-acento: #FFE374;
-  --tuki-sobre-acento: #002D69;
-  --tuki-resaltado: #FFF1B8;
-  --tuki-ok: #1D7046;
-  --tuki-ok-suave: #E3F1E8;
-  --tuki-alerta: #875400;
-  --tuki-alerta-suave: #FFF3D1;
-  --tuki-error: #B3261E;
-  --tuki-error-suave: #FCE8E6;
-  --tuki-foco: #1A5FD0;
-  --tuki-velo: rgba(16, 27, 48, 0.45);
+  --tuki-paleta-marino: #002D69; /* oklch(0.311 0.115 257.954) */
+  --tuki-paleta-amarillo: #FFE374; /* oklch(0.917 0.134 95.43) */
+  --tuki-paleta-papel: #FBF8F1; /* oklch(0.98 0.01 87.47) */
+  --tuki-paleta-marino-claro: #E8EEF8; /* oklch(0.947 0.015 260.73) */
+  --tuki-paleta-amarillo-suave: #FFF1B8; /* oklch(0.956 0.074 95.928) */
+  --tuki-paleta-papel-hundido: #F3EEE2; /* oklch(0.95 0.017 88) */
+  --tuki-paleta-blanco: #FFFFFF; /* oklch(1 0 0) */
+  --tuki-paleta-tinta: #101B30; /* oklch(0.224 0.044 262.399) */
+  --tuki-paleta-tinta2: #4A5468; /* oklch(0.445 0.035 264.12) */
+  --tuki-paleta-tinta3: #636C84; /* oklch(0.533 0.039 268.916) */
+  --tuki-paleta-linea: #E5DECF; /* oklch(0.902 0.022 85.947) */
+  --tuki-paleta-linea-fuerte: #CBC2AE; /* oklch(0.816 0.029 86.654) */
+  --tuki-paleta-verde: #1D7046; /* oklch(0.485 0.103 156.444) */
+  --tuki-paleta-verde-suave: #E3F1E8; /* oklch(0.945 0.019 157.864) */
+  --tuki-paleta-ambar: #875400; /* oklch(0.492 0.107 69.602) */
+  --tuki-paleta-ambar-suave: #FFF3D1; /* oklch(0.965 0.046 90.868) */
+  --tuki-paleta-rojo: #B3261E; /* oklch(0.501 0.178 28.705) */
+  --tuki-paleta-rojo-suave: #FCE8E6; /* oklch(0.946 0.022 24.441) */
+  --tuki-paleta-noche: #0B1424; /* oklch(0.192 0.035 261.303) */
+  --tuki-paleta-noche2: #121D33; /* oklch(0.233 0.046 263.149) */
+  --tuki-paleta-noche3: #1B2843; /* oklch(0.28 0.053 263.784) */
+  --tuki-paleta-noche-linea: #2C3A58; /* oklch(0.351 0.056 264.581) */
+  --tuki-paleta-claro: #F2EEE4; /* oklch(0.949 0.014 88.685) */
+  --tuki-paleta-claro2: #BAC1D0; /* oklch(0.81 0.022 265.733) */
+  --tuki-paleta-claro3: #ABB5C8; /* oklch(0.771 0.029 263.396) */
+  --tuki-fondo: #FBF8F1; /* oklch(0.98 0.01 87.47) */
+  --tuki-superficie: #FFFFFF; /* oklch(1 0 0) */
+  --tuki-superficie-hundida: #F3EEE2; /* oklch(0.95 0.017 88) */
+  --tuki-texto: #101B30; /* oklch(0.224 0.044 262.399) */
+  --tuki-texto2: #4A5468; /* oklch(0.445 0.035 264.12) */
+  --tuki-texto3: #636C84; /* oklch(0.533 0.039 268.916) */
+  --tuki-linea: #E5DECF; /* oklch(0.902 0.022 85.947) */
+  --tuki-linea-fuerte: #CBC2AE; /* oklch(0.816 0.029 86.654) */
+  --tuki-control-borde: #8C846F; /* oklch(0.614 0.032 89.642) */
+  --tuki-marca: #002D69; /* oklch(0.311 0.115 257.954) */
+  --tuki-sobre-marca: #FFFFFF; /* oklch(1 0 0) */
+  --tuki-bloque: #002D69; /* oklch(0.311 0.115 257.954) */
+  --tuki-sobre-bloque: #FFFFFF; /* oklch(1 0 0) */
+  --tuki-marca-suave: #E8EEF8; /* oklch(0.947 0.015 260.73) */
+  --tuki-sobre-marca-suave: #002D69; /* oklch(0.311 0.115 257.954) */
+  --tuki-acento: #FFE374; /* oklch(0.917 0.134 95.43) */
+  --tuki-sobre-acento: #002D69; /* oklch(0.311 0.115 257.954) */
+  --tuki-resaltado: #FFF1B8; /* oklch(0.956 0.074 95.928) */
+  --tuki-ok: #1D7046; /* oklch(0.485 0.103 156.444) */
+  --tuki-ok-suave: #E3F1E8; /* oklch(0.945 0.019 157.864) */
+  --tuki-alerta: #875400; /* oklch(0.492 0.107 69.602) */
+  --tuki-alerta-suave: #FFF3D1; /* oklch(0.965 0.046 90.868) */
+  --tuki-error: #B3261E; /* oklch(0.501 0.178 28.705) */
+  --tuki-error-suave: #FCE8E6; /* oklch(0.946 0.022 24.441) */
+  --tuki-foco: #1A5FD0; /* oklch(0.514 0.187 260.272) */
+  --tuki-velo: rgba(16, 27, 48, 0.45); /* oklch(0.224 0.044 262.399 / 0.45) */
   --tuki-toque-min: 48px;
   --tuki-ancho-lectura: 640px;
   --tuki-ancho-escritorio: 960px;
@@ -74,63 +74,63 @@
 }
 
 :root[data-tema='oscuro'] {
-  --tuki-fondo: #0B1424;
-  --tuki-superficie: #121D33;
-  --tuki-superficie-hundida: #0F1A2D;
-  --tuki-texto: #F2EEE4;
-  --tuki-texto2: #BAC1D0;
-  --tuki-texto3: #8E97AA;
-  --tuki-linea: #2C3A58;
-  --tuki-linea-fuerte: #3D4C6E;
-  --tuki-control-borde: #7D89A3;
-  --tuki-marca: #F2EEE4;
-  --tuki-sobre-marca: #0B1424;
-  --tuki-bloque: #16244A;
-  --tuki-sobre-bloque: #F2EEE4;
-  --tuki-marca-suave: #1B2843;
-  --tuki-sobre-marca-suave: #FFE374;
-  --tuki-acento: #FFE374;
-  --tuki-sobre-acento: #002D69;
-  --tuki-resaltado: rgba(255, 227, 116, 0.22);
-  --tuki-ok: #7BD3A1;
-  --tuki-ok-suave: #12301F;
-  --tuki-alerta: #F2C14E;
-  --tuki-alerta-suave: #33270B;
-  --tuki-error: #FF968C;
-  --tuki-error-suave: #3A1714;
-  --tuki-foco: #8AB4FF;
-  --tuki-velo: rgba(0, 0, 0, 0.6);
+  --tuki-fondo: #0B1424; /* oklch(0.192 0.035 261.303) */
+  --tuki-superficie: #121D33; /* oklch(0.233 0.046 263.149) */
+  --tuki-superficie-hundida: #0F1A2D; /* oklch(0.218 0.041 260.796) */
+  --tuki-texto: #F2EEE4; /* oklch(0.949 0.014 88.685) */
+  --tuki-texto2: #BAC1D0; /* oklch(0.81 0.022 265.733) */
+  --tuki-texto3: #ABB5C8; /* oklch(0.771 0.029 263.396) */
+  --tuki-linea: #2C3A58; /* oklch(0.351 0.056 264.581) */
+  --tuki-linea-fuerte: #3D4C6E; /* oklch(0.419 0.06 265.629) */
+  --tuki-control-borde: #7D89A3; /* oklch(0.63 0.042 265.651) */
+  --tuki-marca: #F2EEE4; /* oklch(0.949 0.014 88.685) */
+  --tuki-sobre-marca: #0B1424; /* oklch(0.192 0.035 261.303) */
+  --tuki-bloque: #16244A; /* oklch(0.271 0.073 266.4) */
+  --tuki-sobre-bloque: #F2EEE4; /* oklch(0.949 0.014 88.685) */
+  --tuki-marca-suave: #1B2843; /* oklch(0.28 0.053 263.784) */
+  --tuki-sobre-marca-suave: #FFE374; /* oklch(0.917 0.134 95.43) */
+  --tuki-acento: #FFE374; /* oklch(0.917 0.134 95.43) */
+  --tuki-sobre-acento: #002D69; /* oklch(0.311 0.115 257.954) */
+  --tuki-resaltado: rgba(255, 227, 116, 0.22); /* oklch(0.917 0.134 95.43 / 0.22) */
+  --tuki-ok: #7BD3A1; /* oklch(0.798 0.112 157.676) */
+  --tuki-ok-suave: #12301F; /* oklch(0.28 0.048 156.497) */
+  --tuki-alerta: #F2C14E; /* oklch(0.834 0.141 85.427) */
+  --tuki-alerta-suave: #33270B; /* oklch(0.28 0.046 85.624) */
+  --tuki-error: #FF9A90; /* oklch(0.788 0.123 26.253) */
+  --tuki-error-suave: #3A1714; /* oklch(0.257 0.056 26.712) */
+  --tuki-foco: #8AB4FF; /* oklch(0.769 0.117 261.561) */
+  --tuki-velo: rgba(0, 0, 0, 0.6); /* oklch(0 0 0 / 0.6) */
   color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema='claro']) {
-    --tuki-fondo: #0B1424;
-    --tuki-superficie: #121D33;
-    --tuki-superficie-hundida: #0F1A2D;
-    --tuki-texto: #F2EEE4;
-    --tuki-texto2: #BAC1D0;
-    --tuki-texto3: #8E97AA;
-    --tuki-linea: #2C3A58;
-    --tuki-linea-fuerte: #3D4C6E;
-    --tuki-control-borde: #7D89A3;
-    --tuki-marca: #F2EEE4;
-    --tuki-sobre-marca: #0B1424;
-    --tuki-bloque: #16244A;
-    --tuki-sobre-bloque: #F2EEE4;
-    --tuki-marca-suave: #1B2843;
-    --tuki-sobre-marca-suave: #FFE374;
-    --tuki-acento: #FFE374;
-    --tuki-sobre-acento: #002D69;
-    --tuki-resaltado: rgba(255, 227, 116, 0.22);
-    --tuki-ok: #7BD3A1;
-    --tuki-ok-suave: #12301F;
-    --tuki-alerta: #F2C14E;
-    --tuki-alerta-suave: #33270B;
-    --tuki-error: #FF968C;
-    --tuki-error-suave: #3A1714;
-    --tuki-foco: #8AB4FF;
-    --tuki-velo: rgba(0, 0, 0, 0.6);
+    --tuki-fondo: #0B1424; /* oklch(0.192 0.035 261.303) */
+    --tuki-superficie: #121D33; /* oklch(0.233 0.046 263.149) */
+    --tuki-superficie-hundida: #0F1A2D; /* oklch(0.218 0.041 260.796) */
+    --tuki-texto: #F2EEE4; /* oklch(0.949 0.014 88.685) */
+    --tuki-texto2: #BAC1D0; /* oklch(0.81 0.022 265.733) */
+    --tuki-texto3: #ABB5C8; /* oklch(0.771 0.029 263.396) */
+    --tuki-linea: #2C3A58; /* oklch(0.351 0.056 264.581) */
+    --tuki-linea-fuerte: #3D4C6E; /* oklch(0.419 0.06 265.629) */
+    --tuki-control-borde: #7D89A3; /* oklch(0.63 0.042 265.651) */
+    --tuki-marca: #F2EEE4; /* oklch(0.949 0.014 88.685) */
+    --tuki-sobre-marca: #0B1424; /* oklch(0.192 0.035 261.303) */
+    --tuki-bloque: #16244A; /* oklch(0.271 0.073 266.4) */
+    --tuki-sobre-bloque: #F2EEE4; /* oklch(0.949 0.014 88.685) */
+    --tuki-marca-suave: #1B2843; /* oklch(0.28 0.053 263.784) */
+    --tuki-sobre-marca-suave: #FFE374; /* oklch(0.917 0.134 95.43) */
+    --tuki-acento: #FFE374; /* oklch(0.917 0.134 95.43) */
+    --tuki-sobre-acento: #002D69; /* oklch(0.311 0.115 257.954) */
+    --tuki-resaltado: rgba(255, 227, 116, 0.22); /* oklch(0.917 0.134 95.43 / 0.22) */
+    --tuki-ok: #7BD3A1; /* oklch(0.798 0.112 157.676) */
+    --tuki-ok-suave: #12301F; /* oklch(0.28 0.048 156.497) */
+    --tuki-alerta: #F2C14E; /* oklch(0.834 0.141 85.427) */
+    --tuki-alerta-suave: #33270B; /* oklch(0.28 0.046 85.624) */
+    --tuki-error: #FF9A90; /* oklch(0.788 0.123 26.253) */
+    --tuki-error-suave: #3A1714; /* oklch(0.257 0.056 26.712) */
+    --tuki-foco: #8AB4FF; /* oklch(0.769 0.117 261.561) */
+    --tuki-velo: rgba(0, 0, 0, 0.6); /* oklch(0 0 0 / 0.6) */
     color-scheme: dark;
   }
 }

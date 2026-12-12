@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { paleta } from '@tuki/core/src/ui/tokens';
 import { Figtree } from 'next/font/google';
 import './globals.css';
 
@@ -35,8 +36,8 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#FBF8F1' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B1424' },
+    { media: '(prefers-color-scheme: light)', color: paleta.papel },
+    { media: '(prefers-color-scheme: dark)', color: paleta.noche },
   ],
 };
 

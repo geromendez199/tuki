@@ -136,20 +136,20 @@ function DatosPersonales({ perfil, onGuardado }: { perfil: Perfil; onGuardado: (
         <div className="grid gap-5 sm:grid-cols-2">
           <div className="flex flex-col gap-2">
             <label htmlFor="perfil-nombre" className={etiqueta}>Nombre</label>
-            <input id="perfil-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="given-name" maxLength={80} required className={campo} />
+            <input id="perfil-nombre" name="nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="given-name" maxLength={80} required className={campo} />
           </div>
           <div className="flex flex-col gap-2">
             <label htmlFor="perfil-apellido" className={etiqueta}>Apellido</label>
-            <input id="perfil-apellido" value={apellido} onChange={(e) => setApellido(e.target.value)} autoComplete="family-name" maxLength={80} required className={campo} />
+            <input id="perfil-apellido" name="apellido" value={apellido} onChange={(e) => setApellido(e.target.value)} autoComplete="family-name" maxLength={80} required className={campo} />
           </div>
           <div className="flex flex-col gap-2">
             <label htmlFor="perfil-telefono" className={etiqueta}>WhatsApp</label>
-            <input id="perfil-telefono" type="tel" inputMode="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" placeholder="+5493492123456" aria-describedby="perfil-telefono-ayuda" required className={campo} />
+            <input id="perfil-telefono" name="telefono" type="tel" inputMode="tel" value={telefono} onChange={(e) => setTelefono(e.target.value)} autoComplete="tel" placeholder="+5493492123456" aria-describedby="perfil-telefono-ayuda" required className={campo} />
             <p id="perfil-telefono-ayuda" className="text-sm text-texto-2">Con código de país. Lo usa el local para avisarte del turno.</p>
           </div>
           <div className="flex flex-col gap-2">
             <label htmlFor="perfil-email" className={etiqueta}>Email de contacto (opcional)</label>
-            <input id="perfil-email" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className={campo} />
+            <input id="perfil-email" name="email" type="email" inputMode="email" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" className={campo} />
           </div>
         </div>
         {aviso ? <p role={aviso.tipo === 'error' ? 'alert' : 'status'} className={`text-base ${aviso.tipo === 'error' ? 'text-error' : 'text-ok'}`}>{aviso.texto}</p> : null}

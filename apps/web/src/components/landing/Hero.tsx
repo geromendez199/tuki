@@ -49,14 +49,11 @@ export async function Hero() {
       <section id="como-funciona" aria-labelledby="pasos-titulo" className="border-t border-linea">
         <div className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 py-12 sm:px-6 lg:px-8">
           <h2 id="pasos-titulo" className="text-2xl font-semibold tracking-tight text-texto">Cómo reservás</h2>
-          <ol className="grid gap-6 md:grid-cols-3">
-            {PASOS.map((p, i) => (
-              <li key={p.titulo} className="flex gap-4">
-                <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-full bg-marca-suave text-base font-semibold text-marca">{i + 1}</span>
-                <div className="flex flex-col gap-1">
-                  <p className="text-base font-semibold text-texto">{p.titulo}</p>
-                  <p className="text-base text-texto-2">{p.texto}</p>
-                </div>
+          <ol className="grid gap-x-8 gap-y-6 md:grid-cols-3">
+            {PASOS.map((p) => (
+              <li key={p.titulo} className="flex flex-col gap-1 border-t border-linea-fuerte pt-4">
+                <p className="text-base font-semibold text-texto">{p.titulo}</p>
+                <p className="text-base text-texto-2">{p.texto}</p>
               </li>
             ))}
           </ol>

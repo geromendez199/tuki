@@ -302,7 +302,7 @@ function DetalleLocal({
         <form onSubmit={buscarTitular} role="search" className="flex flex-col gap-2 sm:flex-row sm:items-end">
           <div className="flex flex-1 flex-col gap-2">
             <label htmlFor="admin-email-titular" className={ETIQUETA}>Email de la persona</label>
-            <input id="admin-email-titular" type="email" value={emailTitular} onChange={(e) => setEmailTitular(e.target.value)} autoComplete="off" className={CAMPO} />
+            <input id="admin-email-titular" type="email" name="email" value={emailTitular} onChange={(e) => setEmailTitular(e.target.value)} autoComplete="off" spellCheck={false} className={CAMPO} />
           </div>
           <button type="submit" className={BOTON_ACCION}>Buscar</button>
         </form>

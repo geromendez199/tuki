@@ -163,6 +163,9 @@ export function AltaLocal() {
               setSlug(aSlug(e.target.value));
             }}
             aria-describedby="alta-slug-ayuda"
+            autoComplete="off"
+            autoCapitalize="none"
+            spellCheck={false}
             className={CAMPO}
           />
           <span id="alta-slug-ayuda" className="text-sm text-texto-2">Solo letras sin acento, números y guiones. Se arma sola con el nombre.</span>

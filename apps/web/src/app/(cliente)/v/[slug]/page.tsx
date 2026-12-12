@@ -6,6 +6,8 @@ import { LogoDeporte, ICONO_SERVICIO, Icono, type Deporte } from '@/components/I
 import { AMENITIES, SUPERFICIES, enlaceMapa, enlaceWhatsapp, extrasDelLocal, fechaHoraLocal, fechaLocal, fotosDelLocal, horaLocal, importe, logoDelLocal, obtenerLocal, slotsDelRecurso, torneosDelLocal, resenasDelLocal, fechaConAnio } from '@/lib/publico';
 import { Estrellas } from '@/components/Estrellas';
 import { ReportarResena } from '@/components/ReportarResena';
+import { JsonLd } from '@/components/JsonLd';
+import { jsonLdLocal } from '@/lib/datos-estructurados';
 
 type Params = { slug: string };
 type Busqueda = Record<string, string | string[] | undefined>;
@@ -16,12 +18,14 @@ const ORIGEN = 'https://tuki-app.com.ar';
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const local = await obtenerLocal(slug);
-  if (!local) return { title: 'Local no encontrado · Tuki' };
-  const descripcion = `${local.nombre} en ${local.direccion}. Turnos online en ${local.ciudad.nombre}.`;
+  if (!local) return { title: 'Local no encontrado · Tuki', robots: { index: false } };
+  const descripcion = `${local.nombre} en ${local.direccion}, ${local.ciudad.nombre}. Mirá los horarios libres y reservá tu turno online.`;
   return {
-    title: `${local.nombre} · Tuki`,
+    title: `${local.nombre} · ${local.ciudad.nombre} · Tuki`,
     description: descripcion,
-    openGraph: { title: local.nombre, description: descripcion, type: 'website', locale: 'es_AR', siteName: 'Tuki' },
+    // ?fecha y ?duracion cambian la grilla del día, no el local: todas apuntan a la misma URL canónica.
+    alternates: { canonical: `/v/${local.slug}` },
+    openGraph: { title: local.nombre, description: descripcion, type: 'website', locale: 'es_AR', siteName: 'Tuki', url: `/v/${local.slug}` },
   };
 }
 
@@ -57,6 +61,7 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
 
   return (
     <main className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6 lg:px-8">
+      <JsonLd datos={jsonLdLocal(local)} />
       <nav aria-label="Volver">
         <Link href="/reservar" className="inline-flex min-h-12 items-center gap-2 text-base text-texto-2 underline underline-offset-4">
           <Icono nombre="volver" className="size-5" />

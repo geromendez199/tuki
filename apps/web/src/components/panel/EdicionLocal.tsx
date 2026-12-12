@@ -171,19 +171,19 @@ function FichaForm({ venueId, ficha, onOk, onError }: { venueId: string; ficha: 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <label htmlFor="ficha-direccion" className={ETIQUETA}>Dirección</label>
-          <input id="ficha-direccion" name="direccion" required defaultValue={ficha.direccion} className={CAMPO} />
+          <input id="ficha-direccion" name="direccion" autoComplete="off" required defaultValue={ficha.direccion} className={CAMPO} />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="ficha-barrio" className={ETIQUETA}>Barrio</label>
-          <input id="ficha-barrio" name="barrio" defaultValue={ficha.barrio} className={CAMPO} />
+          <input id="ficha-barrio" name="barrio" autoComplete="off" defaultValue={ficha.barrio} className={CAMPO} />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="ficha-referencia" className={ETIQUETA}>Cómo llegar o entrar (opcional)</label>
-          <input id="ficha-referencia" name="referencia" defaultValue={ficha.referencia} className={CAMPO} />
+          <input id="ficha-referencia" name="referencia" autoComplete="off" defaultValue={ficha.referencia} className={CAMPO} />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="ficha-whatsapp" className={ETIQUETA}>WhatsApp del local</label>
-          <input id="ficha-whatsapp" name="whatsapp" type="tel" defaultValue={ficha.whatsapp} placeholder="+549 3492 123456" aria-describedby="ficha-wa-ayuda" className={CAMPO} />
+          <input id="ficha-whatsapp" name="whatsapp" type="tel" inputMode="tel" autoComplete="off" defaultValue={ficha.whatsapp} placeholder="+549 3492 123456" aria-describedby="ficha-wa-ayuda" className={CAMPO} />
           <span id="ficha-wa-ayuda" className="text-sm text-texto-2">Empieza con +549, seguido del código de área y el número.</span>
         </div>
         <label className={CASILLA}>

@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { categoriasActivas, fechaHoraLocal, importe, listarTorneos } from '@/lib/publico';
 import { ciudadOIr } from '@/lib/ciudad-servidor';
 
-export const metadata: Metadata = { title: 'Torneos · Tuki', description: 'Torneos publicados por los locales de tu ciudad.' };
+export const metadata: Metadata = { title: 'Torneos · Tuki', description: 'Torneos publicados por los locales de tu ciudad.', alternates: { canonical: '/torneos' } };
 
 const NIVELES: Record<string, string> = { principiante: 'Principiante', intermedio: 'Intermedio', avanzado: 'Avanzado', libre: 'Libre' };
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

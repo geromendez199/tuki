@@ -7,7 +7,11 @@ import { AMENITIES, CATEGORIAS, FRANJAS, SUPERFICIES, buscarLocales, fechaLocal,
 import { ciudadOIr } from '@/lib/ciudad-servidor';
 import { type Ciudad } from '@/lib/ciudad';
 
-export const metadata = { title: 'Explorar · Tuki', description: 'Canchas y turnos disponibles en tu ciudad.' };
+export const metadata = {
+  title: 'Canchas con turnos libres · Tuki',
+  description: 'Buscá por deporte, día y horario entre los locales de tu ciudad y reservá online.',
+  alternates: { canonical: '/reservar' },
+};
 
 type Params = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
