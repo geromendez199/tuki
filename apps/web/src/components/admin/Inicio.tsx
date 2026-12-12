@@ -29,19 +29,19 @@ export function Inicio({ onIr }: { onIr: Ir }) {
         <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <div className={METRICA}>
             <dt className="text-sm text-texto-2">Clubes</dt>
-            <dd className="text-3xl font-bold text-texto">{clubes}</dd>
+            <dd className="text-2xl font-bold text-texto">{clubes}</dd>
           </div>
           <div className={METRICA}>
             <dt className="text-sm text-texto-2">Canchas activas</dt>
-            <dd className="text-3xl font-bold text-texto">{datos.canchas_activas}</dd>
+            <dd className="text-2xl font-bold text-texto">{datos.canchas_activas}</dd>
           </div>
           <div className={METRICA}>
             <dt className="text-sm text-texto-2">Reservas hoy</dt>
-            <dd className="text-3xl font-bold text-texto">{datos.reservas_hoy}</dd>
+            <dd className="text-2xl font-bold text-texto">{datos.reservas_hoy}</dd>
           </div>
           <div className={METRICA}>
             <dt className="text-sm text-texto-2">Reservas en el mes</dt>
-            <dd className="text-3xl font-bold text-texto">{datos.reservas_mes}</dd>
+            <dd className="text-2xl font-bold text-texto">{datos.reservas_mes}</dd>
           </div>
         </dl>
       </section>
@@ -52,25 +52,25 @@ export function Inicio({ onIr }: { onIr: Ir }) {
           <button
             type="button"
             onClick={() => onIr({ seccion: 'clubes', filtroClubes: 'pendiente' })}
-            className="flex min-h-20 flex-col items-start justify-center gap-1 rounded-2xl bg-marca px-5 py-4 text-left text-sobre-marca"
+            className="flex min-h-20 flex-col items-start justify-center gap-1 rounded-sm bg-marca px-5 py-4 text-left text-sobre-marca"
           >
-            <span className="text-lg font-semibold">Aprobar o gestionar clubes</span>
+            <span className="text-base font-semibold">Aprobar o gestionar clubes</span>
             <span className="text-sm">{pendientes} pendiente{pendientes === 1 ? '' : 's'} de activar</span>
           </button>
           <button
             type="button"
             onClick={() => onIr({ seccion: 'usuarios' })}
-            className="flex min-h-20 flex-col items-start justify-center gap-1 rounded-2xl border border-control-borde px-5 py-4 text-left text-texto hover:bg-marca-suave"
+            className="flex min-h-20 flex-col items-start justify-center gap-1 rounded-sm border border-control-borde px-5 py-4 text-left text-texto hover:bg-marca-suave"
           >
-            <span className="text-lg font-semibold">Blanquear clave a un usuario</span>
+            <span className="text-base font-semibold">Blanquear clave a un usuario</span>
             <span className="text-sm text-texto-2">Buscá por DNI o NIE</span>
           </button>
           <button
             type="button"
             onClick={() => onIr({ seccion: 'ajustes', ajuste: 'ciudades' })}
-            className="flex min-h-20 flex-col items-start justify-center gap-1 rounded-2xl border border-control-borde px-5 py-4 text-left text-texto hover:bg-marca-suave"
+            className="flex min-h-20 flex-col items-start justify-center gap-1 rounded-sm border border-control-borde px-5 py-4 text-left text-texto hover:bg-marca-suave"
           >
-            <span className="text-lg font-semibold">Agregar ciudad o deporte</span>
+            <span className="text-base font-semibold">Agregar ciudad o deporte</span>
             <span className="text-sm text-texto-2">Ciudades, canchas y categorías</span>
           </button>
         </div>

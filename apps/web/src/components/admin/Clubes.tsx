@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { BOTON_PRIMARIO, CAMPO, ETIQUETA } from '@/components/panel/datos';
 import { useConsulta } from '@/components/panel/useConsulta';
+import { Icono } from '@/components/Icon';
 import {
   buscarPersonaPorEmail,
   cambiarEstadoLocal,
@@ -92,10 +93,9 @@ export function Clubes({ filtroInicial }: { filtroInicial: FiltroClubes }) {
               type="button"
               aria-pressed={activo}
               onClick={() => setFiltro(f.id)}
-              className={`min-h-12 rounded-full border px-4 text-base font-medium transition-colors duration-300 ${
-                activo ? 'border-marca bg-marca text-sobre-marca' : 'border-control-borde text-texto hover:bg-marca-suave'
-              }`}
+              className="ct-chip"
             >
+              <Icono nombre="ok" className="ct-chip__tilde size-4" />
               {f.etiqueta}
             </button>
           );
@@ -123,9 +123,9 @@ export function Clubes({ filtroInicial }: { filtroInicial: FiltroClubes }) {
           const abierto = abiertoId === club.id;
           return (
             <li key={club.id}>
-              <article aria-labelledby={`club-${club.id}`} className="flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-4">
+              <article aria-labelledby={`club-${club.id}`} className="flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-4">
                 <div className="flex flex-col gap-1">
-                  <h3 id={`club-${club.id}`} className="text-lg font-semibold text-texto">{club.nombre}</h3>
+                  <h3 id={`club-${club.id}`} className="text-base font-semibold text-texto">{club.nombre}</h3>
                   <p className="text-sm text-texto-2">
                     {club.ciudad} · {ETIQUETA_ESTADO[club.estado] ?? club.estado} · {club.canchas} {club.canchas === 1 ? 'cancha' : 'canchas'} · {club.titulares} {club.titulares === 1 ? 'titular' : 'titulares'}
                   </p>
@@ -229,7 +229,7 @@ function DetalleLocal({
   return (
     <section aria-labelledby="detalle-local" className="flex flex-col gap-6 border-t border-linea pt-6">
       <div className="flex flex-col gap-1">
-        <h3 id="detalle-local" className="text-lg font-semibold text-texto">{local.nombre}</h3>
+        <h3 id="detalle-local" className="text-base font-semibold text-texto">{local.nombre}</h3>
         <p className="text-sm text-texto-2">
           Estado actual: {ETIQUETA_ESTADO[local.estado] ?? local.estado}. Ficha pública:{' '}
           <a href={`/v/${local.slug}`} className="text-marca underline underline-offset-4">/v/{local.slug}</a>
@@ -258,7 +258,7 @@ function DetalleLocal({
             {suspendiendo ? (
               <div className="flex flex-col gap-2">
                 <label htmlFor="admin-motivo" className={ETIQUETA}>Motivo de la suspensión</label>
-                <textarea id="admin-motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} className="w-full rounded-xl border border-control-borde bg-superficie p-3 text-base text-texto" />
+                <textarea id="admin-motivo" value={motivo} onChange={(e) => setMotivo(e.target.value)} rows={3} className="w-full rounded-sm border border-control-borde bg-superficie p-3 text-base text-texto" />
                 <div className="flex gap-2">
                   <button type="button" disabled={enviando} onClick={() => cambiar('suspendido')} className={BOTON_PRIMARIO}>Confirmar suspensión</button>
                   <button type="button" onClick={() => setSuspendiendo(false)} className={BOTON_ACCION}>Cancelar</button>

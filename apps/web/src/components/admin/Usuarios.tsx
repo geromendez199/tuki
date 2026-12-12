@@ -174,7 +174,7 @@ function FichaPersona({ persona }: { persona: Persona }) {
   return (
     <section aria-labelledby="ficha-persona" className="flex flex-col gap-5 border-t border-linea pt-6">
       <div className="flex flex-col gap-1">
-        <h3 id="ficha-persona" className="text-lg font-semibold text-texto">{persona.nombre} {persona.apellido}</h3>
+        <h3 id="ficha-persona" className="text-base font-semibold text-texto">{persona.nombre} {persona.apellido}</h3>
         <p className="text-sm text-texto-2">DNI {persona.dni}</p>
       </div>
 
@@ -210,9 +210,9 @@ function FichaPersona({ persona }: { persona: Persona }) {
           </button>
         </div>
         {clave ? (
-          <div className="flex flex-col gap-2 rounded-2xl border border-linea p-4">
+          <div className="flex flex-col gap-2 rounded-sm border border-linea p-4">
             <p className="text-sm text-texto-2">Clave temporal (entregála en persona; no vuelve a mostrarse)</p>
-            <p className="font-mono text-3xl font-semibold tracking-[0.3em] text-texto" aria-label={`Clave temporal: ${clave.split('').join(' ')}`}>
+            <p className="font-mono text-2xl font-semibold tracking-[0.3em] text-texto" aria-label={`Clave temporal: ${clave.split('').join(' ')}`}>
               {clave}
             </p>
           </div>

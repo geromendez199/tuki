@@ -51,8 +51,8 @@ export function Auditoria() {
                   <td className="py-2 pr-4 whitespace-nowrap">{fechaCorta(r.creado_en)}</td>
                   <td className="py-2 pr-4">{r.accion}</td>
                   <td className="py-2 pr-4">{r.tabla}</td>
-                  <td className="py-2 pr-4 font-mono text-xs break-all">{r.registro_id}</td>
-                  <td className="py-2 font-mono text-xs break-all">{JSON.stringify(r.detalle)}</td>
+                  <td className="py-2 pr-4 font-mono text-sm break-all">{r.registro_id}</td>
+                  <td className="py-2 font-mono text-sm break-all">{JSON.stringify(r.detalle)}</td>
                 </tr>
               ))}
             </tbody>

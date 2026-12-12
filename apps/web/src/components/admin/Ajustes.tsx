@@ -35,10 +35,10 @@ export function Ajustes({ ajusteInicial }: { ajusteInicial: AjusteId | null }) {
               if (ahora) setAbierto(b.id);
               else if (abierto === b.id) setAbierto(null);
             }}
-            className="rounded-2xl border border-linea bg-superficie"
+            className="rounded-sm border border-linea bg-superficie"
           >
             <summary className="flex min-h-14 cursor-pointer list-none flex-col justify-center gap-1 px-4 py-3 text-texto sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-lg font-semibold">{b.titulo}</span>
+              <span className="text-base font-semibold">{b.titulo}</span>
               <span className="text-sm text-texto-2">{estaAbierto ? 'Tocá para cerrar' : b.ayuda}</span>
             </summary>
             {estaAbierto ? (

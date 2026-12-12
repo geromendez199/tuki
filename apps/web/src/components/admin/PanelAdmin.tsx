@@ -91,13 +91,13 @@ export function PanelAdmin() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-3 border-b border-linea pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-1">
-          <h1 className="text-3xl font-bold tracking-tight text-texto">Panel General Tuki</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-texto">Panel General Tuki</h1>
           <p className="text-base text-texto-2">Administración de la plataforma: clubes, personas y configuración.</p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:gap-4">
           <Link
             href="/"
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-control-borde px-5 text-base font-medium text-texto hover:bg-marca-suave sm:w-auto"
+            className="ct-boton ct-boton--secundario w-full sm:w-auto"
           >
             Volver a la web
           </Link>
@@ -105,7 +105,7 @@ export function PanelAdmin() {
             type="button"
             onClick={salir}
             disabled={saliendo}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-control-borde px-5 text-base font-medium text-texto hover:bg-marca-suave disabled:opacity-60 sm:w-auto"
+            className="ct-boton ct-boton--secundario w-full sm:w-auto"
           >
             {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
           </button>
@@ -126,13 +126,13 @@ export function PanelAdmin() {
                   aria-current={activa ? 'page' : undefined}
                   onKeyDown={teclado}
                   onClick={() => ir({ seccion: s.id })}
-                  className={`flex min-h-20 w-full flex-col items-start justify-center gap-1 rounded-2xl border px-4 py-3 text-left transition-colors duration-300 ${
+                  className={`flex min-h-20 w-full flex-col items-start justify-center gap-1 rounded-sm border px-4 py-3 text-left transition-colors duration-150 ${
                     activa
                       ? 'border-marca bg-marca text-sobre-marca'
                       : 'border-linea bg-superficie text-texto hover:bg-marca-suave'
                   }`}
                 >
-                  <span className="text-lg font-semibold">{s.etiqueta}</span>
+                  <span className="text-base font-semibold">{s.etiqueta}</span>
                   <span className={`text-sm ${activa ? 'text-sobre-marca' : 'text-texto-2'}`}>{s.ayuda}</span>
                 </button>
               </li>

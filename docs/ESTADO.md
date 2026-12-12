@@ -4,6 +4,32 @@
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
+## Cartel en todas las pantallas · fase 6: administración, nivel C (12/12/2026, rama `claude/determined-bell-vh0g7u`)
+
+La fase 5 está en `main` desde `dc391ab`. Solo presentación: sin cambios en rutas, RPC, permisos ni migraciones.
+- `components/admin/comun.tsx`: `BOTON_ACCION` es ahora el botón secundario del kit y `TITULO_SECCION` pasa a 24 px.
+- `PanelAdmin`:
+  - título a 24 px;
+  - "Volver a la web" y "Cerrar sesión" usan botones del kit;
+  - secciones con radio de 4 px y transición de 150 ms.
+- Filtros de `Clubes`: pasan a `ct-chip` con tilde, así el elegido no depende solo del color.
+- Ajustes de escala:
+  - `Inicio`: las métricas a 24 px y las acciones rápidas a 16 px;
+  - `Auditoria`: los identificadores en mono a 14 px;
+  - `Usuarios`: la clave temporal a 24 px, sin palabras gigantes en nivel C.
+- Radios grandes a 4 px en tarjetas, el campo de motivo y la clave temporal.
+- Verificación:
+  - typecheck ✓, lint ✓, build ✓;
+  - e2e completo: **61 pasaron, 1 omitida, 0 fallaron**.
+- Capturas `docs/capturas/cartel-admin-*`: Inicio, Clubes, Usuarios y Ajustes de 360 a 1440 en claro y oscuro, más 320 y 2560 en Inicio. Medido en todas:
+  - desborde 0;
+  - tamaños 14/16/24 px;
+  - sin controles de menos de 48 px;
+  - sin sombras;
+  - sin transiciones de más de 150 ms;
+  - sin errores de consola.
+- Para capturar se dio el rol `admin_general` a la persona de prueba en la base local `tuki_e2e`, igual que hace el e2e. El remoto no se tocó.
+
 ## Cartel en todas las pantallas · fase 5: panel del local, nivel C (12/12/2026, rama `claude/determined-bell-vh0g7u`)
 
 La fase 4 está en `main` desde `70d31fb`. Solo presentación: sin cambios en rutas, RPC, validaciones ni migraciones.

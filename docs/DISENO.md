@@ -176,6 +176,12 @@ La identidad de la portada se aplica en tres niveles. Cada ruta tiene uno; no se
 - Escala del panel: 14/16/24 px. No hay 12 px: las etiquetas de la grilla y la barra inferior van a 14.
 - El segmento elegido de `Controles` va relleno en marca. El aviso flotante se separa del fondo con un anillo, no con sombra.
 
+### Administración (fase 6, nivel C)
+
+- Mismas constantes que el panel. Las acciones secundarias van con el botón secundario del kit.
+- Los filtros son `ct-chip` con tilde.
+- Escala 14/16/24 px; la clave temporal va a 24 px en mono.
+
 ### Pasos y comprobante real (fase 1)
 
 - `Progreso`: tres casilleros de 32 px (Horario, Datos, Confirmar).

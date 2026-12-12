@@ -3,11 +3,10 @@
 import type { ReactNode } from 'react';
 import { BOTON_SECUNDARIO } from '@/components/panel/datos';
 
-export const BOTON_ACCION =
-  'inline-flex min-h-12 items-center justify-center rounded-full border border-control-borde px-5 text-base font-medium text-texto transition-colors duration-300 hover:bg-marca-suave disabled:cursor-not-allowed disabled:opacity-60';
+export const BOTON_ACCION = BOTON_SECUNDARIO;
 
 export const SECCION = 'flex flex-col gap-4';
-export const TITULO_SECCION = 'text-xl font-semibold text-texto';
+export const TITULO_SECCION = 'text-2xl font-semibold text-texto';
 
 export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {
   return <p role="status" className="text-base text-texto-2">{texto}</p>;
