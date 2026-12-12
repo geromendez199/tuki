@@ -105,3 +105,50 @@ Alcance: solo presentación. No cambian rutas, RPC, validaciones, lógica de res
 - Estados de carga con esqueleto; estado "En proceso" (hold) y "Cancelado/bloqueado" en horarios: el dato no llega al cliente hoy.
 - Tarifa pico desde las 18 h: no hay dato de tarifa por franja en la lectura pública.
 - Pie de página y navegación inferior en móvil.
+
+## Portada `/`, excepción del 12/12/2026 ("cartel de club")
+
+Excepción acotada a la ruta `/` (componentes en `apps/web/src/components/landing/portada/`). El resto de la app sigue las reglas de arriba sin cambios.
+
+### Cinco licencias autorizadas (solo en `/`)
+1. **Sombra plana dura**: desplazada, sin desenfoque. 4 px en botones y píldoras, 6 px en tarjetas, planillas y comprobante; 0.055 em en las palabras gigantes.
+2. **Palabras gigantes**: Figtree 800, mayúsculas, tamaño en vw (o ajustado al ancho por `motion/fit.ts`), interlineado 0.85, tracking −0.035 em. Son decorativas (`aria-hidden`) salvo "¡HOY SE JUEGA!", que es el h2 de su sección.
+3. **Bloques de color a pantalla completa**: cada sección o paso tiene un tono (`data-tono`: marino, papel, amarillo, noche).
+4. **Movimiento con el scroll en pantallas grandes**: solo con ≥1024 px, puntero fino y sin movimiento reducido (secciones fijas, panorama horizontal, parallax). En el resto, todo queda quieto y en flujo normal.
+5. **Un sello que gira**: `Sello` (140 px; 104 px en móvil), 18 s por vuelta. Se detiene con movimiento reducido.
+
+### Tema fijo de cartel
+- Variables propias `--lp-marino`, `--lp-amarillo`, `--lp-papel`, `--lp-noche`, `--lp-tinta` (y derivadas) tomadas de `--tuki-paleta-*`; `color-scheme: light`. La portada no cambia con el tema oscuro y no usa `bg-marca` ni `bg-bloque`.
+- Los controles del layout que aparecen sobre el cartel (selector de ciudad, menú) van dentro de `.lp-claro`, que fija los tokens semánticos en sus valores claros.
+- Amarillo nunca como texto sobre papel (1.20:1).
+
+### Contraste medido (WCAG, mismas fórmulas que arriba)
+| Par | Ratio |
+|---|---|
+| Amarillo sobre marino | 10.44 |
+| Papel sobre marino | 12.54 |
+| Blanco sobre marino (botón marino) | 13.30 |
+| Marino sobre amarillo | 10.44 |
+| Amarillo sobre noche | 14.47 |
+| Papel sobre noche | 17.37 |
+| Tinta sobre papel | 16.21 |
+| Tinta 2 sobre papel | 7.18 |
+| Marino sobre marino claro (etiqueta, tarjeta) | 11.41 |
+| Ámbar sobre ámbar suave ("Esperando seña") | 5.76 |
+| Tinta 2 sobre papel hundido (celda ocupada) | 6.57 |
+
+### Forma
+- Bordes de 2 px; radios solo `--tuki-radio-sm` (8 px) y `--tuki-radio-md` (12 px); botones en píldora de 48 px de alto con 24 px de relleno lateral.
+- Tamaños de texto: 14, 16, 24 y 40/48 (h1 y títulos de sección). Las palabras gigantes son gráfico.
+- Separación entre secciones: ≥96 px en escritorio, ≥64 px en móvil.
+
+### Dibujos
+Todo SVG hecho a mano, sin fotos ni bancos de imágenes ni bibliotecas de ilustración. Las canchas salen de una sola geometría en metros (`components/LineasCancha.tsx`): pádel 20×10 (servicio a 6.95 m de la red, vidrios punteados 0.4 m afuera), fútbol 5 40×20 (círculo r3, áreas semicirculares r6, puntos a 6 y 10 m, arcos 3×1), fútbol 7 50×30, tenis 23.77×10.97 (dobles 1.37 m, servicio a 6.40 m). Grosor de línea 1/70 del lado corto, mínimo 2 px. El wordmark sale de `public/tuki-wordmark.svg` sin cambios de forma (se separa por letra para animarlo).
+
+### Honestidad
+- Las planillas y el comprobante son ejemplos con datos ficticios: llevan la etiqueta "Ejemplo" y el cierre lo aclara en texto.
+- Sin reseñas, cifras, precios reales, pagos online, avisos por email o WhatsApp ni app nativa.
+- La ficha de auditoría se reemplazó por "Torneos" (los locales no tienen vista de auditoría) y "Caja y gastos" quedó "Caja del día" (el panel no registra gastos).
+
+### Recursos externos
+GSAP 3.15.0 (ScrollTrigger; licencia estándar de GSAP, uso comercial permitido) y Lenis 1.3.27 (MIT), cargados con `import()` dinámico solo en `/`. Íconos Lucide del sistema (`Icon.tsx`). No se usaron SVGO ni plugins DrawSVG/MorphSVG: los SVG se optimizaron a mano y los trazos se animan con `pathLength=1` + `stroke-dashoffset`. No hay recursos de terceros que registrar en `docs/ASSETS.md`.

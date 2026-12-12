@@ -4,6 +4,23 @@
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
+## Portada "cartel de club" (12/12/2026, rama `claude/determined-bell-vh0g7u`, sin merge)
+
+Solo presentación: sin migraciones ni cambios en el proyecto remoto.
+
+- `/` se reemplazó por la portada cartel (`components/landing/portada/`): apertura, hero con wordmark por letra, cancha, pelota y paleta arrastrables, sello y tres capas de pelotitas en canvas; franjas cruzadas; 4 pasos (fijos y un paso por gesto de rueda en escritorio); panorama 3:1 con recorrido horizontal; deportes con arco; pizarra para locales con fichas arrastrables; cierre con el comprobante que se imprime. Excepción de diseño documentada en `DISENO.md`.
+- Movimiento: `gsap@3.15.0` + `lenis@1.3.27` con `import()` dinámico solo en `/` (`portada/motion/`). Con movimiento reducido no se descarga ese código; sin JavaScript todo el contenido queda visible y quieto (la apertura se oculta por `noscript` y por un respaldo CSS a los 2,2 s).
+- La apertura se muestra una vez por sesión (cookie de sesión `tuki_apertura`); en la segunda visita no se renderiza.
+- La barra de navegación tiene una variante para `/` (fija, píldoras de papel, Reservar en amarillo desde 400 px, menú en todos los anchos). Se borraron `landing/Hero.tsx` y `landing/useVisible.ts`, que quedaron sin uso.
+- "Ver todas las canchas" apunta a `/reservar` (no a `/explorar`, que redirige).
+
+Verificación (salidas reales):
+- `npm run typecheck` ✓, `npm run lint` ✓ (0 avisos), `npm test` 108/108 ✓, `npm run build` ✓.
+- e2e completo: 51 pasaron, 1 omitida, 2 no corrieron, 2 fallaron: la prueba conocida "reseñas…" (`alta-local.spec.ts:361`), que depende de la hora del día y es anterior a este cambio. `e2e/portada.spec.ts` (7 pruebas × 2 proyectos): 13 pasaron, 1 omitida (la de la rueda es solo de escritorio).
+- Capturas en `docs/capturas/portada-{320,360,390,768,1024,1280,1440,2560}.png` (página completa, movimiento reducido) y `portada-*-inicio.png` (primera pantalla con movimiento). Sin desborde horizontal, sin errores de consola y sin objetivos táctiles menores a 48 px en los 8 anchos.
+- Rendimiento (`next start` local, CPU ×4, 1,6 Mbps / 150 ms): LCP 916–1072 ms (el h1) en 390 y 1440 px, primera y segunda visita; CLS 0,0000. JS de `/`: 333 KB comprimidos en 18 archivos, de los cuales 54 KB (147 KB sin comprimir) son el motor de movimiento, cargado después de la hidratación.
+- Sin medir: rendimiento en un teléfono real y en producción (Vercel); Safari en iPhone (WebKit) no se probó.
+
 ## Estado vigente (12/12/2026) · solo Argentina y ciudades desde la dirección
 
 Pedido del dueño: se quitan España y Madrid; queda solo Argentina, y las ciudades aparecen a medida que los locales se registran con su dirección. **Aplicado al remoto el 12/12/2026 y mergeado a `main` con autorización explícita del dueño.** Antes de aplicar se verificó en el remoto: Madrid sin locales y ningún WhatsApp +34. Después: queda solo la ciudad `rafaela`, `crear_local` con la firma nueva (una sola versión, `anon` sin permiso, `authenticated` con permiso) y las restricciones `cities_pais_check` y `cities_moneda_check`. Los avisos de seguridad que muestra el linter sobre `crear_local` y `admin_guardar_ciudad` son el patrón ya existente de RPC `security definer` ejecutables por `authenticated`, que validan la sesión adentro.

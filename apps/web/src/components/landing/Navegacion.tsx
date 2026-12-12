@@ -22,11 +22,19 @@ const CURVA = 'ease-[cubic-bezier(0.22,1,0.36,1)]';
 
 const activo = (href: string, ruta: string) => ruta === href || ruta.startsWith(`${href}/`);
 
+// Anclas de la portada (solo en /).
+const ANCLAS_PORTADA = [
+  { href: '#canchas', texto: 'Canchas' },
+  { href: '#como-reservas', texto: 'Cómo reservás' },
+  { href: '#para-locales', texto: 'Para locales' },
+] as const;
+
 export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[]; ciudadSlug: string | null }) {
   const [abierto, setAbierto] = useState(false);
   const [conSesion, setConSesion] = useState<boolean | null>(null);
   const ruta = usePathname();
   const router = useRouter();
+  const portada = ruta === '/';
 
   // Sesión: el botón de la derecha muestra "Ingresar" o "Salir" según el estado real de la cuenta.
   useEffect(() => {
@@ -58,9 +66,10 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
     const teclado = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setAbierto(false);
     };
+    // En la portada el menú existe en todos los anchos; en el resto se cierra al pasar a escritorio.
     const escritorio = window.matchMedia('(min-width: 768px)');
     const alCambiar = (e: MediaQueryListEvent) => {
-      if (e.matches) setAbierto(false);
+      if (e.matches && !portada) setAbierto(false);
     };
     document.addEventListener('keydown', teclado);
     escritorio.addEventListener('change', alCambiar);
@@ -69,7 +78,7 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
       document.removeEventListener('keydown', teclado);
       escritorio.removeEventListener('change', alCambiar);
     };
-  }, [abierto]);
+  }, [abierto, portada]);
 
   // "Mi perfil" aparece sólo con sesión iniciada; sin sesión el menú queda igual que antes.
   const enlaces = conSesion ? [...ENLACES, { href: '/mi-perfil', texto: 'Mi perfil' }] : ENLACES;
@@ -79,6 +88,83 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
   ) : (
     <Link href="/ingresar" className={`${enlace} border border-control-borde`}>Ingresar</Link>
   );
+
+  const menuItems = (
+    <>
+      {portada
+        ? ANCLAS_PORTADA.map((a) => (
+            <li key={a.href}>
+              <a href={a.href} onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">
+                {a.texto}
+              </a>
+            </li>
+          ))
+        : null}
+      {enlaces.map((e) => (
+        <li key={e.href}>
+          <Link
+            href={e.href}
+            onClick={() => setAbierto(false)}
+            aria-current={activo(e.href, ruta) ? 'page' : undefined}
+            className={`flex min-h-12 items-center text-lg font-medium ${activo(e.href, ruta) ? 'text-marca' : 'text-texto'}`}
+          >
+            {e.texto}
+          </Link>
+        </li>
+      ))}
+      <li>
+        <BotonContacto variante="enlace" texto="Contacto por WhatsApp" />
+      </li>
+      <li className="py-2">
+        {conSesion === null ? null : conSesion ? (
+          <button type="button" onClick={salir} className="flex min-h-12 min-w-12 items-center text-lg font-medium text-texto">Salir</button>
+        ) : (
+          <Link href="/ingresar" onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">Ingresar</Link>
+        )}
+      </li>
+    </>
+  );
+
+  // Portada: barra fija sobre el cartel, con píldoras de papel. El tono lo ajusta el motor de la portada (data-tono-nav).
+  if (portada) {
+    return (
+      <header className="lp-nav fixed inset-x-0 top-0 z-50" data-tono-nav="marino">
+        <div className="flex h-20 w-full items-center justify-between gap-2 px-4 sm:px-6 md:px-[calc(2.2vw+24px)]">
+          <span className="lp-nav__logo shrink-0">
+            <Logo />
+          </span>
+          <nav aria-label="Secciones" className="lp-nav__secciones">
+            {ANCLAS_PORTADA.map((a) => (
+              <a key={a.href} href={a.href} className="lp-nav__pildora">{a.texto}</a>
+            ))}
+          </nav>
+          <div className="flex min-w-0 items-center gap-2">
+            <Link href="/reservar" className="lp-nav__pildora lp-nav__reservar">Reservar</Link>
+            <span className="lp-claro min-w-0">
+              <SelectorCiudad ciudades={ciudades} ciudadSlug={ciudadSlug} />
+            </span>
+            <button
+              type="button"
+              aria-expanded={abierto}
+              aria-controls="menu-portada"
+              aria-label={abierto ? 'Cerrar menú' : 'Abrir menú'}
+              onClick={() => setAbierto((v) => !v)}
+              className="lp-nav__pildora lp-nav__menu"
+            >
+              <Icono nombre={abierto ? 'cerrar' : 'menu'} className="size-5" />
+            </button>
+          </div>
+        </div>
+        <div className={`lp-claro grid overflow-hidden transition-[grid-template-rows,opacity] duration-500 ${CURVA} motion-reduce:transition-none ${abierto ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+          <nav id="menu-portada" aria-label="Menú" inert={!abierto} className="min-h-0">
+            <ul className="mx-4 mb-4 flex flex-col rounded-(--tuki-radio-md) border-2 border-[var(--lp-marino)] bg-fondo px-4 py-2 shadow-[6px_6px_0_var(--lp-noche)] sm:ml-auto sm:mr-6 sm:w-80">
+              {menuItems}
+            </ul>
+          </nav>
+        </div>
+      </header>
+    );
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-linea bg-fondo">
@@ -115,28 +201,7 @@ export function Navegacion({ ciudades, ciudadSlug }: { ciudades: CiudadOpcion[];
       >
         <nav id="menu-movil" aria-label="Menú" inert={!abierto} className="min-h-0">
           <ul className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col px-4 py-2 sm:px-6">
-            {enlaces.map((e) => (
-              <li key={e.href}>
-                <Link
-                  href={e.href}
-                  onClick={() => setAbierto(false)}
-                  aria-current={activo(e.href, ruta) ? 'page' : undefined}
-                  className={`flex min-h-12 items-center text-lg font-medium ${activo(e.href, ruta) ? 'text-marca' : 'text-texto'}`}
-                >
-                  {e.texto}
-                </Link>
-              </li>
-            ))}
-            <li>
-              <BotonContacto variante="enlace" texto="Contacto por WhatsApp" />
-            </li>
-            <li className="py-2">
-              {conSesion === null ? null : conSesion ? (
-                <button type="button" onClick={salir} className="flex min-h-12 min-w-12 items-center text-lg font-medium text-texto">Salir</button>
-              ) : (
-                <Link href="/ingresar" onClick={() => setAbierto(false)} className="flex min-h-12 items-center text-lg font-medium text-texto">Ingresar</Link>
-              )}
-            </li>
+            {menuItems}
           </ul>
         </nav>
       </div>

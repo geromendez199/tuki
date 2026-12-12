@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
-import { Hero } from '@/components/landing/Hero';
+import { cookies } from 'next/headers';
 import { JsonLd } from '@/components/JsonLd';
+import { Portada } from '@/components/landing/portada/Portada';
+import { COOKIE_APERTURA } from '@/components/landing/portada/cookie';
+import { COOKIE_CIUDAD } from '@/lib/ciudad';
+import { listarCiudadesActivas } from '@/lib/ciudad-servidor';
 import { jsonLdSitio } from '@/lib/datos-estructurados';
 import { metaPagina } from '@/lib/meta';
 
@@ -10,11 +14,16 @@ export const metadata: Metadata = metaPagina({
   ruta: '/',
 });
 
-export default function Home() {
+export default async function Home() {
+  const [almacen, ciudades] = await Promise.all([cookies(), listarCiudadesActivas()]);
+  const slug = almacen.get(COOKIE_CIUDAD)?.value;
+  const ciudad = ciudades.find((c) => c.slug === slug);
+  // Primera visita de la sesión: se muestra la apertura. Después, la cookie de sesión la omite sin parpadeo.
+  const conApertura = !almacen.has(COOKIE_APERTURA);
   return (
     <main className="flex flex-1 flex-col">
       <JsonLd datos={jsonLdSitio()} />
-      <Hero />
+      <Portada ciudad={ciudad ? `${ciudad.nombre}, Argentina` : 'Argentina'} conApertura={conApertura} />
     </main>
   );
 }
