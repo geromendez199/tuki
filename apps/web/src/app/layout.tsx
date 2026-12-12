@@ -7,7 +7,7 @@ const figtree = Figtree({ subsets: ['latin'], variable: '--font-figtree', displa
 // Dirección pública del sitio: se usa para URLs absolutas de Open Graph. Se puede sobrescribir con NEXT_PUBLIC_SITE_URL.
 const SITIO = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://tuki-app.com.ar';
 const TITULO = 'Tuki · Turnos y reservas';
-const DESCRIPCION = 'Reservá canchas y turnos en Argentina y España: fútbol 5, pádel y tenis.';
+const DESCRIPCION = 'Reservá canchas y turnos en Argentina: fútbol 5, pádel y tenis.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),

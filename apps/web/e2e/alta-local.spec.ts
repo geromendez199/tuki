@@ -51,8 +51,19 @@ test('alta de un local de punta a punta, reserva de un jugador, seña a mano y c
   await expect(page.getByRole('heading', { level: 1, name: 'Registrar mi local' })).toBeVisible();
   await page.getByLabel('Nombre del local').fill('Cancha del Parque');
   await page.getByLabel('Dirección de tu página').fill(SLUG);
-  await page.getByLabel('Ciudad').selectOption('Rafaela');
-  await page.getByLabel('Dirección', { exact: true }).fill('Bv. Lehmann 1200');
+  // La dirección se autocompleta: al escribir aparecen sugerencias (solo de Argentina) y al elegir una se completan ciudad y provincia.
+  const direccion = page.getByRole('combobox', { name: 'Dirección del local' });
+  // Una dirección de España no se sugiere: el servicio solo devuelve Argentina y la app descarta lo demás.
+  await direccion.fill('Calle Mayor 1');
+  await expect(page.getByText(/No encontramos esa dirección/)).toBeVisible();
+  await expect(page.getByRole('option')).toHaveCount(0);
+  await direccion.fill('Lehmann 12');
+  const sugerencia = page.getByRole('option', { name: /Bulevar Lehmann 1200/ });
+  await expect(sugerencia).toBeVisible();
+  await expect(page.getByRole('option')).toHaveCount(1);
+  await sugerencia.click();
+  await expect(direccion).toHaveValue('Bulevar Lehmann 1200');
+  await expect(page.getByText('Rafaela, Santa Fe', { exact: true })).toBeVisible();
   await page.getByLabel('WhatsApp del local (opcional)').fill('+5493492555123');
   await page.getByRole('button', { name: 'Registrar local' }).click();
   await expect(page).toHaveURL(/\/panel/);
@@ -299,14 +310,14 @@ test('torneos: el titular crea, publica y abre inscripciones; un equipo se anota
   await page.keyboard.press('Escape');
   await expect(fila.getByText('1 de 4')).toBeVisible();
 
-  // 5b. El equipo rechazado puede anotarse otra vez con el mismo nombre (WhatsApp de España, con espacios) y la persona
+  // 5b. El equipo rechazado puede anotarse otra vez con el mismo nombre (WhatsApp con espacios) y la persona
   //     ve sus equipos inscriptos y cancela el pendiente con doble toque: el cupo queda libre.
   await pj.goto(`/torneos/${torneoId}`);
   await expect(pj.getByRole('heading', { name: 'Tus equipos inscriptos' })).toBeVisible();
   await expect(pj.getByText('Los Tigres').first()).toBeVisible();
   await expect(pj.getByText('Confirmada por el local')).toBeVisible();
   await pj.getByLabel('Nombre del equipo').fill('Las Pumas');
-  await pj.getByLabel('WhatsApp de contacto').fill('+34 612 345 678');
+  await pj.getByLabel('WhatsApp de contacto').fill('+54 9 3492 55-5123');
   await pj.getByRole('button', { name: 'Inscribir equipo' }).click();
   await expect(pj.getByText('Equipo inscripto. El local confirma por WhatsApp.')).toBeVisible();
   const itemPumas = pj.getByRole('listitem').filter({ hasText: 'Las Pumas' });

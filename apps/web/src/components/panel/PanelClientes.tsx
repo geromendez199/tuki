@@ -27,7 +27,7 @@ export function PanelClientes() {
   if (carga === 'error') return <EstadoError mensaje="No pudimos cargar el panel." onReintentar={reintentar} />;
   if (!ficha) return <EsqueletoFilas />;
 
-  const locale = ficha.zonaHoraria.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  const locale = 'es-AR';
   const fecha = (iso: string) => new Intl.DateTimeFormat(locale, { timeZone: ficha.zonaHoraria, day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(iso));
   const termino = texto.trim().toLowerCase();
   const todos = consulta.datos ?? [];

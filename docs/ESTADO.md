@@ -1,10 +1,34 @@
 # Estado de Tuki (turnos y reservas)
 
-Última actualización: 09/12/2026.
+Última actualización: 12/12/2026.
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
-## Estado vigente (08/12/2026)
+## Estado vigente (12/12/2026) · solo Argentina y ciudades desde la dirección
+
+Pedido del dueño: se quitan España y Madrid; queda solo Argentina, y las ciudades aparecen a medida que los locales se registran con su dirección. **Local, sin aplicar al remoto y sin mergear** (falta autorización explícita del dueño para la migración y para `main`).
+
+### Qué cambió
+- Migración `20261210100000_solo_argentina_ciudades_por_direccion.sql`: aborta si hay locales en ciudades fuera de Argentina; borra las ciudades de España (Madrid); `cities.pais` solo `AR` y `moneda` solo `ARS`; índice único por nombre y provincia; WhatsApp solo `+549` (las filas viejas con `+34` se toleran con `NOT VALID`, las nuevas no pasan) en `venues`, `torneo_inscripciones`, `guardar_ficha_local` e `inscribir_equipo`; `admin_guardar_ciudad` solo acepta AR/ARS.
+- `crear_local(nombre, slug, direccion, whatsapp, ciudad, provincia, latitud, longitud)`: reemplaza a la versión con `p_zona_horaria`. Valida provincia contra las 24 jurisdicciones (`privado.provincias_argentina()`), ciudad (2 a 80 caracteres, sin `<>` ni control), coordenadas dentro de Argentina y WhatsApp. Si la ciudad (nombre + provincia, sin distinguir mayúsculas) no existe, la **crea** (AR, ARS, `America/Argentina/Buenos_Aires`, slug derivado; si el slug ya lo usa otra provincia, agrega la provincia). Una ciudad que la administración desactivó no se reactiva sola (`ciudad_no_disponible`).
+- Autocompletado: `GET /api/direcciones?q=` (`apps/web/src/app/api/direcciones/route.ts`) consulta **Photon** (komoot, OpenStreetMap; gratis, sin clave) desde el servidor, con bbox de Argentina, límite de 40 consultas por minuto por IP (en memoria de cada instancia, no distribuido) y tiempo máximo de 5 s. `packages/core/src/domain/direcciones.ts` convierte la respuesta, descarta lo que no es una dirección argentina completa y normaliza la provincia. `BuscadorDireccion` (combobox accesible: flechas, Enter, Escape, estados buscando, sin resultados, error y sin conexión, con reintento) reemplaza los campos Ciudad y Dirección de `/registrar-local`; si la dirección no aparece, se carga a mano con ciudad y provincia.
+- Selector de ciudad: sin grupos por país; solo ciudades activas **con al menos un local publicado** (más Rafaela, la ciudad por defecto); si hay dos con el mismo nombre se agrega la provincia. Admin > Ciudades: sin selectores de país y moneda.
+- Se quitaron los textos y ramas de España (moneda EUR, `es-ES`, `+34`, "Rafaela y Madrid").
+
+### Pruebas (12/12/2026, PostgreSQL 16 local; la meta del proyecto es 17)
+- SQL, base limpia con todas las migraciones en orden: `reservas.sql`, `fase_1_1.sql`, `fase_2_producto.sql`, `acceso_dni.sql`, `turnos_fijos.sql`, `ciudades_paises.sql` (22 aserciones, incluye `crear_local` creando y reutilizando ciudades), `clave_dni.sql`, `cuentas_dni_servidor.sql`: sin FALLO ni ERROR. Se ajustaron los tests que pasaban zona horaria a `crear_local` o esperaban +34/Madrid porque ese comportamiento se quitó a propósito.
+- `npm test` (core): 34 pruebas, 34 OK (13 nuevas de direcciones). `npm run typecheck`, `npm run lint` y `npm run build`: sin errores.
+- e2e (Playwright, móvil 360 y escritorio 1280, con Photon simulado en `e2e/supabase-pg.mjs`): 38 OK y 2 fallos de `reseñas: el jugador califica un turno completado…`. Ese fallo **ocurre también sin estos cambios** (se verificó con `git stash` en escritorio): depende de la hora (el turno se fabrica con `now() - 3 horas` y la corrida fue a la 01:10 de Buenos Aires).
+- **Photon real no se probó:** el contenedor de desarrollo no tiene salida a `photon.komoot.io`. El formato de la respuesta (GeoJSON con `street`, `housenumber`, `city`, `state`, `countrycode`) está tomado de la documentación del servicio; el parser se probó con respuestas simuladas. Hay que probar con una dirección real de Rafaela en un preview antes de publicar.
+
+### Pendientes y bloqueos
+- Autorización del dueño para aplicar la migración `20261210100000` al remoto (si hubiera locales en Madrid, aborta a propósito: hay que moverlos o archivarlos antes) y para mergear a `main`.
+- Photon público es de uso razonable y sin garantía de disponibilidad: si hace falta más volumen, alojar una instancia propia (`PHOTON_URL`). La consulta de direcciones sale a un tercero (documentado en `docs/PRIVACIDAD.md`, con [COMPLETAR]).
+- Una ciudad nueva sale de lo que el cliente envía y no se verifica contra una fuente externa en el servidor: solo se valida la provincia, el largo y los caracteres. Se muestra al público recién cuando el local se publica, y la administración puede desactivarla desde Admin > Ciudades.
+- Editar la dirección de un local ya creado (`/panel/local`) sigue siendo texto libre y no cambia su ciudad.
+- Tipos de la base: `database.types.ts` se editó a mano solo para `crear_local`; regenerar con `npx supabase gen types` cuando se aplique la migración.
+
+## Estado vigente anterior (08/12/2026; vale salvo lo que reemplaza la sección de arriba)
 
 ### Alta de local, e2e, legales y avisos (tramo del 08/12/2026, rama `claude/optimistic-wright-bd9wd9`)
 - **e2e sobre PostgreSQL real.** `apps/web/e2e/supabase-pg.mjs` traduce la API de Supabase (RPC, lecturas REST con embeds y filtros, GoTrue mínimo) a una Postgres con las 35 migraciones; RLS, `security definer` y restricciones son las reales. Reemplaza al mock en memoria (borrado). Variables: `PGHOST/PGPORT/PGUSER/PGPASSWORD`. En la CI corre contra el servicio `postgres:17`.
@@ -538,7 +562,7 @@ Cuenta de prueba `30999001` (DNI ficticio). Resultado real:
 - **Safari iOS: no probado.** El entorno no tiene WebKit instalado y no se instala navegadores según las reglas del proyecto.
 - Pendiente de producto: la app hoy es sólo Rafaela con moneda ARS. Atender locales en otros países (por ejemplo, España con euros) requiere decidir moneda, proveedor de pago y cómo se elige la ubicación. Ver mensaje.
 
-## Países y ciudades · España y mundo (06/12/2026, sin aplicar al remoto)
+## Países y ciudades · España y mundo (06/12/2026, sin aplicar al remoto) (DESACTUALIZADO: España se quitó el 12/12/2026)
 
 Alcance ampliado por el dueño: Argentina y España, y después el mundo. La persona elige **primero el país** (Argentina o España) y **después la ciudad** (Rafaela o Madrid). Cada ciudad fija moneda y zona horaria; cada local cobra con sus medios.
 

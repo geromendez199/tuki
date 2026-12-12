@@ -1,5 +1,6 @@
 // Capa de servicios del panel del local: ver ./base.ts para el contrato general (RLS, RPC security definer, solo navegador).
 import { supabase } from '@tuki/core/src/backend/cliente';
+import { PROVINCIAS_AR } from '@tuki/core/src/domain/direcciones';
 import { AMENITIES } from '@/lib/publico';
 import { CanchaEditable, CategoriaOpcion, EstadoLocal, FichaEditable, FotoLocal, TramoHorario, MiembroEquipo, ErrorPanel } from '@/types/panel';
 import { aErrorPanel } from './base';
@@ -73,8 +74,8 @@ export type DatosFicha = Omit<FichaEditable, 'id' | 'logoEstado' | 'tieneLogo'>;
 
 export async function guardarFichaEditable(venueId: string, d: DatosFicha): Promise<void> {
   const wa = d.whatsapp.replace(/[\s()-]/g, '');
-  if (wa && !/^\+549\d{10,11}$/.test(wa) && !/^\+34\d{9}$/.test(wa)) {
-    throw new ErrorPanel('El WhatsApp tiene que ser +549 (Argentina) o +34 (España), con código de área y número. Ejemplos: +5493492123456, +34612345678.', 'validacion');
+  if (wa && !/^\+549\d{10,11}$/.test(wa)) {
+    throw new ErrorPanel('El WhatsApp tiene que empezar con +549, con código de área y número. Ejemplo: +5493492123456.', 'validacion');
   }
   if (!d.direccion.trim()) throw new ErrorPanel('Escribí la dirección.', 'validacion');
   const lat = d.latitud.trim();
@@ -249,20 +250,17 @@ export async function cambiarPublicacionLocal(venueId: string, publicado: boolea
 
 // ---- Alta de local ----
 
-export type CiudadAlta = 'Rafaela' | 'Madrid';
-
-/** Nombre exacto de la ciudad en la base (crear_local lo busca sin distinguir mayúsculas) y su zona horaria. */
-export const CIUDADES_ALTA: Record<CiudadAlta, { nombre: string; zonaHoraria: string; pais: string }> = {
-  Rafaela: { nombre: 'Rafaela', zonaHoraria: 'America/Argentina/Buenos_Aires', pais: 'Argentina' },
-  Madrid: { nombre: 'Madrid', zonaHoraria: 'Europe/Madrid', pais: 'España' },
-};
-
 export type DatosAltaLocal = {
   nombre: string;
   slug: string;
+  /** Calle y número. */
   direccion: string;
   whatsapp: string;
-  ciudad: CiudadAlta;
+  /** Ciudad y provincia salen de la dirección elegida; la ciudad se crea en la base si todavía no existe. */
+  ciudad: string;
+  provincia: string;
+  latitud: number | null;
+  longitud: number | null;
 };
 
 /** Crea el local en estado pendiente y deja a la persona como titular. Se publica después desde "Mi local". */
@@ -276,16 +274,21 @@ export async function crearLocal(d: DatosAltaLocal): Promise<{ id: string; nombr
     throw new ErrorPanel('El identificador solo puede tener letras sin acento, números y guiones (entre 3 y 60 caracteres).', 'validacion');
   }
   if (direccion.length < 3 || direccion.length > 160) throw new ErrorPanel('Escribí la dirección (entre 3 y 160 caracteres).', 'validacion');
-  if (wa && !/^\+549\d{10,11}$/.test(wa) && !/^\+34\d{9}$/.test(wa)) {
-    throw new ErrorPanel('El WhatsApp tiene que ser +549 (Argentina) o +34 (España), con código de área y número.', 'validacion');
+  if (wa && !/^\+549\d{10,11}$/.test(wa)) {
+    throw new ErrorPanel('El WhatsApp tiene que empezar con +549, con código de área y número.', 'validacion');
   }
+  const ciudad = d.ciudad.trim();
+  if (ciudad.length < 2 || ciudad.length > 80) throw new ErrorPanel('Indicá la ciudad del local.', 'validacion');
+  if (!PROVINCIAS_AR.some((p) => p === d.provincia)) throw new ErrorPanel('Elegí la provincia del local.', 'validacion');
   const { data, error } = await supabase.rpc('crear_local', {
     p_nombre: nombre,
     p_slug: slug,
     p_direccion: direccion,
     p_whatsapp: wa || undefined,
-    p_ciudad: CIUDADES_ALTA[d.ciudad].nombre,
-    p_zona_horaria: CIUDADES_ALTA[d.ciudad].zonaHoraria,
+    p_ciudad: ciudad,
+    p_provincia: d.provincia,
+    p_latitud: d.latitud ?? undefined,
+    p_longitud: d.longitud ?? undefined,
   });
   if (error) throw aErrorPanel(error);
   const fila = data as unknown as { id: string; nombre: string };

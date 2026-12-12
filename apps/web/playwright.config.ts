@@ -48,6 +48,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: `http://127.0.0.1:${MOCK}`,
         NEXT_PUBLIC_SUPABASE_KEY: jwt('anon'),
         SUPABASE_SERVICE_ROLE_KEY: jwt('service_role'),
+        PHOTON_URL: `http://127.0.0.1:${MOCK}/__photon`,
         NEXT_TELEMETRY_DISABLED: '1',
       },
       reuseExistingServer: !!process.env.E2E_REUSAR,

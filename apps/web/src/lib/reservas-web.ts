@@ -28,12 +28,12 @@ export function plazoReprogramar(inicia: Date, cancelacionHoras: number): Date |
 }
 
 export function fechaLarga(d: Date, zona: string): string {
-  const locale = zona.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  const locale = 'es-AR';
   return new Intl.DateTimeFormat(locale, { timeZone: zona, weekday: 'long', day: 'numeric', month: 'long' }).format(d);
 }
 
 export function fechaCorta(d: Date, zona: string): string {
-  const locale = zona.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  const locale = 'es-AR';
   return new Intl.DateTimeFormat(locale, { timeZone: zona, day: '2-digit', month: '2-digit', year: 'numeric' }).format(d);
 }
 

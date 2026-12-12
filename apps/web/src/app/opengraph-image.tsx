@@ -30,7 +30,7 @@ export default function ImagenCompartir() {
             Reservá tu cancha en menos de un minuto.
           </div>
           <div style={{ display: 'flex', fontSize: 34, color: '#4A5468' }}>
-            Fútbol 5, pádel y tenis en Rafaela y Madrid.
+            Fútbol 5, pádel y tenis en tu ciudad.
           </div>
         </div>
         <div style={{ display: 'flex', fontSize: 26, color: '#4A5468' }}>tuki-app.com.ar</div>

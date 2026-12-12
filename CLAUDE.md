@@ -3,11 +3,11 @@
 Estas directivas aplican a toda modificación de Tuki. Ante la duda, priorizá a la persona que usa la app, la seguridad y lo verificado.
 
 ## Producto
-- Tuki es un SaaS de turnos y reservas: fútbol 5, pádel, tenis y servicios que se reservan por horario. Alcance: Argentina (Rafaela, Santa Fe) y España (Madrid), y después el mundo. La persona elige primero el país y después la ciudad; cada ciudad fija su moneda y su zona horaria.
+- Tuki es un SaaS de turnos y reservas: fútbol 5, pádel, tenis y servicios que se reservan por horario. Alcance: solo Argentina (decisión del dueño del 12/12/2026; España y Madrid se quitaron). Las ciudades nacen de la dirección que cada local carga al registrarse (autocompletado con Photon/OpenStreetMap, sin clave) y cada una fija su moneda (ARS) y su zona horaria. El selector de la persona muestra solo ciudades con locales publicados.
 - **Una sola app** (`apps/web`) con tres modos previstos: Cliente (`/`), Equipo del local (`/local`) y Administración de la plataforma (`/admin`). Hoy solo existe una pantalla provisoria; los modos se construyen en la Fase 2. Lógica compartida en `packages/core`.
 - Por ahora solo web: Safari en iPhone, Chrome en Android y navegador en computadora.
 - Español argentino con voseo, sin forzar coloquialismos. Textos breves, humanos y específicos. Nada de frases comerciales vacías.
-- Los datos de ejemplo (locales, personas, precios) son ficticios. Las referencias geográficas reales de Rafaela y Madrid se usan solo como ubicación.
+- Los datos de ejemplo (locales, personas, precios) son ficticios. Las referencias geográficas reales de Rafaela se usan solo como ubicación.
 
 ## Principios innegociables
 1. **Funcionalidad real, cero simulaciones que parezcan reales.** Cada botón hace algo, cada formulario persiste y cada confirmación refleja un hecho del servidor. Si falta una integración externa (pagos, email, push), se documenta el bloqueo y la UI lo dice con honestidad.
@@ -33,7 +33,7 @@ Estas directivas aplican a toda modificación de Tuki. Ante la duda, priorizá a
 - Una migración aplicada no se edita. Los cambios van en una migración nueva.
 - Ninguna migración se aplica al proyecto remoto sin **autorización explícita del dueño**.
 - Las RPC de escritura son `security definer` con `search_path` vacío. Los helpers internos viven en el esquema `privado`.
-- Dinero en centavos (`bigint`). Horarios en minutos desde medianoche (0..1440). Zona horaria por ciudad, en `cities.zona_horaria` (Rafaela: `America/Argentina/Buenos_Aires`; Madrid: `Europe/Madrid`). Moneda por ciudad, en `cities.moneda` (ARS o EUR).
+- Dinero en centavos (`bigint`). Horarios en minutos desde medianoche (0..1440). Zona horaria por ciudad, en `cities.zona_horaria` (todas `America/Argentina/Buenos_Aires`). Moneda por ciudad, en `cities.moneda` (solo ARS).
 - Las restricciones de solapamiento (`EXCLUDE`) son la fuente de verdad contra dobles reservas. No se reemplazan por validaciones del cliente.
 
 ## Diseño

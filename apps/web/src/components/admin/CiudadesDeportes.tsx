@@ -17,10 +17,10 @@ export function CiudadesDeportes() {
   );
 }
 
-const ZONA_POR_PAIS: Record<string, { zona: string; moneda: string }> = {
-  AR: { zona: 'America/Argentina/Buenos_Aires', moneda: 'ARS' },
-  ES: { zona: 'Europe/Madrid', moneda: 'EUR' },
-};
+// Tuki opera solo en Argentina: país y moneda son fijos. Las ciudades nacen solas cuando un local carga su dirección;
+// desde acá se activan, se desactivan o se corrigen.
+const PAIS = 'AR';
+const MONEDA = 'ARS';
 
 function Ciudades() {
   const [version, setVersion] = useState(0);
@@ -68,27 +68,17 @@ function FormularioCiudad({ ciudad, onCerrar, onGuardado }: { ciudad: FilaCiudad
   const [slug, setSlug] = useState(ciudad?.slug ?? '');
   const [nombre, setNombre] = useState(ciudad?.nombre ?? '');
   const [provincia, setProvincia] = useState(ciudad?.provincia ?? '');
-  const [pais, setPais] = useState(ciudad?.pais ?? 'AR');
-  const [moneda, setMoneda] = useState(ciudad?.moneda ?? 'ARS');
   const [zona, setZona] = useState(ciudad?.zona_horaria ?? 'America/Argentina/Buenos_Aires');
   const [activa, setActiva] = useState(ciudad?.activa ?? true);
   const [aviso, setAviso] = useState<Mensaje>(null);
   const [enviando, setEnviando] = useState(false);
-
-  const cambiarPais = (valor: string) => {
-    setPais(valor);
-    if (!ciudad && ZONA_POR_PAIS[valor]) {
-      setMoneda(ZONA_POR_PAIS[valor].moneda);
-      setZona(ZONA_POR_PAIS[valor].zona);
-    }
-  };
 
   const guardar = async (e: FormEvent) => {
     e.preventDefault();
     setEnviando(true);
     setAviso(null);
     try {
-      await guardarCiudad({ id: ciudad?.id ?? null, slug: slug.trim(), nombre, provincia, pais, moneda, zonaHoraria: zona.trim(), activa });
+      await guardarCiudad({ id: ciudad?.id ?? null, slug: slug.trim(), nombre, provincia, pais: PAIS, moneda: MONEDA, zonaHoraria: zona.trim(), activa });
       setAviso({ tipo: 'ok', texto: 'Ciudad guardada.' });
       onGuardado();
     } catch (err) {
@@ -106,26 +96,12 @@ function FormularioCiudad({ ciudad, onCerrar, onGuardado }: { ciudad: FilaCiudad
           <input id="ciudad-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} className={CAMPO} />
         </div>
         <div className="flex flex-col gap-2">
-          <label htmlFor="ciudad-provincia" className={ETIQUETA}>Provincia o región</label>
+          <label htmlFor="ciudad-provincia" className={ETIQUETA}>Provincia</label>
           <input id="ciudad-provincia" value={provincia} onChange={(e) => setProvincia(e.target.value)} className={CAMPO} />
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="ciudad-slug" className={ETIQUETA}>Slug</label>
           <input id="ciudad-slug" value={slug} onChange={(e) => setSlug(e.target.value)} className={CAMPO} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="ciudad-pais" className={ETIQUETA}>País</label>
-          <select id="ciudad-pais" value={pais} onChange={(e) => cambiarPais(e.target.value)} className={CAMPO}>
-            <option value="AR">Argentina</option>
-            <option value="ES">España</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="ciudad-moneda" className={ETIQUETA}>Moneda</label>
-          <select id="ciudad-moneda" value={moneda} onChange={(e) => setMoneda(e.target.value)} className={CAMPO}>
-            <option value="ARS">ARS</option>
-            <option value="EUR">EUR</option>
-          </select>
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="ciudad-zona" className={ETIQUETA}>Zona horaria (IANA)</label>

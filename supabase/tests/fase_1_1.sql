@@ -67,11 +67,11 @@ declare
 begin
   set local role authenticated;
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000e1"}', true);
-  v_norte := public.crear_local('Complejo Norte', 'complejo-norte', 'Av. Test 100', '+5493491000001', 'Rafaela', 'America/Argentina/Buenos_Aires');
-  perform pg_temp.espera_error($q$select public.crear_local('Otro', 'otro-ciudad', 'Calle 1', null, 'Paris', 'America/Argentina/Buenos_Aires')$q$, 'ciudad_no_disponible');
+  v_norte := public.crear_local('Complejo Norte', 'complejo-norte', 'Av. Test 100', '+5493491000001', 'Rafaela', 'Santa Fe');
+  perform pg_temp.espera_error($q$select public.crear_local('Otro', 'otro-ciudad', 'Calle 1', null, 'Paris', 'Texas')$q$, 'provincia_invalida');
 
   perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000e5"}', true);
-  v_sur := public.crear_local('Complejo Sur', 'complejo-sur', 'Calle 2 200', null, 'Rafaela', 'America/Argentina/Buenos_Aires');
+  v_sur := public.crear_local('Complejo Sur', 'complejo-sur', 'Calle 2 200', null, 'Rafaela', 'Santa Fe');
   insert into ctx values ('norte', v_norte.id::text), ('sur', v_sur.id::text);
   reset role;
 

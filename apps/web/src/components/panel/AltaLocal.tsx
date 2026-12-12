@@ -4,7 +4,8 @@ import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { BOTON_PRIMARIO, CAMPO, ETIQUETA } from './datos';
-import { CIUDADES_ALTA, crearLocal, haySesion, type CiudadAlta } from '@/lib/api/panel';
+import { crearLocal, haySesion } from '@/lib/api/panel';
+import { BuscadorDireccion, DIRECCION_VACIA, type ValorDireccion } from './BuscadorDireccion';
 import { ErrorPanel } from '@/types/panel';
 import { EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { EstadoError } from '@/components/ui/EstadoError';
@@ -29,6 +30,7 @@ export function AltaLocal() {
   const [nombre, setNombre] = useState('');
   const [slug, setSlug] = useState('');
   const [slugEditado, setSlugEditado] = useState(false);
+  const [direccion, setDireccion] = useState<ValorDireccion>(DIRECCION_VACIA);
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
 
@@ -52,14 +54,21 @@ export function AltaLocal() {
     e.preventDefault();
     const d = new FormData(e.currentTarget);
     setAviso(null);
+    if (!direccion.ciudad || !direccion.provincia) {
+      setAviso('Elegí tu dirección de la lista de sugerencias. Si no aparece, tocá "cargarla a mano" y completá ciudad y provincia.');
+      return;
+    }
     setEnviando(true);
     try {
       await crearLocal({
         nombre,
         slug: slugFinal,
-        direccion: String(d.get('direccion') ?? ''),
+        direccion: direccion.direccion,
+        ciudad: direccion.ciudad,
+        provincia: direccion.provincia,
+        latitud: direccion.latitud,
+        longitud: direccion.longitud,
         whatsapp: String(d.get('whatsapp') ?? ''),
-        ciudad: String(d.get('ciudad')) as CiudadAlta,
       });
       router.push('/panel/local');
     } catch (err) {
@@ -113,8 +122,6 @@ export function AltaLocal() {
     );
   }
 
-  const ciudad = CIUDADES_ALTA.Rafaela;
-
   return (
     <form onSubmit={enviar} aria-busy={enviando} aria-labelledby="alta-titulo" className={SECCION}>
       <div className="flex flex-col gap-2">
@@ -161,19 +168,7 @@ export function AltaLocal() {
           <span id="alta-slug-ayuda" className="text-sm text-texto-2">Solo letras sin acento, números y guiones. Se arma sola con el nombre.</span>
         </div>
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor="alta-ciudad" className={ETIQUETA}>Ciudad</label>
-          <select id="alta-ciudad" name="ciudad" defaultValue={ciudad.nombre} className={CAMPO}>
-            {Object.entries(CIUDADES_ALTA).map(([clave, c]) => (
-              <option key={clave} value={clave}>{c.nombre} · {c.pais}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <label htmlFor="alta-direccion" className={ETIQUETA}>Dirección</label>
-          <input id="alta-direccion" name="direccion" required minLength={3} maxLength={160} autoComplete="street-address" className={CAMPO} />
-        </div>
+        <BuscadorDireccion valor={direccion} onChange={setDireccion} />
 
         <div className="flex flex-col gap-2 sm:col-span-2">
           <label htmlFor="alta-whatsapp" className={ETIQUETA}>WhatsApp del local (opcional)</label>
@@ -182,11 +177,11 @@ export function AltaLocal() {
             name="whatsapp"
             type="tel"
             inputMode="tel"
-            placeholder="+549 3492 123456 o +34 612 345 678"
+            placeholder="+549 3492 123456"
             aria-describedby="alta-wa-ayuda"
             className={CAMPO}
           />
-          <span id="alta-wa-ayuda" className="text-sm text-texto-2">+549 para Argentina o +34 para España, con código de área y número.</span>
+          <span id="alta-wa-ayuda" className="text-sm text-texto-2">Empieza con +549, seguido del código de área y el número.</span>
         </div>
       </div>
 

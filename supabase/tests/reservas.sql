@@ -96,7 +96,7 @@ begin
   perform pg_temp.espera_error(
     $q$select public.crear_local('Mayúsculas', 'Slug Malo', 'Calle 3')$q$, 'violates check constraint');
   perform pg_temp.espera_error(
-    $q$select public.crear_local('Zona', 'zona-mala', 'Calle 4', null, 'Rafaela', 'Marte/Olympus')$q$, 'zona_horaria_invalida');
+    $q$select public.crear_local('Zona', 'zona-mala', 'Calle 4', null, 'Rafaela', 'Marte')$q$, 'provincia_invalida');
 end $$;
 
 do $$

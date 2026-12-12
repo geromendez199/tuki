@@ -481,7 +481,7 @@ returns uuid language sql security definer as $$
 $$;
 
 -- ---------------------------------------------------------------------------------------------
--- 5c. WhatsApp +549 / +34 y cancelación de inscripciones (local y jugador) con liberación del cupo.
+-- 5c. WhatsApp +549 (España ya no) y cancelación de inscripciones (local y jugador) con liberación del cupo.
 -- Estado de partida: cupos 4; vigentes: Uno (confirmada), Dos (pendiente), Cuatro (pendiente, de f202).
 -- ---------------------------------------------------------------------------------------------
 select pg_temp.como('00000000-0000-4000-8000-00000000f202');
@@ -526,9 +526,11 @@ select pg_temp.afirma('cancelar_inscripcion: el cupo de la confirmada se libera'
   (select cupos_libres = 2 from public.listar_torneos(null, null, null, null) where id = (select v::uuid from ctx where k = 'torneo')),
   'cupos libres 2');
 select pg_temp.como('00000000-0000-4000-8000-00000000f202');
-select pg_temp.afirma('inscribir_equipo: un WhatsApp español (+34) vale y el nombre de un equipo cancelado se reutiliza',
-  (public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Uno', '+34 612 345 678')).contacto_whatsapp = '+34612345678',
-  '+34612345678');
+select pg_temp.espera('inscribir_equipo: un WhatsApp español (+34) ya no vale',
+  $q$select public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Uno', '+34 612 345 678')$q$, 'whatsapp_invalido');
+select pg_temp.afirma('inscribir_equipo: el nombre de un equipo cancelado se reutiliza',
+  (public.inscribir_equipo((select v::uuid from ctx where k = 'torneo'), 'Prueba Equipo Uno', '+54 9 3492 11-2233')).contacto_whatsapp = '+5493492112233',
+  '+5493492112233');
 select pg_temp.como('00000000-0000-4000-8000-00000000f201');
 select public.responder_inscripcion(pg_temp.insc_id('Prueba Equipo Uno', 'pendiente'), 'confirmada');
 select pg_temp.como('00000000-0000-4000-8000-00000000f202');

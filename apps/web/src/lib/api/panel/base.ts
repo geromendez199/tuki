@@ -24,7 +24,7 @@ export const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel 
   reserva_vencida: { texto: 'El tiempo para cobrar la seña venció y el turno se liberó.', codigo: 'conflicto' },
   hold_vencido: { texto: 'La reserva venció antes de confirmarse. Cargala de nuevo.', codigo: 'conflicto' },
   permiso_denegado: { texto: 'No tenés permiso para cambiar este local.', codigo: 'permiso' },
-  whatsapp_invalido: { texto: 'El WhatsApp tiene que ser +549 (Argentina) o +34 (España), con código de área y número.', codigo: 'validacion' },
+  whatsapp_invalido: { texto: 'El WhatsApp tiene que empezar con +549, con código de área y número.', codigo: 'validacion' },
   amenities_invalidas: { texto: 'Hay un servicio que no reconocemos. Recargá la página.', codigo: 'validacion' },
   archivo_invalido: { texto: 'El archivo no es válido. Revisá el formato y el tamaño.', codigo: 'validacion' },
   ruta_invalida: { texto: 'La carpeta del archivo no corresponde a este local.', codigo: 'validacion' },
@@ -40,6 +40,9 @@ export const MENSAJES: Record<string, { texto: string; codigo: CodigoErrorPanel 
   local_inexistente: { texto: 'Ese local ya no existe.', codigo: 'no_encontrado' },
   slug_en_uso: { texto: 'Ese identificador ya está en uso. Cambiá el nombre del local o el identificador.', codigo: 'conflicto' },
   ciudad_no_disponible: { texto: 'Esa ciudad todavía no recibe locales.', codigo: 'validacion' },
+  ciudad_invalida: { texto: 'La ciudad no es válida. Elegí la dirección de la lista o revisá el nombre de la ciudad.', codigo: 'validacion' },
+  provincia_invalida: { texto: 'Elegí una provincia de Argentina.', codigo: 'validacion' },
+  ubicacion_invalida: { texto: 'La ubicación de la dirección no está en Argentina. Elegí otra sugerencia o cargala a mano.', codigo: 'validacion' },
   zona_horaria_invalida: { texto: 'La zona horaria de la ciudad no es válida.', codigo: 'validacion' },
   sesion_requerida: { texto: 'Tu sesión venció. Volvé a ingresar.', codigo: 'sesion' },
   tarifa_no_encontrada: { texto: 'Esa tarifa ya no existe. Recargá la lista.', codigo: 'no_encontrado' },
@@ -145,17 +148,16 @@ export async function listarLocales(): Promise<Local[]> {
 
 export async function obtenerFicha(venueId: string): Promise<FichaLocal> {
   const [local, canchas] = await Promise.all([
-    supabase.from('venues').select('id, nombre, zona_horaria, sena_porcentaje, cancelacion_horas, cities(moneda)').eq('id', venueId).single(),
+    supabase.from('venues').select('id, nombre, zona_horaria, sena_porcentaje, cancelacion_horas').eq('id', venueId).single(),
     supabase.from('resources').select('id, nombre, duracion_minutos, duraciones_permitidas').eq('venue_id', venueId).eq('activo', true).order('orden').order('nombre'),
   ]);
   if (local.error) throw aErrorPanel(local.error);
   if (canchas.error) throw aErrorPanel(canchas.error);
-  const ciudad = local.data.cities as unknown as { moneda: string } | null;
   return {
     id: local.data.id,
     nombre: local.data.nombre,
     zonaHoraria: local.data.zona_horaria,
-    moneda: (ciudad?.moneda === 'EUR' ? 'EUR' : 'ARS') satisfies Moneda,
+    moneda: 'ARS' satisfies Moneda,
     senaPorcentaje: local.data.sena_porcentaje,
     cancelacionHoras: local.data.cancelacion_horas,
     canchas: (canchas.data ?? []).map((c) => ({ id: c.id, nombre: c.nombre, duraciones: c.duraciones_permitidas ?? [c.duracion_minutos] })),

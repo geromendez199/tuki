@@ -2,7 +2,7 @@ import { unstable_cache } from 'next/cache';
 import { supabase } from '@tuki/core/src/backend/cliente';
 import { disponibilidad, type SlotDisponible } from '@tuki/core/src/backend/reservas';
 
-import { type Ciudad, type Moneda } from '@/lib/ciudad';
+import { type Ciudad, type Moneda, type Pais } from '@/lib/ciudad';
 
 export type Franja = 'manana' | 'tarde' | 'noche';
 export const FRANJAS: Record<Franja, { etiqueta: string; desde: number; hasta: number }> = {
@@ -77,13 +77,13 @@ export function horaLocal(fecha: Date, zona: string): string {
 
 /** Importe en centavos con la moneda de la ciudad: "$ 15.000" o "15 €". */
 export function importe(centavos: number, moneda: Moneda): string {
-  const locale = moneda === 'EUR' ? 'es-ES' : 'es-AR';
+  const locale = 'es-AR';
   return new Intl.NumberFormat(locale, { style: 'currency', currency: moneda, maximumFractionDigits: 0 }).format(centavos / 100);
 }
 
 /** "8 dic 2026" en la zona del local. */
 export function fechaConAnio(iso: string | Date, zona: string): string {
-  const locale = zona.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  const locale = 'es-AR';
   return new Intl.DateTimeFormat(locale, { timeZone: zona, day: 'numeric', month: 'short', year: 'numeric' }).format(typeof iso === 'string' ? new Date(iso) : iso).replace('.', '');
 }
 
@@ -147,7 +147,7 @@ type FilaLocal = {
   amenities: Record<string, boolean>;
   medios_cobro: string[];
   cancelacion_horas: number;
-  cities: { id: string; slug: string; nombre: string; provincia: string; pais: 'AR' | 'ES'; moneda: Moneda; zona_horaria: string };
+  cities: { id: string; slug: string; nombre: string; provincia: string; pais: Pais; moneda: Moneda; zona_horaria: string };
   resources: Array<{
     id: string;
     nombre: string;
@@ -185,8 +185,8 @@ const aLocal = (f: FilaLocal): LocalPublico => ({
     slug: f.cities.slug,
     nombre: f.cities.nombre,
     provincia: f.cities.provincia,
-    pais: f.cities.pais,
-    moneda: f.cities.moneda,
+    pais: f.cities.pais as Pais,
+    moneda: f.cities.moneda as Moneda,
     zona: f.cities.zona_horaria,
   },
   recursos: (f.resources ?? [])
@@ -461,7 +461,7 @@ export async function enlaceTurno(token: string): Promise<EnlaceTurno | null> {
 /** Fecha y hora de un instante en la zona indicada, p. ej. "sáb 13 dic · 19:00". */
 export function fechaHoraLocal(iso: string | Date, zona: string): string {
   const d = typeof iso === 'string' ? new Date(iso) : iso;
-  const locale = zona.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  const locale = 'es-AR';
   const fecha = new Intl.DateTimeFormat(locale, { timeZone: zona, weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace('.', '');
   return `${fecha} · ${horaLocal(d, zona)}`;
 }
@@ -480,7 +480,7 @@ export function enlaceWhatsapp(numero: string, mensaje: string): string {
 
 /** Enlace para "Cómo llegar": abre el mapa con la dirección cargada por el local y su ciudad. */
 export function enlaceMapa(direccion: string, ciudad: Ciudad): string {
-  const pais = ciudad.pais === 'ES' ? 'España' : 'Argentina';
+  const pais = 'Argentina';
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${direccion}, ${ciudad.nombre}, ${ciudad.provincia}, ${pais}`)}`;
 }
 

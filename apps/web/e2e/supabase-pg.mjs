@@ -432,6 +432,21 @@ const servidor = createServer((req, res) => {
     let ctx;
     try {
       if (url.pathname === '/__salud') return json(res, { ok: true });
+      // Imita Photon (autocompletado de direcciones, OpenStreetMap) con datos ficticios: la app lo usa vía PHOTON_URL.
+      if (url.pathname === '/__photon') {
+        const q = (url.searchParams.get('q') ?? '').toLowerCase();
+        const f = (id, props, coords) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: coords }, properties: { osm_type: 'N', osm_id: id, countrycode: 'AR', ...props } });
+        const todas = [
+          f(9001, { street: 'Bulevar Lehmann', housenumber: '1200', city: 'Rafaela', state: 'Santa Fe', postcode: 'S2300', district: 'Centro' }, [-61.4867, -31.2503]),
+          f(9002, { street: 'Bulevar Lehmann', housenumber: '1200', city: 'Rafaela', state: 'Santa Fe', postcode: 'S2300' }, [-61.4867, -31.2503]),
+          f(9003, { street: 'Calle Mayor', housenumber: '1', city: 'Madrid', state: 'Comunidad de Madrid', countrycode: 'ES' }, [-3.7038, 40.4168]),
+          f(9004, { street: 'Avenida San Martín', housenumber: '300', city: 'Sunchales', state: 'Santa Fe' }, [-61.5605, -30.9439]),
+          f(9005, { type: 'city', name: 'Rafaela', state: 'Santa Fe' }, [-61.4867, -31.2503]),
+        ];
+        const clave = q.includes('lehmann') ? ['lehmann'] : q.includes('mayor') ? ['mayor'] : q.includes('san mart') ? ['san martín'] : [];
+        const features = clave.length ? todas.filter((x) => JSON.stringify(x.properties).toLowerCase().includes(clave[0])) : [];
+        return json(res, { type: 'FeatureCollection', features });
+      }
       if (url.pathname === '/__reset' && req.method === 'POST') {
         await recrearTrabajo();
         return json(res, { ok: true });

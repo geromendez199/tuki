@@ -4,7 +4,7 @@ import { EnlaceAdmin } from './admin/EnlaceAdmin';
 export function Pie() {
   return (
     <footer className="flex flex-col gap-3 border-t border-linea pt-6 text-sm text-texto-2">
-      <p>Tuki · Reservas de canchas en Argentina y España.</p>
+      <p>Tuki · Reservas de canchas en Argentina.</p>
       <EnlaceAdmin />
     </footer>
   );

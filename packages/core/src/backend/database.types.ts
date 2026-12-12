@@ -2291,10 +2291,12 @@ export type Database = {
         Args: {
           p_ciudad?: string;
           p_direccion: string;
+          p_latitud?: number;
+          p_longitud?: number;
           p_nombre: string;
+          p_provincia?: string;
           p_slug: string;
           p_whatsapp?: string;
-          p_zona_horaria?: string;
         };
         Returns: {
           actualizado_en: string;

@@ -1,6 +1,6 @@
 # Política de privacidad de Tuki · BORRADOR
 
-> Borrador técnico para revisión legal (actualizado el 08/12/2026). No publicar sin completar los campos marcados con **[COMPLETAR]** y sin la revisión de un abogado. Marco de referencia: Ley 25.326 de Protección de los Datos Personales (Argentina) y autoridad de control AAIP. Para personas que reservan en Madrid se aplica además el Reglamento (UE) 2016/679 (RGPD), con la AEPD como autoridad.
+> Borrador técnico para revisión legal (actualizado el 08/12/2026). No publicar sin completar los campos marcados con **[COMPLETAR]** y sin la revisión de un abogado. Marco de referencia: Ley 25.326 de Protección de los Datos Personales (Argentina) y autoridad de control AAIP.
 
 **Responsable:** [COMPLETAR: razón social y CUIT]
 **Domicilio postal de contacto:** Iturraspe 262, Rafaela, Santa Fe, Argentina. [COMPLETAR: confirmar si es también el domicilio fiscal]
@@ -35,7 +35,8 @@ Para reservar turnos, cobrar la seña, avisarte de tu reserva, que el local sepa
 ## Con quién se comparten
 
 - **El local de tu reserva** ve tu nombre, teléfono y los datos de la reserva para atenderte.
-- **Proveedores técnicos:** Supabase (base de datos y almacenamiento de archivos), Vercel (alojamiento de la aplicación) y, para los avisos, el proveedor de email o WhatsApp que se configure. [COMPLETAR: proveedor de avisos, hoy sin definir (SMTP o WhatsApp)] Estos proveedores pueden tener servidores fuera de Argentina y de la Unión Europea (por ejemplo, Estados Unidos). Se informa esa transferencia internacional y se basa en tu consentimiento al registrarte (art. 12 de la Ley 25.326; capítulo V del RGPD para Madrid). *(Propuesta a validar por el abogado, incluida la región exacta de cada proveedor.)*
+- **Proveedores técnicos:** Supabase (base de datos y almacenamiento de archivos), Vercel (alojamiento de la aplicación) y, para los avisos, el proveedor de email o WhatsApp que se configure. [COMPLETAR: proveedor de avisos, hoy sin definir (SMTP o WhatsApp)] Estos proveedores pueden tener servidores fuera de Argentina (por ejemplo, Estados Unidos). Se informa esa transferencia internacional y se basa en tu consentimiento al registrarte (art. 12 de la Ley 25.326).
+- **Autocompletado de direcciones (solo al registrar un local):** mientras escribís la dirección, el texto que tipeás se envía desde nuestro servidor a Photon (komoot, datos de OpenStreetMap) para sugerirte direcciones. No enviamos tu nombre, cuenta ni IP; el servicio recibe las consultas desde nuestro servidor. [COMPLETAR: revisar la política de privacidad de Photon/komoot y evaluar alojar una instancia propia] *(Propuesta a validar por el abogado, incluida la región exacta de cada proveedor.)*
 - **Mercado Pago:** no interviene. Tuki no procesa pagos en línea.
 - **Tuki** (plataforma) administra los locales, modera publicaciones y reportes, y ve la auditoría.
 - **Otra persona de un buscador** ve tu nombre y la inicial del apellido en la publicación. Recibe tu WhatsApp sólo si aceptaste su interés, o si vos aceptaste el suyo.
@@ -50,7 +51,7 @@ Propuesta a validar por el abogado:
 
 ## Tus derechos
 
-Podés pedir acceso, rectificación, actualización o supresión de tus datos escribiendo al contacto de privacidad indicado arriba. Respondemos dentro de los plazos de la Ley 25.326 (diez días corridos para el acceso). También podés reclamar ante la Agencia de Acceso a la Información Pública (AAIP). Si reservás en Madrid, además tenés los derechos del RGPD (portabilidad, limitación y oposición) y podés reclamar ante la AEPD.
+Podés pedir acceso, rectificación, actualización o supresión de tus datos escribiendo al contacto de privacidad indicado arriba. Respondemos dentro de los plazos de la Ley 25.326 (diez días corridos para el acceso). También podés reclamar ante la Agencia de Acceso a la Información Pública (AAIP).
 
 ## Seguridad
 

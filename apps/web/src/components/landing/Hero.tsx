@@ -24,7 +24,7 @@ export async function Hero() {
           <h1 className="text-[2.5rem] leading-[1.05] font-bold tracking-[-0.03em] text-balance text-texto sm:text-5xl">
             Canchas de fútbol 5, pádel y tenis
           </h1>
-          <p className="max-w-2xl text-lg leading-relaxed text-texto-2">Reservá en Rafaela o en Madrid. Si tenés un local, también lo podés cargar acá.</p>
+          <p className="max-w-2xl text-lg leading-relaxed text-texto-2">Reservá en tu ciudad. Si tenés un local, también lo podés cargar acá.</p>
         </div>
 
         <ul className="grid gap-4 md:grid-cols-2">

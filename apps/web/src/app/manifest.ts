@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'Tuki · turnos y reservas',
     short_name: 'Tuki',
-    description: 'Reservá canchas y turnos en Argentina y España: fútbol 5, pádel y tenis.',
+    description: 'Reservá canchas y turnos en Argentina: fútbol 5, pádel y tenis.',
     lang: 'es-AR',
     start_url: '/',
     scope: '/',

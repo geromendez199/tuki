@@ -20,6 +20,7 @@ import {
   type DatosFicha,
 } from '@/lib/api/panel';
 import { AMENITIES, importe } from '@/lib/publico';
+import type { Moneda } from '@/lib/ciudad';
 import { ErrorPanel, type CanchaEditable, type CategoriaOpcion, type FichaEditable, type FotoLocal } from '@/types/panel';
 import { EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { EstadoError } from '@/components/ui/EstadoError';
@@ -182,8 +183,8 @@ function FichaForm({ venueId, ficha, onOk, onError }: { venueId: string; ficha: 
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="ficha-whatsapp" className={ETIQUETA}>WhatsApp del local</label>
-          <input id="ficha-whatsapp" name="whatsapp" type="tel" defaultValue={ficha.whatsapp} placeholder="+549 3492 123456 o +34 612 345 678" aria-describedby="ficha-wa-ayuda" className={CAMPO} />
-          <span id="ficha-wa-ayuda" className="text-sm text-texto-2">+549 para Argentina o +34 para España, con código de área y número.</span>
+          <input id="ficha-whatsapp" name="whatsapp" type="tel" defaultValue={ficha.whatsapp} placeholder="+549 3492 123456" aria-describedby="ficha-wa-ayuda" className={CAMPO} />
+          <span id="ficha-wa-ayuda" className="text-sm text-texto-2">Empieza con +549, seguido del código de área y el número.</span>
         </div>
         <label className={CASILLA}>
           <input name="pausado" type="checkbox" defaultChecked={ficha.pausadoWhatsapp} className="size-5 accent-marca" />
@@ -325,7 +326,7 @@ type CanchasProps = {
   venueId: string;
   canchas: CanchaEditable[];
   categorias: CategoriaOpcion[];
-  moneda: string;
+  moneda: Moneda;
   onOk: (t: string) => void;
 };
 
@@ -375,7 +376,7 @@ function CanchasSeccion({ venueId, canchas, categorias, moneda, onOk }: CanchasP
           {canchas.map((c) => (
             <li key={c.id} className="flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border border-linea px-4 py-2">
               <span className="text-base text-texto">
-                {c.nombre} · {importe(c.precioCentavos, moneda as 'ARS' | 'EUR')} · {c.duracionesPermitidas.join(' o ')} min{c.techada ? ' · techada' : ''}{c.activo ? '' : ' · inactiva'}
+                {c.nombre} · {importe(c.precioCentavos, moneda)} · {c.duracionesPermitidas.join(' o ')} min{c.techada ? ' · techada' : ''}{c.activo ? '' : ' · inactiva'}
               </span>
               <button type="button" onClick={() => setEditando(c)} className={BOTON_SECUNDARIO}>
                 <Icono nombre="ajustes" className="size-5" />

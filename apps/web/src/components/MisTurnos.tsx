@@ -35,7 +35,7 @@ const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superfi
 
 function fechaHora(iso: string, zona: string): string {
   const d = new Date(iso);
-  const locale = zona.startsWith('Europe/') ? 'es-ES' : 'es-AR';
+  const locale = 'es-AR';
   const dia = new Intl.DateTimeFormat(locale, { timeZone: zona, weekday: 'short', day: 'numeric', month: 'short' }).format(d).replace('.', '');
   const hora = new Intl.DateTimeFormat(locale, { timeZone: zona, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
   return `${dia} · ${hora}`;

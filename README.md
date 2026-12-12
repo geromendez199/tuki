@@ -1,6 +1,6 @@
 # Tuki
 
-Turnos y reservas: fútbol 5, pádel, tenis y servicios por horario. Opera en Rafaela (Santa Fe, Argentina) y Madrid (España); cada ciudad fija su moneda y su zona horaria. Estado, pendientes y bloqueos en [`docs/ESTADO.md`](docs/ESTADO.md).
+Turnos y reservas: fútbol 5, pádel, tenis y servicios por horario. Opera en Argentina; las ciudades nacen de la dirección que cada local carga al registrarse, y cada una fija su moneda y su zona horaria. Estado, pendientes y bloqueos en [`docs/ESTADO.md`](docs/ESTADO.md).
 
 Los locales, precios y personas de ejemplo son ficticios; las referencias geográficas son reales.
 

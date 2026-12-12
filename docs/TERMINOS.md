@@ -49,4 +49,4 @@ Si los cambiamos, publicamos la versión nueva con su fecha. [COMPLETAR: cómo s
 
 ## Ley aplicable y contacto
 
-[COMPLETAR: ley aplicable y jurisdicción; revisar el régimen de defensa del consumidor de Argentina y, para Madrid, el de la Unión Europea.]
+[COMPLETAR: ley aplicable y jurisdicción; revisar el régimen de defensa del consumidor de Argentina.]
