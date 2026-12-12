@@ -4,6 +4,13 @@
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
+## Cartel en todas las pantallas · fase 0: kit y tokens (12/12/2026, rama `claude/determined-bell-vh0g7u`)
+
+Solo presentación. La portada está en `main` desde `5a0b654`.
+- Kit en `components/cartel/` (ver `DISENO.md`, "Niveles"). `LineasCancha.tsx` pasó a `cartel/PlanoCancha.tsx`; la pelota, la planilla, el comprobante y los botones de la portada salen del kit.
+- Tokens nuevos `sobreBloque2`, `bloqueAcento` y `sombraDura`; `tokens.css` regenerado; tres pares nuevos en la prueba de contraste.
+- Verificación: typecheck ✓, lint ✓, `npm test` 112/112 ✓, build ✓. e2e: 51 pasaron, 1 omitida, 2 no corrieron, 2 fallaron (la prueba "reseñas…" que depende de la hora, igual que antes). Capturas de la portada antes y después: 5 de 6 idénticas, 1 con 50 píxeles de antialias en el selector de ciudad.
+
 ## Portada "cartel de club" (12/12/2026, rama `claude/determined-bell-vh0g7u`, sin merge)
 
 Solo presentación: sin migraciones ni cambios en el proyecto remoto.

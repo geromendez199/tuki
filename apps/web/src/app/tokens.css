@@ -39,6 +39,9 @@
   --tuki-sobre-marca: #FFFFFF; /* oklch(1 0 0) */
   --tuki-bloque: #002D69; /* oklch(0.311 0.115 257.954) */
   --tuki-sobre-bloque: #FFFFFF; /* oklch(1 0 0) */
+  --tuki-sobre-bloque2: #E8EEF8; /* oklch(0.947 0.015 260.73) */
+  --tuki-bloque-acento: #FFE374; /* oklch(0.917 0.134 95.43) */
+  --tuki-sombra-dura: #0B1424; /* oklch(0.192 0.035 261.303) */
   --tuki-marca-suave: #E8EEF8; /* oklch(0.947 0.015 260.73) */
   --tuki-sobre-marca-suave: #002D69; /* oklch(0.311 0.115 257.954) */
   --tuki-acento: #FFE374; /* oklch(0.917 0.134 95.43) */
@@ -87,6 +90,9 @@
   --tuki-sobre-marca: #0B1424; /* oklch(0.192 0.035 261.303) */
   --tuki-bloque: #16244A; /* oklch(0.271 0.073 266.4) */
   --tuki-sobre-bloque: #F2EEE4; /* oklch(0.949 0.014 88.685) */
+  --tuki-sobre-bloque2: #BAC1D0; /* oklch(0.81 0.022 265.733) */
+  --tuki-bloque-acento: #FFE374; /* oklch(0.917 0.134 95.43) */
+  --tuki-sombra-dura: #000000; /* oklch(0 0 0) */
   --tuki-marca-suave: #1B2843; /* oklch(0.28 0.053 263.784) */
   --tuki-sobre-marca-suave: #FFE374; /* oklch(0.917 0.134 95.43) */
   --tuki-acento: #FFE374; /* oklch(0.917 0.134 95.43) */
@@ -118,6 +124,9 @@
     --tuki-sobre-marca: #0B1424; /* oklch(0.192 0.035 261.303) */
     --tuki-bloque: #16244A; /* oklch(0.271 0.073 266.4) */
     --tuki-sobre-bloque: #F2EEE4; /* oklch(0.949 0.014 88.685) */
+    --tuki-sobre-bloque2: #BAC1D0; /* oklch(0.81 0.022 265.733) */
+    --tuki-bloque-acento: #FFE374; /* oklch(0.917 0.134 95.43) */
+    --tuki-sombra-dura: #000000; /* oklch(0 0 0) */
     --tuki-marca-suave: #1B2843; /* oklch(0.28 0.053 263.784) */
     --tuki-sobre-marca-suave: #FFE374; /* oklch(0.917 0.134 95.43) */
     --tuki-acento: #FFE374; /* oklch(0.917 0.134 95.43) */

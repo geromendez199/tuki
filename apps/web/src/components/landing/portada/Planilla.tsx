@@ -1,4 +1,4 @@
-import { Icono } from '@/components/Icon';
+import { PlanillaHorarios, type EstadoCelda, type FilaPlanilla } from '@/components/cartel/Planilla';
 import { importe } from '@/lib/publico';
 
 // Planilla del día, rotulada "Ejemplo": locales, canchas y precios ficticios. Usa el vocabulario de la app:
@@ -47,49 +47,31 @@ export function Planilla({
   className?: string;
 }) {
   const d = DATOS[deporte];
-  const idTitulo = `lp-planilla-${id}`;
+  const filas: FilaPlanilla[] = d.canchas.map((c, fi) => ({
+    nombre: c.nombre,
+    celdas: c.estados.map((e, ci) => {
+      const estado: EstadoCelda = elegida && elegida[0] === fi && elegida[1] === ci ? 'elegida' : e === 'L' ? 'libre' : 'ocupada';
+      return { estado, texto: estado === 'ocupada' ? undefined : importe(d.precio[ci], 'ARS') };
+    }),
+  }));
   return (
-    <div className={`lp-planilla ${className ?? ''}`}>
-      <div className="lp-planilla__cabeza">
-        <p id={idTitulo} className="lp-planilla__titulo">{d.titulo}</p>
-        <span className="lp-etiqueta-ejemplo">Ejemplo</span>
-      </div>
-      <div role="table" aria-labelledby={idTitulo} className="lp-planilla__tabla">
-        <div role="row" className="lp-planilla__fila">
-          <span role="columnheader" className="lp-planilla__esquina">Cancha</span>
-          {FRANJAS.map((f) => <span key={f} role="columnheader" className="lp-planilla__hora">{f}</span>)}
-        </div>
-        {d.canchas.map((c, fi) => (
-          <div key={c.nombre} role="row" className="lp-planilla__fila">
-            <span role="rowheader" className="lp-planilla__cancha">{c.nombre}</span>
-            {c.estados.map((e, ci) => {
-              const esElegida = elegida && elegida[0] === fi && elegida[1] === ci;
-              if (esElegida) {
-                return (
-                  <span key={ci} role="cell" className="lp-celda lp-celda--elegida">
-                    <span className="sr-only">Elegido, </span>{importe(d.precio[ci], 'ARS')}
-                  </span>
-                );
-              }
-              return e === 'L' ? (
-                <span key={ci} role="cell" className="lp-celda lp-celda--libre">
-                  <span className="sr-only">Libre, </span>{importe(d.precio[ci], 'ARS')}
-                </span>
-              ) : (
-                <span key={ci} role="cell" className="lp-celda lp-celda--ocupada">
-                  <Icono nombre="cerrar" className="size-3.5" />Ocupado
-                </span>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-      {cuenta ? (
-        <p className="lp-planilla__cuenta">
-          <span>Turno bloqueado</span>
-          <span className="lp-cuenta" aria-label="Quedan 6 minutos 59 segundos (ejemplo)">06:59</span>
-        </p>
-      ) : null}
-    </div>
+    <PlanillaHorarios
+      id={`lp-${id}`}
+      titulo={d.titulo}
+      franjas={FRANJAS}
+      filas={filas}
+      ejemplo
+      sombra
+      recorte
+      className={`lp-planilla ${className ?? ''}`}
+      pie={
+        cuenta ? (
+          <p className="ct-planilla__cuenta">
+            <span>Turno bloqueado</span>
+            <span className="ct-cuenta" aria-label="Quedan 6 minutos 59 segundos (ejemplo)">06:59</span>
+          </p>
+        ) : null
+      }
+    />
   );
 }

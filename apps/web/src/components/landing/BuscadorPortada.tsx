@@ -9,7 +9,7 @@ const campo =
 const CARTEL = {
   form: 'lp-buscador flex flex-col gap-6 p-6',
   campo: 'lp-campo min-h-12 w-full rounded-sm px-3 text-base font-normal',
-  boton: 'lp-boton lp-boton--marino disabled:cursor-progress disabled:opacity-70',
+  boton: 'ct-boton ct-boton--primario ct-boton--sombra',
   ayuda: 'text-base',
   status: 'text-sm',
 };

@@ -11,7 +11,7 @@ const PARES: Array<[keyof Colores, keyof Colores, Tipo]> = [
   ['texto2', 'marcaSuave', 'texto'], ['texto2', 'okSuave', 'texto'],
   ['texto3', 'fondo', 'texto'], ['texto3', 'superficie', 'texto'], ['texto3', 'superficieHundida', 'texto'],
   ['marca', 'fondo', 'texto'], ['marca', 'superficie', 'texto'], ['marca', 'marcaSuave', 'texto'],
-  ['sobreMarca', 'marca', 'texto'], ['sobreBloque', 'bloque', 'texto'], ['sobreMarcaSuave', 'marcaSuave', 'texto'],
+  ['sobreMarca', 'marca', 'texto'], ['sobreBloque', 'bloque', 'texto'], ['sobreBloque2', 'bloque', 'texto'], ['bloqueAcento', 'bloque', 'texto'], ['sobreMarcaSuave', 'marcaSuave', 'texto'],
   ['sobreAcento', 'acento', 'texto'], ['texto', 'resaltado', 'texto'],
   ['ok', 'okSuave', 'texto'], ['ok', 'fondo', 'texto'], ['alerta', 'alertaSuave', 'texto'], ['alerta', 'fondo', 'texto'],
   ['error', 'errorSuave', 'texto'], ['error', 'fondo', 'texto'], ['error', 'superficie', 'texto'],

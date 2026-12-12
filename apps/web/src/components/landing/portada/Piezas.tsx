@@ -1,24 +1,10 @@
-// Piezas dibujadas a mano para la portada: pelota, paleta de pádel y sello giratorio.
+// Piezas dibujadas a mano solo para la portada: paleta de pádel y sello giratorio (la pelota vive en components/cartel).
 // Trazo uniforme, relleno plano, sin degradados ni blur. Colores por variables --lp-* del contenedor.
 
 const M = 'var(--lp-marino)';
 const A = 'var(--lp-amarillo)';
 const P = 'var(--lp-papel)';
 const N = 'var(--lp-noche)';
-
-/** Pelota: círculo amarillo, borde marino, costura en S (8% del diámetro), brillo plano y sombra dura. */
-export function Pelota({ className, sombra = N }: { className?: string; sombra?: string }) {
-  return (
-    <svg viewBox="-56 -56 118 118" className={className} aria-hidden="true" focusable="false">
-      <circle cx={6} cy={6} r={50} fill={sombra} />
-      <g data-pelota="">
-        <circle r={50} fill={A} stroke={M} strokeWidth={2} />
-        <path d="M-47 -17C-22 -11 -13 18 -17 47M47 17C22 11 13 -18 17 -47" fill="none" stroke={M} strokeWidth={8} strokeLinecap="round" />
-        <path d="M-35.7 -13A38 38 0 0 1 -13 -35.7" fill="none" stroke={P} strokeOpacity={0.6} strokeWidth={6} strokeLinecap="round" />
-      </g>
-    </svg>
-  );
-}
 
 // Perforaciones en patrón hexagonal de 7 filas dentro de la cara (elipse aproximada de la gota).
 const AGUJEROS: Array<[number, number]> = (() => {

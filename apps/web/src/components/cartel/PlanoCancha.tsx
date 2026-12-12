@@ -130,10 +130,40 @@ export function LineasCancha({
 }
 
 /** Cancha suelta como SVG decorativo (aria-hidden). */
-export function Cancha({ deporte, linea, relleno, grosor, className }: { deporte: DeporteCancha; linea: string; relleno?: string; grosor?: number; className?: string }) {
+/** Plano de cancha a escala (decorativo, aria-hidden). Por defecto toma el color del texto: sirve en los tres niveles y en
+ * claro y oscuro. `grosor` en metros; sin él, 1/70 del lado corto. */
+export function PlanoCancha({
+  deporte,
+  linea = 'currentColor',
+  relleno,
+  grosor,
+  className,
+}: {
+  deporte: DeporteCancha;
+  linea?: string;
+  relleno?: string;
+  grosor?: number;
+  className?: string;
+}) {
   return (
     <svg viewBox={viewBoxCancha(deporte)} className={className} aria-hidden="true" focusable="false">
       <LineasCancha deporte={deporte} linea={linea} relleno={relleno} grosor={grosor} />
     </svg>
   );
+}
+
+/** Plano que corresponde a una categoría de la base (slug). Los servicios por horario no tienen cancha. */
+export function deporteDeCategoria(slug: string | null | undefined): DeporteCancha | null {
+  switch (slug) {
+    case 'futbol-5':
+      return 'futbol5';
+    case 'futbol-7':
+      return 'futbol7';
+    case 'padel':
+      return 'padel';
+    case 'tenis':
+      return 'tenis';
+    default:
+      return null;
+  }
 }

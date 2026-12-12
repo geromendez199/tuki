@@ -1,4 +1,4 @@
-import { GEOMETRIA, LineasCancha, type DeporteCancha } from '@/components/LineasCancha';
+import { GEOMETRIA, LineasCancha, type DeporteCancha } from '@/components/cartel/PlanoCancha';
 
 // Panorama 3:1 (viewBox 3600 × 1200): fútbol 5, pádel y tenis vistos desde arriba sobre noche, con postes de
 // reflectores, conos de luz de línea fina (sin relleno ni degradado) y vallado punteado entre canchas.

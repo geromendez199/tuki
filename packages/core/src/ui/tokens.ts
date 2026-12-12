@@ -43,8 +43,11 @@ export interface Colores {
   controlBorde: string; // borde de campos y botones secundarios: ≥ 3:1 sobre el fondo (WCAG 1.4.11)
   marca: string; // texto de marca, enlaces y acción principal
   sobreMarca: string;
-  bloque: string; // fondo de secciones de marca (hero, cabecera de ficha, cuenta regresiva)
+  bloque: string; // fondo de secciones de marca (cabeceras de nivel A y B, cuenta regresiva). En oscuro no pasa a amarillo.
   sobreBloque: string;
+  sobreBloque2: string; // texto secundario sobre el bloque (subtítulos, dirección)
+  bloqueAcento: string; // amarillo sobre el bloque: dígitos de la cuenta regresiva, detalles; nunca sobre papel
+  sombraDura: string; // sombra plana desplazada (solo niveles A y B, ver DISENO.md)
   marcaSuave: string; // selección, fondos de énfasis leve
   sobreMarcaSuave: string;
   acento: string; // amarillo del logo
@@ -74,6 +77,9 @@ export const claro: Colores = {
   sobreMarca: paleta.blanco,
   bloque: paleta.marino,
   sobreBloque: paleta.blanco,
+  sobreBloque2: paleta.marinoClaro,
+  bloqueAcento: paleta.amarillo,
+  sombraDura: paleta.noche,
   marcaSuave: paleta.marinoClaro,
   sobreMarcaSuave: paleta.marino,
   acento: paleta.amarillo,
@@ -101,8 +107,11 @@ export const oscuro: Colores = {
   controlBorde: '#7D89A3',
   marca: paleta.claro,
   sobreMarca: paleta.noche,
-  bloque: '#16244A',
+  bloque: '#16244A', // marino de noche: se distingue del fondo y nunca se vuelve amarillo
   sobreBloque: paleta.claro,
+  sobreBloque2: paleta.claro2,
+  bloqueAcento: paleta.amarillo,
+  sombraDura: '#000000',
   marcaSuave: paleta.noche3,
   sobreMarcaSuave: paleta.amarillo,
   acento: paleta.amarillo,

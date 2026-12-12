@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
+@import '../components/cartel/cartel.css' layer(components);
 
 /* Tema: los valores viven en tokens.css (generado desde packages/core/src/ui/tokens.ts). */
 @theme inline {
@@ -18,6 +19,9 @@
   --color-sobre-marca: var(--tuki-sobre-marca);
   --color-bloque: var(--tuki-bloque);
   --color-sobre-bloque: var(--tuki-sobre-bloque);
+  --color-sobre-bloque-2: var(--tuki-sobre-bloque2);
+  --color-bloque-acento: var(--tuki-bloque-acento);
+  --color-sombra-dura: var(--tuki-sombra-dura);
   --color-marca-suave: var(--tuki-marca-suave);
   --color-sobre-marca-suave: var(--tuki-sobre-marca-suave);
   --color-acento: var(--tuki-acento);

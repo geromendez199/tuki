@@ -100,7 +100,7 @@ Alcance: solo presentación. No cambian rutas, RPC, validaciones, lógica de res
 - Límite de 4 tamaños tipográficos por pantalla: 40 / 24 / 16 / 14.
 
 ### Pendiente (no hecho en esta rama)
-- Modo oscuro: `bg-marca` se resuelve a amarillo en oscuro; los bloques de marca pasan a amarillo. Hay que definir un token de bloque de marca propio para oscuro.
+- Modo oscuro: `bg-marca` se resuelve a crema en oscuro. Resuelto el 12/12/2026: los bloques de marca usan `bloque` (ver "Niveles" más abajo), que en oscuro es marino de noche y nunca amarillo.
 - Botón "Ver N locales" en la hoja móvil de filtros.
 - Estados de carga con esqueleto; estado "En proceso" (hold) y "Cancelado/bloqueado" en horarios: el dato no llega al cliente hoy.
 - Tarifa pico desde las 18 h: no hay dato de tarifa por franja en la lectura pública.
@@ -152,3 +152,30 @@ Todo SVG hecho a mano, sin fotos ni bancos de imágenes ni bibliotecas de ilustr
 
 ### Recursos externos
 GSAP 3.15.0 (ScrollTrigger; licencia estándar de GSAP, uso comercial permitido) y Lenis 1.3.27 (MIT), cargados con `import()` dinámico solo en `/`. Íconos Lucide del sistema (`Icon.tsx`). No se usaron SVGO ni plugins DrawSVG/MorphSVG: los SVG se optimizaron a mano y los trazos se animan con `pathLength=1` + `stroke-dashoffset`. No hay recursos de terceros que registrar en `docs/ASSETS.md`.
+
+## Niveles del cartel en toda la app (12/12/2026)
+
+La identidad de la portada se aplica en tres niveles. Cada ruta tiene uno; no se mezclan.
+
+| Nivel | Rutas | Se hereda | No |
+|---|---|---|---|
+| A. Cartel liviano | `/explorar`, `/v/[slug]`, `/reservar*`, `/reserva/[codigo]` | Cabecera de bloque, planos de cancha, sombra dura de 4 px en la acción principal y tarjetas destacadas, planilla Libre/Ocupado/Elegido, cuenta regresiva amarilla sobre el bloque | Secciones fijas, Lenis, canvas, parallax |
+| B. Cuenta y comunidad | Ingreso, registro, perfil, mis turnos, buscar equipo, torneos, ciudad, legales, registrar local | Cabecera compacta (96–160 px), tipografía y botones del kit | Sombra dura salvo en el botón principal; planos grandes salvo en estados vacíos |
+| C. Herramienta | `/panel/*`, `/admin` | Tokens, tipografía, botones sin sombra, foco, estados y densidad | Sombra dura, palabras gigantes, animación de más de 150 ms |
+
+### Kit compartido (`apps/web/src/components/cartel/`)
+- `PlanoCancha.tsx`: única geometría de canchas (antes `components/LineasCancha.tsx`), `PlanoCancha` toma `currentColor` y `deporteDeCategoria(slug)` mapea la categoría de la base al plano.
+- `Pelota.tsx`, `Planilla.tsx` (`PlanillaHorarios`, `CeldaHorario`, `clasesCelda`), `ComprobanteReserva.tsx` (`ejemplo` para la portada, modo real con código de 40 px), `EtiquetaEstado`, `CabeceraBloque.tsx` (normal y `compacta`), `Boton.tsx` (`Boton`, `BotonEnlace`, `clasesBoton`; variantes primario, secundario, peligro, acento e inverso; `sombra` solo en A y B) y `Campos.tsx` (`Campo`, `Selector`, `Chip`, `Segmentado`).
+- Estilos en `cartel.css` (capa `components` de Tailwind, clases `ct-*`). Los colores son variables `--ct-*` con respaldo en los tokens del tema, así funcionan en claro y oscuro. La portada las fija a sus `--lp-*` sobre cada pieza en `portada.css`.
+- La portada ya usa el kit. Comparación de capturas antes y después (página completa, movimiento reducido, 360/768/1440 en claro y oscuro): 5 de 6 idénticas byte a byte; en 360 claro difieren 50 píxeles del borde redondeado del selector de ciudad (diferencia máxima 12/255, antialias; el selector no es parte del kit). Dos capturas seguidas del mismo build salen idénticas.
+
+### Tokens nuevos de bloque
+| Token | Claro | Oscuro |
+|---|---|---|
+| `bloque` | `#002D69` | `#16244A` |
+| `sobreBloque` | `#FFFFFF` | `#F2EEE4` |
+| `sobreBloque2` (texto secundario) | `#E8EEF8` | `#BAC1D0` |
+| `bloqueAcento` (dígitos, detalles) | `#FFE374` | `#FFE374` |
+| `sombraDura` | `#0B1424` | `#000000` |
+
+Contraste medido (WCAG / APCA): sobreBloque sobre bloque 13.30 / 102.4 en claro y 13.08 / 93.7 en oscuro; sobreBloque2 11.41 / 90.9 y 8.39 / 65.8; bloqueAcento 10.44 / 84.9 y 11.90 / 87.2. Los tres pares quedaron en `contraste.test.ts`. El bloque oscuro contra el fondo oscuro es 1.22:1: es una banda de fondo, no un borde de control, y el título dentro del bloque tiene 13:1.

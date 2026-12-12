@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import { Icono } from '@/components/Icon';
-import { Cancha, viewBoxCancha, LineasCancha, type DeporteCancha } from '@/components/LineasCancha';
+import { PlanoCancha, viewBoxCancha, LineasCancha, type DeporteCancha } from '@/components/cartel/PlanoCancha';
 import { BuscadorPortada } from '../BuscadorPortada';
 import { Comprobante } from './Comprobante';
 import { Franja } from './Franja';
 import { Panorama } from './Panorama';
-import { Paleta, Pelota, Sello } from './Piezas';
+import { BotonEnlace } from '@/components/cartel/Boton';
+import { Pelota } from '@/components/cartel/Pelota';
+import { Paleta, Sello } from './Piezas';
 import { Planilla } from './Planilla';
 import { Wordmark } from './Wordmark';
 import { MotorPortada } from './MotorPortada';
@@ -92,7 +94,7 @@ function Hero({ ciudad }: { ciudad: string }) {
           <Wordmark className="lp-wordmark" />
         </div>
         <div className="lp-hero__plano" data-hero="plano" data-vel="-0.06" data-giro="-3">
-          <Cancha deporte="padel" linea="var(--lp-marino)" relleno="var(--lp-marino-claro)" className="lp-hero__cancha" />
+          <PlanoCancha deporte="padel" linea="var(--lp-marino)" relleno="var(--lp-marino-claro)" className="lp-hero__cancha" />
         </div>
         <div className="lp-hero__objeto lp-hero__pelota" data-hero="pelota" data-arrastrable="" data-vel="0.08" data-giro="4">
           <Pelota />
@@ -213,7 +215,7 @@ function Deportes() {
             <li key={t.slug} className={`lp-tarjeta lp-tarjeta--${t.tono}`} style={{ ['--giro' as string]: `${[-3, 2, -2, 3, -1][i]}deg` }}>
               <div className="lp-tarjeta__plano">
                 {t.deporte ? (
-                  <Cancha deporte={t.deporte} linea="var(--lp-marino)" relleno="none" grosor={t.deporte === 'futbol7' ? 0.6 : t.deporte === 'futbol5' ? 0.5 : 0.18} />
+                  <PlanoCancha deporte={t.deporte} linea="var(--lp-marino)" relleno="none" grosor={t.deporte === 'futbol7' ? 0.6 : t.deporte === 'futbol5' ? 0.5 : 0.18} />
                 ) : (
                   <Icono nombre="horario" className="size-16" />
                 )}
@@ -226,7 +228,7 @@ function Deportes() {
             </li>
           ))}
         </ul>
-        <Link href="/reservar" className="lp-boton lp-boton--amarillo lp-deportes__todas">Ver todas las canchas</Link>
+        <BotonEnlace href="/reservar" variante="acento" sombra className="lp-deportes__todas">Ver todas las canchas</BotonEnlace>
       </div>
     </section>
   );
@@ -249,7 +251,7 @@ function ParaLocales() {
           </li>
         ))}
       </ul>
-      <Link href="/registrar-local" className="lp-boton lp-boton--marino lp-locales__cta">Registrar mi cancha</Link>
+      <BotonEnlace href="/registrar-local" variante="primario" sombra className="lp-locales__cta">Registrar mi cancha</BotonEnlace>
     </section>
   );
 }
@@ -260,7 +262,7 @@ function Cierre() {
       <Franja palabras={FRANJA_CIERRE} tono="noche" sentido={1} className="lp-cierre__franja" />
       <div className="lp-cierre__cuerpo">
         <div className="lp-cierre__plano" aria-hidden="true" data-cierre-plano="">
-          <Cancha deporte="padel" linea="var(--lp-marino)" relleno="var(--lp-marino-claro)" />
+          <PlanoCancha deporte="padel" linea="var(--lp-marino)" relleno="var(--lp-marino-claro)" />
         </div>
         <div className="lp-cierre__derecha">
           <h2 id="lp-cierre-titulo" className="lp-cierre__titulo">Tu próximo turno empieza acá</h2>
@@ -268,8 +270,8 @@ function Cierre() {
             <Comprobante />
           </div>
           <div className="lp-cierre__acciones">
-            <a href="#buscar" className="lp-boton lp-boton--amarillo">Buscar una cancha</a>
-            <Link href="/registrar-local" className="lp-boton lp-boton--borde">Registrar mi cancha</Link>
+            <BotonEnlace href="#buscar" variante="acento" sombra>Buscar una cancha</BotonEnlace>
+            <BotonEnlace href="/registrar-local" variante="inverso" sombra>Registrar mi cancha</BotonEnlace>
           </div>
           <p className="lp-cierre__nota">Las planillas y el comprobante de esta página son ejemplos con datos ficticios.</p>
         </div>

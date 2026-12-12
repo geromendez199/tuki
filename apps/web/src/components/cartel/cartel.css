@@ -1,0 +1,222 @@
+/* Kit "cartel" compartido (ver docs/DISENO.md, "Niveles"). Clases ct-*. Los colores salen de variables --ct-* con
+   respaldo en los tokens del tema, así funcionan en claro y oscuro; la portada las fija a sus --lp-* sobre cada pieza
+   (portada.css), por eso la sombra dura sigue el tono de cada sección.
+   Sombra dura: solo con el modificador --sombra (niveles A y B). En el nivel C (panel y admin) no se usa. */
+
+/* ---------- Botón ---------- */
+.ct-boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: 2px solid var(--ct-boton-borde, var(--tuki-marca));
+  background: var(--ct-boton-fondo, var(--tuki-marca));
+  color: var(--ct-boton-texto, var(--tuki-sobre-marca));
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms, color 150ms;
+}
+.ct-boton--secundario { --ct-boton-fondo: var(--tuki-superficie); --ct-boton-texto: var(--tuki-marca); --ct-boton-borde: var(--tuki-control-borde); }
+.ct-boton--peligro { --ct-boton-fondo: var(--tuki-superficie); --ct-boton-texto: var(--tuki-error); --ct-boton-borde: var(--tuki-error); }
+.ct-boton--acento { --ct-boton-fondo: var(--tuki-acento); --ct-boton-texto: var(--tuki-sobre-acento); --ct-boton-borde: var(--tuki-sobre-acento); }
+.ct-boton--inverso { --ct-boton-fondo: transparent; --ct-boton-texto: var(--tuki-sobre-bloque); --ct-boton-borde: var(--tuki-sobre-bloque); }
+.ct-boton--chico { min-height: 40px; padding: 0 16px; font-size: 14px; }
+.ct-boton--ancho { width: 100%; }
+
+/* Sin sombra (nivel C y acciones secundarias): el hover cambia el fondo; pressed baja un poco. */
+.ct-boton:not(.ct-boton--sombra):hover { background: color-mix(in srgb, var(--ct-boton-fondo, var(--tuki-marca)) 88%, var(--tuki-texto)); }
+.ct-boton--secundario:not(.ct-boton--sombra):hover,
+.ct-boton--peligro:not(.ct-boton--sombra):hover { background: var(--tuki-superficie-hundida); }
+.ct-boton--inverso:not(.ct-boton--sombra):hover { background: color-mix(in srgb, var(--tuki-sobre-bloque) 12%, transparent); }
+.ct-boton:not(.ct-boton--sombra):active { transform: scale(0.98); }
+
+/* Con sombra dura (niveles A y B): se levanta 2 px y la sombra crece; al apretar se hunde sobre su sombra. */
+.ct-boton--sombra { box-shadow: 4px 4px 0 var(--ct-sombra, var(--tuki-sombra-dura)); }
+.ct-boton--sombra:hover { transform: translateY(-2px); box-shadow: 6px 6px 0 var(--ct-sombra, var(--tuki-sombra-dura)); }
+.ct-boton--sombra:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ct-sombra, var(--tuki-sombra-dura)); }
+
+.ct-boton:disabled,
+.ct-boton[aria-disabled='true'] { cursor: not-allowed; opacity: 0.55; transform: none; }
+.ct-boton[aria-busy='true'] { cursor: progress; opacity: 0.8; transform: none; }
+.ct-boton--sombra:disabled,
+.ct-boton--sombra[aria-busy='true'] { box-shadow: 4px 4px 0 var(--ct-sombra, var(--tuki-sombra-dura)); }
+
+/* ---------- Campos (borde de control ≥ 3:1) ---------- */
+.ct-campo,
+.ct-select {
+  min-height: 48px;
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  border: 2px solid var(--tuki-control-borde);
+  border-radius: var(--tuki-radio-sm);
+  background: var(--tuki-superficie);
+  color: var(--tuki-texto);
+  font-size: 16px;
+}
+.ct-campo:hover,
+.ct-select:hover { border-color: var(--tuki-texto2); }
+.ct-campo:disabled,
+.ct-select:disabled { background: var(--tuki-superficie-hundida); color: var(--tuki-texto3); cursor: not-allowed; }
+.ct-campo[aria-invalid='true'],
+.ct-select[aria-invalid='true'] { border-color: var(--tuki-error); }
+.ct-etiqueta { font-size: 14px; font-weight: 600; color: var(--tuki-texto); }
+.ct-ayuda { font-size: 14px; color: var(--tuki-texto2); }
+.ct-error-campo { display: flex; align-items: flex-start; gap: 4px; font-size: 14px; font-weight: 600; color: var(--tuki-error); }
+
+/* Chip: filtro que se prende y apaga (aria-pressed o checkbox). Prendido = relleno + tilde, no solo color. */
+.ct-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 2px solid var(--tuki-control-borde);
+  border-radius: 999px;
+  background: var(--tuki-superficie);
+  color: var(--tuki-texto);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.ct-chip:hover { border-color: var(--tuki-marca); }
+.ct-chip[aria-pressed='true'],
+.ct-chip:has(input:checked) { background: var(--tuki-marca); border-color: var(--tuki-marca); color: var(--tuki-sobre-marca); }
+.ct-chip:has(input:focus-visible) { outline: 3px solid var(--tuki-foco); outline-offset: 2px; }
+.ct-chip__tilde { display: none; }
+.ct-chip[aria-pressed='true'] .ct-chip__tilde,
+.ct-chip:has(input:checked) .ct-chip__tilde { display: inline-block; }
+
+/* Segmentado: opciones excluyentes (radio). */
+.ct-segmentado { display: inline-flex; padding: 4px; gap: 4px; border: 2px solid var(--tuki-control-borde); border-radius: 999px; background: var(--tuki-superficie); }
+.ct-segmentado__opcion { position: relative; display: inline-flex; }
+.ct-segmentado__opcion input { position: absolute; inset: 0; opacity: 0; cursor: pointer; margin: 0; }
+.ct-segmentado__texto { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--tuki-texto2); }
+.ct-segmentado__opcion input:checked + .ct-segmentado__texto { background: var(--tuki-marca); color: var(--tuki-sobre-marca); }
+.ct-segmentado__opcion input:focus-visible + .ct-segmentado__texto { outline: 3px solid var(--tuki-foco); outline-offset: 2px; }
+
+/* ---------- Cabecera de bloque (niveles A y B) ---------- */
+.ct-cabecera { background: var(--tuki-bloque); color: var(--tuki-sobre-bloque); }
+.ct-cabecera__interior {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1280px;
+  padding: 40px 16px 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+.ct-cabecera__texto { display: flex; min-width: 0; flex-direction: column; gap: 8px; }
+.ct-cabecera__titulo { margin: 0; font-size: 40px; line-height: 1.05; font-weight: 800; letter-spacing: -0.025em; }
+.ct-cabecera__sub { margin: 0; font-size: 16px; line-height: 1.5; color: var(--tuki-sobre-bloque2); max-width: 40rem; }
+.ct-cabecera__acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.ct-cabecera__planos { display: none; flex: none; align-items: center; gap: 16px; color: var(--tuki-sobre-bloque); }
+.ct-cabecera__plano { width: 168px; height: auto; }
+.ct-cabecera__planos--varios .ct-cabecera__plano { width: 96px; }
+.ct-cabecera--compacta .ct-cabecera__interior { min-height: 96px; padding-top: 24px; padding-bottom: 24px; }
+.ct-cabecera--compacta .ct-cabecera__titulo { font-size: 24px; letter-spacing: -0.015em; }
+.ct-cabecera--compacta .ct-cabecera__plano { width: 112px; }
+@media (min-width: 640px) {
+  .ct-cabecera__interior { padding-left: 24px; padding-right: 24px; }
+  .ct-cabecera__planos { display: flex; }
+}
+@media (min-width: 1024px) {
+  .ct-cabecera__interior { padding: 56px 32px 64px; }
+  .ct-cabecera__titulo { font-size: 48px; }
+  .ct-cabecera--compacta .ct-cabecera__interior { padding-top: 32px; padding-bottom: 32px; min-height: 128px; }
+  .ct-cabecera--compacta .ct-cabecera__titulo { font-size: 40px; }
+  .ct-cabecera__plano { width: 220px; }
+}
+
+/* Cuenta regresiva: dígitos amarillos sobre el bloque. */
+.ct-cuenta { padding: 4px 12px; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; background: var(--ct-bloque, var(--tuki-bloque)); color: var(--ct-bloque-acento, var(--tuki-bloque-acento)); border-radius: var(--tuki-radio-sm); }
+
+/* Etiqueta "Ejemplo" para todo lo ilustrativo. */
+.ct-etiqueta-ejemplo { padding: 2px 8px; font-size: 14px; font-weight: 800; background: var(--ct-acento, var(--tuki-acento)); color: var(--ct-sobre-acento, var(--tuki-sobre-acento)); border: 2px solid var(--ct-sobre-acento, var(--tuki-sobre-acento)); border-radius: var(--tuki-radio-sm); }
+
+/* ---------- Planilla de horarios: Libre / Ocupado / Elegido ---------- */
+.ct-planilla {
+  background: var(--ct-papel, var(--tuki-superficie)); color: var(--ct-tinta, var(--tuki-texto));
+  border: 2px solid var(--ct-borde, var(--tuki-marca)); border-radius: var(--tuki-radio-sm);
+  padding: 16px; display: flex; flex-direction: column; gap: 12px;
+}
+.ct-planilla--sombra { box-shadow: 6px 6px 0 var(--ct-sombra, var(--tuki-sombra-dura)); }
+.ct-planilla__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ct-planilla__titulo { margin: 0; font-size: 16px; font-weight: 800; color: var(--ct-titulo, var(--tuki-marca)); }
+.ct-planilla__tabla { display: grid; gap: 6px; }
+.ct-planilla__fila { display: grid; grid-template-columns: 4.5rem repeat(var(--ct-columnas, 3), minmax(0, 1fr)); gap: 6px; align-items: stretch; }
+.ct-planilla__esquina,
+.ct-planilla__hora,
+.ct-planilla__cancha { font-size: 14px; font-weight: 600; color: var(--ct-tinta2, var(--tuki-texto2)); display: flex; align-items: center; }
+.ct-planilla__hora { justify-content: center; }
+.ct-planilla__cuenta { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ct-titulo, var(--tuki-marca)); }
+/* Planilla de 6 franjas: en móvil se ven las 3 primeras, desde 640 px las 6. */
+.ct-planilla--recorte .ct-planilla__fila > :nth-child(n + 5) { display: none; }
+@media (min-width: 640px) {
+  .ct-planilla--recorte .ct-planilla__fila { grid-template-columns: 4.5rem repeat(6, minmax(0, 1fr)); }
+  .ct-planilla--recorte .ct-planilla__fila > :nth-child(n + 5) { display: flex; }
+}
+
+.ct-celda { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; padding: 0 4px; border-radius: 6px; font-size: 14px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.ct-celda--libre { border: 2px solid var(--ct-borde, var(--tuki-marca)); color: var(--ct-borde, var(--tuki-marca)); background: var(--ct-libre, var(--tuki-superficie)); }
+.ct-celda--ocupada { border: 2px dashed var(--ct-tinta2, var(--tuki-texto2)); color: var(--ct-tinta2, var(--tuki-texto2)); background: var(--ct-hundido, var(--tuki-superficie-hundida)); font-weight: 400; }
+.ct-celda--elegida { border: 2px solid var(--ct-borde, var(--tuki-marca)); background: var(--ct-borde, var(--tuki-marca)); color: var(--ct-sobre-borde, var(--tuki-sobre-marca)); }
+/* El ícono de "Ocupado" se ve donde entra: móvil sin él (3 columnas anchas no lo necesitan) y escritorio amplio. */
+.ct-celda--ocupada svg { display: none; }
+@media (min-width: 1280px) {
+  .ct-celda--ocupada svg { display: block; }
+}
+/* Celda accionable (botón): mismo vocabulario, objetivo de 48 px. */
+button.ct-celda { min-height: 48px; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; transition: transform 150ms, background-color 150ms; }
+button.ct-celda--libre:hover { background: var(--ct-hundido, var(--tuki-superficie-hundida)); }
+button.ct-celda:disabled { cursor: not-allowed; }
+
+/* ---------- Comprobante de reserva ---------- */
+.ct-comprobante { width: 100%; max-width: 360px; }
+.ct-comprobante--sombra { filter: drop-shadow(6px 6px 0 var(--ct-sombra, var(--tuki-sombra-dura))); }
+.ct-comprobante__papel {
+  position: relative; overflow: hidden;
+  background: var(--ct-papel, var(--tuki-superficie)); color: var(--ct-tinta, var(--tuki-texto));
+  padding: 24px 24px 40px;
+  border-radius: var(--tuki-radio-sm) var(--tuki-radio-sm) 0 0;
+  /* Borde inferior perforado: semicírculos recortados con máscara (sin imágenes). */
+  -webkit-mask: radial-gradient(circle 9px at 50% 100%, #0000 98%, #000 100%) 0 0 / 24px 100% repeat-x;
+  mask: radial-gradient(circle 9px at 50% 100%, #0000 98%, #000 100%) 0 0 / 24px 100% repeat-x;
+}
+.ct-comprobante__titulo { margin: 0 0 16px; font-size: 24px; font-weight: 800; color: var(--ct-titulo, var(--tuki-marca)); }
+.ct-comprobante__datos { margin: 0; display: grid; gap: 8px; }
+.ct-comprobante__fila { display: flex; align-items: baseline; gap: 8px; font-size: 14px; }
+.ct-comprobante__fila dt { color: var(--ct-tinta2, var(--tuki-texto2)); display: flex; flex: 1; align-items: baseline; gap: 8px; }
+.ct-comprobante__fila dt::after { content: ''; flex: 1; border-bottom: 2px dotted var(--ct-tinta2, var(--tuki-texto2)); opacity: 0.5; }
+.ct-comprobante__fila dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.ct-comprobante__codigo { margin-top: 16px; padding-top: 16px; border-top: 2px dashed var(--ct-tinta2, var(--tuki-texto2)); display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 14px; color: var(--ct-tinta2, var(--tuki-texto2)); }
+.ct-comprobante__codigo strong { font-size: 24px; font-weight: 800; color: var(--ct-titulo, var(--tuki-marca)); letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+.ct-comprobante--real { max-width: 480px; }
+.ct-comprobante--real .ct-comprobante__codigo strong { font-size: 40px; line-height: 1.1; }
+.ct-comprobante__sello {
+  position: absolute; right: 16px; top: 20px; rotate: -10deg;
+  padding: 2px 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.08em;
+  color: var(--ct-titulo, var(--tuki-marca)); border: 3px solid var(--ct-titulo, var(--tuki-marca)); border-radius: var(--tuki-radio-sm);
+  opacity: 0.85; pointer-events: none;
+}
+
+/* Estado de reserva: texto + borde + fondo (nunca solo color). */
+.ct-estado { padding: 2px 8px; border: 2px solid currentColor; border-radius: var(--tuki-radio-sm); font-weight: 600; }
+.ct-estado--alerta { color: var(--ct-alerta, var(--tuki-alerta)); background: var(--ct-alerta-suave, var(--tuki-alerta-suave)); }
+.ct-estado--ok { color: var(--tuki-ok); background: var(--tuki-ok-suave); }
+.ct-estado--error { color: var(--tuki-error); background: var(--tuki-error-suave); }
+.ct-estado--neutro { color: var(--tuki-texto2); background: var(--tuki-superficie-hundida); border-style: dashed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ct-boton,
+  .ct-chip { transition: none; }
+  .ct-boton--sombra:hover { transform: none; }
+}
