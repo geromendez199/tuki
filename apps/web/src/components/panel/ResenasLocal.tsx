@@ -49,7 +49,7 @@ export function ResenasLocal({ venueId, zonaHoraria, puedeOcultar, puedeRestaura
   if (consulta.error) return <EstadoError mensaje={consulta.error} onReintentar={() => setVersion((v) => v + 1)} />;
   const lista = consulta.datos ?? [];
   if (lista.length === 0) {
-    return <EstadoVacio icono="estrella" titulo="Todavía no hay reseñas" texto="Aparecen cuando alguien califica un turno completado en tu local." />;
+    return <EstadoVacio titulo="Todavía no hay reseñas" texto="Aparecen cuando alguien califica un turno completado en tu local." />;
   }
 
   return (

@@ -265,7 +265,7 @@ function FotosLogo({ venueId, fotos, ficha, onOk, onError }: {
       <div className="flex flex-col gap-3">
         <p className="text-base font-semibold text-texto">Fotos del lugar ({activas.length} de {MAX_FOTOS})</p>
         {activas.length === 0 ? (
-          <EstadoVacio icono="fotos" titulo="Todavía no hay fotos." texto="Subí fotos para que la gente vea el lugar." />
+          <EstadoVacio titulo="Todavía no hay fotos." texto="Subí fotos para que la gente vea el lugar." />
         ) : (
           <ul className="flex flex-col gap-2">
             {activas.map((f) => (
@@ -370,7 +370,7 @@ function CanchasSeccion({ venueId, canchas, categorias, moneda, onOk }: CanchasP
     <section aria-labelledby="canchas" className={SECCION}>
       <h2 id="canchas" className={TITULO}>Canchas y precios</h2>
       {canchas.length === 0 ? (
-        <EstadoVacio icono="agenda" titulo="Todavía no cargaste canchas." texto="Agregá la primera para empezar a recibir turnos." accion={{ texto: 'Agregar cancha', onClick: () => setEditando('nueva') }} />
+        <EstadoVacio titulo="Todavía no cargaste canchas." texto="Agregá la primera para empezar a recibir turnos." accion={{ texto: 'Agregar cancha', onClick: () => setEditando('nueva') }} />
       ) : (
         <ul className="flex flex-col gap-2">
           {canchas.map((c) => (

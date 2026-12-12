@@ -128,7 +128,6 @@ export function PanelTorneos() {
       {!consulta.cargando && consulta.error ? <EstadoError mensaje={consulta.error} onReintentar={refrescar} /> : null}
       {!consulta.cargando && !consulta.error && torneos.length === 0 ? (
         <EstadoVacio
-          icono="torneo"
           titulo="Todavía no armaste ningún torneo"
           texto="Cargá los datos y las bases, publicalo y abrí las inscripciones. Los equipos se anotan desde la página del torneo y vos los confirmás."
           accion={{ texto: 'Crear el primer torneo', onClick: () => setEditando('nuevo') }}

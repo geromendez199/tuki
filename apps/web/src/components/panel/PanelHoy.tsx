@@ -85,7 +85,7 @@ export function PanelHoy() {
         <section aria-labelledby="proximas" className="flex flex-col gap-3 lg:col-span-2">
           <h2 id="proximas" className="text-lg font-semibold tracking-tight text-texto">Esperan seña</h2>
           {pendientes.length === 0 ? (
-            <EstadoVacio icono="ok" titulo="Nada pendiente" texto="No hay turnos esperando seña." />
+            <EstadoVacio titulo="Nada pendiente" texto="No hay turnos esperando seña." />
           ) : (
             <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
               {pendientes.map((t) => (
@@ -106,7 +106,7 @@ export function PanelHoy() {
         <section aria-labelledby="dia" className="flex flex-col gap-3 lg:col-span-3">
           <h2 id="dia" className="text-lg font-semibold tracking-tight text-texto">Turnos del día</h2>
           {activos.length === 0 ? (
-            <EstadoVacio icono="agenda" titulo="Sin turnos hoy" texto="Cuando alguien reserve o cargues un turno, aparece acá." accion={{ texto: 'Cargar un turno', onClick: () => setAbierto({ nuevo: true }) }} />
+            <EstadoVacio titulo="Sin turnos hoy" texto="Cuando alguien reserve o cargues un turno, aparece acá." accion={{ texto: 'Cargar un turno', onClick: () => setAbierto({ nuevo: true }) }} />
           ) : (
             <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
               {activos.map((t) => (

@@ -4,6 +4,36 @@
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
+## Cartel en todas las pantallas · fase 4: estados, 404 y errores (12/12/2026, rama `claude/determined-bell-vh0g7u`)
+
+La fase 3 está en `main` desde `71ace91`. Esta fase se publica con autorización del dueño.
+- Ilustraciones de línea en `components/cartel/Ilustracion.tsx`, armadas solo con `PlanoCancha` y `Pelota`:
+  - vacío: cancha de pádel con la pelota en un rincón;
+  - error: la pelota quedó en la red de tenis;
+  - 404: la pelota se fue de la cancha de fútbol 5;
+  - sin personas, sin degradados, sin texto en el SVG y con `aria-hidden`.
+- `PantallaEstado`: bloque de marca con antetítulo, título (24 px, 40 desde 640), texto, acciones del kit e ilustración. La usan:
+  - `app/not-found.tsx` (con logo) y el nuevo `app/(cliente)/not-found.tsx`, dentro del menú y el pie. Los `notFound()` de `/v/[slug]` y `/torneos/[id]` ahora conservan la navegación;
+  - `app/error.tsx` (con logo) y `app/(cliente)/error.tsx`;
+  - `app/global-error.tsx` replica el mismo diseño sin depender del resto de la app. "Volver al inicio" es un enlace común a propósito, con la excepción de lint comentada: recarga todo.
+- `app/panel/error.tsx` y `app/admin/error.tsx` siguen usando `EstadoError` (nivel C: sin bloque ni sombra).
+- Componentes compartidos:
+  - `EstadoVacio` y `EstadoError`: ilustración de línea, título a 16 px, botones del kit, borde de 2 px. Sirven en los tres niveles. `EstadoVacio` ya no recibe `icono`: se quitó de los 17 usos;
+  - `Esqueleto`: radios de 4 px y borde de 2 px;
+  - `EsqueletoCabecera` nuevo para la carga de `/v/[slug]`;
+  - `mi-perfil` y `mis-turnos` cargan con su misma cabecera.
+- e2e:
+  - `e2e/estados.spec.ts` nuevo: la ruta inexistente y el local inexistente responden 404 real, con título, salidas e ilustraciones ocultas a lectores, y el local inexistente conserva el menú;
+  - `base.ts` suma `esperar404(url)`: una prueba que visita un 404 a propósito declara la URL, y solo se ignora el aviso del navegador por el 404 de ese documento exacto.
+- Verificación:
+  - typecheck ✓, lint ✓, `npm test` 112/112 ✓, build ✓;
+  - e2e completo: **61 pasaron, 1 omitida, 0 fallaron**. A esta hora también pasó "reseñas…".
+- Capturas `docs/capturas/cartel-{404,404-local,error-ruta,error-raiz,estados}-*`:
+  - de 320 a 2560 y claro/oscuro en el 404;
+  - sin desborde, hasta 4 tamaños;
+  - los errores y estados se capturaron con rutas temporales que lanzan un error, borradas antes del commit;
+  - en consola solo aparecen el 404 o 500 del propio documento y el error lanzado a propósito.
+
 ## Cartel en todas las pantallas · fase 3: cuenta y comunidad (12/12/2026, rama `claude/determined-bell-vh0g7u`)
 
 La fase 2 está en `main` desde `c992448`, y esta fase también se publica, ambas con autorización del dueño. Esta fase es solo presentación (nivel B): no cambiaron formularios, validaciones ni llamadas.

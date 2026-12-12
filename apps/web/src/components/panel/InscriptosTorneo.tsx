@@ -63,7 +63,7 @@ export function InscriptosTorneo({ ficha, torneo, onCambio }: { ficha: FichaLoca
   if (consulta.error) return <EstadoError mensaje={consulta.error} onReintentar={() => setVersion((v) => v + 1)} />;
   const lista = consulta.datos ?? [];
   if (lista.length === 0) {
-    return <EstadoVacio icono="equipo" titulo="Todavía no hay equipos inscriptos" texto="Aparecen acá cuando alguien se anota desde la página del torneo." />;
+    return <EstadoVacio titulo="Todavía no hay equipos inscriptos" texto="Aparecen acá cuando alguien se anota desde la página del torneo." />;
   }
 
   return (

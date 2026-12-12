@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
-import { EsqueletoPagina } from '@/components/ui/Esqueleto';
+import { EsqueletoCabecera, EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { ICONO_SERVICIO, Icono } from '@/components/Icon';
 import { CabeceraBloque } from '@/components/cartel/CabeceraBloque';
 import { deporteDeCategoria, type DeporteCancha } from '@/components/cartel/PlanoCancha';
@@ -36,7 +36,16 @@ export default async function PaginaLocal({ params, searchParams }: { params: Pr
   const { slug } = await params;
   if (!(await obtenerLocal(slug))) notFound();
   return (
-    <Suspense fallback={<EsqueletoPagina etiqueta="Cargando el local" filas={6} conMain={true} />}>
+    <Suspense
+      fallback={
+        <main className="flex w-full flex-col pb-16" aria-busy="true" aria-label="Cargando el local">
+          <EsqueletoCabecera />
+          <div className="mx-auto flex w-full max-w-(--tuki-ancho-escritorio) flex-col gap-6 px-4 pt-8 sm:px-6 lg:px-8">
+            <EsqueletoFilas filas={6} />
+          </div>
+        </main>
+      }
+    >
       <ContenidoLocal params={params} searchParams={searchParams} />
     </Suspense>
   );

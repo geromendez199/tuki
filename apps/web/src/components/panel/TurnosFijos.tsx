@@ -47,7 +47,6 @@ export function TurnosFijos({ ficha, onCambio }: { ficha: FichaLocal; onCambio: 
   if (turnos.length === 0) {
     return (
       <EstadoVacio
-        icono="agenda"
         titulo="No hay turnos fijos."
         texto="Para crear uno, cargá un turno en Nuevo turno y marcá Repetir todas las semanas."
       />

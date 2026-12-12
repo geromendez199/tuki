@@ -191,9 +191,9 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
           </p>
           {visibles.length === 0 ? (
             hayFiltros ? (
-              <EstadoVacio icono="buscar" titulo="No hay turnos que coincidan." texto="Probá con otro nombre o quitá los filtros." accion={{ texto: 'Limpiar búsqueda y filtros', onClick: limpiar }} />
+              <EstadoVacio titulo="No hay turnos que coincidan." texto="Probá con otro nombre o quitá los filtros." accion={{ texto: 'Limpiar búsqueda y filtros', onClick: limpiar }} />
             ) : (
-              <EstadoVacio icono="agenda" titulo="No hay turnos este día." texto="Cargá uno o esperá a que alguien reserve." accion={{ texto: 'Cargar un turno', onClick: () => setAbierto({ nuevo: true }) }} />
+              <EstadoVacio titulo="No hay turnos este día." texto="Cargá uno o esperá a que alguien reserve." accion={{ texto: 'Cargar un turno', onClick: () => setAbierto({ nuevo: true }) }} />
             )
           ) : (
             <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
@@ -283,8 +283,8 @@ function Grilla({ ficha, turnos, bloqueos, horarios, onTurno, onLibre, confirmar
   const activos = turnosActivos(turnos);
   const filas = [...new Map(horarios.flat().map((h) => [h.iniciaEn, h.hora])).entries()].sort(([a], [b]) => a.localeCompare(b));
 
-  if (ficha.canchas.length === 0) return <EstadoVacio icono="agenda" titulo="Este local no tiene canchas activas." texto="Cargalas desde la ficha del local." />;
-  if (filas.length === 0) return <EstadoVacio icono="agenda" titulo="El local no abre este día." texto="No hay horarios publicados para esta fecha." />;
+  if (ficha.canchas.length === 0) return <EstadoVacio titulo="Este local no tiene canchas activas." texto="Cargalas desde la ficha del local." />;
+  if (filas.length === 0) return <EstadoVacio titulo="El local no abre este día." texto="No hay horarios publicados para esta fecha." />;
 
   return (
     <div className="flex flex-col gap-3">

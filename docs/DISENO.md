@@ -185,6 +185,16 @@ La identidad de la portada se aplica en tres niveles. Cada ruta tiene uno; no se
   - ocupado: punteado sobre hundido, con ícono y texto.
 - Chips del kit en los filtros: la tilde aparece al elegir, así el estado no depende solo del color.
 
+### Estados, 404 y errores (fase 4)
+
+- Ilustraciones de línea (`Ilustracion`):
+  - vacío: pádel con la pelota en un rincón;
+  - error: tenis con la pelota en la red;
+  - 404: fútbol 5 con la pelota afuera.
+  - Usan `currentColor` (marca, `texto-2` o `sobre-bloque`) y la pelota amarilla del kit, sin sombra.
+- `PantallaEstado` para páginas enteras, en niveles A y B.
+- `EstadoVacio`, `EstadoError` y los esqueletos sirven en los tres niveles: sin sombra dura y título a 16 px.
+
 ### Tokens nuevos de bloque
 | Token | Claro | Oscuro |
 |---|---|---|

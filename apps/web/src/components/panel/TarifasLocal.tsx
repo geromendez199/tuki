@@ -143,7 +143,7 @@ export function TarifasLocal({ ficha, canchas, puedeEditar, onOk, onError }: Pro
       </div>
 
       {tarifas.length === 0 ? (
-        <EstadoVacio icono="agenda" titulo="Todavía no hay tarifas por franja." texto="Todos los turnos cobran el precio base de cada cancha." />
+        <EstadoVacio titulo="Todavía no hay tarifas por franja." texto="Todos los turnos cobran el precio base de cada cancha." />
       ) : (
         <ul className="divide-y divide-linea overflow-hidden rounded-xl border border-linea">
           {tarifas.map((t) => (

@@ -3,6 +3,8 @@ import { expect, test as base } from '@playwright/test';
 /**
  * `test` con un vigilante: cada prueba falla si la consola registra errores o si el navegador informa una violación de la CSP
  * (script, imagen, fuente, conexión o formulario bloqueados). Los avisos (warning) se imprimen pero no fallan.
+ * Una prueba que visita a propósito una página 404 la declara con `esperar404(url)`: solo se ignora el aviso del navegador
+ * por el 404 de ese documento exacto; cualquier otro error sigue fallando.
  */
 export const test = base.extend<{ vigilante: void }>({
   vigilante: [
@@ -19,10 +21,19 @@ export const test = base.extend<{ vigilante: void }>({
         });
       });
       await use();
-      expect(errores, `errores de consola o CSP en "${info.title}"`).toEqual([]);
+      const esperados = info.annotations.filter((a) => a.type === 'documento-404').map((a) => a.description);
+      const reales = errores.filter(
+        (e) => !esperados.some((url) => e === `console.error: Failed to load resource: the server responded with a status of 404 (Not Found) @ ${url}`),
+      );
+      expect(reales, `errores de consola o CSP en "${info.title}"`).toEqual([]);
     },
     { auto: true },
   ],
 });
+
+/** Declara que la prueba visita `url` sabiendo que responde 404 (ver el vigilante). */
+export function esperar404(url: string) {
+  test.info().annotations.push({ type: 'documento-404', description: url });
+}
 
 export { expect };

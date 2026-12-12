@@ -48,10 +48,10 @@ export function PanelClientes() {
         <EstadoError mensaje={consulta.error} onReintentar={() => setVersion((v) => v + 1)} />
       ) : null}
       {!consulta.cargando && !consulta.error && todos.length === 0 ? (
-        <EstadoVacio icono="equipo" titulo="Todavía no hay clientes" texto="Aparecen cuando alguien reserva en tu local." />
+        <EstadoVacio titulo="Todavía no hay clientes" texto="Aparecen cuando alguien reserva en tu local." />
       ) : null}
       {!consulta.cargando && !consulta.error && todos.length > 0 && lista.length === 0 ? (
-        <EstadoVacio icono="buscar" titulo="Ninguno coincide" texto="Probá con otro nombre o teléfono." />
+        <EstadoVacio titulo="Ninguno coincide" texto="Probá con otro nombre o teléfono." />
       ) : null}
 
       {!consulta.cargando && !consulta.error && lista.length > 0 ? (

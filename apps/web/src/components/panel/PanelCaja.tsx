@@ -115,9 +115,9 @@ export function PanelCaja() {
 
         {visibles.length === 0 ? (
           movimientos.length === 0 ? (
-            <EstadoVacio icono="caja" titulo="Todavía no hay cobros hoy." texto="Registrá el saldo de un turno o una venta." accion={{ texto: 'Registrar el primer cobro', onClick: () => setNuevo(true) }} />
+            <EstadoVacio titulo="Todavía no hay cobros hoy." texto="Registrá el saldo de un turno o una venta." accion={{ texto: 'Registrar el primer cobro', onClick: () => setNuevo(true) }} />
           ) : (
-            <EstadoVacio icono="caja" titulo="No hay cobros con ese medio." accion={{ texto: 'Ver todos los medios', onClick: () => setFiltro('todos') }} />
+            <EstadoVacio titulo="No hay cobros con ese medio." accion={{ texto: 'Ver todos los medios', onClick: () => setFiltro('todos') }} />
           )
         ) : (
           <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
