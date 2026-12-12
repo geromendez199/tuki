@@ -22,8 +22,11 @@ export interface DireccionSugerida {
   ciudad: string;
   provincia: Provincia;
   codigoPostal: string | null;
-  latitud: number;
-  longitud: number;
+  /** Null cuando el número no figura en el mapa: se ubicó la calle, no la puerta. */
+  latitud: number | null;
+  longitud: number | null;
+  /** true si el número lo escribió la persona y el mapa no lo tiene (se conserva tal cual). */
+  aproximada: boolean;
 }
 
 const sinAcentos = (t: string): string =>
@@ -106,23 +109,107 @@ export function direccionDesdeFeature(feature: unknown): DireccionSugerida | nul
     codigoPostal: texto(p.postcode, 12),
     latitud: Number(latitud.toFixed(6)),
     longitud: Number(longitud.toFixed(6)),
+    aproximada: false,
   };
 }
 
-/** Respuesta completa de Photon → sugerencias únicas (misma calle, número, ciudad y provincia aparecen una vez). */
-export function sugerenciasDesdePhoton(respuesta: unknown, maximo = 6): DireccionSugerida[] {
+/** Respuesta completa de Photon → direcciones argentinas completas, sin filtrar por la consulta. */
+export function direccionesDesdePhoton(respuesta: unknown): DireccionSugerida[] {
   const features = (respuesta as { features?: unknown } | null)?.features;
   if (!Array.isArray(features)) return [];
-  const vistas = new Set<string>();
-  const salida: DireccionSugerida[] = [];
-  for (const f of features) {
-    const d = direccionDesdeFeature(f);
-    if (!d) continue;
-    const clave = sinAcentos(`${d.calle}|${d.numero ?? ''}|${d.ciudad}|${d.provincia}`);
-    if (vistas.has(clave)) continue;
-    vistas.add(clave);
-    salida.push(d);
-    if (salida.length >= maximo) break;
-  }
-  return salida;
+  return features.map(direccionDesdeFeature).filter((d): d is DireccionSugerida => d !== null);
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Qué escribió la persona y cómo ordenar lo que devuelve el mapa
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+const ABREVIATURAS: Record<string, string> = {
+  bv: 'Bulevar', blvd: 'Bulevar', blv: 'Bulevar', bvar: 'Bulevar', bvd: 'Bulevar',
+  av: 'Avenida', avda: 'Avenida', avd: 'Avenida',
+  pje: 'Pasaje', diag: 'Diagonal',
+  gral: 'General', cnel: 'Coronel', tte: 'Teniente', dr: 'Doctor', dra: 'Doctora', ing: 'Ingeniero', pte: 'Presidente',
+  pres: 'Presidente', gdor: 'Gobernador', gob: 'Gobernador', int: 'Intendente', mons: 'Monseñor', pbro: 'Presbítero',
+  bme: 'Bartolomé', sta: 'Santa', sto: 'Santo',
+};
+
+/** Palabras que nombran el tipo de vía. Varían entre fuentes ("Bulevar" y "Boulevard"), así que no se exige que coincidan. */
+const TIPOS_DE_VIA = new Set(['calle', 'avenida', 'bulevar', 'boulevard', 'pasaje', 'diagonal', 'ruta', 'camino', 'peatonal']);
+const PALABRAS_DE_NUMERO = new Set(['n', 'nro', 'num', 'numero', 'no']);
+
+export interface ConsultaDireccion {
+  /** Texto para el buscador: abreviaturas expandidas, sin comas. */
+  texto: string;
+  /** El mismo texto sin el número de puerta (para encontrar la calle aunque el número no esté en el mapa). */
+  textoSinNumero: string;
+  numero: string | null;
+  /** Palabras que tienen que aparecer en la calle, el barrio, la ciudad o la provincia (sin acentos, sin tipo de vía). */
+  palabras: string[];
+}
+
+/** Interpreta lo que se escribió: "Bv. Lehmann 1200, Rafaela" → texto, número y palabras a buscar. */
+export function analizarConsulta(entrada: string): ConsultaDireccion {
+  const crudas = entrada.replace(/[,;]/g, ' ').replace(/[\p{Cc}<>]/gu, ' ').split(/\s+/).filter(Boolean);
+  const piezas: string[] = [];
+  let numero: string | null = null;
+  for (const cruda of crudas) {
+    const limpia = cruda.replace(/[.°º]+$/u, '').replace(/^[.°º]+/u, '');
+    if (!limpia) continue;
+    const clave = sinAcentos(limpia);
+    if (numero === null && /^\d{1,5}$/.test(clave)) {
+      numero = clave;
+      continue;
+    }
+    if (PALABRAS_DE_NUMERO.has(clave) && numero === null) continue;
+    piezas.push(ABREVIATURAS[clave] ?? limpia);
+  }
+  const sinNumero = piezas.join(' ');
+  const palabras = piezas.map(sinAcentos).filter((p) => p.length > 0 && !TIPOS_DE_VIA.has(p));
+  return { texto: numero ? `${sinNumero} ${numero}`.trim() : sinNumero, textoSinNumero: sinNumero, numero, palabras };
+}
+
+const tokens = (t: string): string[] => sinAcentos(t).split(/[^a-z0-9]+/).filter(Boolean);
+
+/**
+ * Une y ordena lo que devolvieron una o más búsquedas:
+ * - descarta lo que no coincide con lo escrito (cada palabra tiene que aparecer como inicio de alguna palabra de la dirección);
+ * - si la persona escribió un número y el mapa no lo tiene, conserva la calle con ese número, marcada como aproximada;
+ * - ordena por cuánto coincide la calle y la ciudad, y deja primero las que tienen el número exacto.
+ */
+export function combinarSugerencias(consulta: ConsultaDireccion, listas: DireccionSugerida[][], maximo = 6): DireccionSugerida[] {
+  if (consulta.palabras.length === 0) return [];
+  const puntuadas = new Map<string, { d: DireccionSugerida; puntos: number }>();
+
+  for (const lista of listas) {
+    for (const original of lista) {
+      let d = original;
+      if (consulta.numero) {
+        if (d.numero === null) {
+          d = { ...d, numero: consulta.numero, aproximada: true, latitud: null, longitud: null };
+        } else if (!d.numero.startsWith(consulta.numero)) {
+          continue;
+        }
+      }
+      const calle = tokens(d.calle);
+      const lugar = [...tokens(d.ciudad), ...tokens(d.provincia), ...tokens(d.barrio ?? '')];
+      const todas = [...calle, ...lugar];
+      if (!consulta.palabras.every((p) => todas.some((t) => t.startsWith(p)))) continue;
+
+      let puntos = 0;
+      consulta.palabras.forEach((p, i) => {
+        if (calle.some((t) => t.startsWith(p))) puntos += i === 0 ? 4 : 3;
+        else puntos += 2;
+      });
+      if (consulta.numero && d.numero === consulta.numero) puntos += d.aproximada ? 0 : 5;
+      if (!d.aproximada) puntos += 1;
+
+      const clave = sinAcentos(`${d.calle}|${d.numero ?? ''}|${d.ciudad}|${d.provincia}`);
+      const previa = puntuadas.get(clave);
+      if (!previa || puntos > previa.puntos) puntuadas.set(clave, { d, puntos });
+    }
+  }
+  return [...puntuadas.values()].sort((a, b) => b.puntos - a.puntos).slice(0, maximo).map((x) => x.d);
+}
+
+/** Texto de apoyo de una sugerencia aproximada. */
+export const AVISO_APROXIMADA = 'Calle encontrada, número sin ubicar en el mapa';

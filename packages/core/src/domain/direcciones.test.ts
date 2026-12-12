@@ -5,7 +5,10 @@ import {
   direccionDesdeFeature,
   normalizarProvincia,
   PROVINCIAS_AR,
-  sugerenciasDesdePhoton,
+  analizarConsulta,
+  AVISO_APROXIMADA,
+  combinarSugerencias,
+  direccionesDesdePhoton,
   textoDireccion,
 } from './direcciones';
 
@@ -80,15 +83,100 @@ describe('direccionDesdeFeature', () => {
   });
 });
 
-describe('sugerenciasDesdePhoton', () => {
-  const ok = (id: number, num: string) => feature({ osm_id: id, street: 'Belgrano', housenumber: num, city: 'Rafaela', state: 'Santa Fe' });
-  it('quita repetidas y respeta el máximo', () => {
-    const r = sugerenciasDesdePhoton({ features: [ok(1, '10'), ok(2, '10'), ok(3, '11'), ok(4, '12')] }, 2);
-    assert.deepEqual(r.map((d) => d.numero), ['10', '11']);
-  });
+describe('direccionesDesdePhoton', () => {
   it('devuelve vacío ante respuestas inválidas', () => {
-    assert.deepEqual(sugerenciasDesdePhoton(null), []);
-    assert.deepEqual(sugerenciasDesdePhoton({}), []);
-    assert.deepEqual(sugerenciasDesdePhoton({ features: 'x' }), []);
+    assert.deepEqual(direccionesDesdePhoton(null), []);
+    assert.deepEqual(direccionesDesdePhoton({}), []);
+    assert.deepEqual(direccionesDesdePhoton({ features: 'x' }), []);
+  });
+});
+
+describe('analizarConsulta', () => {
+  it('separa el número de la calle y quita las comas', () => {
+    const c = analizarConsulta('Las Violetas 141, Rafaela, Santa Fe');
+    assert.equal(c.numero, '141');
+    assert.equal(c.texto, 'Las Violetas Rafaela Santa Fe 141');
+    assert.equal(c.textoSinNumero, 'Las Violetas Rafaela Santa Fe');
+    assert.deepEqual(c.palabras, ['las', 'violetas', 'rafaela', 'santa', 'fe']);
+  });
+  it('expande abreviaturas y no exige el tipo de vía', () => {
+    const c = analizarConsulta('Bv. Lehmann 1200');
+    assert.equal(c.textoSinNumero, 'Bulevar Lehmann');
+    assert.deepEqual(c.palabras, ['lehmann']);
+    assert.equal(analizarConsulta('Gral. Paz N° 55').textoSinNumero, 'General Paz');
+    assert.equal(analizarConsulta('Gral. Paz N° 55').numero, '55');
+  });
+  it('sin número deja el número en null', () => {
+    assert.equal(analizarConsulta('Mitre Rafaela').numero, null);
+  });
+});
+
+// Respuestas reales de Photon (recortadas) para "Las Violetas 141, Rafaela, Santa Fe".
+const calleRafaela = feature({ type: 'street', name: 'Las Violetas', city: 'Rafaela', state: 'Santa Fe', postcode: 'S2300', district: 'López', osm_id: 11 }, [-61.5105, -31.2734]);
+const calleRafaela2 = feature({ type: 'street', name: 'Las Violetas', city: 'Rafaela', state: 'Santa Fe', postcode: 'S2300', district: 'López', osm_id: 12 }, [-61.4981, -31.2756]);
+const lasHeras = feature({ type: 'house', street: 'Las Heras', housenumber: '141', city: 'Rafaela', state: 'Santa Fe', osm_id: 13 });
+const violetasVilla = feature({ type: 'house', street: 'Las Violetas', housenumber: '141', city: 'Villa María', state: 'Córdoba', osm_id: 14 }, [-63.27, -32.4]);
+const violetasViedma = feature({ type: 'house', street: 'Las Violetas', housenumber: '141', city: 'Viedma', state: 'Río Negro', osm_id: 15 }, [-63.01, -40.82]);
+
+describe('combinarSugerencias', () => {
+  const lista = direccionesDesdePhoton({ features: [calleRafaela, calleRafaela2, lasHeras, violetasVilla, violetasViedma] });
+
+  it('"Las Violetas 141, Rafaela, Santa Fe": ofrece la calle de Rafaela con el número escrito y nada más', () => {
+    const r = combinarSugerencias(analizarConsulta('Las Violetas 141, Rafaela, Santa Fe'), [lista]);
+    assert.equal(r.length, 1);
+    assert.equal(textoDireccion(r[0]!), 'Las Violetas 141');
+    assert.equal(r[0]!.ciudad, 'Rafaela');
+    assert.equal(r[0]!.aproximada, true);
+    assert.equal(r[0]!.latitud, null);
+    assert.equal(r[0]!.longitud, null);
+    assert.match(AVISO_APROXIMADA, /número sin ubicar/);
+  });
+  it('sin ciudad escrita ofrece cada ciudad que tiene esa calle, con el número', () => {
+    const r = combinarSugerencias(analizarConsulta('Las Violetas 141'), [lista]);
+    assert.deepEqual(r.map((d) => d.ciudad).sort(), ['Rafaela', 'Viedma', 'Villa María']);
+    assert.ok(r.every((d) => d.numero === '141'));
+    // La puerta que el mapa sí conoce va antes que la aproximada.
+    assert.equal(r[0]!.aproximada, false);
+  });
+  it('descarta otras calles aunque tengan el mismo número', () => {
+    const r = combinarSugerencias(analizarConsulta('Las Violetas 141 Rafaela'), [lista]);
+    assert.ok(r.every((d) => d.calle === 'Las Violetas'));
+  });
+  it('una puerta que el mapa sí tiene no se marca como aproximada', () => {
+    const casa = direccionesDesdePhoton({ features: [feature({ type: 'house', street: 'Belgrano', housenumber: '120', city: 'Rafaela', state: 'Santa Fe' })] });
+    const r = combinarSugerencias(analizarConsulta('Belgrano 120 Rafaela'), [casa]);
+    assert.equal(r[0]!.aproximada, false);
+    assert.equal(r[0]!.latitud !== null, true);
+  });
+  it('un número parcial acepta puertas que empiezan igual y descarta las otras', () => {
+    const casas = direccionesDesdePhoton({
+      features: [
+        feature({ type: 'house', street: 'Belgrano', housenumber: '120', city: 'Rafaela', state: 'Santa Fe', osm_id: 1 }),
+        feature({ type: 'house', street: 'Belgrano', housenumber: '999', city: 'Rafaela', state: 'Santa Fe', osm_id: 2 }),
+      ],
+    });
+    const r = combinarSugerencias(analizarConsulta('Belgrano 12 Rafaela'), [casas]);
+    assert.deepEqual(r.map((d) => d.numero), ['120']);
+  });
+  it('escribiendo solo la calle y la ciudad no inventa número', () => {
+    const r = combinarSugerencias(analizarConsulta('Las Violetas Rafaela'), [lista]);
+    assert.equal(r.length, 1);
+    assert.equal(r[0]!.numero, null);
+    assert.equal(r[0]!.aproximada, false);
+  });
+  it('"Bv. Lehmann" encuentra "Boulevard Guillermo Lehmann"', () => {
+    const l = direccionesDesdePhoton({ features: [feature({ type: 'street', name: 'Boulevard Guillermo Lehmann', city: 'Rafaela', state: 'Santa Fe' })] });
+    const r = combinarSugerencias(analizarConsulta('Bv. Lehmann 1200 Rafaela'), [l]);
+    assert.equal(r.length, 1);
+    assert.equal(textoDireccion(r[0]!), 'Boulevard Guillermo Lehmann 1200');
+  });
+  it('si el nombre de la calle es otro, no devuelve nada', () => {
+    assert.deepEqual(combinarSugerencias(analizarConsulta('Calle Inexistente 5 Rafaela'), [lista]), []);
+  });
+  it('respeta el máximo y no repite', () => {
+    const muchas = direccionesDesdePhoton({
+      features: Array.from({ length: 10 }, (_, i) => feature({ type: 'house', street: 'Mitre', housenumber: String(100 + i), city: 'Rafaela', state: 'Santa Fe', osm_id: i })),
+    });
+    assert.equal(combinarSugerencias(analizarConsulta('Mitre 10 Rafaela'), [muchas, muchas], 4).length, 4);
   });
 });

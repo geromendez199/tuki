@@ -442,9 +442,12 @@ const servidor = createServer((req, res) => {
           f(9003, { street: 'Calle Mayor', housenumber: '1', city: 'Madrid', state: 'Comunidad de Madrid', countrycode: 'ES' }, [-3.7038, 40.4168]),
           f(9004, { street: 'Avenida San Martín', housenumber: '300', city: 'Sunchales', state: 'Santa Fe' }, [-61.5605, -30.9439]),
           f(9005, { type: 'city', name: 'Rafaela', state: 'Santa Fe' }, [-61.4867, -31.2503]),
+          // Como en OpenStreetMap real: la calle existe pero el número 141 no está mapeado.
+          f(9006, { type: 'street', name: 'Las Violetas', city: 'Rafaela', state: 'Santa Fe', postcode: 'S2300', district: 'López' }, [-61.5105, -31.2734]),
+          f(9007, { type: 'house', street: 'Las Heras', housenumber: '141', city: 'Rafaela', state: 'Santa Fe' }, [-61.48, -31.25]),
         ];
-        const clave = q.includes('lehmann') ? ['lehmann'] : q.includes('mayor') ? ['mayor'] : q.includes('san mart') ? ['san martín'] : [];
-        const features = clave.length ? todas.filter((x) => JSON.stringify(x.properties).toLowerCase().includes(clave[0])) : [];
+        const clave = q.includes('lehmann') ? ['lehmann'] : q.includes('mayor') ? ['mayor'] : q.includes('san mart') ? ['san martín'] : q.includes('violetas') ? ['violetas', 'las heras'] : [];
+        const features = clave.length ? todas.filter((x) => clave.some((k) => JSON.stringify(x.properties).toLowerCase().includes(k))) : [];
         return json(res, { type: 'FeatureCollection', features });
       }
       if (url.pathname === '/__reset' && req.method === 'POST') {

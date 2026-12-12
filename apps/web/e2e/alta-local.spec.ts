@@ -57,6 +57,12 @@ test('alta de un local de punta a punta, reserva de un jugador, seña a mano y c
   await direccion.fill('Calle Mayor 1');
   await expect(page.getByText(/No encontramos esa dirección/)).toBeVisible();
   await expect(page.getByRole('option')).toHaveCount(0);
+  // El mapa no tiene el número 141 de Las Violetas (pasa seguido en Argentina): se ofrece la calle con el número escrito, y no otras calles.
+  await direccion.fill('Las Violetas 141, Rafaela, Santa Fe');
+  const aproximada = page.getByRole('option', { name: /Las Violetas 141/ });
+  await expect(aproximada).toBeVisible();
+  await expect(aproximada).toContainText('número sin ubicar en el mapa');
+  await expect(page.getByRole('option')).toHaveCount(1);
   await direccion.fill('Lehmann 12');
   const sugerencia = page.getByRole('option', { name: /Bulevar Lehmann 1200/ });
   await expect(sugerencia).toBeVisible();

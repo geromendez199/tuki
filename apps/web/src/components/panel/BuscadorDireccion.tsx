@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Icono } from '@/components/Icon';
 import { CAMPO, ETIQUETA } from './datos';
 import {
+  AVISO_APROXIMADA,
   detalleDireccion,
   PROVINCIAS_AR,
   textoDireccion,
@@ -196,6 +197,7 @@ export function BuscadorDireccion({ valor, onChange }: { valor: ValorDireccion; 
               <span className="flex min-w-0 flex-col">
                 <span className="truncate text-base font-medium text-texto">{textoDireccion(d)}</span>
                 <span className="truncate text-sm text-texto-2">{detalleDireccion(d)}</span>
+                {d.aproximada ? <span className="text-sm text-texto-2">{AVISO_APROXIMADA}</span> : null}
               </span>
             </li>
           ))}
