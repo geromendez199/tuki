@@ -24,7 +24,7 @@ export function ComprobanteReserva({
   filas: Array<[string, ReactNode]>;
   estado?: { texto: string; tono: TonoEstado };
   /** Etiqueta y valor del código; `accion` va al lado (por ejemplo, copiar). */
-  codigo: { etiqueta: string; valor: string; accion?: ReactNode };
+  codigo?: { etiqueta: string; valor: string; accion?: ReactNode; /** Lectura para lectores de pantalla (por ejemplo, letra por letra). */ leido?: string };
   ejemplo?: boolean;
   sombra?: boolean;
   /** Nombre accesible de la sección. */
@@ -51,11 +51,20 @@ export function ComprobanteReserva({
             </div>
           ) : null}
         </dl>
-        <div className="ct-comprobante__codigo">
-          <span>{codigo.etiqueta}</span>
-          <strong>{codigo.valor}</strong>
-          {codigo.accion}
-        </div>
+        {codigo ? (
+          <div className="ct-comprobante__codigo">
+            <span>{codigo.etiqueta}</span>
+            {codigo.leido ? (
+              <>
+                <span className="sr-only">{codigo.leido}</span>
+                <strong aria-hidden="true">{codigo.valor}</strong>
+              </>
+            ) : (
+              <strong>{codigo.valor}</strong>
+            )}
+            {codigo.accion}
+          </div>
+        ) : null}
         {children}
         {ejemplo ? <span className="ct-comprobante__sello" aria-hidden="true">EJEMPLO</span> : null}
       </div>

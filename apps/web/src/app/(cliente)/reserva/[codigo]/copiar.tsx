@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Icono } from '@/components/Icon';
+import { clasesBoton } from '@/components/cartel/Boton';
 
 export function CopiarTexto({ texto, etiqueta, confirmacion }: { texto: string; etiqueta: string; confirmacion: string }) {
   const [estado, setEstado] = useState<'idle' | 'ok' | 'error'>('idle');
@@ -18,7 +19,7 @@ export function CopiarTexto({ texto, etiqueta, confirmacion }: { texto: string; 
       <button
         type="button"
         onClick={copiar}
-        className="inline-flex min-h-12 w-fit items-center gap-2 rounded-sm border border-marca px-5 text-base font-semibold text-marca hover:bg-marca-suave active:bg-marca-suave"
+        className={clasesBoton({ variante: 'secundario', className: 'w-fit' })}
       >
         <Icono nombre={estado === 'ok' ? 'ok' : 'copiar'} className="size-5" />
         {etiqueta}

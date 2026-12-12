@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { BotonEnviar } from '@/components/BotonEnviar';
 import { Icono } from '@/components/Icon';
 import { Progreso } from '@/components/Progreso';
+import { CabeceraBloque } from '@/components/cartel/CabeceraBloque';
+import { BotonEnlace } from '@/components/cartel/Boton';
 import { disponibilidad } from '@tuki/core/src/backend/reservas';
 import { reservarAccion } from '@/lib/acciones';
 import { fechaDeInstante, fechaLocal, horaLocal, importe, obtenerLocalActual } from '@/lib/publico';
@@ -13,10 +15,10 @@ import { modoCobro } from '@/lib/pagos';
 export const metadata = { title: 'Confirmá tu turno · Tuki', description: 'Revisá el horario y el precio, y confirmá tu turno con tu WhatsApp.', robots: { index: false, follow: false } };
 type Busqueda = Record<string, string | string[] | undefined>;
 const uno = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
-const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto';
-const etiqueta = 'text-sm font-semibold text-texto';
+const campo = 'ct-campo';
+const etiqueta = 'ct-etiqueta';
 
-/** Paso 4: datos de contacto y confirmación del turno en un solo envío. */
+/** Pasos Datos y Confirmar: datos de contacto y confirmación del turno en un solo envío. */
 export default async function ConfirmarTurno({ searchParams }: { searchParams: Promise<Busqueda> }) {
   const p = await searchParams;
   const recurso = uno(p.recurso) ?? '';
@@ -37,70 +39,75 @@ export default async function ConfirmarTurno({ searchParams }: { searchParams: P
 
   if (!slot || !slot.disponible) {
     return (
-      <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-8 pb-16 sm:px-6">
-        <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Ese horario ya no está disponible</h1>
-        <p className="text-base text-texto-2">Puede que alguien lo haya reservado o que el día ya no coincida. Elegí otro turno.</p>
-        <Link href={volverA} className="inline-flex min-h-12 w-fit items-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca">
-          Volver a los horarios
-        </Link>
+      <main className="flex w-full flex-col pb-16">
+        <CabeceraBloque compacta lectura titulo="Ese horario ya no está disponible" subtitulo="Puede que alguien lo haya reservado o que el día ya no coincida. Elegí otro turno." />
+        <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-8 sm:px-6">
+          <BotonEnlace href={volverA} sombra className="w-fit">Volver a los horarios</BotonEnlace>
+        </div>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-10 px-4 pt-8 pb-16 sm:px-6">
-      <Progreso actual={2} />
+    <main className="flex w-full flex-col pb-16">
+      <CabeceraBloque
+        compacta
+        lectura
+        antes={<Progreso actual={1} className="mb-4" />}
+        titulo="Confirmá tu turno"
+        subtitulo={
+          <div className="ct-resumen mt-2">
+            <p className="font-semibold text-sobre-bloque">
+              {fechaLarga(slot.inicia, ciudad.zona)}, <span className="tabular-nums">{horaLocal(slot.inicia, ciudad.zona)}</span>
+              <span className="font-normal text-sobre-bloque-2"> · turno de {Math.round((slot.termina.getTime() - slot.inicia.getTime()) / 60000)} minutos</span>
+            </p>
+            <p>
+              Total del turno: <span className="font-semibold tabular-nums text-bloque-acento">{importe(slot.precioCentavos, ciudad.moneda)}</span>
+            </p>
+          </div>
+        }
+      />
 
-      <header className="flex flex-col gap-4">
-        <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">Confirmá tu turno</h1>
-        <div className="flex flex-col gap-1 border-l-4 border-marca pl-4">
-          <p className="text-base font-semibold text-texto">
-            {fechaLarga(slot.inicia, ciudad.zona)}, <span className="tabular-nums">{horaLocal(slot.inicia, ciudad.zona)}</span>
-            <span className="font-normal text-texto-2"> · turno de {Math.round((slot.termina.getTime() - slot.inicia.getTime()) / 60000)} minutos</span>
-          </p>
-          <p className="text-base text-texto-2">
-            Total del turno: <span className="font-semibold tabular-nums text-texto">{importe(slot.precioCentavos, ciudad.moneda)}</span>
-          </p>
-        </div>
+      <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-10 px-4 pt-8 sm:px-6">
         <p className="flex items-start gap-2 text-sm text-texto-2">
           <Icono nombre="ok" className="mt-0.5 size-4 shrink-0" />
           Al confirmar, el turno queda reservado a tu nombre. Si el local pide seña, te la mostramos en el comprobante.
         </p>
-      </header>
 
-      {error ? <p role="alert" className="rounded-sm bg-error-suave px-4 py-3 text-base text-error">{error}</p> : null}
+        {error ? <p role="alert" className="rounded-sm border-2 border-error bg-error-suave px-4 py-3 text-base text-error">{error}</p> : null}
 
-      <form action={reservarAccion} className="flex flex-col gap-6">
-        <input type="hidden" name="recurso" value={recurso} />
-        <input type="hidden" name="inicia" value={slot.inicia.toISOString()} />
-        <input type="hidden" name="slug" value={slug} />
-        <input type="hidden" name="duracion" value={duracionPedida ?? ''} />
-        <SesionOculta />
+        <form action={reservarAccion} className="flex flex-col gap-6">
+          <input type="hidden" name="recurso" value={recurso} />
+          <input type="hidden" name="inicia" value={slot.inicia.toISOString()} />
+          <input type="hidden" name="slug" value={slug} />
+          <input type="hidden" name="duracion" value={duracionPedida ?? ''} />
+          <SesionOculta />
 
-        <div className="flex flex-col gap-2">
-          <label htmlFor="nombre" className={etiqueta}>Nombre</label>
-          <input id="nombre" name="nombre" required minLength={2} autoComplete="name" className={campo} />
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="telefono" className={etiqueta}>WhatsApp</label>
-          <input id="telefono" name="telefono" type="tel" required autoComplete="tel" placeholder="+54 9 3492 …" aria-describedby="telefono-ayuda" className={campo} />
-          <p id="telefono-ayuda" className="text-sm text-texto-2">Con código de área. Ahí te llega el código de reserva.</p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="email" className={etiqueta}>Email (opcional)</label>
-          <input id="email" name="email" type="email" inputMode="email" autoComplete="email" spellCheck={false} className={campo} />
-        </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="nombre" className={etiqueta}>Nombre</label>
+            <input id="nombre" name="nombre" required minLength={2} autoComplete="name" className={campo} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="telefono" className={etiqueta}>WhatsApp</label>
+            <input id="telefono" name="telefono" type="tel" required autoComplete="tel" placeholder="+54 9 3492 …" aria-describedby="telefono-ayuda" className={campo} />
+            <p id="telefono-ayuda" className="ct-ayuda">Con código de área. Ahí te llega el código de reserva.</p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="email" className={etiqueta}>Email (opcional)</label>
+            <input id="email" name="email" type="email" inputMode="email" autoComplete="email" spellCheck={false} className={campo} />
+          </div>
 
-        <p className="border-t border-linea pt-4 text-sm text-texto-2" data-cobro={cobro.tipo}>{cobro.mensaje}</p>
+          <p className="border-t border-linea pt-4 text-sm text-texto-2" data-cobro={cobro.tipo}>{cobro.mensaje}</p>
 
-        <BotonEnviar pendiente="Confirmando…">Confirmar turno</BotonEnviar>
-      </form>
+          <BotonEnviar pendiente="Confirmando…" sombra>Confirmar turno</BotonEnviar>
+        </form>
 
-      <p className="text-sm text-texto-2">
-        ¿Tenés cuenta? <Link href="/ingresar?volver=%2Fmis-turnos" className="font-semibold text-marca underline underline-offset-4">Ingresá</Link> y el turno queda en Mis turnos.
-        ¿No tenés? <Link href="/registro" className="font-semibold text-marca underline underline-offset-4">Creá una cuenta</Link>.
-      </p>
-      <a href={volverA} className="inline-flex min-h-12 w-fit items-center text-base text-texto-2 underline underline-offset-4">Volver a los horarios</a>
+        <p className="text-sm text-texto-2">
+          ¿Tenés cuenta? <Link href="/ingresar?volver=%2Fmis-turnos" className="font-semibold text-marca underline underline-offset-4">Ingresá</Link> y el turno queda en Mis turnos.
+          ¿No tenés? <Link href="/registro" className="font-semibold text-marca underline underline-offset-4">Creá una cuenta</Link>.
+        </p>
+        <a href={volverA} className="inline-flex min-h-12 w-fit items-center text-base text-texto-2 underline underline-offset-4">Volver a los horarios</a>
+      </div>
     </main>
   );
 }

@@ -4,6 +4,31 @@
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
+## Cartel en todas las pantallas · fase 1: confirmar, comprobante y turno compartido (12/12/2026, rama `claude/determined-bell-vh0g7u`)
+
+Solo presentación: no cambiaron rutas, RPC, validaciones, lógica de reserva ni la leyenda de seña.
+- `/reservar/turno`, `/reserva/[codigo]` y `/t/[token]` (nivel A): cabecera de bloque alineada a la columna de lectura, campos y botones del kit.
+- `Progreso` pasó a tres pasos visibles: Horario, Datos, Confirmar. Cada paso tiene número o tilde y texto, y el actual lleva `aria-current="step"`.
+- `/reserva/[codigo]` usa `ComprobanteReserva` en modo real, sin sello de ejemplo:
+  - etiquetas de estado reales: Esperando seña, Confirmada, Completada, Cancelada, No se presentó, Pendiente de confirmar;
+  - el código va a 40 px (se achica hasta 24 px por debajo de 400 px de ancho para no cortarse) con `copiar.tsx`;
+  - `ReprogramarTurno`, `CalificarTurno` y cancelar no cambiaron.
+- `/t/[token]`: es el enlace público de un turno, sin datos personales ni código. Usa el comprobante sin código; no se agregó ninguna función.
+- **Cuenta regresiva: no se hizo.** El flujo no tiene una pantalla de bloqueo con vencimiento: `reservarAccion` bloquea y confirma en el mismo envío, así que no hay un "reservado hasta las…" real que mostrar. El estilo (`ct-cuenta`) queda en el kit para cuando exista.
+- `/reservar` (listado) se rediseña en la fase 2, junto con `/explorar`, que redirige ahí.
+- e2e:
+  - prueba nueva "flujo completo del jugador": buscar, horario, pasos, confirmar, comprobante, consultar por código y cancelar;
+  - dos aserciones de `alta-local.spec.ts` ahora leen el estado en el comprobante, porque cambiaron la etiqueta ("Esperando seña") y la estructura.
+- Verificación:
+  - typecheck ✓, lint ✓, `npm test` 112/112 ✓, build ✓;
+  - e2e completo: 51 pasaron, 1 omitida, 4 no corrieron, 2 fallaron. Las fallas son "reseñas…", que depende de la hora; como el archivo es serial, deja sin correr las dos pruebas siguientes;
+  - esas pruebas corridas aparte (alta, reserva, flujo completo, código inexistente): 8/8 ✓.
+- Capturas `docs/capturas/cartel-{confirmar,comprobante,cancelada,turno-compartido-invalido,reserva-inexistente}-*`:
+  - anchos 320 a 2560, claro y oscuro;
+  - sin desborde horizontal, consola limpia, ningún control de menos de 48 px;
+  - hasta 4 tamaños de letra (14/16/24/40).
+- Contraste nuevo, sobre la franja de resumen (bloque con 8 % de `sobreBloque`): `sobreBloque2` 9.12 claro y 6.78 oscuro; `bloqueAcento` 8.35 claro y 9.61 oscuro.
+
 ## Cartel en todas las pantallas · fase 0: kit y tokens (12/12/2026, rama `claude/determined-bell-vh0g7u`)
 
 Solo presentación. La portada está en `main` desde `5a0b654`.

@@ -161,7 +161,7 @@ test('un jugador reserva; el equipo ve el turno, registra la seña a mano y qued
   await pj.getByLabel('WhatsApp').fill('+54 9 3492 444555');
   await pj.getByRole('button', { name: 'Confirmar turno' }).click();
   await expect(pj).toHaveURL(/\/reserva\/[A-Z0-9]{4,12}\?nueva=1/);
-  await expect(pj.getByText('Estado:')).toContainText('Pendiente de confirmar el pago');
+  await expect(pj.getByRole('region', { name: 'Comprobante de la reserva' })).toContainText('Esperando seña');
   await expect(pj.getByText('cancha.parque.alias')).toBeVisible();
   await jugador.close();
 
@@ -397,7 +397,7 @@ test('reseñas: el jugador califica un turno completado una sola vez y la ficha 
 
   // 4. La jugadora ve el turno completado y lo califica.
   await pj.goto(`/reserva/${codigo}`);
-  await expect(pj.getByText('Estado:')).toContainText('Completada');
+  await expect(pj.getByRole('region', { name: 'Comprobante de la reserva' })).toContainText('Completada');
   await expect(pj.getByRole('heading', { name: /¿Cómo estuvo el turno en Cancha del Parque\?/ })).toBeVisible();
   await pj.getByRole('button', { name: 'Enviar reseña' }).click();
   await expect(pj.getByText('Elegí un puntaje de 1 a 5.')).toBeVisible();
@@ -479,6 +479,54 @@ test('reseñas: el jugador califica un turno completado una sola vez y la ficha 
   const [{ oc2 }] = await sql<{ oc2: string }>("select count(*) filter (where oculta)::text as oc2 from public.reviews");
   expect(oc2).toBe('0');
   await ctxAdmin.close();
+  await ctx.close();
+});
+
+test('flujo completo del jugador: buscar, horario, confirmar, consultar por código y cancelar', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const dia = manana();
+  const ctx = await browser.newContext({ locale: 'es-AR', timezoneId: 'America/Argentina/Buenos_Aires' });
+  const pj = await ctx.newPage();
+
+  // Buscar: el local aparece en el listado del día.
+  await pj.goto(`/reservar?fecha=${dia}`);
+  await pj.getByRole('link', { name: 'Cancha del Parque' }).click();
+  await expect(pj).toHaveURL(new RegExp(`/v/${SLUG}`));
+
+  // Horario: el último del día, para no pisar los turnos de las otras pruebas.
+  const horario = pj.getByRole('link', { name: /^Reservar Cancha 1 a las/ }).last();
+  await expect(horario).toBeVisible();
+  await horario.click();
+
+  // Datos y confirmar: tres pasos visibles, el actual marcado con aria-current y con texto.
+  await expect(pj.getByRole('heading', { level: 1, name: 'Confirmá tu turno' })).toBeVisible();
+  const pasos = pj.getByRole('navigation', { name: 'Pasos de la reserva' });
+  await expect(pasos.getByRole('listitem')).toHaveCount(3);
+  await expect(pasos.locator('[aria-current="step"]')).toContainText('Datos');
+  await pj.getByLabel('Nombre').fill('Ana Flujo');
+  await pj.getByLabel('WhatsApp').fill('+54 9 3492 777888');
+  await pj.getByRole('button', { name: 'Confirmar turno' }).click();
+  await expect(pj).toHaveURL(/\/reserva\/[A-Z0-9]{4,12}\?nueva=1/);
+  const codigo = new URL(pj.url()).pathname.split('/').pop()!;
+
+  // Comprobante real: estado con texto, código y sin sello de ejemplo.
+  const comprobante = pj.getByRole('region', { name: 'Comprobante de la reserva' });
+  await expect(comprobante).toContainText('Esperando seña');
+  await expect(comprobante).toContainText(codigo);
+  await expect(comprobante).not.toContainText('EJEMPLO');
+  await expect(pj.getByRole('button', { name: 'Copiar código' })).toBeVisible();
+
+  // Consultar por código: el enlace del comprobante, en una visita nueva, muestra la misma reserva.
+  await pj.goto(`/reserva/${codigo}`);
+  await expect(comprobante).toContainText('Cancha 1');
+  await expect(pj.getByRole('status').filter({ hasText: 'Reserva confirmada.' })).toHaveCount(0);
+
+  // Cancelar: el servidor cancela y el estado cambia.
+  await pj.getByRole('button', { name: 'Cancelar mi turno' }).click();
+  await expect(pj).toHaveURL(/cancelada=1/);
+  await expect(pj.getByText('Reserva cancelada.')).toBeVisible();
+  await expect(comprobante).toContainText('Cancelada');
+  await expect(pj.getByRole('button', { name: 'Cancelar mi turno' })).toHaveCount(0);
   await ctx.close();
 });
 

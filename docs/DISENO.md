@@ -169,6 +169,18 @@ La identidad de la portada se aplica en tres niveles. Cada ruta tiene uno; no se
 - Estilos en `cartel.css` (capa `components` de Tailwind, clases `ct-*`). Los colores son variables `--ct-*` con respaldo en los tokens del tema, así funcionan en claro y oscuro. La portada las fija a sus `--lp-*` sobre cada pieza en `portada.css`.
 - La portada ya usa el kit. Comparación de capturas antes y después (página completa, movimiento reducido, 360/768/1440 en claro y oscuro): 5 de 6 idénticas byte a byte; en 360 claro difieren 50 píxeles del borde redondeado del selector de ciudad (diferencia máxima 12/255, antialias; el selector no es parte del kit). Dos capturas seguidas del mismo build salen idénticas.
 
+### Pasos y comprobante real (fase 1)
+
+- `Progreso`: tres casilleros de 32 px (Horario, Datos, Confirmar).
+  - Actual: en bloque con el número en amarillo; sobre la cabecera, se invierte a amarillo con el número en bloque.
+  - Hechos: con tilde. Pendientes: borde de control.
+  - Debajo de 400 px, el número va arriba del texto.
+- `ComprobanteReserva` real:
+  - borde de control de 2 px y sombra dura;
+  - valores a 16 px que se cortan sin desbordar;
+  - código a `clamp(24px, 10vw, 40px)`, leído letra por letra para lectores de pantalla.
+- `CabeceraBloque lectura`: alinea el título con la columna de lectura en pantallas de un solo flujo.
+
 ### Tokens nuevos de bloque
 | Token | Claro | Oscuro |
 |---|---|---|

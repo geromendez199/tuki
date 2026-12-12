@@ -9,6 +9,7 @@ export function CabeceraBloque({
   subtitulo,
   planos,
   compacta,
+  lectura,
   acciones,
   antes,
   idTitulo,
@@ -18,6 +19,8 @@ export function CabeceraBloque({
   subtitulo?: ReactNode;
   planos?: DeporteCancha[];
   compacta?: boolean;
+  /** Alinea el interior con la columna de lectura del contenido. */
+  lectura?: boolean;
   acciones?: ReactNode;
   /** Contenido arriba del título (por ejemplo, "Volver" o el progreso). */
   antes?: ReactNode;
@@ -26,7 +29,7 @@ export function CabeceraBloque({
 }) {
   const varios = (planos?.length ?? 0) > 1;
   return (
-    <header className={['ct-cabecera', compacta && 'ct-cabecera--compacta', className].filter(Boolean).join(' ')}>
+    <header className={['ct-cabecera', compacta && 'ct-cabecera--compacta', lectura && 'ct-cabecera--lectura', className].filter(Boolean).join(' ')}>
       <div className="ct-cabecera__interior">
         <div className="ct-cabecera__texto">
           {antes}

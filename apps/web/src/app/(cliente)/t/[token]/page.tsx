@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { CabeceraBloque } from '@/components/cartel/CabeceraBloque';
+import { BotonEnlace } from '@/components/cartel/Boton';
+import { ComprobanteReserva } from '@/components/cartel/ComprobanteReserva';
 import { enlaceTurno, fechaHoraLocal } from '@/lib/publico';
 
 // El enlace de un turno no debe indexarse. Sólo muestra datos sanitizados (sin nombre, teléfono, email ni código).
@@ -9,29 +11,36 @@ export default async function TurnoCompartido({ params }: { params: Promise<{ to
   const { token } = await params;
   const turno = await enlaceTurno(token);
 
+  if (!turno) {
+    return (
+      <main className="flex w-full flex-col pb-16">
+        <CabeceraBloque compacta lectura titulo="Este enlace no es válido" subtitulo="Puede que el turno haya vencido, se haya cancelado o que el enlace haya sido revocado." />
+        <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-8 sm:px-6">
+          <BotonEnlace href="/reservar" sombra className="w-fit">Buscar turnos</BotonEnlace>
+        </div>
+      </main>
+    );
+  }
+
+  // Turno compartido: el mismo comprobante del cartel, sin código ni datos personales (el enlace es público).
   return (
-    <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6">
-      {turno ? (
-        <section aria-labelledby="turno" className="flex flex-col gap-6">
-          <header className="flex flex-col gap-2">
-            <h1 id="turno" className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-marca">Turno en {turno.complejo}</h1>
-            <p className="text-base font-semibold text-texto">{turno.estado === 'confirmado' ? 'Confirmado' : 'En proceso: todavía no está confirmado'}</p>
-          </header>
-          <dl className="grid gap-4 sm:grid-cols-2">
-            <div><dt className="text-sm text-texto-2">Cancha</dt><dd className="text-base font-semibold text-texto">{turno.cancha}</dd></div>
-            <div><dt className="text-sm text-texto-2">Deporte</dt><dd className="text-base font-semibold text-texto">{turno.deporte}</dd></div>
-            <div><dt className="text-sm text-texto-2">Desde</dt><dd className="text-base font-semibold text-texto">{fechaHoraLocal(turno.iniciaEn, turno.zona)}</dd></div>
-            <div><dt className="text-sm text-texto-2">Hasta</dt><dd className="text-base font-semibold text-texto">{fechaHoraLocal(turno.terminaEn, turno.zona)}</dd></div>
-          </dl>
-          <p className="text-sm text-texto-2">Este enlace no muestra datos personales ni el código de reserva.</p>
-        </section>
-      ) : (
-        <section aria-labelledby="no-valido" className="flex flex-col gap-3 rounded-sm border border-linea p-6">
-          <h1 id="no-valido" className="text-2xl font-bold text-texto">Este enlace no es válido</h1>
-          <p className="text-base text-texto-2">Puede que el turno haya vencido, se haya cancelado o que el enlace haya sido revocado.</p>
-          <Link href="/reservar" className="inline-flex min-h-12 w-fit items-center text-base font-semibold text-marca underline underline-offset-4">Buscar turnos</Link>
-        </section>
-      )}
+    <main className="flex w-full flex-col pb-16">
+      <CabeceraBloque compacta lectura titulo={`Turno en ${turno.complejo}`} />
+      <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-6 px-4 pt-8 sm:px-6">
+        <ComprobanteReserva
+          etiqueta="Turno compartido"
+          titulo="Datos del turno"
+          sombra
+          filas={[
+            ['Cancha', turno.cancha],
+            ['Deporte', turno.deporte],
+            ['Desde', fechaHoraLocal(turno.iniciaEn, turno.zona)],
+            ['Hasta', fechaHoraLocal(turno.terminaEn, turno.zona)],
+          ]}
+          estado={turno.estado === 'confirmado' ? { texto: 'Confirmado', tono: 'ok' } : { texto: 'En proceso: todavía no está confirmado', tono: 'alerta' }}
+        />
+        <p className="text-sm text-texto-2">Este enlace no muestra datos personales ni el código de reserva.</p>
+      </div>
     </main>
   );
 }

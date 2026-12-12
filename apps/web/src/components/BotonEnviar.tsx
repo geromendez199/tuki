@@ -2,28 +2,30 @@
 
 import type { ReactNode } from 'react';
 import { useFormStatus } from 'react-dom';
+import { clasesBoton } from './cartel/Boton';
 
 // Botón de envío con estado de carga real: lee el estado del formulario que lo contiene.
+// Estilo del kit del cartel; `sombra` solo en niveles A y B (en el panel va sin sombra).
 export function BotonEnviar({
   children,
   pendiente,
   variante = 'principal',
+  sombra,
+  ancho,
 }: {
   children: ReactNode;
   pendiente: string;
   variante?: 'principal' | 'peligro';
+  sombra?: boolean;
+  ancho?: boolean;
 }) {
   const { pending } = useFormStatus();
-  const estilo =
-    variante === 'peligro'
-      ? 'border border-error bg-superficie text-error hover:bg-error-suave active:bg-error-suave'
-      : 'bg-marca text-sobre-marca hover:bg-marca/90 active:bg-marca/80';
   return (
     <button
       type="submit"
       disabled={pending}
       aria-busy={pending || undefined}
-      className={`inline-flex min-h-12 w-fit items-center justify-center gap-2 rounded-sm px-6 text-base font-semibold disabled:cursor-progress disabled:opacity-70 ${estilo}`}
+      className={clasesBoton({ variante: variante === 'peligro' ? 'peligro' : 'primario', sombra, ancho, className: ancho ? undefined : 'w-fit' })}
     >
       {pending ? pendiente : children}
     </button>
