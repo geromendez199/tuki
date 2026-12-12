@@ -157,7 +157,7 @@ export function FormularioTurno({ ficha, fecha, inicial, onGuardado, onCancelar 
         {errores.hora ?? horarios.error ?? (horario ? `Precio del turno: ${importe(horario.precioCentavos, ficha.moneda)}` : 'Elegí otra cancha u otro día.')}
       </p>
 
-      <div className="flex flex-col gap-3 rounded-2xl bg-superficie-hundida p-4">
+      <div className="flex flex-col gap-3 rounded-sm bg-superficie-hundida p-4">
         <label className="flex min-h-12 items-start gap-3 text-base text-texto">
           <input type="checkbox" checked={fijo} onChange={(e) => setFijo(e.target.checked)} className="mt-1 size-5 shrink-0 accent-marca" />
           <span>

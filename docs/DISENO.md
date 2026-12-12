@@ -165,9 +165,16 @@ La identidad de la portada se aplica en tres niveles. Cada ruta tiene uno; no se
 
 ### Kit compartido (`apps/web/src/components/cartel/`)
 - `PlanoCancha.tsx`: única geometría de canchas (antes `components/LineasCancha.tsx`), `PlanoCancha` toma `currentColor` y `deporteDeCategoria(slug)` mapea la categoría de la base al plano.
-- `Pelota.tsx`, `Planilla.tsx` (`PlanillaHorarios`, `CeldaHorario`, `clasesCelda`), `ComprobanteReserva.tsx` (`ejemplo` para la portada, modo real con código de 40 px), `EtiquetaEstado`, `CabeceraBloque.tsx` (normal y `compacta`), `Boton.tsx` (`Boton`, `BotonEnlace`, `clasesBoton`; variantes primario, secundario, peligro, acento e inverso; `sombra` solo en A y B) y `Campos.tsx` (`Campo`, `Selector`, `Chip`, `Segmentado`).
+- `Pelota.tsx`, `Planilla.tsx` (`PlanillaHorarios`, `CeldaHorario`, `clasesCelda`), `ComprobanteReserva.tsx` (`ejemplo` para la portada, modo real con código de 40 px), `EtiquetaEstado`, `CabeceraBloque.tsx` (normal y `compacta`), `Boton.tsx` (`Boton`, `BotonEnlace`, `clasesBoton`; variantes primario, secundario, peligro, peligro-lleno (acciones destructivas del panel y el admin), acento e inverso; `sombra` solo en A y B) y `Campos.tsx` (`Campo`, `Selector`, `Chip`, `Segmentado`).
 - Estilos en `cartel.css` (capa `components` de Tailwind, clases `ct-*`). Los colores son variables `--ct-*` con respaldo en los tokens del tema, así funcionan en claro y oscuro. La portada las fija a sus `--lp-*` sobre cada pieza en `portada.css`.
 - La portada ya usa el kit. Comparación de capturas antes y después (página completa, movimiento reducido, 360/768/1440 en claro y oscuro): 5 de 6 idénticas byte a byte; en 360 claro difieren 50 píxeles del borde redondeado del selector de ciudad (diferencia máxima 12/255, antialias; el selector no es parte del kit). Dos capturas seguidas del mismo build salen idénticas.
+
+### Panel del local (fase 5, nivel C)
+
+- Campos y botones del kit vía las constantes de `components/panel/datos.ts`, sin sombra.
+- Radios de 4 px y bordes de 2 px en métricas y casilleros. Transiciones de 150 ms como máximo.
+- Escala del panel: 14/16/24 px. No hay 12 px: las etiquetas de la grilla y la barra inferior van a 14.
+- El segmento elegido de `Controles` va relleno en marca. El aviso flotante se separa del fondo con un anillo, no con sombra.
 
 ### Pasos y comprobante real (fase 1)
 

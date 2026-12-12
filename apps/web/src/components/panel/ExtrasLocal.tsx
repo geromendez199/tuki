@@ -30,7 +30,7 @@ export function ExtrasLocal({ ficha, puedeEditar, onOk, onError }: Props) {
   return (
     <section aria-labelledby="extras-titulo" className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="extras-titulo" className="text-xl font-semibold tracking-tight text-texto">Extras</h2>
+        <h2 id="extras-titulo" className="text-2xl font-semibold tracking-tight text-texto">Extras</h2>
         {puedeEditar && editando === null ? (
           <button type="button" onClick={() => setEditando('nuevo')} className={BOTON_PRIMARIO}>Nuevo extra</button>
         ) : null}
@@ -59,7 +59,7 @@ export function ExtrasLocal({ ficha, puedeEditar, onOk, onError }: Props) {
       ) : (lista.datos ?? []).length === 0 ? (
         <p className="text-base text-texto-2">Todavía no hay extras activos. Cargá el primero para poder sumarlo a un turno.</p>
       ) : (
-        <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
+        <ul className="divide-y divide-linea overflow-hidden rounded-sm border border-linea bg-superficie">
           {(lista.datos ?? []).map((e) => (
             <li key={e.id} className="flex min-h-14 items-center justify-between gap-4 px-4 py-3">
               <span className="min-w-0">
@@ -114,7 +114,7 @@ function FormExtra({ ficha, extra, onCancelar, onGuardado, onError }: {
   };
 
   return (
-    <form onSubmit={enviar} noValidate aria-busy={enviando} className="flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-4">
+    <form onSubmit={enviar} noValidate aria-busy={enviando} className="flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-4">
       <div className="flex flex-col gap-2">
         <label htmlFor="extra-nombre" className={ETIQUETA}>Nombre</label>
         <input id="extra-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={60} autoComplete="off" className={CAMPO} />

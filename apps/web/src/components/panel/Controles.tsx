@@ -20,8 +20,8 @@ export function Segmentado<T extends string>({
           type="button"
           aria-pressed={o.valor === valor}
           onClick={() => onCambio(o.valor)}
-          className={`min-h-12 shrink-0 rounded-full px-4 text-sm font-semibold transition-[background-color,color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            o.valor === valor ? 'bg-superficie text-texto shadow-[0_2px_8px_rgb(0,0,0,0.06)]' : 'text-texto-2 hover:text-texto'
+          className={`min-h-12 shrink-0 rounded-full px-4 text-sm font-semibold transition-[background-color,color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            o.valor === valor ? 'bg-marca text-sobre-marca' : 'text-texto-2 hover:text-texto'
           }`}
         >
           {o.texto}

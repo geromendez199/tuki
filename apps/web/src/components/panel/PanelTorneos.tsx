@@ -145,7 +145,7 @@ export function PanelTorneos() {
                 <li key={t.id} className="flex flex-col gap-4 py-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex min-w-0 flex-col gap-1">
-                      <h2 className="text-lg font-semibold tracking-tight text-texto">{t.nombre}</h2>
+                      <h2 className="text-base font-semibold tracking-tight text-texto">{t.nombre}</h2>
                       <p className="text-sm text-texto-2">{t.deporte} · {nivel} · {fechaHoraLocal(t.inicio, ficha.zonaHoraria)}</p>
                     </div>
                     <span className={`rounded-full px-3 py-1 text-sm font-medium ${CLASE_ESTADO[t.estado]}`}>{ETIQUETA_ESTADO_TORNEO[t.estado]}</span>
@@ -192,7 +192,7 @@ export function PanelTorneos() {
                           type="button"
                           disabled={ocupado !== null}
                           onClick={() => ejecutar(t, a)}
-                          className={a.primaria && !pidiendo ? BOTON_PRIMARIO : pidiendo ? 'inline-flex min-h-12 items-center justify-center rounded-full bg-error px-6 text-base font-semibold text-fondo disabled:opacity-60' : BOTON_SECUNDARIO}
+                          className={a.primaria && !pidiendo ? BOTON_PRIMARIO : pidiendo ? 'ct-boton ct-boton--peligro-lleno' : BOTON_SECUNDARIO}
                         >
                           {ocupado === clave ? 'Guardando…' : pidiendo ? a.confirmar : a.texto}
                           <span className="sr-only"> {t.nombre}</span>

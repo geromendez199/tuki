@@ -31,7 +31,7 @@ function Acceso({ titulo, texto, href, accion }: { titulo: string; texto: string
         <h1 className="text-2xl font-semibold tracking-tight text-texto">{titulo}</h1>
         <p className="text-base text-texto-2">{texto}</p>
       </div>
-      <Link href={href} className="inline-flex min-h-12 items-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]">
+      <Link href={href} className="ct-boton ct-boton--primario">
         {accion}
       </Link>
     </div>
@@ -58,7 +58,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 key={s.href}
                 href={s.href}
                 aria-current={activa ? 'page' : undefined}
-                className={`flex min-h-12 items-center gap-3 rounded-xl px-3 text-base transition-colors duration-300 ${
+                className={`flex min-h-12 items-center gap-3 rounded-sm px-3 text-base transition-colors duration-150 ${
                   activa ? 'bg-marca-suave font-semibold text-marca' : 'text-texto-2 hover:bg-superficie-hundida hover:text-texto'
                 }`}
               >
@@ -101,10 +101,10 @@ export function Shell({ children }: { children: ReactNode }) {
                 <p className="text-base text-texto-2">Cargalo una vez y después administrás canchas, horarios y turnos desde acá. Si trabajás en un local ya cargado, pedile a quien lo administra que te sume al equipo.</p>
               </div>
               <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-                <Link href="/registrar-local" className="inline-flex min-h-12 items-center justify-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]">
+                <Link href="/registrar-local" className="ct-boton ct-boton--primario">
                   Cargar mi complejo
                 </Link>
-                <Link href="/reservar" className="inline-flex min-h-12 items-center justify-center rounded-full border border-control-borde px-6 text-base font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave">
+                <Link href="/reservar" className="ct-boton ct-boton--secundario">
                   Quiero reservar como jugador
                 </Link>
               </div>
@@ -129,7 +129,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 <Link
                   href={s.href}
                   aria-current={activa ? 'page' : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-300 ${
+                  className={`flex min-h-14 flex-col items-center justify-center gap-1 text-sm font-medium transition-colors duration-150 ${
                     activa ? 'text-marca' : 'text-texto-2'
                   }`}
                 >
@@ -146,7 +146,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {mensaje ? (
           <p
             role={mensaje.tono === 'error' ? 'alert' : 'status'}
-            className={`pointer-events-auto rounded-full px-5 py-3 text-sm font-medium shadow-[0_2px_8px_rgb(0,0,0,0.16)] ${
+            className={`pointer-events-auto rounded-full px-5 py-3 text-sm font-semibold ring-2 ring-fondo ${
               mensaje.tono === 'error' ? 'bg-error text-fondo' : mensaje.tono === 'aviso' ? 'bg-alerta-suave text-alerta' : 'bg-texto text-fondo'
             }`}
           >

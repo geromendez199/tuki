@@ -40,7 +40,7 @@ const VISTAS: { valor: Vista; texto: string }[] = [
   { valor: 'grilla', texto: 'Grilla' },
 ];
 
-const BOTON_DIA = 'inline-flex min-h-12 items-center rounded-full border border-control-borde px-4 text-sm font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave';
+const BOTON_DIA = 'inline-flex min-h-12 items-center rounded-full border border-control-borde px-4 text-sm font-semibold text-texto transition-colors duration-150 hover:bg-marca-suave';
 
 export function PanelTurnos() {
   const { carga, reintentar, ficha, hoy } = usePanel();
@@ -196,10 +196,10 @@ function TurnosDelLocal({ ficha, hoy }: { ficha: FichaLocal; hoy: string }) {
               <EstadoVacio titulo="No hay turnos este día." texto="Cargá uno o esperá a que alguien reserve." accion={{ texto: 'Cargar un turno', onClick: () => setAbierto({ nuevo: true }) }} />
             )
           ) : (
-            <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
+            <ul className="divide-y divide-linea overflow-hidden rounded-sm border border-linea bg-superficie">
               {visibles.map((t) => (
                 <li key={t.id}>
-                  <button type="button" onClick={() => setAbierto({ turno: t })} className="flex min-h-14 w-full items-center gap-4 px-4 py-3.5 text-left transition-colors duration-300 hover:bg-superficie-hundida">
+                  <button type="button" onClick={() => setAbierto({ turno: t })} className="flex min-h-14 w-full items-center gap-4 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-superficie-hundida">
                     <span className="w-12 shrink-0 text-base font-semibold tabular-nums text-texto">{t.hora}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-base text-texto">{t.cliente}</span>
@@ -240,7 +240,7 @@ function BloqueosDelDia({ bloqueos, ...levantar }: { bloqueos: Bloqueo[] } & Lev
   return (
     <section aria-labelledby="bloqueos-dia" className="flex flex-col gap-3">
       <h2 id="bloqueos-dia" className="text-base font-semibold text-texto">Bloqueos del día</h2>
-      <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
+      <ul className="divide-y divide-linea overflow-hidden rounded-sm border border-linea bg-superficie">
         {bloqueos.map((b) => (
           <li key={b.id} className="flex items-start gap-4 px-4 py-3.5">
             <span className="w-28 shrink-0 text-base font-semibold tabular-nums text-texto">{b.hora} a {b.horaFin}</span>
@@ -254,7 +254,7 @@ function BloqueosDelDia({ bloqueos, ...levantar }: { bloqueos: Bloqueo[] } & Lev
                 onClick={() => levantar.onTocar(b)}
                 disabled={levantar.levantando !== null}
                 aria-label={`${levantar.confirmarId === b.id ? 'Confirmar: levantar' : 'Levantar'} bloqueo de ${b.cancha}, ${b.hora} a ${b.horaFin}`}
-                className="inline-flex min-h-12 shrink-0 items-center rounded-sm border border-marca px-4 text-sm font-semibold text-marca transition-colors duration-300 hover:bg-marca-suave disabled:opacity-60"
+                className="inline-flex min-h-12 shrink-0 items-center rounded-sm border border-marca px-4 text-sm font-semibold text-marca transition-colors duration-150 hover:bg-marca-suave disabled:opacity-60"
               >
                 {levantar.levantando === b.id ? 'Levantando…' : levantar.confirmarId === b.id ? 'Tocá otra vez' : 'Levantar bloqueo'}
               </button>
@@ -298,7 +298,7 @@ function Grilla({ ficha, turnos, bloqueos, horarios, onTurno, onLibre, confirmar
           <li key={texto} className={`rounded-full px-3 py-1 font-medium ${clase}`}>{texto}</li>
         ))}
       </ul>
-    <div className="overflow-x-auto rounded-2xl border border-linea bg-superficie">
+    <div className="overflow-x-auto rounded-sm border border-linea bg-superficie">
       <table className="w-full min-w-[32rem] border-collapse text-left">
         <caption className="sr-only">Turnos por hora y cancha</caption>
         <thead>
@@ -324,10 +324,10 @@ function Grilla({ ficha, turnos, bloqueos, horarios, onTurno, onLibre, confirmar
                         type="button"
                         onClick={() => onTurno(t)}
                         aria-label={`${hora}, ${c.nombre}: ${t.cliente}, ${etiquetaCasillero(t).texto}${t.recurringId ? ', turno fijo' : ''}. Ver turno`}
-                        className={`flex min-h-14 w-full flex-col items-start justify-center rounded-xl px-3 py-2 text-left transition-[transform,filter] duration-300 hover:brightness-95 active:scale-[0.98] ${etiquetaCasillero(t).clase}`}
+                        className={`flex min-h-14 w-full flex-col items-start justify-center rounded-sm px-3 py-2 text-left transition-[transform,filter] duration-150 hover:brightness-95 active:scale-[0.98] ${etiquetaCasillero(t).clase}`}
                       >
                         <span className="max-w-full truncate text-sm font-semibold">{t.cliente}</span>
-                        <span className="text-xs">{etiquetaCasillero(t).texto}{t.recurringId ? ' · Turno fijo' : ''}</span>
+                        <span className="text-sm">{etiquetaCasillero(t).texto}{t.recurringId ? ' · Turno fijo' : ''}</span>
                       </button>
                     ) : bloqueo && vigente(bloqueo) ? (
                       <button
@@ -335,13 +335,13 @@ function Grilla({ ficha, turnos, bloqueos, horarios, onTurno, onLibre, confirmar
                         onClick={() => onTocar(bloqueo)}
                         disabled={levantando !== null}
                         aria-label={`${hora}, ${c.nombre}: bloqueado por ${ETIQUETA_MOTIVO[bloqueo.motivo] ?? bloqueo.motivo}. ${confirmarId === bloqueo.id ? 'Tocá otra vez para levantar el bloqueo' : 'Levantar bloqueo'}`}
-                        className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl bg-superficie-hundida px-3 py-2 text-left transition-colors duration-300 hover:bg-superficie-hundida/70 disabled:opacity-60"
+                        className="flex min-h-14 w-full flex-col items-start justify-center rounded-sm bg-superficie-hundida px-3 py-2 text-left transition-colors duration-150 hover:bg-superficie-hundida/70 disabled:opacity-60"
                       >
                         <span className="text-sm font-semibold text-texto">{levantando === bloqueo.id ? 'Levantando…' : confirmarId === bloqueo.id ? 'Tocá otra vez' : 'Bloqueado'}</span>
-                        <span className="max-w-full truncate text-xs text-texto-2">{ETIQUETA_MOTIVO[bloqueo.motivo] ?? bloqueo.motivo}</span>
+                        <span className="max-w-full truncate text-sm text-texto-2">{ETIQUETA_MOTIVO[bloqueo.motivo] ?? bloqueo.motivo}</span>
                       </button>
                     ) : bloqueo ? (
-                      <span className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl bg-superficie-hundida px-3 py-2 text-left">
+                      <span className="flex min-h-14 w-full flex-col items-start justify-center rounded-sm bg-superficie-hundida px-3 py-2 text-left">
                         <span className="text-sm font-semibold text-texto-2">Bloqueo vencido</span>
                       </span>
                     ) : horario?.disponible ? (
@@ -349,12 +349,12 @@ function Grilla({ ficha, turnos, bloqueos, horarios, onTurno, onLibre, confirmar
                         type="button"
                         onClick={() => onLibre({ canchaId: c.id, iniciaEn })}
                         aria-label={`${hora}, ${c.nombre}: libre. Cargar turno`}
-                        className="flex min-h-14 w-full items-center justify-center rounded-xl border border-dashed border-control-borde px-3 text-sm text-texto-2 transition-colors duration-300 hover:border-marca hover:text-texto"
+                        className="flex min-h-14 w-full items-center justify-center rounded-sm border border-dashed border-control-borde px-3 text-sm text-texto-2 transition-colors duration-150 hover:border-marca hover:text-texto"
                       >
                         Libre
                       </button>
                     ) : (
-                      <span className="flex min-h-14 w-full items-center justify-center rounded-xl bg-superficie-hundida px-3 text-sm text-texto-2">
+                      <span className="flex min-h-14 w-full items-center justify-center rounded-sm bg-superficie-hundida px-3 text-sm text-texto-2">
                         No disponible
                       </span>
                     )}

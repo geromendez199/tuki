@@ -45,12 +45,12 @@ export function Hoja({ abierta, onCerrar, titulo, children }: Props) {
           className="hoja-entrada pointer-events-auto flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[28px] border border-linea bg-superficie outline-none sm:max-w-lg sm:rounded-[28px]"
         >
           <div className="flex h-14 shrink-0 items-center justify-between border-b border-linea px-5">
-            <h2 id={idTitulo} className="text-lg font-semibold tracking-tight text-texto">{titulo}</h2>
+            <h2 id={idTitulo} className="text-base font-semibold tracking-tight text-texto">{titulo}</h2>
             <button
               type="button"
               onClick={onCerrar}
               aria-label="Cerrar"
-              className="inline-flex size-12 items-center justify-center rounded-full text-texto-2 transition-colors duration-300 hover:bg-superficie-hundida hover:text-texto"
+              className="inline-flex size-12 items-center justify-center rounded-full text-texto-2 transition-colors duration-150 hover:bg-superficie-hundida hover:text-texto"
             >
               <Icono nombre="cerrar" className="size-5" />
             </button>

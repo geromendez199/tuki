@@ -6,8 +6,8 @@ import { BOTON_SECUNDARIO, CAMPO } from './datos';
 import { usePanel } from './PanelProvider';
 import { cerrarSesion } from '@/lib/api/panel';
 
-const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
-const TITULO = 'text-lg font-semibold tracking-tight text-texto';
+const SECCION = 'flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-5';
+const TITULO = 'text-base font-semibold tracking-tight text-texto';
 const FILA = 'flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-1';
 
 /** Cuenta del equipo y reglas del local que se leen (seña y cancelación todavía no se editan desde la app). */

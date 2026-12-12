@@ -65,36 +65,36 @@ export function PanelHoy() {
       <section aria-label="Resumen" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className={METRICA}>
           <p className="text-sm text-texto-2">Turnos de hoy</p>
-          <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{activos.length}</p>
+          <p className="text-2xl font-semibold tracking-tight tabular-nums text-texto">{activos.length}</p>
         </div>
         <div className={METRICA}>
           <p className="text-sm text-texto-2">Esperando seña</p>
-          <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{pendientes.length}</p>
+          <p className="text-2xl font-semibold tracking-tight tabular-nums text-texto">{pendientes.length}</p>
         </div>
         <div className={METRICA}>
           <p className="text-sm text-texto-2">Registrado en caja hoy</p>
-          <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{importe(enCaja, ficha.moneda)}</p>
+          <p className="text-2xl font-semibold tracking-tight tabular-nums text-texto">{importe(enCaja, ficha.moneda)}</p>
         </div>
         <div className={METRICA}>
           <p className="text-sm text-texto-2">Señas cobradas de estos turnos</p>
-          <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{importe(senas, ficha.moneda)}</p>
+          <p className="text-2xl font-semibold tracking-tight tabular-nums text-texto">{importe(senas, ficha.moneda)}</p>
         </div>
       </section>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
         <section aria-labelledby="proximas" className="flex flex-col gap-3 lg:col-span-2">
-          <h2 id="proximas" className="text-lg font-semibold tracking-tight text-texto">Esperan seña</h2>
+          <h2 id="proximas" className="text-base font-semibold tracking-tight text-texto">Esperan seña</h2>
           {pendientes.length === 0 ? (
             <EstadoVacio titulo="Nada pendiente" texto="No hay turnos esperando seña." />
           ) : (
-            <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
+            <ul className="divide-y divide-linea overflow-hidden rounded-sm border border-linea bg-superficie">
               {pendientes.map((t) => (
                 <li key={t.id} className="flex min-h-14 items-center justify-between gap-3 px-4 py-3.5">
                   <div className="min-w-0">
                     <p className="truncate text-base font-medium text-texto">{t.cliente}</p>
                     <p className="text-sm text-texto-2 tabular-nums">{t.hora} · {t.cancha}</p>
                   </div>
-                  <button type="button" onClick={() => setAbierto({ turno: t })} className="inline-flex min-h-12 shrink-0 items-center rounded-full bg-marca px-4 text-sm font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]">
+                  <button type="button" onClick={() => setAbierto({ turno: t })} className="ct-boton ct-boton--primario shrink-0">
                     Resolver
                   </button>
                 </li>
@@ -104,14 +104,14 @@ export function PanelHoy() {
         </section>
 
         <section aria-labelledby="dia" className="flex flex-col gap-3 lg:col-span-3">
-          <h2 id="dia" className="text-lg font-semibold tracking-tight text-texto">Turnos del día</h2>
+          <h2 id="dia" className="text-base font-semibold tracking-tight text-texto">Turnos del día</h2>
           {activos.length === 0 ? (
             <EstadoVacio titulo="Sin turnos hoy" texto="Cuando alguien reserve o cargues un turno, aparece acá." accion={{ texto: 'Cargar un turno', onClick: () => setAbierto({ nuevo: true }) }} />
           ) : (
-            <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
+            <ul className="divide-y divide-linea overflow-hidden rounded-sm border border-linea bg-superficie">
               {activos.map((t) => (
                 <li key={t.id}>
-                  <button type="button" onClick={() => setAbierto({ turno: t })} className="flex min-h-14 w-full items-center gap-4 px-4 py-3.5 text-left transition-colors duration-300 hover:bg-superficie-hundida">
+                  <button type="button" onClick={() => setAbierto({ turno: t })} className="flex min-h-14 w-full items-center gap-4 px-4 py-3.5 text-left transition-colors duration-150 hover:bg-superficie-hundida">
                     <span className="w-12 shrink-0 text-base font-semibold tabular-nums text-texto">{t.hora}</span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-base text-texto">{t.cliente}</span>

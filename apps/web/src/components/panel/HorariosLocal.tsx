@@ -8,10 +8,10 @@ import { ErrorPanel, type TramoHorario } from '@/types/panel';
 import { EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { EstadoError } from '@/components/ui/EstadoError';
 
-const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
-const TITULO = 'text-lg font-semibold tracking-tight text-texto';
+const SECCION = 'flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-5';
+const TITULO = 'text-base font-semibold tracking-tight text-texto';
 const CASILLA = 'flex min-h-12 items-center gap-3 text-base text-texto';
-const CAMPO_HORA = 'h-12 w-full min-w-0 rounded-xl border border-control-borde bg-superficie px-3 text-base text-texto tabular-nums';
+const CAMPO_HORA = 'h-12 w-full min-w-0 rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto tabular-nums';
 const MAX_TRAMOS = 3;
 
 // Lunes primero. dia_semana en la base: 0 domingo a 6 sábado.
@@ -315,11 +315,11 @@ export function PublicacionLocal({ venueId, canchasActivas, onOk }: { venueId: s
           aria-checked={publicado}
           onClick={cambiar}
           disabled={enviando || (!publicado && !listo)}
-          className="flex min-h-12 items-center justify-between gap-4 rounded-xl border border-control-borde px-4 text-base text-texto transition-colors duration-300 hover:bg-marca-suave disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-12 items-center justify-between gap-4 rounded-sm border border-control-borde px-4 text-base text-texto transition-colors duration-150 hover:bg-marca-suave disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span>Publicado en Tuki</span>
-          <span aria-hidden="true" className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition-colors duration-300 ${publicado ? 'bg-marca' : 'bg-superficie-hundida'}`}>
-            <span className={`absolute top-0.5 size-6 rounded-full bg-fondo transition-transform duration-300 ${publicado ? 'translate-x-5' : 'translate-x-0.5'}`} />
+          <span aria-hidden="true" className={`relative inline-flex h-7 w-12 shrink-0 rounded-full transition-colors duration-150 ${publicado ? 'bg-marca' : 'bg-superficie-hundida'}`}>
+            <span className={`absolute top-0.5 size-6 rounded-full bg-fondo transition-transform duration-150 ${publicado ? 'translate-x-5' : 'translate-x-0.5'}`} />
           </span>
         </button>
       ) : null}

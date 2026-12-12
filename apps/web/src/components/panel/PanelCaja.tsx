@@ -93,7 +93,7 @@ export function PanelCaja() {
       <section aria-label="Resumen de caja" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <div className={`${METRICA} sm:col-span-2 lg:col-span-1`}>
           <p className="text-sm text-texto-2">Total del día</p>
-          <p className="text-3xl font-semibold tracking-tight tabular-nums text-texto">{importe(total, ficha.moneda)}</p>
+          <p className="text-2xl font-semibold tracking-tight tabular-nums text-texto">{importe(total, ficha.moneda)}</p>
         </div>
         {MEDIOS.map((m) => (
           <div key={m} className={METRICA}>
@@ -106,7 +106,7 @@ export function PanelCaja() {
 
       <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight text-texto">Movimientos</h2>
+          <h2 className="text-base font-semibold tracking-tight text-texto">Movimientos</h2>
           <Segmentado etiqueta="Filtrar por medio" opciones={FILTROS} valor={filtro} onCambio={setFiltro} />
         </div>
         <p aria-live="polite" className="text-sm text-texto-2">
@@ -120,7 +120,7 @@ export function PanelCaja() {
             <EstadoVacio titulo="No hay cobros con ese medio." accion={{ texto: 'Ver todos los medios', onClick: () => setFiltro('todos') }} />
           )
         ) : (
-          <ul className="divide-y divide-linea overflow-hidden rounded-2xl border border-linea bg-superficie">
+          <ul className="divide-y divide-linea overflow-hidden rounded-sm border border-linea bg-superficie">
             {visibles.map((m) => (
               <li key={m.id} className="flex min-h-14 items-center gap-4 px-4 py-3.5">
                 <span className="w-12 shrink-0 text-base font-semibold tabular-nums text-texto">{m.hora}</span>

@@ -4,6 +4,38 @@
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
+## Cartel en todas las pantallas · fase 5: panel del local, nivel C (12/12/2026, rama `claude/determined-bell-vh0g7u`)
+
+La fase 4 está en `main` desde `70d31fb`. Solo presentación: sin cambios en rutas, RPC, validaciones ni migraciones.
+- `components/panel/datos.ts`:
+  - `CAMPO`, `ETIQUETA`, `BOTON_PRIMARIO` y `BOTON_SECUNDARIO` ahora apuntan a las clases del kit (`ct-campo`, `ct-etiqueta`, `ct-boton`), sin sombra;
+  - `METRICA` pasa a borde de 2 px y radio de 4 px;
+  - el admin usa las mismas constantes, así que se adelanta parte de la fase 6.
+- Barrido del panel (sin `AltaLocal`, que ya estaba en fase 3):
+  - botones con píldora a `ct-boton` (4 primarios y 2 secundarios);
+  - 53 radios grandes a `rounded-sm`;
+  - 20 transiciones de 300 ms a 150 ms;
+  - títulos a 24 px y textos de 18 a 16 px;
+  - las etiquetas de 12 px de la grilla de turnos y de la barra inferior pasan a 14 px.
+- Acciones destructivas (borrar torneo, quitar inscripto, ocultar reseña): nueva variante `ct-boton--peligro-lleno`.
+- Detalles:
+  - `Controles`: el segmento elegido va en marca, sin sombra y sin transición con movimiento reducido;
+  - el aviso flotante de `Shell` cambia la sombra por un anillo del color de fondo;
+  - el título de `CabeceraVista` va a 24 px en negrita.
+- Verificación:
+  - typecheck ✓, lint ✓, build ✓;
+  - e2e completo: **61 pasaron, 1 omitida, 0 fallaron**.
+- Capturas `docs/capturas/cartel-panel*`: Hoy, turnos, caja, clientes, torneos y mi local, de 360 a 1440 en claro y oscuro, más 320 y 2560 en Hoy. Medido en todas:
+  - desborde 0;
+  - tamaños 14/16/24 px;
+  - sin controles de menos de 48 px;
+  - sin sombras;
+  - sin transiciones de más de 150 ms;
+  - sin errores de consola.
+- Detalles a revisar:
+  - en 320 las etiquetas de la barra inferior entran justas;
+  - la grilla de turnos se desplaza a lo ancho dentro de su contenedor, igual que antes.
+
 ## Cartel en todas las pantallas · fase 4: estados, 404 y errores (12/12/2026, rama `claude/determined-bell-vh0g7u`)
 
 La fase 3 está en `main` desde `71ace91`. Esta fase se publica con autorización del dueño.

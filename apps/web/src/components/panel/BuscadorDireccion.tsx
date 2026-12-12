@@ -177,7 +177,7 @@ export function BuscadorDireccion({ valor, onChange }: { valor: ValorDireccion; 
           role="listbox"
           aria-label="Direcciones sugeridas"
           hidden={!listaVisible}
-          className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-xl border border-control-borde bg-superficie py-1"
+          className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-sm border border-control-borde bg-superficie py-1"
         >
           {sugerencias.map((d, i) => (
             <li
@@ -223,7 +223,7 @@ export function BuscadorDireccion({ valor, onChange }: { valor: ValorDireccion; 
         <button
           type="button"
           onClick={() => setReintento((n) => n + 1)}
-          className="inline-flex min-h-12 w-fit items-center rounded-full border border-control-borde px-4 text-base font-semibold text-texto transition-colors hover:bg-marca-suave"
+          className="ct-boton ct-boton--secundario w-fit"
         >
           Reintentar
         </button>

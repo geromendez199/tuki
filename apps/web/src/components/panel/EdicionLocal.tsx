@@ -32,8 +32,8 @@ import { ExtrasLocal } from './ExtrasLocal';
 import { EquipoLocal } from './EquipoLocal';
 import { ResenasLocal } from './ResenasLocal';
 
-const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
-const TITULO = 'text-lg font-semibold tracking-tight text-texto';
+const SECCION = 'flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-5';
+const TITULO = 'text-base font-semibold tracking-tight text-texto';
 const CASILLA = 'flex min-h-12 items-center gap-3 text-base text-texto';
 const ESTADO_FOTO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobada: 'Publicada', oculta: 'Oculta' };
 const ESTADO_LOGO: Record<string, string> = { pendiente: 'Pendiente de revisión', aprobado: 'Publicado', rechazado: 'Rechazado' };
@@ -91,7 +91,7 @@ export function EdicionLocal() {
       <CabeceraVista titulo="Mi local" contexto="Los cambios se guardan al tocar cada botón." />
 
       {estado ? (
-        <p role={estado.tono === 'error' ? 'alert' : 'status'} className={`rounded-2xl px-4 py-3 text-base ${estado.tono === 'error' ? 'bg-error-suave text-error' : 'bg-ok-suave text-ok'}`}>
+        <p role={estado.tono === 'error' ? 'alert' : 'status'} className={`rounded-sm px-4 py-3 text-base ${estado.tono === 'error' ? 'bg-error-suave text-error' : 'bg-ok-suave text-ok'}`}>
           {estado.mensaje}
         </p>
       ) : null}
@@ -203,7 +203,7 @@ function FichaForm({ venueId, ficha, onOk, onError }: { venueId: string; ficha: 
       </div>
       <div className="flex flex-col gap-2">
         <label htmlFor="ficha-descripcion" className={ETIQUETA}>Descripción</label>
-        <textarea id="ficha-descripcion" name="descripcion" rows={3} maxLength={600} defaultValue={ficha.descripcion} className="w-full rounded-xl border border-control-borde bg-superficie px-3 py-2 text-base text-texto" />
+        <textarea id="ficha-descripcion" name="descripcion" rows={3} maxLength={600} defaultValue={ficha.descripcion} className="w-full rounded-sm border border-control-borde bg-superficie px-3 py-2 text-base text-texto" />
       </div>
       <fieldset className="flex flex-col gap-2">
         <legend className={`${ETIQUETA} mb-2`}>Servicios</legend>
@@ -269,7 +269,7 @@ function FotosLogo({ venueId, fotos, ficha, onOk, onError }: {
         ) : (
           <ul className="flex flex-col gap-2">
             {activas.map((f) => (
-              <li key={f.id} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-linea px-4 py-2">
+              <li key={f.id} className="flex min-h-14 items-center justify-between gap-3 rounded-sm border border-linea px-4 py-2">
                 <span className="text-base text-texto">Foto {f.orden + 1} · {ESTADO_FOTO[f.estado] ?? f.estado}</span>
                 <button type="button" onClick={() => quitar(f)} disabled={quitando !== null} className={BOTON_SECUNDARIO}>
                   {quitando === f.id ? 'Quitando…' : 'Quitar'}
@@ -374,7 +374,7 @@ function CanchasSeccion({ venueId, canchas, categorias, moneda, onOk }: CanchasP
       ) : (
         <ul className="flex flex-col gap-2">
           {canchas.map((c) => (
-            <li key={c.id} className="flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-xl border border-linea px-4 py-2">
+            <li key={c.id} className="flex min-h-14 flex-wrap items-center justify-between gap-3 rounded-sm border border-linea px-4 py-2">
               <span className="text-base text-texto">
                 {c.nombre} · {importe(c.precioCentavos, moneda)} · {c.duracionesPermitidas.join(' o ')} min{c.techada ? ' · techada' : ''}{c.activo ? '' : ' · inactiva'}
               </span>

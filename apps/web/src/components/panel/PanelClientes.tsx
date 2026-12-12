@@ -158,7 +158,7 @@ function FichaCliente({
   };
 
   return (
-    <div className="flex flex-col gap-5 rounded-2xl bg-superficie-hundida p-4">
+    <div className="flex flex-col gap-5 rounded-sm bg-superficie-hundida p-4">
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <dt className="text-texto-2">DNI o NIE</dt>
@@ -180,7 +180,7 @@ function FichaCliente({
             value={nota}
             onChange={(e) => setNota(e.target.value)}
             aria-describedby={`${ayuda}-nota-ayuda`}
-            className="w-full rounded-xl border border-control-borde bg-superficie px-3 py-2 text-base text-texto"
+            className="w-full rounded-sm border border-control-borde bg-superficie px-3 py-2 text-base text-texto"
           />
           <p id={`${ayuda}-nota-ayuda`} className="text-sm text-texto-2 tabular-nums">Solo la ve el equipo del local. {nota.length}/500</p>
         </div>

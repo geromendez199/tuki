@@ -8,9 +8,9 @@ import { ErrorPanel, type ProveedorCobro } from '@/types/panel';
 import { EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { EstadoError } from '@/components/ui/EstadoError';
 
-const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
-const TITULO = 'text-lg font-semibold tracking-tight text-texto';
-const CAMPO = 'h-12 w-full min-w-0 rounded-xl border border-control-borde bg-superficie px-3 text-base text-texto';
+const SECCION = 'flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-5';
+const TITULO = 'text-base font-semibold tracking-tight text-texto';
+const CAMPO = 'h-12 w-full min-w-0 rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto';
 
 const PROVEEDORES: { valor: ProveedorCobro; texto: string; ayuda: string }[] = [
   { valor: 'transferencia', texto: 'Transferencia', ayuda: 'Escribí el CBU o el alias.' },

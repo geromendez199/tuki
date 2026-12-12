@@ -54,7 +54,7 @@ export function ResenasLocal({ venueId, zonaHoraria, puedeOcultar, puedeRestaura
 
   return (
     <section aria-labelledby="resenas-local" className="flex flex-col gap-4">
-      <h2 id="resenas-local" className="text-lg font-semibold tracking-tight text-texto">Reseñas</h2>
+      <h2 id="resenas-local" className="text-base font-semibold tracking-tight text-texto">Reseñas</h2>
       <p className="text-sm text-texto-2">
         Las reseñas son de quienes completaron un turno acá. {puedeOcultar ? 'Podés ocultar una que incumpla las normas: no se borra y Tuki puede revisarla.' : 'Solo el titular puede ocultarlas.'}
       </p>
@@ -76,7 +76,7 @@ export function ResenasLocal({ venueId, zonaHoraria, puedeOcultar, puedeRestaura
             {puedeOcultar && !r.oculta && !r.restaurada ? (
               <div>
                 {armada === r.id ? (
-                  <button type="button" disabled={ocupado !== null} onClick={() => cambiar(r, true)} className="inline-flex min-h-12 items-center justify-center rounded-full bg-error px-6 text-base font-semibold text-fondo disabled:opacity-60">
+                  <button type="button" disabled={ocupado !== null} onClick={() => cambiar(r, true)} className="ct-boton ct-boton--peligro-lleno">
                     {ocupado === r.id ? 'Ocultando…' : 'Tocá de nuevo para ocultar'}<span className="sr-only"> la reseña de {r.autor}</span>
                   </button>
                 ) : (

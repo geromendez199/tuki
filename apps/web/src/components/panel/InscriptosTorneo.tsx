@@ -95,11 +95,11 @@ export function InscriptosTorneo({ ficha, torneo, onCambio }: { ficha: FichaLoca
                 </a>
                 {i.estado === 'pendiente' ? (
                   <>
-                    <button type="button" disabled={ocupado !== null} onClick={() => responder(i, 'confirmada')} className="inline-flex min-h-12 items-center justify-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98] disabled:opacity-60">
+                    <button type="button" disabled={ocupado !== null} onClick={() => responder(i, 'confirmada')} className="ct-boton ct-boton--primario">
                       {ocupado === i.id ? 'Guardando…' : 'Confirmar'}<span className="sr-only"> a {i.equipo}</span>
                     </button>
                     {armado === i.id ? (
-                      <button type="button" disabled={ocupado !== null} onClick={() => responder(i, 'cancelada')} className="inline-flex min-h-12 items-center justify-center rounded-full bg-error px-6 text-base font-semibold text-fondo disabled:opacity-60">
+                      <button type="button" disabled={ocupado !== null} onClick={() => responder(i, 'cancelada')} className="ct-boton ct-boton--peligro-lleno">
                         Tocá de nuevo para rechazar<span className="sr-only"> a {i.equipo}. No se puede deshacer.</span>
                       </button>
                     ) : (
@@ -111,7 +111,7 @@ export function InscriptosTorneo({ ficha, torneo, onCambio }: { ficha: FichaLoca
                 ) : null}
                 {i.estado === 'confirmada' && torneo.estado !== 'finalizado' ? (
                   armado === `cancelar-${i.id}` ? (
-                    <button type="button" disabled={ocupado !== null} onClick={() => cancelar(i)} className="inline-flex min-h-12 items-center justify-center rounded-full bg-error px-6 text-base font-semibold text-fondo disabled:opacity-60">
+                    <button type="button" disabled={ocupado !== null} onClick={() => cancelar(i)} className="ct-boton ct-boton--peligro-lleno">
                       {ocupado === i.id ? 'Cancelando…' : 'Tocá de nuevo para cancelar'}<span className="sr-only"> la inscripción de {i.equipo}. Libera el cupo y no se puede deshacer.</span>
                     </button>
                   ) : (

@@ -10,10 +10,10 @@ import { EsqueletoFilas } from '@/components/ui/Esqueleto';
 import { EstadoError } from '@/components/ui/EstadoError';
 import { EstadoVacio } from '@/components/ui/EstadoVacio';
 
-const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
-const TITULO = 'text-lg font-semibold tracking-tight text-texto';
-const CAMPO = 'h-12 w-full min-w-0 rounded-xl border border-control-borde bg-superficie px-3 text-base text-texto';
-const BOTON_ICONO = 'inline-flex min-h-12 items-center rounded-full px-4 text-base font-semibold text-marca transition-colors duration-300 hover:bg-marca-suave disabled:opacity-60';
+const SECCION = 'flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-5';
+const TITULO = 'text-base font-semibold tracking-tight text-texto';
+const CAMPO = 'h-12 w-full min-w-0 rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto';
+const BOTON_ICONO = 'inline-flex min-h-12 items-center rounded-full px-4 text-base font-semibold text-marca transition-colors duration-150 hover:bg-marca-suave disabled:opacity-60';
 
 // Lunes primero. En la base: 0 domingo ... 6 sábado.
 const ORDEN_DIAS = [1, 2, 3, 4, 5, 6, 0];
@@ -145,7 +145,7 @@ export function TarifasLocal({ ficha, canchas, puedeEditar, onOk, onError }: Pro
       {tarifas.length === 0 ? (
         <EstadoVacio titulo="Todavía no hay tarifas por franja." texto="Todos los turnos cobran el precio base de cada cancha." />
       ) : (
-        <ul className="divide-y divide-linea overflow-hidden rounded-xl border border-linea">
+        <ul className="divide-y divide-linea overflow-hidden rounded-sm border border-linea">
           {tarifas.map((t) => (
             <li key={t.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 flex-col gap-1">
@@ -257,7 +257,7 @@ function FormTarifa({
   }
 
   return (
-    <form onSubmit={guardar} noValidate aria-busy={enviando} className="flex flex-col gap-5 rounded-2xl bg-superficie-hundida p-4">
+    <form onSubmit={guardar} noValidate aria-busy={enviando} className="flex flex-col gap-5 rounded-sm bg-superficie-hundida p-4">
       <h3 className="text-base font-semibold text-texto">{f.id ? 'Editar tarifa' : 'Nueva tarifa'}</h3>
 
       {aviso ? <p role="alert" className="text-sm text-error">{aviso}</p> : null}
@@ -286,7 +286,7 @@ function FormTarifa({
         <p className="text-sm text-texto-2">Si no marcás ninguno, la tarifa vale todos los días.</p>
         <div className="flex flex-wrap gap-2">
           {ORDEN_DIAS.map((d) => (
-            <label key={d} className={`inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border px-4 text-base transition-colors duration-300 ${f.dias.includes(d) ? 'border-marca bg-marca-suave text-texto' : 'border-control-borde text-texto'}`}>
+            <label key={d} className={`inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border px-4 text-base transition-colors duration-150 ${f.dias.includes(d) ? 'border-marca bg-marca-suave text-texto' : 'border-control-borde text-texto'}`}>
               <input type="checkbox" checked={f.dias.includes(d)} onChange={() => alternarDia(d)} className="size-5 accent-marca" />
               {DIAS[d]}
             </label>

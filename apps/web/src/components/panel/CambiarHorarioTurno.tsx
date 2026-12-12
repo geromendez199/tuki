@@ -31,7 +31,7 @@ export function CambiarHorarioTurno({ ficha, turno, onCerrar, onHecho }: { ficha
   };
 
   return (
-    <section aria-label="Cambiar horario del turno" className="flex flex-col gap-4 rounded-2xl border border-linea p-4">
+    <section aria-label="Cambiar horario del turno" className="flex flex-col gap-4 rounded-sm border border-linea p-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <label htmlFor="cambio-cancha" className={ETIQUETA}>Cancha</label>

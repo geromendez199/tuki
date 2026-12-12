@@ -11,7 +11,7 @@ type Rol = 'owner' | 'staff';
 type Pendiente = { userId: string; accion: 'quitar' | 'rol' };
 
 const TITULO = 'text-2xl font-bold text-texto';
-const SECCION = 'flex flex-col gap-4 rounded-2xl border border-linea bg-superficie p-5';
+const SECCION = 'flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-5';
 const ROL_TEXTO: Record<Rol, string> = { owner: 'Titular', staff: 'Encargado' };
 // Ventana para confirmar con un segundo toque. Pasado el tiempo, la primera pulsación vence.
 const VENTANA_CONFIRMACION_MS = 4000;
@@ -145,7 +145,7 @@ export function EquipoLocal({ venueId }: { venueId: string }) {
                       type="button"
                       disabled={ocupado}
                       onClick={() => tocar(m.userId, 'quitar', () => quitarMiembro(venueId, m.userId))}
-                      className="inline-flex min-h-12 items-center rounded-xl border border-error px-4 text-base font-medium text-error transition-colors duration-300 disabled:opacity-50"
+                      className="inline-flex min-h-12 items-center rounded-sm border border-error px-4 text-base font-medium text-error transition-colors duration-150 disabled:opacity-50"
                     >
                       {confirmaQuitar ? 'Tocá otra vez para quitar el acceso' : 'Quitar acceso'}
                       <span className="sr-only"> de {m.nombre}</span>
@@ -161,7 +161,7 @@ export function EquipoLocal({ venueId }: { venueId: string }) {
       </div>
 
       <form onSubmit={invitar} aria-labelledby="equipo-invitar" className={SECCION} noValidate>
-        <h3 id="equipo-invitar" className="text-lg font-semibold text-texto">Sumar a una persona</h3>
+        <h3 id="equipo-invitar" className="text-base font-semibold text-texto">Sumar a una persona</h3>
         <p className="text-sm text-texto-2">
           La persona tiene que tener cuenta en Tuki. Buscamos su cuenta por DNI o NIE.
         </p>

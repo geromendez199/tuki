@@ -24,6 +24,7 @@
 }
 .ct-boton--secundario { --ct-boton-fondo: var(--tuki-superficie); --ct-boton-texto: var(--tuki-marca); --ct-boton-borde: var(--tuki-control-borde); }
 .ct-boton--peligro { --ct-boton-fondo: var(--tuki-superficie); --ct-boton-texto: var(--tuki-error); --ct-boton-borde: var(--tuki-error); }
+.ct-boton--peligro-lleno { --ct-boton-fondo: var(--tuki-error); --ct-boton-texto: var(--tuki-fondo); --ct-boton-borde: var(--tuki-error); }
 .ct-boton--acento { --ct-boton-fondo: var(--tuki-acento); --ct-boton-texto: var(--tuki-sobre-acento); --ct-boton-borde: var(--tuki-sobre-acento); }
 .ct-boton--inverso { --ct-boton-fondo: transparent; --ct-boton-texto: var(--tuki-sobre-bloque); --ct-boton-borde: var(--tuki-sobre-bloque); }
 .ct-boton--chico { min-height: 40px; padding: 0 16px; font-size: 14px; }
