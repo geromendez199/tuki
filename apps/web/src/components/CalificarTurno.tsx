@@ -26,7 +26,7 @@ const MENSAJES: Record<string, string> = {
   sesion_requerida: 'Tu sesión venció. Ingresá de nuevo para calificar.',
 };
 
-const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 py-3 text-base text-texto';
+const campo = 'ct-campo py-3';
 
 /**
  * Calificación de un turno completado: de 1 a 5 y un comentario opcional, una sola vez.
@@ -162,7 +162,7 @@ export function CalificarTurno({ estado, bookingId, codigo, nombreLocal, resena,
           <p className="text-sm text-texto-2">Lo ve cualquiera en la página del local, con tu nombre y la inicial del apellido. {comentario.length}/500</p>
         </div>
         {error ? <p role="alert" className="text-sm text-error">{error}</p> : null}
-        <button type="submit" disabled={enviando} className="inline-flex min-h-12 w-fit items-center justify-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80 disabled:opacity-60">
+        <button type="submit" disabled={enviando} className="ct-boton ct-boton--primario w-fit">
           {enviando ? 'Enviando…' : 'Enviar reseña'}
         </button>
       </form>

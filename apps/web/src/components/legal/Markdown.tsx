@@ -46,11 +46,11 @@ export function Markdown({ fuente }: { fuente: string }) {
     } else if (linea.startsWith('## ')) {
       cerrarLista();
       cerrarParrafo();
-      bloques.push(<h2 key={k++} className="mt-10 text-xl font-semibold text-texto">{enLinea(linea.slice(3))}</h2>);
+      bloques.push(<h2 key={k++} className="mt-10 text-2xl font-bold text-texto">{enLinea(linea.slice(3))}</h2>);
     } else if (linea.startsWith('# ')) {
       cerrarLista();
       cerrarParrafo();
-      bloques.push(<h1 key={k++} className="text-3xl font-semibold text-texto">{enLinea(linea.slice(2))}</h1>);
+      bloques.push(<h1 key={k++} className="text-2xl font-bold text-texto">{enLinea(linea.slice(2))}</h1>);
     } else if (linea.startsWith('> ')) {
       cerrarLista();
       cerrarParrafo();

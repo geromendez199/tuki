@@ -4,6 +4,31 @@
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
+## Cartel en todas las pantallas · fase 3: cuenta y comunidad (12/12/2026, rama `claude/determined-bell-vh0g7u`)
+
+La fase 2 está en `main` desde `c992448`, y esta fase también se publica, ambas con autorización del dueño. Esta fase es solo presentación (nivel B): no cambiaron formularios, validaciones ni llamadas.
+- Cabecera de bloque compacta, alineada a la columna del contenido, en:
+  - `/ingresar` y `/registro` (`FormularioCuenta`);
+  - `/mi-perfil` y `/mis-turnos`;
+  - `/buscar-equipo`;
+  - `/torneos` y `/torneos/[id]`, con volver dentro de la cabecera;
+  - `/terminos` y `/privacidad`: el título sale de la primera línea `# ` del documento;
+  - `/registrar-local`, con volver al inicio. Ahí el h1 es siempre "Registrar mi local"; el aviso sin sesión pasó a h2.
+- Campos y botones del kit en `MiPerfil`, `MisTurnos`, `BuscarEquipo`, `AltaLocal`, `CalificarTurno` e `InscribirEquipo`. `AltaLocal` ya no usa las clases del panel, que es nivel C.
+- `ReprogramarTurno` no se tocó, como pide la especificación.
+- Tamaños: 18, 20 y 30 px pasaron a 16 o 24; los títulos de los documentos legales, a 24.
+- `/torneos` tiene un `loading.tsx` propio con la misma cabecera.
+- `/ciudad` es una redirección a `/reservar`: no tiene pantalla.
+- Verificación:
+  - typecheck ✓, lint ✓, build ✓;
+  - e2e completo: 51 pasaron, 1 omitida, 4 no corrieron, 2 fallaron. Las fallas son "reseñas…", que depende de la hora;
+  - después de los últimos ajustes, `alta-local` y `csp` sin "reseñas": 42/42 ✓.
+- Capturas `docs/capturas/cartel-{ingresar,registro,mi-perfil,mis-turnos,buscar-equipo,torneos,torneo,terminos,privacidad,registrar-local}-*`:
+  - de 320 a 2560 en las pantallas críticas, claro y oscuro;
+  - sin desborde, consola limpia, ningún control de menos de 48 px;
+  - hasta 4 tamaños de letra.
+- La página 404 todavía usa un título de 48 px: se resuelve en la fase 4.
+
 ## Cartel en todas las pantallas · fase 2: listado y ficha del local (12/12/2026, rama `claude/determined-bell-vh0g7u`)
 
 Las fases 0 y 1 están en `main` desde `9af2f6b`, con autorización del dueño. Esta fase es solo presentación: no cambiaron las consultas, los filtros ni los enlaces de reserva.

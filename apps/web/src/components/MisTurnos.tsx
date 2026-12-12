@@ -30,8 +30,8 @@ const ETIQUETA: Record<string, string> = {
 
 const ESTADOS_ACTIVOS = ['pending_payment', 'confirmed'];
 const ESTADOS_TODOS = ['pending_payment', 'confirmed', 'completed', 'cancelled', 'no_show'];
-const boton = 'inline-flex min-h-12 items-center justify-center rounded-sm px-5 text-base font-semibold disabled:opacity-60';
-const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto';
+const boton = 'ct-boton';
+const campo = 'ct-campo';
 
 function fechaHora(iso: string, zona: string): string {
   const d = new Date(iso);
@@ -103,8 +103,8 @@ export function MisTurnos() {
     };
     return (
       <div className="flex flex-col gap-8">
-        <section aria-labelledby="buscar-codigo" className="flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-5 sm:p-6">
-          <h2 id="buscar-codigo" className="text-xl font-bold text-texto">Buscá tu turno por código</h2>
+        <section aria-labelledby="buscar-codigo" className="flex flex-col gap-4 rounded-sm border-2 border-linea bg-superficie p-5 sm:p-6">
+          <h2 id="buscar-codigo" className="text-2xl font-bold text-texto">Buscá tu turno por código</h2>
           <p className="text-base text-texto-2">El código está en el mensaje de confirmación y en el comprobante.</p>
           <form onSubmit={buscar} noValidate className="flex flex-col gap-3">
             <label htmlFor="codigo-reserva" className="text-sm font-semibold text-texto">Código de reserva</label>
@@ -122,13 +122,13 @@ export function MisTurnos() {
               className={`${campo} uppercase tracking-[0.08em]`}
             />
             {codigoError ? <p id="codigo-error" role="alert" className="text-sm text-error">{codigoError}</p> : null}
-            <button type="submit" className={`${boton} w-fit bg-marca text-sobre-marca hover:bg-marca/90 active:bg-marca/80`}>Ver mi turno</button>
+            <button type="submit" className={`${boton} w-fit ct-boton--primario`}>Ver mi turno</button>
           </form>
         </section>
         <section aria-labelledby="ingresar-dni" className="flex flex-col gap-3">
-          <h2 id="ingresar-dni" className="text-xl font-bold text-texto">¿Querés verlos todos?</h2>
+          <h2 id="ingresar-dni" className="text-2xl font-bold text-texto">¿Querés verlos todos?</h2>
           <p className="text-base text-texto-2">Ingresá con tu DNI y tus turnos próximos y pasados aparecen acá.</p>
-          <Link href="/ingresar?volver=%2Fmis-turnos" className={`${boton} w-fit border border-control-borde text-texto hover:bg-marca-suave`}>Ingresar con mi DNI</Link>
+          <Link href="/ingresar?volver=%2Fmis-turnos" className={`${boton} w-fit ct-boton--secundario`}>Ingresar con mi DNI</Link>
         </section>
       </div>
     );
@@ -151,7 +151,7 @@ export function MisTurnos() {
     return (
       <div role="alert" className="flex flex-col items-start gap-3">
         <p className="text-base text-error">{error}</p>
-        <button type="button" onClick={() => { setFilas(null); setVersion((v) => v + 1); }} className={`${boton} border border-control-borde text-texto`}>Reintentar</button>
+        <button type="button" onClick={() => { setFilas(null); setVersion((v) => v + 1); }} className={`${boton} ct-boton--secundario`}>Reintentar</button>
       </div>
     );
   }
@@ -165,20 +165,20 @@ export function MisTurnos() {
     const enlace = enlaces[f.id];
     const textoWa = `Mi turno en ${f.venues?.nombre ?? 'Tuki'}: ${fechaHora(f.inicia_en, zona)}. Seguilo acá: ${enlace ?? ''}`.trim();
     return (
-      <li key={f.id} className="flex flex-col gap-3 rounded-sm border border-linea bg-superficie p-5">
+      <li key={f.id} className="flex flex-col gap-3 rounded-sm border-2 border-linea bg-superficie p-5">
         <div className="flex flex-col gap-1">
-          <p className="text-lg font-bold text-texto">{f.venues?.nombre ?? 'Turno'}</p>
+          <p className="text-base font-bold text-texto">{f.venues?.nombre ?? 'Turno'}</p>
           <p className="text-base text-texto">{f.resources?.nombre ?? 'Cancha'} · <span className="tabular-nums">{fechaHora(f.inicia_en, zona)}</span></p>
           <p className="text-sm text-texto-2">
             <span className="font-semibold text-texto">{ETIQUETA[f.estado] ?? f.estado}</span> · Código <span className="tabular-nums">{f.codigo}</span>
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Link href={`/reserva/${f.codigo}`} className={`${boton} bg-marca text-sobre-marca hover:bg-marca/90 active:bg-marca/80`}>
+          <Link href={`/reserva/${f.codigo}`} className={`${boton} ct-boton--primario`}>
             Ver comprobante<span className="sr-only"> del turno en {f.venues?.nombre ?? 'el local'}</span>
           </Link>
           {puedeCompartir && f.estado === 'confirmed' && !enlace ? (
-            <button type="button" onClick={() => compartir(f)} disabled={ocupado === f.id} className={`${boton} border border-control-borde text-texto hover:bg-marca-suave`}>
+            <button type="button" onClick={() => compartir(f)} disabled={ocupado === f.id} className={`${boton} ct-boton--secundario`}>
               {ocupado === f.id ? 'Creando enlace…' : 'Compartir turno'}
             </button>
           ) : null}
@@ -196,7 +196,7 @@ export function MisTurnos() {
           <div className="flex flex-col gap-2">
             <p className="text-sm text-texto">Enlace para compartir (vale hasta que termine el turno):</p>
             <p className="break-all rounded-sm border border-control-borde bg-superficie p-3 text-sm text-texto">{enlace}</p>
-            <a href={`https://wa.me/?text=${encodeURIComponent(textoWa)}`} target="_blank" rel="noopener noreferrer" className={`${boton} w-fit bg-marca text-sobre-marca hover:bg-marca/90`}>
+            <a href={`https://wa.me/?text=${encodeURIComponent(textoWa)}`} target="_blank" rel="noopener noreferrer" className={`${boton} w-fit ct-boton--primario`}>
               Enviar por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
             </a>
           </div>
@@ -214,7 +214,7 @@ export function MisTurnos() {
         {proximos.length === 0 ? (
           <div className="flex flex-col items-start gap-3 rounded-sm border border-linea p-5">
             <p className="text-base text-texto-2">No tenés turnos próximos.</p>
-            <Link href="/reservar" className={`${boton} bg-marca text-sobre-marca hover:bg-marca/90`}>Reservar una cancha</Link>
+            <Link href="/reservar" className={`${boton} ct-boton--primario`}>Reservar una cancha</Link>
           </div>
         ) : (
           <ul className="flex flex-col gap-3">{proximos.map((f) => tarjeta(f, true))}</ul>

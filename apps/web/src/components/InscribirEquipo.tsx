@@ -40,7 +40,7 @@ export function InscribirEquipo({ torneoId }: { torneoId: string }) {
         <p className="text-base text-texto-2">Para inscribir un equipo necesitás iniciar sesión con tu DNI.</p>
         <Link
           href={`/ingresar?volver=${encodeURIComponent(`/torneos/${torneoId}`)}`}
-          className="inline-flex min-h-12 w-fit items-center justify-center rounded-sm bg-marca px-5 text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80"
+          className="ct-boton ct-boton--primario w-fit"
         >
           Iniciar sesión
         </Link>
@@ -80,13 +80,13 @@ export function InscribirEquipo({ torneoId }: { torneoId: string }) {
     <form onSubmit={inscribir} aria-label="Inscribir un equipo" className="flex flex-col gap-4">
       <label className="flex flex-col gap-2 text-sm font-semibold text-texto">
         Nombre del equipo
-        <input name="equipo" autoComplete="off" required minLength={2} maxLength={60} className="min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto" />
+        <input name="equipo" autoComplete="off" required minLength={2} maxLength={60} className="ct-campo font-normal" />
       </label>
       <label className="flex flex-col gap-2 text-sm font-semibold text-texto">
         WhatsApp de contacto
-        <input name="whatsapp" type="tel" required autoComplete="tel" placeholder="+54 9 3492 …" className="min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base font-normal text-texto" />
+        <input name="whatsapp" type="tel" required autoComplete="tel" placeholder="+54 9 3492 …" className="ct-campo font-normal" />
       </label>
-      <button type="submit" disabled={enviando} className="inline-flex min-h-12 w-fit items-center justify-center rounded-sm bg-marca px-5 text-base font-semibold text-sobre-marca hover:bg-marca/90 active:bg-marca/80 disabled:opacity-60">
+      <button type="submit" disabled={enviando} className="ct-boton ct-boton--primario w-fit">
         {enviando ? 'Inscribiendo…' : 'Inscribir equipo'}
       </button>
       {inscripto ? <p role="status" className="text-base text-texto">Equipo inscripto. El local confirma por WhatsApp.</p> : null}

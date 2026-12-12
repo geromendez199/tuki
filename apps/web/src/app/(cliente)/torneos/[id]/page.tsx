@@ -7,6 +7,7 @@ import { InscribirEquipo } from '@/components/InscribirEquipo';
 import { MisInscripcionesTorneo } from '@/components/MisInscripcionesTorneo';
 import { fechaHoraLocal, importe } from '@/lib/publico';
 import { type Moneda } from '@/lib/ciudad';
+import { CabeceraBloque } from '@/components/cartel/CabeceraBloque';
 import { metaPagina } from '@/lib/meta';
 
 type Params = { id: string };
@@ -49,21 +50,29 @@ export default async function DetalleTorneo({ params }: { params: Promise<Params
   const precio = t.precio_inscripcion_centavos === null ? null : Number(t.precio_inscripcion_centavos);
 
   return (
-    <main className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-8 px-4 pt-4 pb-16 sm:px-6">
-      <nav aria-label="Volver">
-        <Link href="/torneos" className="inline-flex min-h-12 items-center text-base text-texto-2 underline underline-offset-4">Volver a torneos</Link>
-      </nav>
-
-      <header className="flex flex-col gap-3 border-b border-linea pb-8">
-        <h1 className="text-[2.5rem] leading-[1.1] font-extrabold tracking-tight text-marca sm:text-5xl">{t.nombre}</h1>
-        {venue ? (
-          <p className="text-base text-texto">
-            <Link href={`/v/${venue.slug}`} className="underline underline-offset-4">{venue.nombre}</Link>
-            <span className="text-texto-2"> · {venue.direccion}</span>
-          </p>
-        ) : null}
-        <p className="text-base text-texto-2">{NIVELES[t.nivel] ?? t.nivel}</p>
-      </header>
+    <main className="flex w-full flex-col pb-16">
+      <CabeceraBloque
+        compacta
+        ancho="lectura"
+        antes={
+          <nav aria-label="Volver">
+            <Link href="/torneos" className="inline-flex min-h-12 items-center text-base text-sobre-bloque underline underline-offset-4">Volver a torneos</Link>
+          </nav>
+        }
+        titulo={t.nombre}
+        subtitulo={
+          <>
+            {venue ? (
+              <p className="text-sobre-bloque">
+                <Link href={`/v/${venue.slug}`} className="underline underline-offset-4">{venue.nombre}</Link>
+                <span className="text-sobre-bloque-2"> · {venue.direccion}</span>
+              </p>
+            ) : null}
+            <p>{NIVELES[t.nivel] ?? t.nivel}</p>
+          </>
+        }
+      />
+      <div className="mx-auto flex w-full max-w-(--tuki-ancho-lectura) flex-col gap-8 px-4 pt-8 sm:px-6">
 
       <dl className="grid gap-4 sm:grid-cols-2">
         <div><dt className="text-sm text-texto-2">Inicio</dt><dd className="text-base font-semibold text-texto">{fechaHoraLocal(t.inicio, zona)}</dd></div>
@@ -100,6 +109,7 @@ export default async function DetalleTorneo({ params }: { params: Promise<Params
         )}
         {t.estado !== 'finalizado' ? <MisInscripcionesTorneo torneoId={t.id} /> : null}
       </section>
+      </div>
     </main>
   );
 }

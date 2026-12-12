@@ -15,10 +15,10 @@ type Perfil = {
 type Aviso = { tipo: 'ok' | 'error'; texto: string } | null;
 type Estado = 'cargando' | 'sin_sesion' | 'listo' | 'error';
 
-const boton = 'inline-flex min-h-12 items-center justify-center rounded-sm bg-marca px-6 text-base font-semibold text-sobre-marca disabled:opacity-60';
-const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto';
-const etiqueta = 'text-sm font-medium text-texto-2';
-const seccion = 'flex flex-col gap-5 border-t border-linea pt-8';
+const boton = 'ct-boton ct-boton--primario';
+const campo = 'ct-campo';
+const etiqueta = 'ct-etiqueta';
+const seccion = 'flex flex-col gap-5 border-t-2 border-linea pt-8';
 
 const SIN_CONEXION = 'Sin conexión. Revisá tu internet y probá de nuevo.';
 

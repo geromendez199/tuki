@@ -3,7 +3,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { BOTON_PRIMARIO, CAMPO, ETIQUETA } from './datos';
+// Pantalla de nivel B (cuenta y comunidad): controles del kit del cartel, no los del panel.
+const CAMPO = 'ct-campo';
+const ETIQUETA = 'ct-etiqueta';
+const BOTON_PRIMARIO = 'ct-boton ct-boton--primario ct-boton--sombra';
 import { crearLocal, haySesion } from '@/lib/api/panel';
 import { BuscadorDireccion, DIRECCION_VACIA, type ValorDireccion } from './BuscadorDireccion';
 import { ErrorPanel } from '@/types/panel';
@@ -99,21 +102,21 @@ export function AltaLocal() {
 
   if (sesion === 'no') {
     return (
-      <div className="mx-auto flex max-w-md flex-col items-center gap-5 py-16 text-center">
+      <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-texto">Ingresá para registrar tu local.</h1>
+          <h2 className="text-2xl font-bold text-texto">Ingresá para registrar tu local.</h2>
           <p className="text-base text-texto-2">Así sabemos quién administra el local y a quién le mostramos el panel. Si es tu primera vez, creá tu cuenta de dueño con tu DNI y una clave de 6 dígitos.</p>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <Link
             href="/registro?volver=%2Fregistrar-local"
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-marca px-6 text-base font-semibold text-sobre-marca transition-[transform,background-color] duration-300 hover:bg-marca/90 active:scale-[0.98]"
+            className="ct-boton ct-boton--primario ct-boton--sombra"
           >
             Crear cuenta de dueño
           </Link>
           <Link
             href="/ingresar?volver=%2Fregistrar-local"
-            className="inline-flex min-h-12 items-center justify-center rounded-full border border-control-borde px-6 text-base font-semibold text-texto transition-colors duration-300 hover:bg-marca-suave"
+            className="ct-boton ct-boton--secundario"
           >
             Ya tengo cuenta, ingresar
           </Link>
@@ -124,14 +127,11 @@ export function AltaLocal() {
 
   return (
     <form onSubmit={enviar} aria-busy={enviando} aria-labelledby="alta-titulo" className={SECCION}>
-      <div className="flex flex-col gap-2">
-        <h1 id="alta-titulo" className="text-2xl font-semibold tracking-tight text-texto">Registrar mi local</h1>
-        <p className="text-base text-texto-2">
-          Lo creamos oculto. Después cargás las canchas y los horarios en Mi local, y lo publicás cuando esté listo.
-        </p>
-      </div>
+      <p className="text-base text-texto-2">
+        Lo creamos oculto. Después cargás las canchas y los horarios en Mi local, y lo publicás cuando esté listo.
+      </p>
 
-      {aviso ? <p role="alert" className="rounded-2xl bg-error-suave px-4 py-3 text-base text-error">{aviso}</p> : null}
+      {aviso ? <p role="alert" className="rounded-sm border-2 border-error bg-error-suave px-4 py-3 text-base text-error">{aviso}</p> : null}
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="flex flex-col gap-2 sm:col-span-2">

@@ -52,8 +52,8 @@ function useSesion(): { estado: Sesion; uid: string | null } {
   return { estado, uid };
 }
 
-const boton = 'inline-flex min-h-12 items-center justify-center rounded-sm px-5 text-base font-semibold disabled:opacity-60';
-const campo = 'min-h-12 w-full rounded-sm border border-control-borde bg-superficie px-3 text-base text-texto';
+const boton = 'ct-boton';
+const campo = 'ct-campo';
 const etiqueta = 'flex flex-col gap-2 text-sm font-semibold text-texto';
 
 /** Botón "Me interesa" de una publicación. Llama a manifestar_interes con la sesión del navegador. */
@@ -66,7 +66,7 @@ export function InteresBoton({ busquedaId }: { busquedaId: string }) {
   if (estado === 'cargando') return <p role="status" className="text-sm text-texto-2">Revisando tu sesión…</p>;
   if (estado === 'sin_sesion') {
     return (
-      <Link href={ingresar} className={`${boton} w-fit border border-control-borde text-texto hover:bg-marca-suave`}>
+      <Link href={ingresar} className={`${boton} w-fit ct-boton--secundario`}>
         Iniciá sesión para sumarte
       </Link>
     );
@@ -87,7 +87,7 @@ export function InteresBoton({ busquedaId }: { busquedaId: string }) {
         type="button"
         onClick={sumarme}
         disabled={enviando || enviado}
-        className={`${boton} w-fit bg-marca text-sobre-marca hover:bg-marca/90 active:bg-marca/80`}
+        className={`${boton} w-fit ct-boton--primario`}
       >
         {enviando ? 'Enviando…' : enviado ? 'Interés enviado' : 'Me interesa'}
       </button>
@@ -123,7 +123,7 @@ export function PublicarBusqueda({
       <div className="flex flex-col gap-3 rounded-sm border border-linea bg-marca-suave p-5">
         <p className="text-base font-semibold text-texto">Publicar una búsqueda</p>
         <p className="text-base text-texto-2">Para publicar necesitás iniciar sesión con tu DNI.</p>
-        <Link href={ingresar} className={`${boton} w-fit bg-marca text-sobre-marca hover:bg-marca/90 active:bg-marca/80`}>Iniciar sesión</Link>
+        <Link href={ingresar} className={`${boton} w-fit ct-boton--primario`}>Iniciar sesión</Link>
       </div>
     );
   }
@@ -157,8 +157,8 @@ export function PublicarBusqueda({
   }
 
   return (
-    <form onSubmit={publicar} aria-label="Publicar una búsqueda" className="flex flex-col gap-4 rounded-sm border border-linea bg-superficie p-5">
-      <p className="text-lg font-bold text-texto">Publicar una búsqueda</p>
+    <form onSubmit={publicar} aria-label="Publicar una búsqueda" className="flex flex-col gap-4 rounded-sm border-2 border-linea bg-superficie p-5">
+      <p className="text-base font-bold text-texto">Publicar una búsqueda</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className={etiqueta}>
           Busco
@@ -205,7 +205,7 @@ export function PublicarBusqueda({
         Detalle (opcional)
         <textarea name="texto" maxLength={200} rows={3} className="w-full rounded-sm border border-control-borde bg-superficie px-3 py-2 text-base text-texto" />
       </label>
-      <button type="submit" disabled={enviando} className={`${boton} w-fit bg-marca text-sobre-marca hover:bg-marca/90 active:bg-marca/80`}>
+      <button type="submit" disabled={enviando} className={`${boton} w-fit ct-boton--primario`}>
         {enviando ? 'Publicando…' : 'Publicar'}
       </button>
       {publicado ? <p role="status" className="text-base text-texto">Publicado. Queda visible hasta el final del día elegido.</p> : null}
@@ -294,7 +294,7 @@ export function MisBusquedas() {
           {busquedas.map((b) => {
             const de = intereses.filter((i) => i.busqueda_id === b.id);
             return (
-              <li key={b.id} className="flex flex-col gap-3 rounded-sm border border-linea bg-superficie p-5">
+              <li key={b.id} className="flex flex-col gap-3 rounded-sm border-2 border-linea bg-superficie p-5">
                 <p className="text-base font-semibold text-texto">
                   {b.tipo === 'buscar_rival' ? 'Buscar rival' : 'Completar equipo'} · {b.fecha} · {b.franja} · {b.cupos} {b.cupos === 1 ? 'lugar' : 'lugares'}
                 </p>
@@ -305,17 +305,17 @@ export function MisBusquedas() {
                       <p className="text-sm text-texto">Interesado · {etiquetaEstado[i.estado] ?? i.estado}</p>
                       {i.estado === 'pendiente' ? (
                         <div className="flex flex-wrap gap-2">
-                          <button type="button" onClick={() => responder(i.id, true)} className={`${boton} bg-marca text-sobre-marca hover:bg-marca/90 active:bg-marca/80`}>Aceptar</button>
-                          <button type="button" onClick={() => responder(i.id, false)} className={`${boton} border border-control-borde text-texto hover:bg-marca-suave`}>Rechazar</button>
+                          <button type="button" onClick={() => responder(i.id, true)} className={`${boton} ct-boton--primario`}>Aceptar</button>
+                          <button type="button" onClick={() => responder(i.id, false)} className={`${boton} ct-boton--secundario`}>Rechazar</button>
                         </div>
                       ) : null}
                       {i.estado === 'aceptado' ? (
                         contactos[i.id] ? (
-                          <a href={contactos[i.id]} target="_blank" rel="noopener noreferrer" className={`${boton} w-fit bg-marca text-sobre-marca`}>
+                          <a href={contactos[i.id]} target="_blank" rel="noopener noreferrer" className={`${boton} w-fit ct-boton--primario`}>
                             Escribir por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
                           </a>
                         ) : (
-                          <button type="button" onClick={() => abrirContacto(i.id)} className={`${boton} w-fit border border-control-borde text-texto hover:bg-marca-suave`}>Ver contacto</button>
+                          <button type="button" onClick={() => abrirContacto(i.id)} className={`${boton} w-fit ct-boton--secundario`}>Ver contacto</button>
                         )
                       ) : null}
                     </li>
@@ -327,7 +327,7 @@ export function MisBusquedas() {
         </ul>
       )}
 
-      <h3 className="text-lg font-bold text-texto">Mis intereses</h3>
+      <h3 className="text-base font-bold text-texto">Mis intereses</h3>
       {misIntereses.length === 0 ? (
         <p className="text-base text-texto-2">Todavía no te sumaste a ninguna búsqueda.</p>
       ) : (
@@ -337,11 +337,11 @@ export function MisBusquedas() {
               <p className="text-base text-texto">Interés enviado · {etiquetaEstado[i.estado] ?? i.estado}</p>
               {i.estado === 'aceptado' ? (
                 contactos[i.id] ? (
-                  <a href={contactos[i.id]} target="_blank" rel="noopener noreferrer" className={`${boton} w-fit bg-marca text-sobre-marca`}>
+                  <a href={contactos[i.id]} target="_blank" rel="noopener noreferrer" className={`${boton} w-fit ct-boton--primario`}>
                     Escribir por WhatsApp<span className="sr-only"> (se abre en otra pestaña)</span>
                   </a>
                 ) : (
-                  <button type="button" onClick={() => abrirContacto(i.id)} className={`${boton} w-fit border border-control-borde text-texto hover:bg-marca-suave`}>Ver contacto</button>
+                  <button type="button" onClick={() => abrirContacto(i.id)} className={`${boton} w-fit ct-boton--secundario`}>Ver contacto</button>
                 )
               ) : null}
             </li>
@@ -349,7 +349,7 @@ export function MisBusquedas() {
         </ul>
       )}
       {pendientesRecibidos.length > 0 ? <p className="text-sm text-texto-2">Tenés {pendientesRecibidos.length} interés(es) pendiente(s).</p> : null}
-      <button type="button" onClick={() => router.refresh()} className={`${boton} w-fit border border-control-borde text-texto hover:bg-marca-suave`}>Actualizar</button>
+      <button type="button" onClick={() => router.refresh()} className={`${boton} w-fit ct-boton--secundario`}>Actualizar</button>
     </section>
   );
 }
