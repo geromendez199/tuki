@@ -6,7 +6,7 @@
 
 ## Estado vigente (12/12/2026) · solo Argentina y ciudades desde la dirección
 
-Pedido del dueño: se quitan España y Madrid; queda solo Argentina, y las ciudades aparecen a medida que los locales se registran con su dirección. **Local, sin aplicar al remoto y sin mergear** (falta autorización explícita del dueño para la migración y para `main`).
+Pedido del dueño: se quitan España y Madrid; queda solo Argentina, y las ciudades aparecen a medida que los locales se registran con su dirección. **Aplicado al remoto el 12/12/2026 y mergeado a `main` con autorización explícita del dueño.** Antes de aplicar se verificó en el remoto: Madrid sin locales y ningún WhatsApp +34. Después: queda solo la ciudad `rafaela`, `crear_local` con la firma nueva (una sola versión, `anon` sin permiso, `authenticated` con permiso) y las restricciones `cities_pais_check` y `cities_moneda_check`. Los avisos de seguridad que muestra el linter sobre `crear_local` y `admin_guardar_ciudad` son el patrón ya existente de RPC `security definer` ejecutables por `authenticated`, que validan la sesión adentro.
 
 ### Qué cambió
 - Migración `20261210100000_solo_argentina_ciudades_por_direccion.sql`: aborta si hay locales en ciudades fuera de Argentina; borra las ciudades de España (Madrid); `cities.pais` solo `AR` y `moneda` solo `ARS`; índice único por nombre y provincia; WhatsApp solo `+549` (las filas viejas con `+34` se toleran con `NOT VALID`, las nuevas no pasan) en `venues`, `torneo_inscripciones`, `guardar_ficha_local` e `inscribir_equipo`; `admin_guardar_ciudad` solo acepta AR/ARS.
@@ -22,7 +22,7 @@ Pedido del dueño: se quitan España y Madrid; queda solo Argentina, y las ciuda
 - **Photon real no se probó:** el contenedor de desarrollo no tiene salida a `photon.komoot.io`. El formato de la respuesta (GeoJSON con `street`, `housenumber`, `city`, `state`, `countrycode`) está tomado de la documentación del servicio; el parser se probó con respuestas simuladas. Hay que probar con una dirección real de Rafaela en un preview antes de publicar.
 
 ### Pendientes y bloqueos
-- Autorización del dueño para aplicar la migración `20261210100000` al remoto (si hubiera locales en Madrid, aborta a propósito: hay que moverlos o archivarlos antes) y para mergear a `main`.
+- Probar el autocompletado con Photon real en producción (ver arriba).
 - Photon público es de uso razonable y sin garantía de disponibilidad: si hace falta más volumen, alojar una instancia propia (`PHOTON_URL`). La consulta de direcciones sale a un tercero (documentado en `docs/PRIVACIDAD.md`, con [COMPLETAR]).
 - Una ciudad nueva sale de lo que el cliente envía y no se verifica contra una fuente externa en el servidor: solo se valida la provincia, el largo y los caracteres. Se muestra al público recién cuando el local se publica, y la administración puede desactivarla desde Admin > Ciudades.
 - Editar la dirección de un local ya creado (`/panel/local`) sigue siendo texto libre y no cambia su ciudad.
