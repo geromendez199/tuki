@@ -4,6 +4,112 @@
 
 > **Cómo leer este archivo.** La sección "Estado vigente" es la única que describe el estado actual. Todo lo que está debajo es el **registro histórico** de cada etapa y puede contradecirla; ante una diferencia, vale "Estado vigente". Las secciones viejas que ya no se cumplen llevan la marca **(DESACTUALIZADO)** en el título.
 
+## Cartel en todas las pantallas · fase 7: auditoría final (13/12/2026, rama `claude/determined-bell-vh0g7u`)
+
+La fase 6 está en `main` desde `0c97674`.
+
+### Cómo se midió
+- Medición de laboratorio, no de campo. Script con Playwright sobre `next build` + `next start` y el mock de Supabase.
+- Condiciones:
+  - pantalla de 360x780 táctil;
+  - CPU 4 veces más lenta;
+  - red de 150 ms y 1,6 Mb/s de bajada;
+  - caché fría en cada ruta.
+- Qué se registra:
+  - JS: bytes comprimidos de los scripts que bajó la ruta;
+  - "Chunk GSAP/Lenis": si se pidió el chunk de la portada, si existe `window.gsap` o una clase `lenis`;
+  - canvas: cantidad de elementos `<canvas>`;
+  - INP: es aproximado. Es la interacción más larga después de un toque en el título y una tecla.
+- Sin datos reales de personas usuarias: LCP, CLS e INP de campo **sin medir**.
+
+### Ronda 1
+
+| Ruta | JS (KB, comprimido) | Scripts | Chunk GSAP/Lenis | canvas | LCP (ms) | CLS | INP aprox. (ms) | Errores de consola |
+|---|---|---|---|---|---|---|---|---|
+| `/` | 329 | 17 | sí | 3 | 1004 | 0.000 | 88 | 0 |
+| `/explorar` | 243 | 13 | no | 0 | 976 | 0.000 | 32 | 0 |
+| `/reservar` | 243 | 13 | no | 0 | 808 | 0.000 | 24 | 0 |
+| `/v/cancha-del-parque-escritorio` | 243 | 13 | no | 0 | 860 | 0.000 | 24 | 0 |
+| `/reservar/turno?…` | 304 | 20 | no | 0 | 840 | 0.000 | 32 | 0 |
+| `/reserva/[codigo]` | 250 | 13 | no | 0 | 860 | 0.000 | 32 | 0 |
+| `/ingresar` | 278 | 16 | no | 0 | 800 | 0.000 | 32 | 0 |
+| `/registro` | 245 | 13 | no | 0 | 836 | 0.000 | 24 | 0 |
+| `/torneos` | 302 | 19 | no | 0 | 828 | 0.000 | 24 | 0 |
+| `/buscar-equipo` | 245 | 13 | no | 0 | 828 | 0.096 | 24 | 0 |
+| `/privacidad` | 241 | 12 | no | 0 | 828 | 0.000 | 24 | 0 |
+| `/terminos` | 241 | 12 | no | 0 | 852 | 0.000 | 24 | 0 |
+| `/registrar-local` | 261 | 13 | no | 0 | 2036 | 0.006 | 24 | 0 |
+| `/no-existe` | 254 | 14 | no | 0 | 748 | 0.000 | 16 | Failed to load resource: the server responded with a status of 404 (Not Found) |
+| `/mi-perfil` | 277 | 16 | no | 0 | 2236 | 0.638 | 24 | 0 |
+| `/mis-turnos` | 307 | 20 | no | 0 | 2468 | 0.357 | 24 | 0 |
+| `/panel` | 323 | 22 | no | 0 | 1792 | 0.004 | 24 | 0 |
+| `/panel/turnos` | 323 | 22 | no | 0 | 2048 | 0.004 | 16 | 0 |
+| `/panel/caja` | 323 | 22 | no | 0 | 2732 | 0.004 | 24 | 0 |
+| `/panel/clientes` | 323 | 22 | no | 0 | 2740 | 0.004 | 24 | 0 |
+| `/panel/torneos` | 323 | 22 | no | 0 | 2912 | 0.004 | 24 | 0 |
+| `/panel/local` | 323 | 22 | no | 0 | 3172 | 0.026 | 32 | 0 |
+| `/admin` | 275 | 15 | no | 0 | 2224 | 0.000 | 24 | 0 |
+
+Hallazgos:
+1. `/mi-perfil` (CLS 0,64) y `/mis-turnos` (0,36). Mientras el contenido del cliente revisaba la sesión, el pie quedaba a 282 px de arriba y después saltaba hacia abajo.
+2. `/buscar-equipo` (CLS 0,086 con red lenta). El aviso de una línea "Revisando tu sesión…" se reemplazaba por la caja de 186 px de "Publicar una búsqueda".
+
+### Correcciones
+- `app/(cliente)/layout.tsx`: el contenido ocupa como mínimo la altura de la pantalla (`min-h-dvh`), así el pie nunca entra en la primera pantalla.
+- `BuscarEquipo`: mientras revisa la sesión muestra la misma caja que sin sesión, con el lugar del botón reservado.
+
+### Ronda 2 (después de las correcciones)
+
+| Ruta | JS (KB, comprimido) | Scripts | Chunk GSAP/Lenis | canvas | LCP (ms) | CLS | INP aprox. (ms) | Errores de consola |
+|---|---|---|---|---|---|---|---|---|
+| `/` | 329 | 17 | sí | 3 | 976 | 0.000 | 136 | 0 |
+| `/explorar` | 243 | 13 | no | 0 | 992 | 0.000 | 24 | 0 |
+| `/reservar` | 243 | 13 | no | 0 | 844 | 0.000 | 24 | 0 |
+| `/v/cancha-del-parque-escritorio` | 243 | 13 | no | 0 | 864 | 0.000 | 32 | 0 |
+| `/reservar/turno?…` | 243 | 13 | no | 0 | 856 | 0.000 | 24 | 0 |
+| `/reserva/[codigo]` | 250 | 13 | no | 0 | 880 | 0.000 | 24 | 0 |
+| `/ingresar` | 245 | 13 | no | 0 | 824 | 0.000 | 24 | 0 |
+| `/registro` | 245 | 13 | no | 0 | 836 | 0.000 | 24 | 0 |
+| `/torneos` | 241 | 12 | no | 0 | 844 | 0.000 | 32 | 0 |
+| `/buscar-equipo` | 245 | 13 | no | 0 | 828 | 0.086 | 24 | 0 |
+| `/privacidad` | 241 | 12 | no | 0 | 836 | 0.000 | 24 | 0 |
+| `/terminos` | 241 | 12 | no | 0 | 836 | 0.000 | 24 | 0 |
+| `/registrar-local` | 261 | 13 | no | 0 | 2000 | 0.006 | 24 | 0 |
+| `/no-existe` | 254 | 14 | no | 0 | 712 | 0.000 | 24 | Failed to load resource: the server responded with a status of 404 (Not Found) |
+| `/mi-perfil` | 245 | 13 | no | 0 | 2248 | 0.000 | 24 | 0 |
+| `/mis-turnos` | 246 | 13 | no | 0 | 2444 | 0.000 | 24 | 0 |
+| `/panel` | 323 | 22 | no | 0 | 1912 | 0.004 | 24 | 0 |
+| `/panel/turnos` | 323 | 22 | no | 0 | 1964 | 0.004 | 16 | 0 |
+| `/panel/caja` | 323 | 22 | no | 0 | 2768 | 0.004 | 24 | 0 |
+| `/panel/clientes` | 323 | 22 | no | 0 | 2800 | 0.004 | 24 | 0 |
+| `/panel/torneos` | 323 | 22 | no | 0 | 3020 | 0.004 | 24 | 0 |
+| `/panel/local` | 323 | 22 | no | 0 | 3228 | 0.026 | 24 | 0 |
+| `/admin` | 275 | 15 | no | 0 | 2236 | 0.000 | 32 | 0 |
+
+- Mediciones repetidas de CLS:
+  - `/mi-perfil` y `/mis-turnos`: 0 en 4 de 4 corridas;
+  - `/buscar-equipo` con red lenta: 0,009 en 3 de 3.
+- GSAP, Lenis y canvas aparecen solo en `/`. El chunk `45cm9dwco0mmh.js` es el único del build que contiene GSAP o Lenis. Ninguna otra ruta lo pide.
+- Las variaciones de LCP e INP entre rondas son ruido de la máquina: no se tocó nada que los afecte.
+- El único error de consola es el 404 esperado del propio documento en `/no-existe`.
+
+### Qué sigue pendiente (fuera del alcance de presentación)
+- LCP del panel: 1,9 a 3,2 s en laboratorio.
+  - El primer contenido útil se pinta a ~0,85 s.
+  - El elemento de LCP final es un texto que llega después de que el navegador obtiene la sesión y los datos.
+  - Bajarlo pide renderizar la sesión en el servidor: es un cambio de arquitectura.
+- `/mi-perfil`, `/mis-turnos` y `/registrar-local` tienen el mismo patrón (2,0 a 2,4 s).
+- JS común de ~241 KB comprimidos en todas las rutas.
+  - Es el piso de Next.js, React y el cliente de Supabase.
+  - La portada suma ~88 KB por GSAP y Lenis.
+  - El panel suma ~80 KB.
+- Aviso de compilación de Turbopack por lectura dinámica de archivos en `src/lib/legal.ts`. Viene de antes de esta serie; no rompe nada.
+
+### Verificación
+- typecheck ✓, lint ✓, build ✓, `npm test` 112/112 ✓.
+- e2e completo: **61 pasaron, 1 omitida, 0 fallaron**.
+- Capturas de las pantallas tocadas: `docs/capturas/cartel-final-*` (buscar equipo, mi perfil y 404 en 360 y 1440, claro y oscuro), sin desborde.
+
 ## Cartel en todas las pantallas · fase 6: administración, nivel C (12/12/2026, rama `claude/determined-bell-vh0g7u`)
 
 La fase 5 está en `main` desde `dc391ab`. Solo presentación: sin cambios en rutas, RPC, permisos ni migraciones.

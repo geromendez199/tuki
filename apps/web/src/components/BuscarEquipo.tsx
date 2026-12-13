@@ -117,7 +117,16 @@ export function PublicarBusqueda({
   const [error, setError] = useState<string | null>(null);
   const [publicado, setPublicado] = useState(false);
 
-  if (estado === 'cargando') return <p role="status" className="text-base text-texto-2">Revisando tu sesión…</p>;
+  // Mientras se revisa la sesión, la misma caja que sin sesión: así el listado de abajo no salta al cargar.
+  if (estado === 'cargando') {
+    return (
+      <div className="flex flex-col gap-3 rounded-sm border border-linea bg-marca-suave p-5">
+        <p className="text-base font-semibold text-texto">Publicar una búsqueda</p>
+        <p role="status" className="text-base text-texto-2">Revisando tu sesión…</p>
+        <span aria-hidden="true" className="block h-12" />
+      </div>
+    );
+  }
   if (estado === 'sin_sesion') {
     return (
       <div className="flex flex-col gap-3 rounded-sm border border-linea bg-marca-suave p-5">
